@@ -6,6 +6,7 @@
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
+import { AUTH_STORAGE_KEY } from "@cielo/core";
 import * as AppleAuthentication from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
 import * as Linking from "expo-linking";
@@ -21,6 +22,8 @@ export const supabase: SupabaseClient | null =
     ? createClient(url, anonKey, {
         auth: {
           storage: AsyncStorage,
+          // the session keeps the name it had under the project's own address: moving to auth.geardown.app signs no one out
+          storageKey: AUTH_STORAGE_KEY,
           autoRefreshToken: true,
           persistSession: true,
           detectSessionInUrl: false,
