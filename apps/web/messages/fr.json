@@ -388,7 +388,8 @@
     "errPassword": "Le mot de passe doit faire au moins 8 caractères.",
     "errMismatch": "Les deux mots de passe ne sont pas identiques.",
     "errGeneric": "La connexion n'a pas abouti. Réessayez dans un instant.",
-    "newPasswordIntro": "Choisissez votre nouveau mot de passe."
+    "newPasswordIntro": "Choisissez votre nouveau mot de passe.",
+    "errPwned": "Ce mot de passe figure dans une fuite de données connue : choisissez-en un autre."
   },
   "legal": {
     "updated": "Dernière mise à jour"
@@ -2847,7 +2848,8 @@
       "pwSame": "Choisissez un mot de passe différent de l'actuel.",
       "pwReauth": "Déconnectez-vous et reconnectez-vous, puis changez votre mot de passe.",
       "pwDone": "Mot de passe modifié.",
-      "error": "Ça n'a pas fonctionné, réessayez dans un instant."
+      "error": "Ça n'a pas fonctionné, réessayez dans un instant.",
+      "pwPwned": "Ce mot de passe figure dans une fuite de données connue : choisissez-en un autre."
     },
     "timezones": {
       "title": "Fuseaux horaires",

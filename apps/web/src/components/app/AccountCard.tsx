@@ -44,7 +44,7 @@ export function AccountCard() {
     setBusy("pw");
     const { error } = (await supabase()?.auth.updateUser({ password: pw })) ?? { error: new Error("cloud") };
     setBusy(null);
-    if (error) return toast(/different|same/i.test(error.message) ? t("pwSame") : /reauth|recent/i.test(error.message) ? t("pwReauth") : t("error"));
+    if (error) return toast(/weak_password|pwned|known to be weak|easy to guess/i.test(`${(error as { code?: string }).code ?? ""} ${error.message}`) ? t("pwPwned") : /different|same/i.test(error.message) ? t("pwSame") : /reauth|recent/i.test(error.message) ? t("pwReauth") : t("error"));
     setPw("");
     setPw2("");
     toast(t("pwDone"));

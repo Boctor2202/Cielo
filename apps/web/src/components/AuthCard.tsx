@@ -76,6 +76,8 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
             ? "errCode"
             : /rate|too many|over_email_send_rate_limit|security purposes/.test(m)
               ? "errRate"
+              : /weak_password|pwned|known to be weak|easy to guess/.test(m)
+                ? "errPwned"
               : /password/.test(m)
                 ? "errPassword"
                 : "errGeneric";

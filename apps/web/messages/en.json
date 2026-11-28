@@ -388,7 +388,8 @@
     "errPassword": "The password must be at least 8 characters.",
     "errMismatch": "The two passwords do not match.",
     "errGeneric": "Sign-in did not go through. Please try again in a moment.",
-    "newPasswordIntro": "Choose your new password."
+    "newPasswordIntro": "Choose your new password.",
+    "errPwned": "This password appears in a known data breach: choose another one."
   },
   "legal": {
     "updated": "Last updated"
@@ -2847,7 +2848,8 @@
       "pwSame": "Choose a password different from the current one.",
       "pwReauth": "Sign out and in again, then change your password.",
       "pwDone": "Password changed.",
-      "error": "That did not work, try again in a moment."
+      "error": "That did not work, try again in a moment.",
+      "pwPwned": "This password appears in a known data breach: choose another one."
     },
     "timezones": {
       "title": "Time zones",
