@@ -43,7 +43,7 @@ export default function Account() {
     setBusy("pw");
     const { error } = (await supabase?.auth.updateUser({ password: pw })) ?? { error: new Error("cloud") };
     setBusy(null);
-    if (error) return Alert.alert(t("account.pwTitle"), /different|same/i.test(error.message) ? t("account.pwSame") : /reauth|recent/i.test(error.message) ? t("account.pwReauth") : t("account.error"));
+    if (error) return Alert.alert(t("account.pwTitle"), /weak_password|pwned|known to be weak|easy to guess/i.test(`${(error as { code?: string }).code ?? ""} ${error.message}`) ? t("auth.errPwned") : /different|same/i.test(error.message) ? t("account.pwSame") : /reauth|recent/i.test(error.message) ? t("account.pwReauth") : t("account.error"));
     setPw("");
     setPw2("");
     Alert.alert(t("account.pwTitle"), t("account.pwDone"));

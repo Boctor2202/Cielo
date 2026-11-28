@@ -61,6 +61,8 @@ export default function AuthScreen() {
             ? "errCode"
             : /rate|too many|security purposes/.test(m)
               ? "errRate"
+              : /weak_password|pwned|known to be weak|easy to guess/.test(m)
+                ? "errPwned"
               : /password/.test(m)
                 ? "errPassword"
                 : "errGeneric";
