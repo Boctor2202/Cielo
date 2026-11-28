@@ -1,3 +1,5 @@
+import { overDailyCap } from "@/lib/server/usage";
+import { userFrom } from "@/lib/server/admin";
 import { PlacesError, rateLimited } from "@/lib/places";
 import { serverAirports } from "@/lib/server/routeMapSvg";
 import { cityPhoto } from "@/lib/server/cityPhoto";
@@ -16,6 +18,9 @@ export async function GET(req: Request) {
   if (!/^[A-Z0-9]{3,4}$/.test(icao)) return Response.json({ error: "bad_request" }, { status: 400 });
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   if (rateLimited(`city:${ip}`, 60)) return Response.json({ error: "rate_limited" }, { status: 429 });
+  // paid per call: the demo (no account) gets a tighter limit; everyone stays within the day's ceiling
+  if (!(await userFrom(req).catch(() => null)) && rateLimited(`anon:${ip}`, 10)) return Response.json({ error: "rate_limited" }, { status: 429 });
+  if (await overDailyCap("google")) return Response.json({ error: "busy" }, { status: 429 });
   try {
     const ap = (await serverAirports(u.origin)).get(icao);
     if (!ap) return Response.json({ photo: null });

@@ -1,3 +1,4 @@
+import { overDailyCap } from "@/lib/server/usage";
 import { FlightAwareError, flightsForRegistration, stillGood, type FoundFlight } from "@/lib/flightaware";
 import { rateLimited } from "@/lib/places";
 import { adminDb, userFrom } from "@/lib/server/admin";
@@ -66,6 +67,8 @@ export async function GET(req: Request) {
     }
   }
   if (rateLimited(`fa:${user.id}`, 40, 86_400_000)) return Response.json({ error: "rate_limited" }, { status: 429 });
+  // a ceiling on the day's paid queries, all pilots together
+  if (await overDailyCap("flightaware")) return Response.json({ error: "busy" }, { status: 429 });
   try {
     const flights = await flightsForRegistration(reg, date, withYesterday);
     const fetchedAt = new Date().toISOString();

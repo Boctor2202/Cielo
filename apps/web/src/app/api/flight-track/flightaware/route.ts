@@ -1,3 +1,4 @@
+import { overDailyCap } from "@/lib/server/usage";
 import { simplifyTrack } from "@cielo/core";
 import { FlightAwareError, flightsForRegistration, matchFlight, stillGood, trackForFlight, type FoundFlight } from "@/lib/flightaware";
 import { rateLimited } from "@/lib/places";
@@ -47,6 +48,8 @@ export async function GET(req: Request) {
       }
     }
     if (rateLimited(`fa:${user.id}`, 40, 86_400_000)) return Response.json({ error: "rate_limited" }, { status: 429 });
+    // a ceiling on the day's paid queries, all pilots together
+    if (await overDailyCap("flightaware")) return Response.json({ error: "busy" }, { status: 429 });
     if (!flights) {
       flights = await flightsForRegistration(reg, date);
       if (db) await db.from("fa_lookups").upsert({ key: lk, registration: ident, day: date, flights, fetched_at: new Date().toISOString() });

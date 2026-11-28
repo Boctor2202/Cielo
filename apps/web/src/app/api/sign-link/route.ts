@@ -172,7 +172,7 @@ export async function POST(req: Request) {
     const cert = clip(body.certificate, 60);
     const kind: "RE" | "Exp" | null = body.certKind === "RE" || body.certKind === "Exp" ? body.certKind : null;
     const certDate = typeof body.certDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.certDate) ? body.certDate : null;
-    const image = typeof body.image === "string" && /^data:image\/(png|svg\+xml)[;,]/.test(body.image) && body.image.length < 400_000 ? body.image : "";
+    const image = typeof body.image === "string" && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(body.image) && body.image.length < 400_000 ? body.image : "";
     if (!name || !cert || !image || (kind && !certDate)) return Response.json({ error: "input" }, { status: 400 });
     const { data: claimed } = await db.from("signature_links").update({ status: "signed", signed_name: name, signed_licence: cert, ...audit }).eq("id", l.id).eq("status", "open").select("id");
     if (!claimed?.length) return Response.json({ error: "signed" }, { status: 409 });
@@ -206,7 +206,7 @@ export async function POST(req: Request) {
   if (body.action === "sign") {
     const name = clip(body.name, 120);
     const licence = clip(body.licence, 60) || null;
-    const image = typeof body.image === "string" && /^data:image\/(png|svg\+xml)[;,]/.test(body.image) && body.image.length < 400_000 ? body.image : "";
+    const image = typeof body.image === "string" && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(body.image) && body.image.length < 400_000 ? body.image : "";
     if (!name || !image) return Response.json({ error: "input" }, { status: 400 });
     // claim the link first, so two tabs cannot sign twice
     const { data: claimed } = await db.from("signature_links").update({ status: "signed", signed_name: name, signed_licence: licence, ...audit }).eq("id", l.id).eq("status", "open").select("id");

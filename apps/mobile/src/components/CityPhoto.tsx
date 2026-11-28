@@ -28,7 +28,7 @@ const pickKey = (icao: string) => `cityphoto.${icao}`;
  * Google and not stored on the phone (expo-image, no cache). Nothing when Google has no photo.
  */
 export function CityPhoto({ icao, height = 140 }: { icao: string; height?: number }) {
-  const { t, locale } = useApp();
+  const { t, locale, session } = useApp();
   const [n, setN] = useState<number | null>(null);
   const [photo, setPhoto] = useState<Photo | null | undefined>(undefined);
   useEffect(() => {
@@ -39,7 +39,7 @@ export function CityPhoto({ icao, height = 140 }: { icao: string; height?: numbe
     const k = `${icao}|${n}|${locale}`;
     if (cache.has(k)) return setPhoto(cache.get(k));
     let alive = true;
-    fetch(`${API_URL}/api/city-photo?icao=${icao}&lang=${locale === "fr" ? "fr" : "en"}&n=${n}`)
+    fetch(`${API_URL}/api/city-photo?icao=${icao}&lang=${locale === "fr" ? "fr" : "en"}&n=${n}`, { headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : undefined })
       .then((r) => (r.ok ? r.json() : { photo: null }))
       .then((d: { photo: Photo | null }) => {
         cache.set(k, d.photo);

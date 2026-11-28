@@ -4,6 +4,7 @@ import { Check, Hotel, Loader2, Star } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { HotelHit } from "@/lib/places";
+import { apiFetch } from "@/lib/report";
 
 /**
  * The "Hotel" field itself searches Google: focusing it lists the hotels around the airport, typing narrows
@@ -45,7 +46,7 @@ export function HotelPicker({
         return;
       }
       setState("loading");
-      fetch(`/api/escale/hotel?near=1${near}&lang=${locale}`)
+      apiFetch(`/api/escale/hotel?near=1${near}&lang=${locale}`)
         .then(async (r) => ({ ok: r.ok, d: (await r.json()) as { hotels?: HotelHit[]; error?: string } }))
         .then(({ ok, d }) => {
           if (ok && d.hotels) {
@@ -60,7 +61,7 @@ export function HotelPicker({
     let alive = true;
     const timer = window.setTimeout(() => {
       setState("loading");
-      fetch(`/api/escale/hotel?q=${encodeURIComponent(q)}${near}&lang=${locale}`)
+      apiFetch(`/api/escale/hotel?q=${encodeURIComponent(q)}${near}&lang=${locale}`)
         .then(async (r) => ({ ok: r.ok, d: (await r.json()) as { hotels?: HotelHit[]; error?: string } }))
         .then(({ ok, d }) => {
           if (!alive) return;

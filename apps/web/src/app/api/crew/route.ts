@@ -127,7 +127,9 @@ export async function POST(req: Request) {
       const licence = normLicence(clip(body.licence, 60));
       if (email) {
         via = "email";
-        const { data } = await db.from("pilots").select("id").ilike("email", email).limit(2);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({ error: "identifier" }, { status: 400 });
+        // case-insensitive but exact: % and _ match only themselves (pilots.email follows the sign-in address)
+        const { data } = await db.from("pilots").select("id").ilike("email", email.replace(/[\\%_]/g, (c) => `\\${c}`)).limit(2);
         if (data?.length === 1) target = data[0]!.id;
       } else if (licence.length >= 5) {
         via = "licence";

@@ -30,13 +30,14 @@ export async function POST(req: Request) {
     platform,
     app_version: clip(b?.appVersion, 40),
     user_agent: clip(req.headers.get("user-agent"), 300),
-    context: typeof b?.context === "object" && b?.context ? b.context : {},
+    // a few kilobytes of context at most (an anonymous caller could send megabytes)
+    context: typeof b?.context === "object" && b?.context && JSON.stringify(b.context).length <= 8_000 ? b.context : {},
   };
   if (kind === "error") {
     const fingerprint = `${platform}:${message.slice(0, 200)}:${(row.page ?? "").replace(/[0-9a-f-]{36}/g, ":id")}`;
     const { data: open } = await db.from("feedback").select("id, occurrences").eq("kind", "error").eq("fingerprint", fingerprint).neq("status", "resolved").maybeSingle();
     if (open) {
-      await db.from("feedback").update({ occurrences: open.occurrences + 1, updated_at: new Date().toISOString(), context: row.context }).eq("id", open.id);
+      await db.from("feedback").update({ occurrences: open.occurrences + 1, updated_at: new Date().toISOString() }).eq("id", open.id);
       return Response.json({ ok: true });
     }
     await db.from("feedback").insert({ ...row, fingerprint });

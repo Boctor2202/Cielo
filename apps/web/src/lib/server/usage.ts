@@ -65,3 +65,23 @@ export async function meteredFetch(service: Service, op: string, url: string, in
     throw e;
   }
 }
+
+/**
+ * A ceiling on what a paid service may cost in a day, whoever calls: counted in api_usage (shared by every server
+ * instance), read at most once a minute per instance. Past it, the routes answer "busy" until the next UTC day.
+ */
+export const DAILY_CAP: Partial<Record<Service, number>> = { google: 4000, flightaware: 300 };
+const seen = new Map<Service, { at: number; calls: number }>();
+export async function overDailyCap(service: Service): Promise<boolean> {
+  const cap = DAILY_CAP[service];
+  const db = adminDb();
+  if (!cap || !db) return false;
+  const now = Date.now();
+  const s = seen.get(service);
+  if (!s || now - s.at > 60_000) {
+    const day = new Date().toISOString().slice(0, 10);
+    const { data } = await db.from("api_usage").select("calls").eq("day", day).eq("service", service);
+    seen.set(service, { at: now, calls: (data ?? []).reduce((t, r) => t + (r.calls ?? 0), 0) });
+  }
+  return (seen.get(service)?.calls ?? 0) >= cap;
+}

@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { reportAiFailure } from "@/lib/server/anthropic";
-import { accessFor, checkPageTotals, noCardTrialDays, ep5Legs, parseAirFranceEp5, parseLogTenEasa, parseFlightReport, sheetCellText, tableSignature, type LogbookLeg, type StoredMapping } from "@cielo/core";
+import { accessFor, checkPageTotals, IMPORT_FIELDS, noCardTrialDays, ep5Legs, parseAirFranceEp5, parseLogTenEasa, parseFlightReport, sheetCellText, tableSignature, type LogbookLeg, type StoredMapping } from "@cielo/core";
 import { adminDb, isAdminId, userFrom } from "@/lib/server/admin";
 import { pdfText } from "@/lib/server/pdf";
 import { extractLegs, ImportAiError, mapTable } from "@/lib/server/importAi";
@@ -61,12 +61,21 @@ export async function POST(req: Request) {
 
   // a confirmed table layout: only column titles are stored
   if (kind === "learn") {
+    if (rateLimited(`importlearn:${user.id}`, 20, 3_600_000)) return Response.json({ ok: false });
     const header = Array.isArray(body.header) ? (body.header as unknown[]).map((h) => String(h).slice(0, 80)).slice(0, 80) : [];
-    const mapping = (body.mapping && typeof body.mapping === "object" ? body.mapping : {}) as StoredMapping;
+    // only known fields, each to one of this table's own column titles
+    const raw = (body.mapping && typeof body.mapping === "object" ? body.mapping : {}) as Record<string, unknown>;
+    const mapping: StoredMapping = {};
+    for (const [field, title] of Object.entries(raw)) {
+      if ((IMPORT_FIELDS as readonly string[]).includes(field) && typeof title === "string" && header.includes(title)) mapping[field as keyof StoredMapping] = title;
+    }
     if (!header.length || !Object.keys(mapping).length || !db) return Response.json({ ok: false });
     const signature = tableSignature(header);
-    const { data: prev } = await db.from("import_layouts").select("uses").eq("signature", signature).maybeSingle();
-    await db.from("import_layouts").upsert({ signature, mapping, source: typeof body.source === "string" ? body.source.slice(0, 80) : null, uses: (prev?.uses ?? 0) + 1, updated_at: new Date().toISOString() });
+    const { data: prev } = await db.from("import_layouts").select("uses, mapping").eq("signature", signature).maybeSingle();
+    const same = !!prev && JSON.stringify(prev.mapping) === JSON.stringify(mapping);
+    // a layout several pilots confirmed is not replaced by one pilot's different reading
+    if (prev && !same && (prev.uses ?? 0) > 1) return Response.json({ ok: true });
+    await db.from("import_layouts").upsert({ signature, mapping, source: typeof body.source === "string" ? body.source.slice(0, 80) : null, uses: same ? (prev!.uses ?? 0) + 1 : 1, updated_at: new Date().toISOString() });
     return Response.json({ ok: true });
   }
 
