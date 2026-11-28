@@ -29,7 +29,7 @@ Switching logbooks shouldn't cost you a weekend.
 
 Geardown reads your past flights for you:
 • photos of paper logbook pages
-• airline statements (Air France EP4 / EP5)
+• airline flight-time statements
 • LogTen, Leon and other apps
 • CSV and Excel files
 
