@@ -462,7 +462,8 @@ export default function Dashboard() {
             <Txt variant="muted">{[t(`dash.greet_${dayPart()}` as I18nKey), pilotFirstName(pilot)].filter(Boolean).join(" ")}</Txt>
             <Txt variant="title">{locale === "fr" ? "Vue d'ensemble" : "Overview"}</Txt>
           </View>
-          <LiveFlightCard />
+          {/* the flight in progress belongs to a signed-in pilot's logbook */}
+          {session ? <LiveFlightCard /> : null}
         </View>
 
         <AccessBanner />
@@ -483,7 +484,8 @@ export default function Dashboard() {
           </Card>
         ) : null}
 
-        {isCloudEnabled && !session ? (
+        {/* signed out after having had an account; a first visit is invited by the demo card above */}
+        {isCloudEnabled && !session && (hadAccount || !access.demo) ? (
           <Card>
             <Txt variant="h2">{t(hadAccount ? "dash.expiredTitle" : "dash.signInTitle")}</Txt>
             <Txt variant="muted">{t(hadAccount ? "dash.expiredText" : "dash.signInText")}</Txt>

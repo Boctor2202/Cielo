@@ -1,3 +1,4 @@
+import { GearButton, useGear } from "../../src/components/GearButton";
 import React, { useMemo, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
@@ -166,6 +167,7 @@ function FlightForm() {
   const [picker, setPicker] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const gear = useGear();
   const [advanced, setAdvanced] = useState(false);
 
   function initialState(f: Flight | undefined, ev: typeof rosterEvent): FormState {
@@ -376,10 +378,11 @@ function FlightForm() {
     .join(" · ");
 
   const save = async (voidSignature = false) => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date) || Number.isNaN(Date.parse(form.date))) return setError(t("flight.invalidDate"));
-    if (!form.isFstd && (!form.depIcao.trim() || !form.arrIcao.trim())) return setError(t("flight.invalidAirports"));
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date) || Number.isNaN(Date.parse(form.date))) return (setError(t("flight.invalidDate")), gear.fail(t("flight.invalidDate")));
+    if (!form.isFstd && (!form.depIcao.trim() || !form.arrIcao.trim())) return (setError(t("flight.invalidAirports")), gear.fail(t("flight.invalidAirports")));
     setError(null);
     setSaving(true);
+    gear.busy();
     try {
       const { warnings: _w, ...times } = derived;
       const flight: Partial<Flight> = {
@@ -422,6 +425,7 @@ function FlightForm() {
         const changed = !sig || sig.deletedAt || sig.contentHash !== (await flightHash({ ...existing, ...flight } as Flight));
         if (changed && sig && !sig.deletedAt && !voidSignature) {
           setSaving(false);
+          gear.reset();
           Alert.alert(t("flight.voidSigTitle"), t("flight.voidSigBody"), [
             { text: t("common.cancel"), style: "cancel" },
             { text: t("flight.voidSigOk"), style: "destructive", onPress: () => void save(true) },
@@ -438,10 +442,13 @@ function FlightForm() {
       // the flight logged with "I'm flying now" is in the logbook: the one in progress is done
       if (live.live === "1") await saveLive(store, null);
       if (rosterEvent && (!rosterEvent.flightId || !flights.some((f) => f.id === rosterEvent.flightId))) await put("roster_events", { ...rosterEvent, flightId: saved.id });
+      // the three greens, then back
+      await gear.done();
       router.back();
       // a new flight: what it brought to the logbook
       if (!existing) announceGains([saved.id]);
     } catch (e) {
+      gear.fail(t("common.error"));
       Alert.alert(t("common.error"), e instanceof Error && e.message === "read_only" ? t("access.readOnlyBanner") : e instanceof Error ? e.message : String(e));
     } finally {
       setSaving(false);
@@ -773,8 +780,8 @@ function FlightForm() {
         {existing ? <FlightSignature flight={existing} /> : null}
         {existing ? <FlightHistory flight={existing} /> : null}
 
-        {error ? <Txt color={c.warning}>{error}</Txt> : null}
-        <Button title={t("common.save")} onPress={() => void save()} loading={saving} />
+        {error && gear.phase !== "error" ? <Txt color={c.warning}>{error}</Txt> : null}
+        <GearButton phase={gear.phase} message={gear.message} label={t("common.save")} doneLabel={t("gear.flightSaved")} onPress={() => void save()} />
       </Screen>
 
       <AircraftPicker

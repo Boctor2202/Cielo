@@ -12,6 +12,7 @@ import { apiFetch } from "@/lib/report";
 import { Link } from "@/i18n/navigation";
 import { Card, Field, PageTitle, Segmented, useToast } from "@/components/app/ui";
 import { useAirports } from "@/lib/airports";
+import { useGear } from "@/components/app/GearButton";
 import { logImported, buildFlight, softDelete } from "@/lib/repo";
 import { db, localStore } from "@/lib/db";
 import { announceGains } from "@/lib/gains";
@@ -134,6 +135,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
   const [choices, setChoices] = useState<ImportChoices>({ rules: "doc", function: "doc", xc: "doc" });
   // the pilot's corrections, row by row (typed in the check before importing)
   const [edits, setEdits] = useState<Record<number, ImportRowEdit>>({});
+  const gear = useGear();
   /** a paper logbook: the flights read against the totals printed at the foot of its pages */
   const [pageCheck, setPageCheck] = useState<PageTotalsCheck | null>(null);
   const parsed = useMemo(() => applyImportChoices(pdfRows ?? tableRows, choices).map((r) => editImportedRow(r, edits[r.rowIndex])), [pdfRows, tableRows, choices, edits]);
@@ -350,6 +352,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
   async function run() {
     if (!review) return;
     setBusy(true);
+    gear.busy();
     const built = review.built;
     await db().t("flights").bulkPut(built);
     if (review.fills.length) await db().t("flights").bulkPut(review.fills);
@@ -361,6 +364,8 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       setLearned(true);
       void importAny({ kind: "learn", header: rows[0], mapping: mappingToTitles(rows[0]!, mapping), source: app ?? source ?? undefined }).catch(() => undefined);
     }
+    await gear.done();
+    gear.reset();
     setBusy(false);
     const skipped = review.check.rejected.filter((x) => x.reasons.includes("duplicate")).length;
     toast(t("done", { count: built.length }) + (skipped ? ` · ${t("skipped", { count: skipped })}` : ""));
@@ -390,6 +395,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       busy={busy || !airports}
       fills={review?.fills.length ?? 0}
       pageCheck={pdfRows ? pageCheck : null}
+      gear={gear}
     />
   );
 

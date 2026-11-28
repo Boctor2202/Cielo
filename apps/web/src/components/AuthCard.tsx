@@ -12,9 +12,12 @@ import { loadDemo } from "@/lib/demo";
 import { track } from "@/lib/metrics";
 import { db } from "@/lib/db";
 import { LogoMark } from "./Logo";
+import { GearButton, useGear } from "./app/GearButton";
 
 export function AuthCard({ mode }: { mode: "login" | "signup" }) {
   const t = useTranslations("auth");
+  const tg = useTranslations("gear");
+  const gear = useGear();
   const locale = useLocale() as "fr" | "en";
   const router = useRouter();
   const search = useSearchParams();
@@ -78,6 +81,7 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
                 : "errGeneric";
     setError(t(key));
     setState("error");
+    gear.fail(t(key));
   }
   const busy = () => (setState("busy"), setError(""), setInfo(""));
   const enter = () => router.push("/app");
@@ -87,11 +91,14 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
     const sb = supabase();
     if (!sb) return;
     busy();
+    gear.busy();
     const { error } = await sb.auth.signInWithPassword({ email, password });
     // the language of the e-mails sent later (password, address change): the one the pilot uses now
     if (!error) void sb.auth.updateUser({ data: { locale } }).catch(() => null);
-    if (!error) return enter();
+    // the three greens, then the logbook
+    if (!error) return void gear.done().then(enter);
     if (/not confirmed/i.test(error.message)) {
+      gear.reset();
       await sb.auth.resend({ type: "signup", email });
       setStep("verify");
       setInfo(t("codeSent", { email }));
@@ -105,12 +112,14 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
     e.preventDefault();
     const sb = supabase();
     if (!sb) return;
-    if (password.length < 8) return (setError(t("errPassword")), setState("error"));
-    if (password !== password2) return (setError(t("errMismatch")), setState("error"));
+    if (password.length < 8) return (setError(t("errPassword")), setState("error"), gear.fail(t("errPassword")));
+    if (password !== password2) return (setError(t("errMismatch")), setState("error"), gear.fail(t("errMismatch")));
     busy();
+    gear.busy();
     const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo, data: { locale } } });
     if (error) return fail(error);
-    if (data.session) return enter();
+    if (data.session) return void gear.done().then(enter);
+    gear.reset();
     setStep("verify");
     setInfo(t("codeSent", { email }));
     setState("idle");
@@ -286,8 +295,8 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
                 <form onSubmit={signIn} className="space-y-3">
                   {emailInput}
                   {field(t("password"), <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="input" autoComplete="current-password" />)}
-                  <button className="btn btn-primary w-full" disabled={state === "busy"}>{t("signIn")}</button>
-                  {feedback}
+                  <GearButton type="submit" phase={gear.phase} message={gear.message} label={t("signIn")} doneLabel={tg("signedIn")} disabled={state === "busy"} />
+                  {gear.phase !== "error" && feedback}
                   <button type="button" className="text-sm font-semibold text-accent" onClick={() => (setStep("forgot"), setError(""), setState("idle"))}>
                     {t("forgot")}
                   </button>
@@ -299,8 +308,8 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
                   {field(t("password"), <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className="input" autoComplete="new-password" />)}
                   {field(t("password2"), <input type="password" required minLength={8} value={password2} onChange={(e) => setPassword2(e.target.value)} className="input" autoComplete="new-password" />)}
                   <p className="text-xs text-muted">{t("passwordRule")}</p>
-                  <button className="btn btn-primary w-full" disabled={state === "busy"}>{t("register")}</button>
-                  {feedback}
+                  <GearButton type="submit" phase={gear.phase} message={gear.message} label={t("register")} doneLabel={tg("signedIn")} disabled={state === "busy"} />
+                  {gear.phase !== "error" && feedback}
                 </form>
               );
             })()}

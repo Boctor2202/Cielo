@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Camera, FileSignature, Link2, PenLine, Plus, Search, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
+import { Camera, FileSignature, Link2, PenLine, Plus, Search, ShieldAlert, Trash2 } from "lucide-react";
 import {
   AC_61_65K,
   blanksLeft,
@@ -18,6 +18,7 @@ import { DateInput } from "@/components/app/DateInput";
 import { SignatureCanvas } from "@/components/app/Signature";
 import { useFormatDate, usePilot, useTable, useToday } from "@/lib/hooks";
 import { saveEndorsement, sha256, signEndorsementHere, softDelete } from "@/lib/repo";
+import { GearButton, useGear } from "@/components/app/GearButton";
 import { useCloud } from "@/lib/cloud";
 import { apiFetch } from "@/lib/report";
 import { Link } from "@/i18n/navigation";
@@ -136,6 +137,8 @@ function EndorsementCard({ e, today, onSign, onLink, onEdit }: { e: Endorsement;
 /** Pick a template (or write one), fill it, save it unsigned; a paper endorsement is saved with its copy. */
 function EditModal({ draft: initial, onClose }: { draft: Draft; onClose: () => void }) {
   const t = useTranslations("app.endorsements");
+  const tg = useTranslations("gear");
+  const gear = useGear();
   const [d, setD] = useState<Draft>(initial);
   const [q, setQ] = useState("");
   const [picking, setPicking] = useState(!initial.templateId);
@@ -173,6 +176,7 @@ function EditModal({ draft: initial, onClose }: { draft: Draft; onClose: () => v
       const saved = await saveEndorsement(base);
       await signEndorsementHere(saved, { instructorName: d.instructorName, instructorCertificate: d.instructorCertificate, instructorCertKind: d.instructorCertKind ?? null, instructorCertDate: d.instructorCertDate ?? null, signatureImage: undefined });
     } else await saveEndorsement(base);
+    await gear.done();
     onClose();
   };
 
@@ -237,11 +241,19 @@ function EditModal({ draft: initial, onClose }: { draft: Draft; onClose: () => v
               )}
             </div>
           )}
-          <div className="flex justify-end gap-2">
+          <div className="flex items-start justify-end gap-3">
             <button type="button" className="btn btn-ghost" onClick={onClose}>{t("cancel")}</button>
-            <button type="button" className="btn btn-primary" disabled={!d.title.trim() || !d.text.trim() || !d.studentName.trim() || (paper && !(d.instructorName && d.instructorCertificate))} onClick={() => void save()}>
-              {paper ? t("savePaper") : t("save")}
-            </button>
+            <GearButton
+              phase={gear.phase}
+              message={gear.message}
+              label={paper ? t("savePaper") : t("save")}
+              doneLabel={tg("saved")}
+              disabled={!d.title.trim() || !d.text.trim() || !d.studentName.trim() || (paper && !(d.instructorName && d.instructorCertificate))}
+              onClick={() => {
+                gear.busy();
+                save().catch(() => gear.fail(tg("error")));
+              }}
+            />
           </div>
         </div>
       )}
@@ -271,6 +283,8 @@ function InstructorFields({ d, set }: { d: Draft; set: (d: Draft) => void }) {
 /** The instructor signs on this screen: their certificate, then the drawn signature; the endorsement is sealed. */
 function SignHereModal({ e, onClose }: { e: Endorsement; onClose: () => void }) {
   const t = useTranslations("app.endorsements");
+  const tg = useTranslations("gear");
+  const gear = useGear();
   const [d, setD] = useState<Draft>({ ...e, instructorCertKind: "RE" });
   const [image, setImage] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
@@ -294,19 +308,25 @@ function SignHereModal({ e, onClose }: { e: Endorsement; onClose: () => void }) 
             <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-[var(--accent)]" checked={ok} onChange={(x) => setOk(x.target.checked)} /> {t("attest")}</label>
           </>
         )}
-        <div className="flex justify-end gap-2">
+        <div className="flex items-start justify-end gap-3">
           <button type="button" className="btn btn-ghost" onClick={onClose}>{t("cancel")}</button>
-          <button
-            type="button"
-            className="btn btn-primary"
+          <GearButton
+            phase={gear.phase}
+            message={gear.message}
+            label={t("sign")}
+            doneLabel={tg("signed")}
             disabled={!ready}
             onClick={async () => {
-              await signEndorsementHere(e, { instructorName: d.instructorName!.trim(), instructorCertificate: d.instructorCertificate!.trim(), instructorCertKind: d.instructorCertKind ?? null, instructorCertDate: d.instructorCertKind ? d.instructorCertDate : null, signatureImage: image! });
+              gear.busy();
+              try {
+                await signEndorsementHere(e, { instructorName: d.instructorName!.trim(), instructorCertificate: d.instructorCertificate!.trim(), instructorCertKind: d.instructorCertKind ?? null, instructorCertDate: d.instructorCertKind ? d.instructorCertDate : null, signatureImage: image! });
+              } catch {
+                return gear.fail(tg("error"));
+              }
+              await gear.done();
               onClose();
             }}
-          >
-            <ShieldCheck size={16} /> {t("sign")}
-          </button>
+          />
         </div>
       </div>
     </Modal>

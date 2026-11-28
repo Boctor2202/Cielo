@@ -6,6 +6,7 @@ import { useApp } from "../state";
 import { useTheme } from "../theme";
 import type { I18nKey } from "../i18n";
 import { Button, Card, Field, Row, Segmented, Txt } from "./ui";
+import { GearButton, type GearPhase } from "./GearButton";
 
 type ImportRow = ImportedRow & { excluded?: boolean; keepDuplicate?: boolean };
 
@@ -42,6 +43,7 @@ export function ImportReview({
   source,
   fills = 0,
   pageCheck = null,
+  gear,
 }: {
   rows: ImportRow[];
   check: ImportCheck | null;
@@ -58,6 +60,8 @@ export function ImportReview({
   fills?: number;
   /** a paper logbook: the flights read against the totals printed at the foot of its pages */
   pageCheck?: PageTotalsCheck | null;
+  /** the import's validation button state */
+  gear?: { phase: GearPhase; message?: string };
 }) {
   const { t } = useApp();
   const c = useTheme();
@@ -206,7 +210,14 @@ export function ImportReview({
         );
       })}
 
-      <Button title={check && check.kept === 0 && fills ? t("irv.confirmFills", { n: fills }) : t("irv.confirm", { n: check?.kept ?? 0 })} disabled={busy || !check || (check.kept === 0 && !fills)} onPress={onConfirm} />
+      <GearButton
+        phase={gear?.phase ?? (busy ? "busy" : "idle")}
+        message={gear?.message}
+        label={check && check.kept === 0 && fills ? t("irv.confirmFills", { n: fills }) : t("irv.confirm", { n: check?.kept ?? 0 })}
+        doneLabel={t("gear.imported")}
+        disabled={busy || !check || (check.kept === 0 && !fills)}
+        onPress={onConfirm}
+      />
       <Button kind="secondary" title={t("irv.cancel")} onPress={onCancel} />
     </>
   );
