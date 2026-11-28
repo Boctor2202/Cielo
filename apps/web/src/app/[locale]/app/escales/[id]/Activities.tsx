@@ -75,7 +75,7 @@ export function Activities({
   useEffect(() => {
     let alive = true;
     if (hotelPlaceId) {
-      fetch(
+      apiFetch(
         `/api/escale/hotel?id=${encodeURIComponent(hotelPlaceId)}&lang=${locale}`,
       )
         .then((r) => r.json())
@@ -114,7 +114,7 @@ export function Activities({
     }
     let alive = true;
     setState("loading");
-    fetch(
+    apiFetch(
       `/api/escale/places?lat=${center.lat}&lng=${center.lng}&cat=${cat}&lang=${locale}`,
     )
       .then(async (r) => ({

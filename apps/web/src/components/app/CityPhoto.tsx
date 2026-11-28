@@ -4,6 +4,7 @@
 import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { apiFetch } from "@/lib/report";
 import type { CityPhoto as Photo } from "@/lib/server/cityPhoto";
 
 const cache = new Map<string, Photo | null>();
@@ -30,7 +31,7 @@ export function CityPhoto({ icao, className = "", height = 140 }: { icao: string
     const k = `${icao}|${n}|${locale}`;
     if (cache.has(k)) return setPhoto(cache.get(k));
     let alive = true;
-    fetch(`/api/city-photo?icao=${icao}&lang=${locale === "fr" ? "fr" : "en"}&n=${n}`)
+    apiFetch(`/api/city-photo?icao=${icao}&lang=${locale === "fr" ? "fr" : "en"}&n=${n}`)
       .then((r) => (r.ok ? r.json() : { photo: null }))
       .then((d: { photo: Photo | null }) => {
         cache.set(k, d.photo);

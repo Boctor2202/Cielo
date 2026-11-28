@@ -2,6 +2,8 @@
  * The Geardown web services, shared with the web app (Google Places, adsb.lol run server-side,
  * so no key ships in the app).
  */
+import { supabase } from "./auth";
+
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "https://geardown.app").replace(/\/$/, "");
 
 export class ApiError extends Error {
@@ -11,7 +13,9 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string): Promise<T> {
-  const r = await fetch(`${API_URL}${path}`, { headers: { Accept: "application/json" } });
+  // the pilot's sign-in when there is one (the paid services give signed-in pilots their normal limits)
+  const token = (await supabase?.auth.getSession())?.data.session?.access_token;
+  const r = await fetch(`${API_URL}${path}`, { headers: { Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
   const d = (await r.json().catch(() => ({}))) as T & { error?: string };
   if (!r.ok) throw new ApiError(d.error ?? "upstream", r.status);
   return d;
