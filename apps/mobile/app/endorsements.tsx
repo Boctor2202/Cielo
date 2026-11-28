@@ -15,6 +15,7 @@ import {
 } from "@cielo/core";
 import { API_URL } from "../src/api";
 import { usePrompt } from "../src/components/TextPrompt";
+import { GearButton, useGear } from "../src/components/GearButton";
 import { Button, Card, Chip, Field, Row, Screen, Segmented, Txt, tap } from "../src/components/ui";
 import { DateField, isValidDate } from "../src/components/DateField";
 import { SignatureImage, SignaturePad, signatureSvg } from "../src/components/SignaturePad";
@@ -63,7 +64,7 @@ export default function EndorsementsScreen() {
         ))}
         <Txt variant="small" color={c.muted}>{t("end.source")}</Txt>
       </Screen>
-      {draft ? <EditSheet draft={draft} onClose={() => setDraft(null)} onSave={async (d) => (await save({ ...d, expiresOn: endorsementValidUntil(d.templateId, d.issuedOn) }), setDraft(null))} /> : null}
+      {draft ? <EditSheet draft={draft} onClose={() => setDraft(null)} onSave={async (d) => void (await save({ ...d, expiresOn: endorsementValidUntil(d.templateId, d.issuedOn) }))} /> : null}
       {signing ? (
         <SignSheet
           e={signing}
@@ -71,7 +72,6 @@ export default function EndorsementsScreen() {
           onSigned={async (s) => {
             const sealed = { ...signing, ...s };
             await save({ ...sealed, signedAt: new Date().toISOString(), source: "here", contentHash: await hash(sealed), expiresOn: endorsementValidUntil(signing.templateId, signing.issuedOn) });
-            setSigning(null);
           }}
         />
       ) : null}
@@ -163,6 +163,7 @@ function EditSheet({ draft: initial, onClose, onSave }: { draft: Draft; onClose:
   const [q, setQ] = useState("");
   const [picking, setPicking] = useState(!initial.templateId);
   const [touched, setTouched] = useState(false);
+  const gear = useGear();
   const found = useMemo(() => {
     const s = q.trim().toLowerCase();
     return AC_61_65K.filter((x) => !s || `${x.id} ${x.title} ${x.ref}`.toLowerCase().includes(s));
@@ -234,7 +235,25 @@ function EditSheet({ draft: initial, onClose, onSave }: { draft: Draft; onClose:
                 <Field label={t("end.f.testResult")} value={d.testResult ?? ""} onChangeText={(v) => setD({ ...d, testResult: v })} />
               </>
             ) : null}
-            <Button title={t("common.save")} disabled={!d.title.trim() || !d.text.trim() || !d.studentName.trim() || !isValidDate(d.issuedOn)} onPress={() => void onSave(d)} />
+            <GearButton
+              phase={gear.phase}
+              message={gear.message}
+              label={t("common.save")}
+              doneLabel={t("gear.saved")}
+              disabled={!d.title.trim() || !d.text.trim() || !d.studentName.trim() || !isValidDate(d.issuedOn)}
+              onPress={() =>
+                void (async () => {
+                  gear.busy();
+                  try {
+                    await onSave(d);
+                    await gear.done();
+                    onClose();
+                  } catch {
+                    gear.fail(t("common.error"));
+                  }
+                })()
+              }
+            />
           </ScrollView>
         )}
       </View>
@@ -252,6 +271,7 @@ function SignSheet({ e, onClose, onSigned }: { e: Endorsement; onClose: () => vo
   const [date, setDate] = useState("");
   const [paths, setPaths] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const gear = useGear();
   const blanks = blanksLeft(e.text);
   const ready = !blanks.length && name.trim() && cert.trim() && paths.length > 0 && (kind === "ground" || isValidDate(date));
   return (
@@ -284,14 +304,22 @@ function SignSheet({ e, onClose, onSigned }: { e: Endorsement; onClose: () => vo
             <Txt variant="small">{t("end.attest")}</Txt>
           </>
         )}
-        <Button
-          title={t("end.sign")}
-          disabled={!ready}
-          loading={busy}
+        <GearButton
+          phase={gear.phase}
+          message={gear.message}
+          label={t("end.sign")}
+          doneLabel={t("gear.signed")}
+          disabled={!ready || busy}
           onPress={async () => {
             setBusy(true);
+            gear.busy();
             try {
-              await onSigned({ instructorName: name.trim(), instructorCertificate: cert.trim(), instructorCertKind: kind === "ground" ? null : kind, instructorCertDate: kind === "ground" ? null : date, signatureImage: signatureSvg(paths) });
+              const sealed = { instructorName: name.trim(), instructorCertificate: cert.trim(), instructorCertKind: kind === "ground" ? null : kind, instructorCertDate: kind === "ground" ? null : date, signatureImage: signatureSvg(paths) };
+              await onSigned(sealed);
+              await gear.done();
+              onClose();
+            } catch {
+              gear.fail(t("common.error"));
             } finally {
               setBusy(false);
             }

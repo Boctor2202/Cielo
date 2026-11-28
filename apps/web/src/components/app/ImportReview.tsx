@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { formatDuration, localAirportSuggestion, missingAirport, rowMinutes, sameAircraftMissing, type CheckField, type ImportCheck, type ImportChoices, type ImportedRow, type ImportRowEdit, type PageTotalsCheck } from "@cielo/core";
 import { Card, ClockInput, DurationInput, Field, Segmented } from "./ui";
+import { GearButton, type GearPhase } from "./GearButton";
 
 type Row = ImportedRow & { excluded?: boolean; keepDuplicate?: boolean };
 
@@ -32,6 +33,7 @@ export function ImportReview({
   busy,
   fills = 0,
   pageCheck = null,
+  gear,
 }: {
   rows: Row[];
   check: ImportCheck | null;
@@ -47,8 +49,11 @@ export function ImportReview({
   fills?: number;
   /** a paper logbook: the flights read against the totals printed at the foot of its pages */
   pageCheck?: PageTotalsCheck | null;
+  /** the import's validation button state */
+  gear?: { phase: GearPhase; message?: string };
 }) {
   const t = useTranslations("app.import.review");
+  const tg = useTranslations("gear");
   const [open, setOpen] = useState<number | null>(null);
   // an airfield just given to a local flight, offered to the other flights without one on the same aircraft
   const [bulk, setBulk] = useState<{ code: string; reg: string; rows: Row[] } | null>(null);
@@ -206,7 +211,14 @@ export function ImportReview({
 
       <div className="mt-5 flex flex-wrap justify-end gap-2">
         <button type="button" className="btn btn-ghost" onClick={onCancel}>{t("cancel")}</button>
-        <button type="button" className="btn btn-primary" disabled={busy || !check || (check.kept === 0 && !fills)} onClick={onConfirm}>{check && check.kept === 0 && fills ? t("confirmFills", { count: fills }) : t("confirm", { count: check?.kept ?? 0 })}</button>
+        <GearButton
+          phase={gear?.phase ?? (busy ? "busy" : "idle")}
+          message={gear?.message}
+          label={check && check.kept === 0 && fills ? t("confirmFills", { count: fills }) : t("confirm", { count: check?.kept ?? 0 })}
+          doneLabel={tg("imported")}
+          disabled={busy || !check || (check.kept === 0 && !fills)}
+          onClick={onConfirm}
+        />
       </div>
     </Card>
   );

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { GearButton, useGear } from "./GearButton";
 import { Alert, Modal, ScrollView, Share, View } from "react-native";
 import * as Crypto from "expo-crypto";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -27,6 +28,7 @@ export function FlightSignature({ flight }: { flight: Flight }) {
   const [licence, setLicence] = useState("");
   const [paths, setPaths] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  const gear = useGear();
 
   useEffect(() => {
     let alive = true;
@@ -46,6 +48,7 @@ export function FlightSignature({ flight }: { flight: Flight }) {
 
   const sign = async () => {
     setSaving(true);
+    gear.busy();
     try {
       const s = await put("signatures", {
         pilotId: pilot.id,
@@ -58,8 +61,12 @@ export function FlightSignature({ flight }: { flight: Flight }) {
         contentHash: await hash(flight),
       });
       await put("flights", { ...flight, signatureId: s.id, locked: true });
+      await gear.done();
+      gear.reset();
       setOpen(false);
       setPaths([]);
+    } catch {
+      gear.fail(t("common.error"));
     } finally {
       setSaving(false);
     }
@@ -148,7 +155,7 @@ export function FlightSignature({ flight }: { flight: Flight }) {
             <Button kind="ghost" small title={t("sig.clear")} onPress={() => (setPaths([]), setOpen(false), setTimeout(() => setOpen(true), 50))} />
             <Txt variant="small">{t("sig.lock")}</Txt>
           </Row>
-          <Button title={t("sig.save")} disabled={!name.trim() || paths.length === 0} loading={saving} onPress={() => void sign()} />
+          <GearButton phase={gear.phase} message={gear.message} label={t("sig.save")} doneLabel={t("gear.signed")} disabled={!name.trim() || paths.length === 0 || saving} onPress={() => void sign()} />
           <Txt variant="small" style={{ marginTop: 8 }}>{t("sig.linkHint")}</Txt>
           <Button
             kind="secondary"

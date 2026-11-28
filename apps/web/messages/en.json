@@ -3441,5 +3441,13 @@
         "text": "Passenger and night recency, SEP and MEP revalidation, HUD takeoffs and landings: what lapses, and when."
       }
     }
+  },
+  "gear": {
+    "flightSaved": "Flight saved",
+    "imported": "Flights imported",
+    "signed": "Signed",
+    "saved": "Saved",
+    "signedIn": "Signed in",
+    "error": "Saving failed. Please try again."
   }
 }

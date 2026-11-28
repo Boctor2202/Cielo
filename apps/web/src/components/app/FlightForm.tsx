@@ -1,5 +1,6 @@
 "use client";
 
+import { GearButton, useGear } from "./GearButton";
 import { DateInput } from "@/components/app/DateInput";
 import { Roll } from "@/components/ui/Roll";
 import { Clock, CloudSun, Copy, CornerUpLeft, Lock, MonitorPlay, NotebookPen, PenLine, Plane, PlaneLanding, Plus, Radar, Trash2, Users, X } from "lucide-react";
@@ -50,6 +51,7 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
   const t = useTranslations("app.form");
   const tacc = useTranslations("app.access");
   const tc = useTranslations("common");
+  const tg = useTranslations("gear");
   const tfn = useTranslations("app.functions");
   const ta = useTranslations("app.aircraft");
   const router = useRouter();
@@ -70,6 +72,7 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
   const [ifrManual, setIfrManual] = useState(!!flight && flight.ifrMin > 0 && flight.ifrMin !== flight.totalMin);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const gear = useGear();
   const [signOpen, setSignOpen] = useState(false);
   const access = useAccess();
   const set = <K extends keyof FlightFormInput>(k: K, val: FlightFormInput[K]) => setV((s) => ({ ...s, [k]: val }));
@@ -100,9 +103,10 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
 
   async function submit(again: boolean) {
     setError("");
-    if (!v.date || (!v.isFstd && (!v.depIcao || !v.arrIcao))) return setError(t("required"));
+    if (!v.date || (!v.isFstd && (!v.depIcao || !v.arrIcao))) return (setError(t("required")), gear.fail(t("required")));
     if (!airports) return;
     setBusy(true);
+    gear.busy();
     const input: FlightFormInput = {
       ...v,
       aircraftId: aircraft?.id ?? null,
@@ -114,7 +118,17 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
       arrIcao: v.isFstd ? v.arrIcao || "FSTD" : v.arrIcao,
       operator: v.operator?.trim() || (v.isFstd ? undefined : operators.of({ flightNumber: v.flightNumber, registration: v.registration?.trim().toUpperCase() || aircraft?.registration })),
     };
-    const saved = await saveFlight(input, airports, { id: flight?.id, source, rosterEventId });
+    let saved: Awaited<ReturnType<typeof saveFlight>>;
+    try {
+      saved = await saveFlight(input, airports, { id: flight?.id, source, rosterEventId });
+    } catch (e) {
+      setBusy(false);
+      gear.fail(e instanceof Error && e.message === "read_only" ? tacc("readOnlyShort") : tg("error"));
+      return;
+    }
+    // the three greens, then on
+    await gear.done();
+    gear.reset();
     // a new flight: what it brought to the logbook
     if (!flight) announceGains([saved.id]);
     setBusy(false);
@@ -479,11 +493,9 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
             </dl>
           )}
           <div className="space-y-2 border-t border-border p-4">
-            {error && <p className="text-sm text-warning">{error}</p>}
+            {error && gear.phase !== "error" && <p className="text-sm text-warning">{error}</p>}
             {!access.canWrite && <p className="text-sm text-muted">{tacc("readOnlyShort")}</p>}
-            <button type="submit" className="btn btn-primary w-full" disabled={busy || !airports || !access.canWrite}>
-              {tc("save")}
-            </button>
+            <GearButton type="submit" phase={gear.phase} message={gear.message} label={tc("save")} doneLabel={tg("flightSaved")} disabled={busy || !airports || !access.canWrite} />
             <button type="button" className="btn btn-secondary w-full" disabled={busy || !airports || !access.canWrite} onClick={() => submit(true)}>
               {t("saveAndNew")}
             </button>

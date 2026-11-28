@@ -1,3 +1,4 @@
+import { useGear } from "../src/components/GearButton";
 import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, Switch, View } from "react-native";
 import { router } from "expo-router";
@@ -36,6 +37,7 @@ export default function ImportScreen() {
   const { t, session, pilot, flights, store } = app;
   const c = useTheme();
   const [busy, setBusy] = useState<string | null>(null);
+  const gear = useGear();
   const [readRows, setReadRows] = useState<ImportedRow[] | null>(null);
   // VFR / IFR and PIC / SIC / dual for every flight of the import, when the document does not say it
   const [choices, setChoices] = useState<ImportChoices>({ rules: "doc", function: "doc", xc: "doc" });
@@ -241,15 +243,20 @@ export default function ImportScreen() {
   const save = async () => {
     if (!review) return;
     setBusy("save");
+    gear.busy();
     try {
       const r = await savePrepared(store, review.prepared);
       if (r.ids.length) await saveBatches([{ id: `${Date.now()}`, at: new Date().toISOString(), ids: r.ids }, ...batches]);
       // a table imported with its columns: the layout is kept for the next pilot (column titles only)
       if (table && r.imported) void call({ kind: "learn", header: table.header, mapping: mappingToTitles(table.header, table.mapping), source: source ?? undefined }).catch(() => undefined);
       await app.reload();
+      await gear.done();
       Alert.alert(t("uimp.title"), t("more.importDone", { n: r.imported, d: r.duplicates, s: rows!.length - ok.length + r.skipped }));
       setRows(null);
       router.back();
+    } catch (e) {
+      gear.fail(t("common.error"));
+      Alert.alert(t("common.error"), e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(null);
     }
@@ -295,6 +302,7 @@ export default function ImportScreen() {
           onCancel={() => setRows(null)}
           busy={busy === "save"}
           fills={review?.prepared.fills.length ?? 0}
+          gear={gear}
           pageCheck={table ? null : pageCheck}
           source={source ? (source === "learned" ? t("uimp.learned") : source === "report" ? t("uimp.report") : source === "LogTen" || source === "Air France · EP4 / EP5" ? t("uimp.reader", { source }) : t("uimp.ai", { source })) : null}
         />

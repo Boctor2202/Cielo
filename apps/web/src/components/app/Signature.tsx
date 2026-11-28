@@ -1,5 +1,6 @@
 "use client";
 
+import { GearButton, useGear } from "./GearButton";
 import { PenLine, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -40,6 +41,8 @@ export function SignatureStatus({ flight }: { flight: Flight }) {
 
 export function SignatureModal({ open, onClose, flight }: { open: boolean; onClose: () => void; flight: Flight }) {
   const t = useTranslations("app.signature");
+  const tg = useTranslations("gear");
+  const gear = useGear();
   const tc = useTranslations("common");
   const canvas = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
@@ -124,21 +127,27 @@ export function SignatureModal({ open, onClose, flight }: { open: boolean; onClo
             {t("clear")}
           </button>
         </div>
-        <div className="flex justify-end gap-2">
+        <div className="flex items-start justify-end gap-3">
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             {tc("cancel")}
           </button>
-          <button
-            type="button"
-            className="btn btn-primary"
+          <GearButton
+            phase={gear.phase}
+            message={gear.message}
+            label={t("confirm")}
+            doneLabel={tg("signed")}
             disabled={!hasInk || !name.trim()}
             onClick={async () => {
-              await signFlight(flight.id, { signerName: name.trim(), signerRole: role, signerLicenceNumber: licence.trim() || undefined, imageDataUrl: canvas.current!.toDataURL("image/png") });
+              gear.busy();
+              try {
+                await signFlight(flight.id, { signerName: name.trim(), signerRole: role, signerLicenceNumber: licence.trim() || undefined, imageDataUrl: canvas.current!.toDataURL("image/png") });
+              } catch {
+                return gear.fail(tg("error"));
+              }
+              await gear.done();
               onClose();
             }}
-          >
-            {t("confirm")}
-          </button>
+          />
         </div>
         <SendLink flightId={flight.id} signerName={name} role={role} />
       </div>

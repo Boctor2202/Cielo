@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { Button, Card, Field, Row, Screen, Txt, tap } from "../src/components/ui";
 import { GoogleButton } from "../src/components/GoogleButton";
+import { GEAR_DONE_MS, GearButton, useGear } from "../src/components/GearButton";
 import { ThreeGreensO } from "../src/components/Logo";
 import { enabledProviders, isAppleSignInAvailable, isCloudEnabled, signInWithApple, signInWithGoogle, supabase } from "../src/auth";
 import { useApp } from "../src/state";
@@ -23,6 +24,9 @@ export default function AuthScreen() {
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const gear = useGear();
+  /** the e-mail button is running: its lights tell the outcome */
+  const emailGear = useRef(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [apple, setApple] = useState(false);
@@ -36,8 +40,11 @@ export default function AuthScreen() {
   }, []);
   useEffect(() => {
     if (session) {
-      tap("success");
-      if (router.canGoBack()) router.back();
+      // signed in with the e-mail button: its three greens first
+      if (!emailGear.current) tap("success");
+      const back = () => router.canGoBack() && router.back();
+      if (emailGear.current) setTimeout(back, GEAR_DONE_MS);
+      else back();
     }
   }, [session]);
 
@@ -58,6 +65,10 @@ export default function AuthScreen() {
                 ? "errPassword"
                 : "errGeneric";
     setError(t(`auth.${key}` as I18nKey));
+    if (emailGear.current) {
+      emailGear.current = false;
+      gear.fail(t(`auth.${key}` as I18nKey));
+    }
   };
   const go = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -78,10 +89,14 @@ export default function AuthScreen() {
 
   const signIn = () =>
     go(async () => {
+      emailGear.current = true;
+      gear.busy();
       const { error: e } = await sb().auth.signInWithPassword({ email: email.trim(), password });
       if (!e) void sb().auth.updateUser({ data: { locale } }).catch(() => null);
-      if (!e) return;
+      if (!e) return void gear.done();
       if (/not confirmed/i.test(e.message)) {
+        emailGear.current = false;
+        gear.reset();
         await sb().auth.resend({ type: "signup", email: email.trim() });
         setStep("verify");
         setInfo(t("auth.codeSent", { email }));
@@ -91,9 +106,14 @@ export default function AuthScreen() {
     });
   const signUp = () =>
     go(async () => {
-      if (password.length < 8) return setError(t("auth.errPassword"));
+      if (password.length < 8) return (setError(t("auth.errPassword")), gear.fail(t("auth.errPassword")));
+      emailGear.current = true;
+      gear.busy();
       const { data, error: e } = await sb().auth.signUp({ email: email.trim(), password, options: { data: { locale } } });
       if (e) return fail(e);
+      if (data.session) return void gear.done();
+      emailGear.current = false;
+      gear.reset();
       if (!data.session) {
         setStep("verify");
         setInfo(t("auth.codeSent", { email }));
@@ -146,7 +166,7 @@ export default function AuthScreen() {
   const feedback = (
     <>
       {info ? <Txt color={c.success}>{info}</Txt> : null}
-      {error ? <Txt color={c.warning}>{error}</Txt> : null}
+      {error && !(step === "form" && gear.phase === "error") ? <Txt color={c.warning}>{error}</Txt> : null}
     </>
   );
   const validEmail = /^\S+@\S+\.\S+$/.test(email.trim());
@@ -189,10 +209,12 @@ export default function AuthScreen() {
             autoComplete={mode === "login" ? "current-password" : "new-password"}
             hint={mode === "signup" ? t("auth.passwordRule") : undefined}
           />
-          <Button
-            title={mode === "login" ? t("auth.signIn") : t("auth.register")}
-            disabled={!validEmail || !password}
-            loading={busy}
+          <GearButton
+            phase={gear.phase}
+            message={gear.message}
+            label={mode === "login" ? t("auth.signIn") : t("auth.register")}
+            doneLabel={t("gear.signedIn")}
+            disabled={!validEmail || !password || busy}
             onPress={() => void (mode === "login" ? signIn() : signUp())}
           />
           {feedback}

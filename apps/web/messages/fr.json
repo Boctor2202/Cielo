@@ -3441,5 +3441,13 @@
         "text": "Expérience récente passagers et de nuit, prorogation SEP et MEP, décollages et atterrissages HUD : ce qui expire, et quand."
       }
     }
+  },
+  "gear": {
+    "flightSaved": "Vol enregistré",
+    "imported": "Vols importés",
+    "signed": "Signé",
+    "saved": "Enregistré",
+    "signedIn": "Connecté",
+    "error": "L'enregistrement a échoué. Réessayez."
   }
 }
