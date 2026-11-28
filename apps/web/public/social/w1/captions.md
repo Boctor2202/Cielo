@@ -4,7 +4,7 @@
 
 Your flying career. Checked. 🟢🟢🟢
 
-Geardown is the digital logbook for every pilot, from first solo to captain. It that works out night time, flight time limits, recency and licence expiry for you, flight after flight. Type the registration: the aircraft, the airports and the times it can find fill themselves in.
+Geardown is the digital logbook for every pilot, from first solo to captain. It works out night time, flight time limits, recency and licence expiry for you, flight after flight. Type the registration: the aircraft, the airports and the times it can find fill themselves in.
 
 EASA, FAA and CASA logbook layouts. Works offline. 30 days free, no card.
 
