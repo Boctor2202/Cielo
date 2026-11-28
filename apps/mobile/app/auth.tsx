@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Platform, View } from "react-native";
-import { router } from "expo-router";
+import { Platform, Pressable, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
 import * as AppleAuthentication from "expo-apple-authentication";
-import { Button, Card, Field, Screen, Segmented, Txt, tap } from "../src/components/ui";
+import { Button, Card, Field, Row, Screen, Txt, tap } from "../src/components/ui";
+import { GoogleButton } from "../src/components/GoogleButton";
+import { ThreeGreensO } from "../src/components/Logo";
 import { enabledProviders, isAppleSignInAvailable, isCloudEnabled, signInWithApple, signInWithGoogle, supabase } from "../src/auth";
 import { useApp } from "../src/state";
 import { useTheme } from "../src/theme";
@@ -14,7 +16,8 @@ type Step = "form" | "verify" | "forgot" | "reset";
 export default function AuthScreen() {
   const { t, session, locale } = useApp();
   const c = useTheme();
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const params = useLocalSearchParams<{ mode?: string }>();
+  const [mode, setMode] = useState<"login" | "signup">(params.mode === "signup" ? "signup" : "login");
   const [step, setStep] = useState<Step>("form");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -151,51 +154,59 @@ export default function AuthScreen() {
   return (
     <Screen backdrop>
       {step === "form" ? (
-        <>
-          <Segmented<"login" | "signup">
-            value={mode}
-            onChange={(m) => (setMode(m), setError(""), setInfo(""))}
-            options={[
-              { value: "login", label: t("auth.tabLogin") },
-              { value: "signup", label: t("auth.tabSignup") },
-            ]}
-          />
-          <Card>
-            {emailField}
-            <Field
-              label={t("auth.password")}
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              textContentType={mode === "login" ? "password" : "newPassword"}
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-              hint={mode === "signup" ? t("auth.passwordRule") : undefined}
-            />
-            <Button
-              title={mode === "login" ? t("auth.signIn") : t("auth.register")}
-              disabled={!validEmail || !password}
-              loading={busy}
-              onPress={() => void (mode === "login" ? signIn() : signUp())}
-            />
-            {feedback}
-            {mode === "login" ? (
-              <View style={{ gap: 4 }}>
-                <Button kind="ghost" small title={t("auth.forgot")} onPress={() => (setStep("forgot"), setError(""))} />
-                <Txt variant="small">{t("auth.firstPasswordHint")}</Txt>
-              </View>
-            ) : null}
-          </Card>
+        <View style={{ gap: 14 }}>
+          <View style={{ gap: 6, marginBottom: 4 }}>
+            <View style={{ width: 60, height: 60, borderRadius: 16, backgroundColor: "#0F1B2D", alignItems: "center", justifyContent: "center", marginBottom: 8 }}>
+              <ThreeGreensO size={40} color="#0F1B2D" />
+            </View>
+            <Txt variant="title">{t(mode === "login" ? "auth.tabLogin" : "auth.tabSignup")}</Txt>
+            <Txt variant="muted">{t(mode === "login" ? "auth.lead" : "auth.leadSignup")}</Txt>
+          </View>
           {apple && Platform.OS === "ios" ? (
             <AppleAuthentication.AppleAuthenticationButton
-              buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+              buttonType={mode === "login" ? AppleAuthentication.AppleAuthenticationButtonType.CONTINUE : AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP}
               buttonStyle={c.scheme === "dark" ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
-              cornerRadius={10}
-              style={{ height: 46 }}
+              cornerRadius={14}
+              style={{ height: 50 }}
               onPress={() => void go(async () => void (await signInWithApple()))}
             />
           ) : null}
-          {google ? <Button kind="secondary" title={t("auth.google")} onPress={() => void go(async () => void (await signInWithGoogle()))} /> : null}
-        </>
+          {google ? <GoogleButton title={t("auth.google")} onPress={() => void go(async () => void (await signInWithGoogle()))} /> : null}
+          {(apple && Platform.OS === "ios") || google ? (
+            <Row style={{ alignItems: "center", gap: 12, marginVertical: 4 }}>
+              <View style={{ flex: 1, height: 1, backgroundColor: c.border }} />
+              <Txt variant="small" color={c.muted}>{t("auth.orEmail")}</Txt>
+              <View style={{ flex: 1, height: 1, backgroundColor: c.border }} />
+            </Row>
+          ) : null}
+          {emailField}
+          <Field
+            label={t("auth.password")}
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            textContentType={mode === "login" ? "password" : "newPassword"}
+            autoComplete={mode === "login" ? "current-password" : "new-password"}
+            hint={mode === "signup" ? t("auth.passwordRule") : undefined}
+          />
+          <Button
+            title={mode === "login" ? t("auth.signIn") : t("auth.register")}
+            disabled={!validEmail || !password}
+            loading={busy}
+            onPress={() => void (mode === "login" ? signIn() : signUp())}
+          />
+          {feedback}
+          <Row style={{ justifyContent: mode === "login" ? "space-between" : "center", flexWrap: "wrap" }}>
+            {mode === "login" ? (
+              <Pressable hitSlop={8} onPress={() => (setStep("forgot"), setError(""), setInfo(""))}>
+                <Txt style={{ fontWeight: "600" }} color={c.accent}>{t("auth.forgot")}</Txt>
+              </Pressable>
+            ) : null}
+            <Pressable hitSlop={8} onPress={() => (setMode(mode === "login" ? "signup" : "login"), setError(""), setInfo(""))}>
+              <Txt style={{ fontWeight: "600" }} color={c.accent}>{t(mode === "login" ? "auth.toSignup" : "auth.toLogin")}</Txt>
+            </Pressable>
+          </Row>
+        </View>
       ) : (
         <Card>
           {step === "verify" ? <Txt variant="muted">{t("auth.verifyIntro")}</Txt> : null}

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Pressable, View, type StyleProp, type ViewStyle } from "react-native";
 import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Button, Txt, tap } from "./ui";
+import { Txt, tap } from "./ui";
 import { useApp } from "../state";
 import { useTheme } from "../theme";
 
@@ -34,7 +34,9 @@ export function OpeningPrompt({ style }: { style?: StyleProp<ViewStyle> }) {
         <Txt style={{ flex: 1, fontWeight: "700" }}>{t("openp.title")}</Txt>
       </View>
       <Txt variant="small">{t("openp.text")}</Txt>
-      <Button small title={t("openp.cta")} onPress={() => (tap(), router.navigate("/opening"))} />
+      <Pressable accessibilityRole="button" hitSlop={8} onPress={() => (tap(), router.navigate("/opening"))}>
+        <Txt style={{ fontWeight: "700" }} color={c.accent}>{t("openp.cta")} ›</Txt>
+      </Pressable>
       <Pressable onPress={hide} hitSlop={10} accessibilityLabel={t("openp.later")} style={{ position: "absolute", right: 10, top: 10 }}>
         <Ionicons name="close" size={18} color={c.muted} />
       </Pressable>
