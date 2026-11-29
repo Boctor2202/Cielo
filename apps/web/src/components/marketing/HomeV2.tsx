@@ -104,7 +104,14 @@ function HeroScreens() {
           </div>
           <img src={`/immersive/screens/desk-dashboard-${lang}.webp`} alt="" width={1600} height={1000} className="block aspect-[1600/1000] w-full object-cover object-top" />
         </div>
-        <div className="absolute -left-16 bottom-0 w-[215px]" style={{ transform: "translateZ(40px)" }}>
+        {/* the iPad and the phone, at the same scale as the computer (iPad mini about twice an iPhone's width) */}
+        <div className="absolute -bottom-3 left-[110px] w-[290px]" style={{ transform: "translateZ(20px)" }}>
+          <div className="overflow-hidden rounded-[26px] border-[9px] border-[#0b0b0e] bg-[#0b0b0e] shadow-[0_40px_80px_-25px_rgba(0,0,0,.75)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/immersive/tablet-logbook-${lang}.webp`} alt="" width={800} height={1184} className="block h-auto w-full rounded-[17px]" />
+          </div>
+        </div>
+        <div className="absolute -left-10 bottom-0 w-[150px]" style={{ transform: "translateZ(40px)" }}>
           <PhoneCycle />
         </div>
       </motion.div>
