@@ -639,7 +639,7 @@
         "noOperator": "Sans opérateur",
         "noLayover": "aucune prévue",
         "jobsValue": "Offres pilote",
-        "jobsSub": "selon ton carnet",
+        "jobsSub": "selon votre carnet",
         "cockpitPreview": "Le cockpit complet : temps total, objectif, heures des 12 derniers mois, derniers vols et objectifs.",
         "local": "Locale",
         "badgeLeft": "encore {n}",
@@ -823,7 +823,7 @@
       "report": {
         "button": "Coller un compte rendu",
         "title": "Coller un compte rendu de vol",
-        "hint": "Colle l'e-mail ou le résumé que ta compagnie envoie après le vol (par exemple « Flights for… » chez Ryanair). Geardown lit les champs par leur nom ; vérifie-les avant d'enregistrer.",
+        "hint": "Collez l'e-mail ou le résumé que votre compagnie envoie après le vol (par exemple « Flights for… » chez Ryanair). Geardown lit les champs par leur nom ; vérifiez-les avant d'enregistrer.",
         "notFound": "Aucun vol trouvé dans ce texte : il faut au moins trois champs comme le numéro de vol, l'immatriculation, la route ou les heures bloc.",
         "utc": "Les heures sont reprises telles quelles (UTC sur la plupart des comptes rendus).",
         "apply": "Remplir le vol",
