@@ -18,7 +18,7 @@ type Interval = "monthly" | "yearly";
 const isYearly = (p: PurchasesPackage) => p.packageType === "ANNUAL" || /annual|year|yearly|_y\b/i.test(`${p.identifier} ${p.product.identifier}`);
 
 /**
- * Basic / Max with the 7-day free trial, sold by the App Store (or Google Play) through RevenueCat.
+ * Basic / Max, sold by the App Store (or Google Play) through RevenueCat.
  * The store is the source of truth: the RevenueCat webhook updates the account on the server; the local
  * update below only shows the new plan at once.
  */
