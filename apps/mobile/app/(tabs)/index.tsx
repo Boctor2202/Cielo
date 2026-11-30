@@ -45,7 +45,6 @@ import { formatDate, type I18nKey } from "../../src/i18n";
 import { isCloudEnabled } from "../../src/auth";
 import { AccessBanner } from "../../src/components/Access";
 import { todayUtc, useApp } from "../../src/state";
-import { useRogerStatus } from "../../src/roger";
 import { useFtlSettings } from "../../src/ftlSettings";
 import { loadDismissed, pendingDrafts } from "../../src/flightDrafts";
 import { useCurrency } from "../../src/currency";
@@ -114,7 +113,6 @@ export default function Dashboard() {
   const focused = useIsFocused();
   const drafts = useMemo(() => (focused ? pendingDrafts(rosterEvents, flights, loadDismissed()) : []), [rosterEvents, flights, focused]);
   const c = useTheme();
-  const [rogerStatus] = useRogerStatus(session?.access_token);
   const today = todayUtc();
   const fmt = (m: number) => formatDuration(m, pilot.timeDisplay);
 
@@ -482,21 +480,6 @@ export default function Dashboard() {
                 <Txt variant="small">{t("drafts.cardHint")}</Txt>
               </View>
               <Txt color={c.muted} style={{ fontSize: 20 }}>›</Txt>
-            </Row>
-          </Card>
-        ) : null}
-
-        {rogerStatus?.enabled ? (
-          <Card onPress={() => router.push("/roger" as never)}>
-            <Row style={{ alignItems: "center" }}>
-              <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.accent, alignItems: "center", justifyContent: "center" }}>
-                <Txt style={{ fontWeight: "800" }} color={c.onAccent}>R</Txt>
-              </View>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Txt style={{ fontWeight: "700" }}>{t("roger.ask")}</Txt>
-                <Txt variant="small">{t("roger.subtitle")}</Txt>
-              </View>
-              <Ionicons name="mic-outline" size={18} color={c.muted} />
             </Row>
           </Card>
         ) : null}

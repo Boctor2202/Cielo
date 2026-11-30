@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Flag, Lightbulb, MessageCircle, Mic, MicOff, Plane, RotateCcw, Send, X } from "lucide-react";
+import { Flag, Lightbulb, Mic, MicOff, Plane, RotateCcw, Send, X } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
+import { RogerFab, RogerIcon } from "./RogerFab";
 import { applyProposal, askRoger, buildRogerContext, describeProposal, emptyRogerSession, INTL_TAG, toLocale, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
 import { useAirports } from "@/lib/airports";
 import { useCloud } from "@/lib/cloud";
@@ -147,22 +148,16 @@ export function RogerPanel() {
 
   return (
     <>
-      {!open && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="fixed bottom-[104px] right-4 z-40 flex items-center gap-2 rounded-full bg-accent px-4 py-3 text-sm font-semibold text-[var(--accent-contrast)] shadow-xl lg:bottom-6 lg:right-6"
-        >
-          <MessageCircle size={18} /> {t("ask")}
-        </button>
-      )}
+      {!open && <RogerFab label={t("ask")} onOpen={() => setOpen(true)} />}
       {open && (
         <aside
           aria-label={t("title")}
           className="app-glass fixed inset-x-2 bottom-[96px] top-16 z-50 flex flex-col overflow-hidden rounded-[24px] lg:inset-x-auto lg:bottom-4 lg:right-4 lg:top-4 lg:w-[420px]"
         >
           <header className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">
-            <span className="grid size-9 place-items-center rounded-full bg-accent font-display text-base font-bold text-[var(--accent-contrast)]">R</span>
+            <span className="grid size-10 place-items-center rounded-full" style={{ background: "#0B1A2E", border: "2px solid #22C55E" }}>
+              <RogerIcon size={24} />
+            </span>
             <div className="min-w-0 flex-1">
               <p className="font-semibold leading-tight">{t("title")}</p>
               <p className="truncate text-xs text-muted">{t("subtitle")}</p>
