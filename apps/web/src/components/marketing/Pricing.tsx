@@ -23,6 +23,7 @@ const MATRIX: { row: string; basic: Cell; premium: Cell }[] = [
   { row: "sync", basic: true, premium: true },
   { row: "stats", basic: true, premium: true },
   { row: "signature", basic: true, premium: true },
+  { row: "roger", basic: false, premium: "rogerQuota" },
   { row: "roster", basic: false, premium: true },
   { row: "ftl", basic: false, premium: true },
   { row: "layovers", basic: false, premium: true },

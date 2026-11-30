@@ -162,6 +162,19 @@
           "Fristen überwacht: 90-Tage-Solo, Flight Review alle 24 Kalendermonate",
           "Verzeichnis der erteilten Endorsements für Lehrberechtigte (14 CFR 61.189)"
         ]
+      },
+      "roger": {
+        "title": "Roger, Ihr Assistent",
+        "text": "Fragen Sie in eigenen Worten, schriftlich oder per Sprache: Roger antwortet auf Basis Ihres Flugbuchs mit den Berechnungen der App, liest Ihren Dienstplan und erklärt ein METAR oder TAF. Auf dem iPhone fragen Sie mit Siri oder sagen „Hey Roger“. Sagen Sie „Füge meinen Flug von gestern hinzu“, und der Flug wird ausgefüllt, bereit zur Prüfung. In Max enthalten.",
+        "points": [
+          "Summen, fliegerische Erfahrung, FTL und nächste Flüge aus Ihren Daten",
+          "Sagen Sie „Füge meinen Flug von gestern hinzu“: Roger füllt ihn aus Dienstplan und ADS-B-Zeiten aus; Sie prüfen und speichern",
+          "Bereitet eine Änderung der Einstellungen vor, die Sie bestätigen",
+          "Liest Antworten vor, Flughäfen mit ihrem Namen",
+          "Nur Luftfahrt und Geardown; 50 Fragen pro Monat"
+        ],
+        "demoQ": "Füge meinen Flug von gestern hinzu",
+        "demoA": "Fertig: Paris Charles de Gaulle → Nizza mit F-HGDN, 07:12–08:41 UTC laut ADS-B. Prüfen, dann speichern."
       }
     },
     "layShow": {
@@ -190,7 +203,7 @@
       },
       "premium": {
         "name": "Max",
-        "desc": "Für Airline- und Business-Piloten: Dienstplan, FTL, Stellenangebote, Lebenslauf, Layovers, Radar und ADS-B-Tracks."
+        "desc": "Für Airline- und Business-Piloten: Roger, Dienstplan, FTL, Stellenangebote, Lebenslauf, Layovers, Radar und ADS-B-Tracks."
       }
     },
     "highlights": {
@@ -205,6 +218,7 @@
       ],
       "premium": [
         "Alles aus Basic",
+        "Roger, der integrierte Assistent, schriftlich oder per Sprache: Fragen zu Ihrem Flugbuch, zu Vorschriften, METAR / TAF, und Flüge mit einem Satz hinzufügen (50 Fragen pro Monat)",
         "Pilotenstellen passend zu Ihrem Profil und ein Piloten-Lebenslauf",
         "Import des Airline-Dienstplans und ORO.FTL-Grenzen",
         "Flugbuchprüfung (17 Prüfungen)",
@@ -233,12 +247,14 @@
       "radar": "Live-Radar und ADS-B-Tracks (je nach Abdeckung)",
       "audit": "Automatische Flugbuchprüfung (17 Prüfungen)",
       "signature": "Digitale Signatur",
-      "scan": "Foto-Scan des Papierflugbuchs (Beta)"
+      "scan": "Foto-Scan des Papierflugbuchs (Beta)",
+      "roger": "Assistent Roger (Text, Sprache, Siri)"
     },
     "values": {
       "fifty": "50",
       "unlimited": "Unbegrenzt",
-      "oneDevice": "1 Gerät"
+      "oneDevice": "1 Gerät",
+      "rogerQuota": "50 Fragen / Monat"
     },
     "vat": "Preise inkl. MwSt. für Neukunden. Verlängert sich automatisch im gleichen Intervall, jederzeit kündbar: Die Kündigung wird zum Ende des bezahlten Zeitraums wirksam. Ohne Abonnement bleibt Ihr Flugbuch lesbar und exportierbar.",
     "trialNote": "Keine Karte während des %TRIAL%-tägigen Testzeitraums. Eine Karte wird nur verlangt, wenn Sie ein Abonnement abschließen. Ohne Abonnement am Ende des Testzeitraums ist Ihr Flugbuch nur noch lesbar: Es bleibt lesbar und exportierbar, und nichts wird gelöscht.",
@@ -283,6 +299,10 @@
       {
         "q": "Funktioniert die App offline?",
         "a": "Ja. Erfassen und Durchsuchen funktionieren offline. Die Synchronisierung wird automatisch fortgesetzt, sobald Sie wieder online sind."
+      },
+      {
+        "q": "Was ist Roger?",
+        "a": "Roger ist der in Geardown integrierte Assistent, enthalten in Max. Fragen Sie ihn zu Ihrem Flugbuch (Summen, fliegerische Erfahrung, FTL, Ihre nächsten Flüge laut Dienstplan), zu Geardown oder eine Luftfahrtfrage wie ein METAR oder TAF, schriftlich oder per Sprache; auf dem iPhone auch mit Siri oder mit „Hey Roger“. Er antwortet auf Basis Ihrer eigenen Daten mit den Berechnungen der App und kann einen per Sprache oder Text gewünschten Flug hinzufügen („Füge meinen Flug von gestern hinzu“), ausgefüllt aus Dienstplan und ADS-B-Zeiten, den Sie vor dem Speichern prüfen. Max enthält 50 Fragen pro Monat (5 während der kostenlosen Testphase). Roger kann sich irren: Prüfen Sie offizielle Quellen; die Entscheidungen trifft der verantwortliche Pilot."
       }
     ]
   },
@@ -3459,6 +3479,10 @@
       "live": {
         "t": "Ich fliege gerade",
         "d": "Off-Block, Start, Landung und On-Block mit einem Tippen gestempelt, Flughäfen per GPS gefunden, der Flug bei Ankunft ausgefüllt."
+      },
+      "roger": {
+        "t": "Roger, der Assistent (Max)",
+        "d": "Ihre Fragen zu Flugbuch, Dienstplan, Vorschriften oder einem METAR, und Flüge per Sprache hinzufügen; mit Siri auf dem iPhone."
       }
     },
     "mobile": {
