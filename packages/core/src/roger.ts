@@ -2,11 +2,12 @@ import { auditLogbook, type AuditIssue } from "./audit";
 import { computeCurrency, type CurrencyItem } from "./currency";
 import { analyseFtl, buildDutyPeriods, DEFAULT_FTL_SETTINGS, FTL_LIMITS, type FtlReport, type FtlSettings } from "./ftl";
 import { licenseStatus } from "./licenses";
+import { dashboardValue, dashboardWidgets, WIDGETS, widgetLabel, type WidgetId, type WidgetPlacement } from "./dashboard";
 import { frameworkOf } from "./regulators";
 import { computeRecency } from "./recency";
 import { addDays } from "./time";
 import { dashboardPeriods, groupTotals, openingTotals, sumFlights, type GroupKey, type Totals } from "./totals";
-import type { AircraftType, Airport, Flight, License, Locale, OpeningBalance, Pilot, RegulatoryFramework } from "./types";
+import type { AircraftType, Airport, Flight, License, Locale, OpeningBalance, Pilot, RegulatoryFramework, RosterEvent } from "./types";
 
 /**
  * Roger, the in-app assistant: the tools it may call. The server runs the conversation with Claude; every tool
@@ -29,10 +30,16 @@ export interface RogerContext {
   licences?: { kind: string; code: string; validUntil?: string | null }[];
   /** a few settings, read-only (time display, default function, home base…) */
   settings?: Record<string, string | number | boolean | undefined>;
+  /** the pilot's record, for the settings tool and to check proposals */
+  pilot?: Pilot;
+  /** the roster (duties around the question's dates) */
+  roster?: { id: string; kind: string; startUtc: string; endUtc: string; depIcao?: string; arrIcao?: string; registration?: string; aircraftType?: string; flightNumber?: string; logged: boolean }[];
+  /** actual times of an aircraft's flights on a day (ADS-B, then FlightAware): the app's /api/flight-lookup */
+  lookupFlights?: (registration: string, date: string) => Promise<unknown>;
 }
 
 /** The tool names the app executes. */
-export const ROGER_CLIENT_TOOLS = ["logbook_totals", "totals_by", "find_flights", "recency", "ftl_status", "audit_summary", "licences", "app_help"] as const;
+export const ROGER_CLIENT_TOOLS = ["logbook_totals", "totals_by", "find_flights", "recency", "ftl_status", "audit_summary", "licences", "app_help", "roster_duties", "flight_lookup", "settings_and_widgets"] as const;
 export type RogerClientTool = (typeof ROGER_CLIENT_TOOLS)[number];
 export const isRogerClientTool = (n: string): n is RogerClientTool => (ROGER_CLIENT_TOOLS as readonly string[]).includes(n);
 
@@ -102,6 +109,26 @@ export const ROGER_TOOLS = [
     input_schema: obj({ topic: str("one of the topics") }, ["topic"]),
   },
   {
+    name: "roster_duties",
+    description: "The pilot's roster between two dates: flights (with times, airports, registration, flight number), positioning, simulator, standby, days off; and whether each flight is already in the logbook.",
+    input_schema: obj({ from: str(`first day, ${DATE}`), to: str(`last day, ${DATE}`) }, ["from", "to"]),
+  },
+  {
+    name: "flight_lookup",
+    description: "Actual times (off-block, take-off, landing, on-block, UTC), airports and callsign of an aircraft's flights on a day, from its ADS-B trace and FlightAware. Needs the registration. Use it to fill a flight the pilot wants to log.",
+    input_schema: obj({ registration: str("aircraft registration, e.g. F-HGDX"), date: str(DATE) }, ["registration", "date"]),
+  },
+  {
+    name: "settings_and_widgets",
+    description: "The pilot's current settings (language, time display, default function, IFR and pilot-flying defaults, home base) and Overview widgets (in order, with size), plus the widgets that can be added.",
+    input_schema: obj({}),
+  },
+  {
+    name: "callsign_now",
+    description: "An aircraft transmitting now (ADS-B) under an ATC callsign (e.g. SKY45KB, AFR12AB): registration, type, position, altitude, speed. Live only; then use flight_lookup with the registration for the times.",
+    input_schema: obj({ callsign: str("ATC callsign") }, ["callsign"]),
+  },
+  {
     name: "weather",
     description: "Current METAR and TAF of an aerodrome (aviationweather.gov), raw, with the issue time and its age in minutes.",
     input_schema: obj({ icao: str("4-letter ICAO code, e.g. LFPG") }, ["icao"]),
@@ -116,6 +143,52 @@ export const ROGER_TOOLS = [
         text: str("the answer, in the pilot's language, plain text, short"),
         sources: { type: "array", items: { type: "string" }, description: "where the facts come from: app screens (e.g. 'Logbook totals'), regulation references, 'METAR LFPG 301030Z'" },
         ideaForTeam: str("only when the pilot asked for something Geardown cannot do yet: the feature idea in one sentence"),
+        proposal: {
+          type: "object",
+          description:
+            "when the pilot asked to change a setting, the Overview widgets, or to export: the change to show as before/after with an Apply button (nothing changes until they tap it). kind settings: only the keys to change. kind widgets: the full new list in order. kind export: the format.",
+          properties: {
+            kind: str("settings, widgets or export", { enum: ["settings", "widgets", "export"] }),
+            settings: {
+              type: "object",
+              properties: {
+                locale: str("app language", { enum: ["en", "fr", "es", "de"] }),
+                timeDisplay: str("hhmm or decimal", { enum: ["hhmm", "decimal"] }),
+                defaultFunction: str("default pilot function", { enum: ["PIC", "SIC", "PICUS", "DUAL", "FI", "FE"] }),
+                defaultIfr: str("IFR by default", { enum: ["never", "always", "ask"] }),
+                defaultPilotFlying: str("pilot flying by default", { enum: ["always", "never", "alternate"] }),
+                homeBaseIcao: str("home base ICAO"),
+              },
+              additionalProperties: false,
+            },
+            widgets: {
+              type: "array",
+              items: { type: "object", properties: { id: str("widget id"), size: str("s or l", { enum: ["s", "l"] }) }, required: ["id"], additionalProperties: false },
+            },
+            exportFormat: str("pdf, csv or xlsx", { enum: ["pdf", "csv", "xlsx"] }),
+          },
+          required: ["kind"],
+          additionalProperties: false,
+        },
+        flightDraft: {
+          type: "object",
+          description: "when the pilot asked to log a flight: the flight to prefill in the New flight form (the pilot checks and saves it). Times HH:MM UTC.",
+          properties: {
+            date: str(DATE),
+            depIcao: str("departure ICAO"),
+            arrIcao: str("arrival ICAO"),
+            out: str("off-block HH:MM UTC"),
+            off: str("take-off HH:MM UTC"),
+            on: str("landing HH:MM UTC"),
+            in: str("on-block HH:MM UTC"),
+            registration: str("registration"),
+            aircraftType: str("ICAO type designator"),
+            flightNumber: str("flight number or callsign"),
+            rosterEventId: str("the roster duty it comes from, when any"),
+          },
+          required: ["date"],
+          additionalProperties: false,
+        },
       },
       ["category", "text"],
     ),
@@ -292,12 +365,42 @@ export function runRogerTool(name: string, input: Record<string, unknown>, ctx: 
           daysLeft: l.validUntil ? Math.round((Date.parse(l.validUntil) - Date.parse(ctx.today)) / 86_400_000) : undefined,
         })),
       );
+    case "roster_duties": {
+      const from = day(input.from) ?? ctx.today;
+      const to = day(input.to) ?? from;
+      const list = (ctx.roster ?? []).filter((e) => e.startUtc.slice(0, 10) >= from && e.startUtc.slice(0, 10) <= to).slice(0, 30);
+      if (!ctx.roster) return out({ available: false, reason: "No roster on this device (Max plan)." });
+      return out(list.map((e) => ({ id: e.id, kind: e.kind, date: e.startUtc.slice(0, 10), start: e.startUtc.slice(11, 16), end: e.endUtc.slice(11, 16), route: e.depIcao && e.arrIcao ? `${e.depIcao}-${e.arrIcao}` : undefined, registration: e.registration, aircraftType: e.aircraftType, flightNumber: e.flightNumber, alreadyLogged: e.logged || undefined })));
+    }
+    case "settings_and_widgets": {
+      const p = ctx.pilot;
+      if (!p) return out({ available: false });
+      return out({
+        settings: { locale: p.locale, timeDisplay: p.timeDisplay, defaultFunction: p.defaultFunction, defaultIfr: p.defaultIfr, defaultPilotFlying: p.defaultPilotFlying, homeBaseIcao: p.homeBaseIcao ?? null },
+        widgets: dashboardWidgets(p).map((w) => ({ id: w.id, size: w.size, label: widgetLabel(w.id, "en") })),
+        available: WIDGETS.map((w) => ({ id: w.id, sizes: w.sizes, label: w.label.en, maxPlan: !!w.max })),
+      });
+    }
     case "app_help": {
       const t = String(input.topic ?? "").toLowerCase();
       return out({ topic: t, help: HELP[t] ?? `Unknown topic. Topics: ${Object.keys(HELP).join(", ")}.` });
     }
     default:
       return out({ error: `unknown tool ${name}` });
+  }
+}
+
+/** runRogerTool, plus the tools that need the network (flight_lookup). */
+export async function runRogerToolAsync(name: string, input: Record<string, unknown>, ctx: RogerContext): Promise<string> {
+  if (name !== "flight_lookup") return runRogerTool(name, input, ctx);
+  const reg = typeof input.registration === "string" ? input.registration.trim().toUpperCase() : "";
+  const date = day(input.date);
+  if (!reg || !date) return JSON.stringify({ error: "Give the registration and the date." });
+  if (!ctx.lookupFlights) return JSON.stringify({ error: "Flight lookup is not available here." });
+  try {
+    return JSON.stringify(await ctx.lookupFlights(reg, date)).slice(0, 8_000);
+  } catch {
+    return JSON.stringify({ error: "The lookup failed. Try again later." });
   }
 }
 
@@ -313,13 +416,132 @@ export interface RogerToolCall {
   name: string;
   input: Record<string, unknown>;
 }
+/** A flight Roger prepared: the app opens the New flight form with it; nothing is saved until the pilot does. */
+export interface RogerFlightDraft {
+  date: string;
+  depIcao?: string;
+  arrIcao?: string;
+  out?: string;
+  off?: string;
+  on?: string;
+  in?: string;
+  registration?: string;
+  aircraftType?: string;
+  flightNumber?: string;
+  rosterEventId?: string;
+}
+
+/** Only well-formed fields of a draft (dates, ICAO codes, HH:MM times) are kept. */
+export function cleanFlightDraft(raw: unknown): RogerFlightDraft | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const r = raw as Record<string, unknown>;
+  const date = day(r.date);
+  if (!date) return undefined;
+  const icao = (v: unknown) => (typeof v === "string" && /^[A-Z0-9]{3,4}$/.test(v.trim().toUpperCase()) ? v.trim().toUpperCase() : undefined);
+  const time = (v: unknown) => (typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v.trim()) ? v.trim() : undefined);
+  const text = (v: unknown, n: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : undefined);
+  return {
+    date,
+    depIcao: icao(r.depIcao),
+    arrIcao: icao(r.arrIcao),
+    out: time(r.out),
+    off: time(r.off),
+    on: time(r.on),
+    in: time(r.in),
+    registration: text(r.registration, 12)?.toUpperCase(),
+    aircraftType: text(r.aircraftType, 6)?.toUpperCase(),
+    flightNumber: text(r.flightNumber, 12)?.toUpperCase(),
+    rosterEventId: text(r.rosterEventId, 64),
+  };
+}
+
+/** A change Roger proposes: shown before/after, applied only when the pilot taps Apply. */
+export type RogerProposal =
+  | { kind: "settings"; settings: Partial<Pick<Pilot, "locale" | "timeDisplay" | "defaultFunction" | "defaultIfr" | "defaultPilotFlying" | "homeBaseIcao">> }
+  | { kind: "widgets"; widgets: WidgetPlacement[] }
+  | { kind: "export"; exportFormat: "pdf" | "csv" | "xlsx" };
+
+const ENUMS: Record<string, readonly string[]> = {
+  locale: ["en", "fr", "es", "de"],
+  timeDisplay: ["hhmm", "decimal"],
+  defaultFunction: ["PIC", "SIC", "PICUS", "DUAL", "FI", "FE"],
+  defaultIfr: ["never", "always", "ask"],
+  defaultPilotFlying: ["always", "never", "alternate"],
+};
+
+/** Only allowed changes with allowed values; nothing on regulatory rules, the account or the logbook itself. */
+export function cleanProposal(raw: unknown): RogerProposal | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const r = raw as Record<string, unknown>;
+  if (r.kind === "settings" && r.settings && typeof r.settings === "object") {
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(r.settings as Record<string, unknown>)) {
+      if (typeof v !== "string") continue;
+      if (ENUMS[k]?.includes(v)) out[k] = v;
+      else if (k === "homeBaseIcao" && /^[A-Z0-9]{4}$/.test(v.trim().toUpperCase())) out[k] = v.trim().toUpperCase();
+    }
+    return Object.keys(out).length ? { kind: "settings", settings: out as never } : undefined;
+  }
+  if (r.kind === "widgets" && Array.isArray(r.widgets)) {
+    const ids = new Set(WIDGETS.map((w) => w.id as string));
+    const seen = new Set<string>();
+    const widgets: WidgetPlacement[] = [];
+    for (const w of r.widgets as { id?: unknown; size?: unknown }[]) {
+      const id = String(w?.id ?? "");
+      if (!ids.has(id) || seen.has(id)) continue;
+      seen.add(id);
+      const spec = WIDGETS.find((x) => x.id === id)!;
+      const size = (w.size === "s" || w.size === "l") && spec.sizes.includes(w.size) ? w.size : spec.sizes[0]!;
+      widgets.push({ id: id as WidgetId, size });
+    }
+    return widgets.length ? { kind: "widgets", widgets } : undefined;
+  }
+  if (r.kind === "export" && (r.exportFormat === "pdf" || r.exportFormat === "csv" || r.exportFormat === "xlsx")) return { kind: "export", exportFormat: r.exportFormat };
+  return undefined;
+}
+
+const NAMES: Record<string, Record<string, string>> = {
+  locale: { en: "Language", fr: "Langue", es: "Idioma", de: "Sprache" },
+  timeDisplay: { en: "Time display", fr: "Affichage des heures", es: "Formato de horas", de: "Zeitanzeige" },
+  defaultFunction: { en: "Default function", fr: "Fonction par défaut", es: "Función por defecto", de: "Standardfunktion" },
+  defaultIfr: { en: "IFR by default", fr: "IFR par défaut", es: "IFR por defecto", de: "IFR standardmäßig" },
+  defaultPilotFlying: { en: "Pilot flying by default", fr: "Pilote aux commandes par défaut", es: "Piloto a los mandos por defecto", de: "Steuernder Pilot standardmäßig" },
+  homeBaseIcao: { en: "Home base", fr: "Base", es: "Base", de: "Heimatbasis" },
+  widgets: { en: "Overview widgets", fr: "Widgets de la vue d'ensemble", es: "Widgets del resumen", de: "Übersichts-Widgets" },
+};
+const VALUES: Record<string, Record<string, string>> = {
+  en: { en: "English", fr: "French", es: "Spanish", de: "German", hhmm: "H:MM", decimal: "decimal", never: "never", always: "always", ask: "multi-pilot types", alternate: "alternate" },
+  fr: { en: "anglais", fr: "français", es: "espagnol", de: "allemand", hhmm: "H:MM", decimal: "décimal", never: "jamais", always: "toujours", ask: "types multipilotes", alternate: "en alternance" },
+  es: { en: "inglés", fr: "francés", es: "español", de: "alemán", hhmm: "H:MM", decimal: "decimal", never: "nunca", always: "siempre", ask: "tipos multipiloto", alternate: "alternando" },
+  de: { en: "Englisch", fr: "Französisch", es: "Spanisch", de: "Deutsch", hhmm: "H:MM", decimal: "dezimal", never: "nie", always: "immer", ask: "Mehrpilotenmuster", alternate: "abwechselnd" },
+};
+
+/** The before/after lines of a proposal, in the app's language. */
+export function describeProposal(p: RogerProposal, pilot: Pilot, locale: Locale): { label: string; before: string; after: string }[] {
+  const v = (x: unknown) => (x === undefined || x === null || x === "" ? "—" : (VALUES[locale]?.[String(x)] ?? String(x)));
+  if (p.kind === "settings")
+    return Object.entries(p.settings).map(([k, after]) => ({ label: NAMES[k]?.[locale] ?? k, before: v((pilot as unknown as Record<string, unknown>)[k]), after: v(after) }));
+  if (p.kind === "widgets") {
+    const list = (ws: WidgetPlacement[]) => ws.map((w) => widgetLabel(w.id, locale)).join(" · ");
+    return [{ label: NAMES.widgets![locale] ?? "Widgets", before: list(dashboardWidgets(pilot)), after: list(p.widgets) }];
+  }
+  return [];
+}
+
+/** The pilot fields a proposal writes (export: none, it opens the export screen). */
+export function applyProposal(p: RogerProposal, pilot: Pilot): Partial<Pilot> | null {
+  if (p.kind === "settings") return { ...p.settings };
+  if (p.kind === "widgets") return { dashboard: dashboardValue(p.widgets, pilot) };
+  return null;
+}
+
 /** What /api/roger returns. */
 export interface RogerReply {
   history: RogerMessage[];
   sig: string;
   /** tools the app must run, then post back */
   toolCalls?: RogerToolCall[];
-  answer?: { category: RogerCategory; text: string; sources?: string[]; ideaForTeam?: string; refused?: boolean };
+  answer?: { category: RogerCategory; text: string; sources?: string[]; ideaForTeam?: string; refused?: boolean; flightDraft?: RogerFlightDraft; proposal?: RogerProposal };
   usage?: { used: number; limit: number; paused?: boolean };
   error?: "quota" | "paused" | "plan" | "disabled" | "conversation_full" | "busy" | "upstream" | "bad_request" | "unauthorized" | "not_configured";
 }
@@ -351,7 +573,7 @@ export async function askRoger(
   const base = { locale: ctx.locale, framework: ctx.framework, today: ctx.today };
   let reply = await post({ ...base, history: session.history, sig: session.sig, question });
   for (let i = 0; i < 6 && reply.toolCalls?.length && reply.history; i++) {
-    const toolResults = reply.toolCalls.map((c) => ({ id: c.id, content: runRogerTool(c.name, c.input ?? {}, ctx) }));
+    const toolResults = await Promise.all(reply.toolCalls.map(async (c) => ({ id: c.id, content: await runRogerToolAsync(c.name, c.input ?? {}, ctx) })));
     reply = await post({ ...base, history: reply.history, sig: reply.sig, toolResults });
   }
   const next = reply.history && reply.sig ? { history: reply.history, sig: reply.sig } : session;
@@ -374,6 +596,8 @@ export function buildRogerContext(o: {
   airports?: (icao: string) => Airport | undefined;
   max: boolean;
   ftlSettings?: FtlSettings;
+  rosterEvents?: RosterEvent[];
+  lookupFlights?: RogerContext["lookupFlights"];
 }): RogerContext {
   const flights = o.flights.filter((f) => !f.deletedAt);
   const licences = o.licences.filter((l) => !l.deletedAt);
@@ -390,6 +614,11 @@ export function buildRogerContext(o: {
     ftl: o.max ? analyseFtl(buildDutyPeriods(flights, ftlSet), new Date().toISOString(), ftlSet) : null,
     audit: o.max && o.airports ? auditLogbook(flights, { today: o.today, airports: o.airports }) : undefined,
     licences: licences.map((l) => ({ kind: l.kind, code: l.code, validUntil: l.validUntil })),
+    pilot: o.pilot,
     settings: { timeDisplay: o.pilot.timeDisplay, defaultFunction: o.pilot.defaultFunction, homeBase: o.pilot.homeBaseIcao, framework },
+    roster: o.rosterEvents
+      ?.filter((e) => !e.deletedAt)
+      .map((e) => ({ id: e.id, kind: e.kind, startUtc: e.startUtc, endUtc: e.endUtc, depIcao: e.depIcao, arrIcao: e.arrIcao, registration: e.aircraftReg, aircraftType: e.aircraftTypeIcao, flightNumber: e.flightNumber, logged: !!e.flightId })),
+    lookupFlights: o.lookupFlights,
   };
 }

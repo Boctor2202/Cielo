@@ -1994,6 +1994,10 @@ const en = {
   "roger.micDenied": "Allow the microphone and speech recognition for Geardown in Settings to dictate.",
   "roger.dictate": "Dictate",
   "roger.stopDictate": "Stop dictation",
+  "roger.apply": "Apply",
+  "roger.applied": "Applied",
+  "roger.openExport": "Open the export",
+  "roger.openDraft": "Open the prefilled flight",
 } as const;
 
 export type I18nKey = keyof typeof en;
@@ -3990,6 +3994,10 @@ const fr: Dict = {
   "roger.micDenied": "Autorisez le micro et la reconnaissance vocale pour Geardown dans Réglages pour dicter.",
   "roger.dictate": "Dicter",
   "roger.stopDictate": "Arrêter la dictée",
+  "roger.apply": "Appliquer",
+  "roger.applied": "Appliqué",
+  "roger.openExport": "Ouvrir l'export",
+  "roger.openDraft": "Ouvrir le vol prérempli",
 };
 
 /** Spanish and German: any text not translated yet falls back to English. */

@@ -1976,5 +1976,9 @@
   "roger.listening": "Ich höre zu … loslassen zum Beenden",
   "roger.micDenied": "Erlauben Sie Geardown Mikrofon und Spracherkennung in den Einstellungen, um zu diktieren.",
   "roger.dictate": "Diktieren",
-  "roger.stopDictate": "Diktat beenden"
+  "roger.stopDictate": "Diktat beenden",
+  "roger.openDraft": "Vorausgefüllten Flug öffnen",
+  "roger.apply": "Übernehmen",
+  "roger.applied": "Übernommen",
+  "roger.openExport": "Export öffnen"
 }

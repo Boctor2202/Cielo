@@ -3051,7 +3051,11 @@
       "listening": "J'écoute… relâchez pour arrêter",
       "micDenied": "Autorisez le micro et la reconnaissance vocale pour Geardown dans Réglages pour dicter.",
       "dictate": "Dicter",
-      "stopDictate": "Arrêter la dictée"
+      "stopDictate": "Arrêter la dictée",
+      "openDraft": "Ouvrir le vol prérempli",
+      "apply": "Appliquer",
+      "applied": "Appliqué",
+      "openExport": "Ouvrir l'export"
     }
   },
   "why": {

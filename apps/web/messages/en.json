@@ -3051,7 +3051,11 @@
       "listening": "Listening… release to stop",
       "micDenied": "Allow the microphone and speech recognition for Geardown in Settings to dictate.",
       "dictate": "Dictate",
-      "stopDictate": "Stop dictation"
+      "stopDictate": "Stop dictation",
+      "openDraft": "Open the prefilled flight",
+      "apply": "Apply",
+      "applied": "Applied",
+      "openExport": "Open the export"
     }
   },
   "why": {

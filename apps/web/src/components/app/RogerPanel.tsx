@@ -2,12 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Flag, Lightbulb, MessageCircle, Mic, MicOff, RotateCcw, Send, X } from "lucide-react";
-import { askRoger, buildRogerContext, emptyRogerSession, INTL_TAG, toLocale, type RogerReply, type RogerSession } from "@cielo/core";
+import { Flag, Lightbulb, MessageCircle, Mic, MicOff, Plane, RotateCcw, Send, X } from "lucide-react";
+import { useRouter } from "@/i18n/navigation";
+import { applyProposal, askRoger, buildRogerContext, describeProposal, emptyRogerSession, INTL_TAG, toLocale, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
 import { useAirports } from "@/lib/airports";
 import { useCloud } from "@/lib/cloud";
 import { useFlights, usePilot, useTable, useToday } from "@/lib/hooks";
-import { REFERENCE_TYPES } from "@/lib/repo";
+import { REFERENCE_TYPES, updatePilot } from "@/lib/repo";
 import { useAccess } from "@/lib/access";
 import { apiFetch, sendReport } from "@/lib/report";
 
@@ -17,7 +18,7 @@ type Usage = NonNullable<RogerReply["usage"]>;
 type Recognition = { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error: string }) => void) | null };
 const recognitionCtor = (): (new () => Recognition) | undefined =>
   typeof window === "undefined" ? undefined : ((window as unknown as Record<string, unknown>).SpeechRecognition ?? (window as unknown as Record<string, unknown>).webkitSpeechRecognition) as (new () => Recognition) | undefined;
-type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; refused?: boolean; error?: boolean };
+type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; refused?: boolean; error?: boolean; draft?: RogerFlightDraft; proposal?: RogerProposal };
 
 /**
  * Roger, the assistant, as a side panel of the web app. Shown only when the server says Roger is on for this
@@ -34,6 +35,7 @@ export function RogerPanel() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [ideaSent, setIdeaSent] = useState<number | null>(null);
+  const [applied, setApplied] = useState<number[]>([]);
   const [reported, setReported] = useState<number[]>([]);
   const end = useRef<HTMLDivElement>(null);
   const rec = useRef<Recognition | null>(null);
@@ -45,6 +47,8 @@ export function RogerPanel() {
   const balances = useTable("opening_balances");
   const licences = useTable("licenses");
   const custom = useTable("aircraft_types");
+  const roster = useTable("roster_events");
+  const router = useRouter();
   const pilot = usePilot();
   const airports = useAirports();
   const today = useToday();
@@ -71,8 +75,13 @@ export function RogerPanel() {
       locale,
       airports: airports ? (c) => airports.get(c) : undefined,
       max: access.has("ftl"),
+      rosterEvents: roster ?? [],
+      lookupFlights: async (reg, date) => {
+        const r = await apiFetch(`/api/flight-lookup?reg=${encodeURIComponent(reg)}&date=${date}`);
+        return r.json();
+      },
     });
-  }, [flights, balances, licences, custom, pilot, airports, today, locale, access]);
+  }, [flights, balances, licences, custom, roster, pilot, airports, today, locale, access]);
 
   if (!status?.enabled) return null;
   const usage = status.usage;
@@ -98,7 +107,7 @@ export function RogerPanel() {
       });
       setSession(next);
       if (reply.usage) setStatus((s) => (s ? { ...s, usage: reply.usage } : s));
-      if (reply.answer) setLines((l) => [...l, { who: "roger", text: reply.answer!.text, sources: reply.answer!.sources, idea: reply.answer!.ideaForTeam, refused: reply.answer!.refused }]);
+      if (reply.answer) setLines((l) => [...l, { who: "roger", text: reply.answer!.text, sources: reply.answer!.sources, idea: reply.answer!.ideaForTeam, refused: reply.answer!.refused, draft: reply.answer!.flightDraft, proposal: reply.answer!.proposal }]);
       else setLines((l) => [...l, { who: "roger", text: errorText(reply.error, reply.usage), error: true }]);
     } catch {
       setLines((l) => [...l, { who: "roger", text: t("err.generic"), error: true }]);
@@ -191,6 +200,45 @@ export function RogerPanel() {
                     <p className="mt-2 text-xs text-muted">
                       {t("sources")}: {l.sources.join(" · ")}
                     </p>
+                  )}
+                  {l.proposal && pilot && (
+                    <div className="mt-2 space-y-1 rounded-xl border border-[var(--border)] p-2 text-xs">
+                      {describeProposal(l.proposal, pilot, locale).map((row) => (
+                        <p key={row.label}>
+                          <span className="font-semibold">{row.label}</span>: <span className="text-muted line-through">{row.before}</span> → <span className="text-accent">{row.after}</span>
+                        </p>
+                      ))}
+                      {l.proposal.kind === "export" ? (
+                        <button type="button" className="btn btn-primary btn-sm" onClick={() => (setOpen(false), router.push("/app/carnet/export"))}>
+                          {t("openExport")}
+                        </button>
+                      ) : applied.includes(i) ? (
+                        <p className="font-semibold text-success">✓ {t("applied")}</p>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={() => {
+                            const patch = applyProposal(l.proposal!, pilot);
+                            if (patch) void updatePilot(patch).then(() => setApplied((a) => [...a, i]));
+                          }}
+                        >
+                          {t("apply")}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {l.draft && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm mt-2"
+                      onClick={() => {
+                        setOpen(false);
+                        router.push({ pathname: "/app/carnet/nouveau", query: { draft: JSON.stringify(l.draft) } });
+                      }}
+                    >
+                      <Plane size={14} /> {t("openDraft")}
+                    </button>
                   )}
                   {!l.error && !l.refused && (
                     reported.includes(i) ? (

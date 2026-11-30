@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import type { FlightFormInput } from "@cielo/core";
+import { cleanFlightDraft, type FlightFormInput } from "@cielo/core";
 import { FlightForm } from "@/components/app/FlightForm";
 import { PageTitle } from "@/components/app/ui";
 import { usePilot } from "@/lib/hooks";
@@ -27,6 +27,32 @@ function NewFlight() {
           const reset = { out: undefined, off: undefined, on: undefined, in: undefined, nightOverrideMin: undefined, autoLandings: true };
           if (q.get("mode") === "return") setPrefill({ ...base, ...reset, depIcao: f.arrIcao, arrIcao: f.depIcao, flightNumber: undefined, pilotFlying: !f.pilotFlying, remarks: undefined });
           else setPrefill({ ...base, ...reset });
+          return;
+        }
+      }
+      // a flight Roger prepared: shown to the pilot, saved only when they save it
+      const draft = q.get("draft");
+      if (draft) {
+        let raw: unknown = null;
+        try {
+          raw = JSON.parse(draft);
+        } catch {
+          raw = null;
+        }
+        const d = cleanFlightDraft(raw);
+        if (d) {
+          setPrefill({
+            date: d.date,
+            depIcao: d.depIcao ?? "",
+            arrIcao: d.arrIcao ?? "",
+            out: d.out,
+            off: d.off,
+            on: d.on,
+            in: d.in,
+            registration: d.registration,
+            aircraftTypeIcao: d.aircraftType,
+            flightNumber: d.flightNumber,
+          });
           return;
         }
       }
