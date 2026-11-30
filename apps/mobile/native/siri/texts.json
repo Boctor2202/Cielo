@@ -1,0 +1,58 @@
+{
+  "AppShortcuts": {
+    "en": {
+      "Ask ${applicationName}": "Ask ${applicationName}",
+      "Hey ${applicationName}": "Hey ${applicationName}",
+      "Ask Roger in ${applicationName}": "Ask Roger in ${applicationName}",
+      "Ask ${applicationName} a question": "Ask ${applicationName} a question",
+      "Ask Roger": "Ask Roger"
+    },
+    "fr": {
+      "Ask ${applicationName}": "Demande à ${applicationName}",
+      "Hey ${applicationName}": "Hé ${applicationName}",
+      "Ask Roger in ${applicationName}": "Demande à Roger dans ${applicationName}",
+      "Ask ${applicationName} a question": "Pose une question à ${applicationName}",
+      "Ask Roger": "Demander à Roger"
+    },
+    "es": {
+      "Ask ${applicationName}": "Pregunta a ${applicationName}",
+      "Hey ${applicationName}": "Oye ${applicationName}",
+      "Ask Roger in ${applicationName}": "Pregunta a Roger en ${applicationName}",
+      "Ask ${applicationName} a question": "Haz una pregunta a ${applicationName}",
+      "Ask Roger": "Preguntar a Roger"
+    },
+    "de": {
+      "Ask ${applicationName}": "Frag ${applicationName}",
+      "Hey ${applicationName}": "Hey ${applicationName}",
+      "Ask Roger in ${applicationName}": "Frag Roger in ${applicationName}",
+      "Ask ${applicationName} a question": "Stell ${applicationName} eine Frage",
+      "Ask Roger": "Roger fragen"
+    }
+  },
+  "Localizable": {
+    "en": {
+      "Ask Roger": "Ask Roger",
+      "Ask Roger, Geardown's assistant, about your logbook, your roster or aviation.": "Ask Roger, Geardown's assistant, about your logbook, your roster or aviation.",
+      "Question": "Question",
+      "What do you want to ask Roger?": "What do you want to ask Roger?"
+    },
+    "fr": {
+      "Ask Roger": "Demander à Roger",
+      "Ask Roger, Geardown's assistant, about your logbook, your roster or aviation.": "Posez une question à Roger, l'assistant de Geardown, sur votre carnet, votre roster ou l'aviation.",
+      "Question": "Question",
+      "What do you want to ask Roger?": "Que voulez-vous demander à Roger ?"
+    },
+    "es": {
+      "Ask Roger": "Preguntar a Roger",
+      "Ask Roger, Geardown's assistant, about your logbook, your roster or aviation.": "Pregunte a Roger, el asistente de Geardown, sobre su libro de vuelo, su programación o la aviación.",
+      "Question": "Pregunta",
+      "What do you want to ask Roger?": "¿Qué quiere preguntar a Roger?"
+    },
+    "de": {
+      "Ask Roger": "Roger fragen",
+      "Ask Roger, Geardown's assistant, about your logbook, your roster or aviation.": "Fragen Sie Roger, den Assistenten von Geardown, zu Ihrem Flugbuch, Ihrem Dienstplan oder zur Luftfahrt.",
+      "Question": "Frage",
+      "What do you want to ask Roger?": "Was möchten Sie Roger fragen?"
+    }
+  }
+}
