@@ -1,6 +1,6 @@
 SCREEN RECORDING (iPhone, latest iOS):
 https://drive.google.com/file/d/1zTVDf5SG4yU_SuzyVKVPANVhrgZDuknW/view
-It starts at app launch and shows: sign-up with e-mail, sign-in with the demo account, logging a flight, the logbook, the subscription screen with the purchase sheet, and account deletion.
+It shows sign-up, sign-in with the demo account, logging a flight, the subscription purchase sheet and account deletion.
 
 1. PURPOSE AND AUDIENCE
 Geardown is an electronic pilot logbook for airline, business and private pilots, students and flight instructors. Pilots must keep a record of every flight (EASA FCL.050, FAA 14 CFR 61.51). Geardown replaces the paper logbook: the pilot logs flights, the app computes totals (night, PIC, IFR…), tracks licence and medical expiry and recent experience, and exports the logbook in EASA, FAA, CASA, UK CAA and Transport Canada layouts. It also imports past flights from airline statements, other logbook apps, CSV/Excel or photos of a paper logbook.
@@ -12,7 +12,7 @@ Demo account (fields above): demo@geardown.app. It belongs to a fictional A320 f
 - Import: Logbook tab > Import.
 - Subscription: tap the account button (top right of the Home screen) > Subscription. Basic or Max, monthly or yearly, sold with In-App Purchase (auto-renewable subscriptions, submitted with this version).
 - Account deletion: account button (top right) > "My account" > Delete my account.
-- Roger, the AI assistant (Max plan): the round robot button floating over the tabs. Hold the microphone to dictate, the speaker icon reads answers aloud. Try "my next flights" or "METAR LFPG".
+- Roger, the AI assistant (Max plan): the round robot button floating over the tabs. Hold the microphone to dictate; the speaker icon reads answers aloud. Siri: "Hey Siri, ask Roger". Optional "Hey Roger" wake phrase (Account > Settings, off by default, on-device recognition, only while the app is on screen). Try "my next flights".
 Every new account gets 30 days of the Max plan for free, without any payment details; the subscriptions themselves have no free trial. The demo account is in this trial, so every feature is unlocked without purchase.
 
 3. EXTERNAL SERVICES
