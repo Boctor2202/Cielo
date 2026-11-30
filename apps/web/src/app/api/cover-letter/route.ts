@@ -61,9 +61,9 @@ export async function POST(req: Request) {
   if (rateLimited(`letter:${user.id}`, 20)) return Response.json({ error: "rate_limited" }, { status: 429 });
 
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
-  // the six ICAO languages
-  const LANGS: Record<string, string> = { en: "English", fr: "French", es: "Spanish", ru: "Russian", zh: "Simplified Chinese", ar: "Arabic" };
-  const locale = typeof b?.locale === "string" && LANGS[b.locale] ? b.locale : "fr";
+  // the six ICAO languages, and German
+  const LANGS: Record<string, string> = { en: "English", fr: "French", es: "Spanish", de: "German", ru: "Russian", zh: "Simplified Chinese", ar: "Arabic" };
+  const locale = typeof b?.locale === "string" && LANGS[b.locale] ? b.locale : "en";
   const job = (b?.job ?? {}) as Record<string, unknown>;
   const company = clip(job.company, 120);
   const title = clip(job.title, 200);

@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     icons: { icon: "/icon.svg" },
     manifest: "/manifest.webmanifest",
     metadataBase: new URL(SITE_URL),
-    openGraph: { title: t("title"), description: t("description"), type: "website", siteName: "Geardown", locale: locale === "fr" ? "fr_FR" : "en_GB", images: [ogImage(locale)] },
+    openGraph: { title: t("title"), description: t("description"), type: "website", siteName: "Geardown", locale: ({ fr: "fr_FR", es: "es_ES", de: "de_DE" } as Record<string, string>)[locale] ?? "en_GB", images: [ogImage(locale)] },
     twitter: { card: "summary_large_image", images: [ogImage(locale).url] },
     formatDetection: { telephone: false },
   };

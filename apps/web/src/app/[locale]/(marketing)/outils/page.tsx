@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/seo";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { PageHeader } from "@/components/marketing/sections";
@@ -5,13 +6,13 @@ import { JsonLd } from "@/components/JsonLd";
 import { FDP, NIGHT, RECENCY, TOOLS_INDEX } from "@/content/tools";
 import { absolute, breadcrumbLd, organizationLd, pageMeta } from "@/lib/seo";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: "fr" | "en" }> }) {
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   const c = TOOLS_INDEX[locale];
   return pageMeta(locale, "/outils", { title: c.metaTitle, description: c.description });
 }
 
-export default async function ToolsPage({ params }: { params: Promise<{ locale: "fr" | "en" }> }) {
+export default async function ToolsPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const c = TOOLS_INDEX[locale];

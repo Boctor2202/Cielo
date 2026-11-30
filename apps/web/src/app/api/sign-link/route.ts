@@ -91,7 +91,7 @@ export async function POST(req: Request) {
     const signerName = clip(body.signerName, 120);
     const role = ROLES.includes(body.signerRole as (typeof ROLES)[number]) ? (body.signerRole as string) : "captain";
     const email = clip(body.email, 200).toLowerCase();
-    const locale = body.locale === "en" ? "en" : "fr";
+    const locale = body.locale === "fr" ? "fr" : "en";
     if ((!ids.length && !endorsementId) || !signerName) return Response.json({ error: "input" }, { status: 400 });
     if (email && !EMAIL.test(email)) return Response.json({ error: "email" }, { status: 400 });
 

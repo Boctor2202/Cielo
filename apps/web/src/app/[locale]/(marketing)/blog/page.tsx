@@ -1,3 +1,5 @@
+import { pick, intlTag } from "@cielo/core";
+import type { Locale } from "@/lib/seo";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { PageHeader } from "@/components/marketing/sections";
@@ -10,11 +12,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMeta(locale, "/blog", { title: t("title"), description: t("description") });
 }
 
-export default async function BlogPage({ params }: { params: Promise<{ locale: "fr" | "en" }> }) {
+export default async function BlogPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("blog");
-  const df = new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", { dateStyle: "long" });
+  const df = new Intl.DateTimeFormat(intlTag(locale), { dateStyle: "long" });
   return (
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
@@ -24,8 +26,8 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: "
             <p className="text-xs text-muted">
               {df.format(new Date(p.date))} · {p.readingMin} min
             </p>
-            <h2 className="mt-2 text-xl font-bold tracking-tight group-hover:text-accent">{p[locale].title}</h2>
-            <p className="mt-2 text-muted">{p[locale].excerpt}</p>
+            <h2 className="mt-2 text-xl font-bold tracking-tight group-hover:text-accent">{pick(p, locale).title}</h2>
+            <p className="mt-2 text-muted">{pick(p, locale).excerpt}</p>
             <span className="mt-4 inline-block text-sm font-semibold text-accent">{t("read")} →</span>
           </Link>
         ))}

@@ -1,4 +1,5 @@
 "use client";
+import type { Locale } from "@/lib/seo";
 
 import { OpeningPrompt } from "@/components/app/OpeningPrompt";
 import { AlertTriangle, ArrowRight, NotebookPen, Plus } from "lucide-react";
@@ -25,7 +26,7 @@ export default function Dashboard() {
   const tl = useTranslations("app.documents");
   const tf = useTranslations("app.ftl");
   const tn = useTranslations("app.nav");
-  const locale = useLocale() as "fr" | "en";
+  const locale = useLocale() as Locale;
   const router = useRouter();
   const flights = useFlights();
   const balances = useTable("opening_balances");

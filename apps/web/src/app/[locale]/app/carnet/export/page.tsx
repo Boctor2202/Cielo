@@ -67,7 +67,7 @@ export default function ExportPage() {
           licenceNumber: pilot?.licenceNumber,
           periodLabel: from || to ? `${from || "…"} → ${to || "…"}` : "All time",
           opening: sumFlights(before, base),
-          locale: pilot?.locale ?? "fr",
+          locale: pilot?.locale === "fr" ? "fr" : "en",
           holderDetails: format === "HKCAD" && pilot?.employer ? [["Employer", pilot.employer]] : undefined,
           signatures,
           holderSignature: canSign && holderSigns ? { image: pilot!.signatureDataUrl!, date: new Date().toLocaleDateString("en-GB") } : undefined,

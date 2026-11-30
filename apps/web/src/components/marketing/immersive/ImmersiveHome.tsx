@@ -1,4 +1,5 @@
 "use client";
+import type { Locale } from "@/lib/seo";
 
 import { ArrowRight, ChevronDown, Move3d } from "lucide-react";
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
@@ -28,7 +29,7 @@ const fmtDur = (m: number) => `${Math.floor(m / 60)}:${String(Math.round(m) % 60
 export function ImmersiveHome() {
   const t = useTranslations("immersive");
   const th = useTranslations("hero");
-  const locale = useLocale() as "fr" | "en";
+  const locale = useLocale() as Locale;
   const [reduce, setReduce] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");

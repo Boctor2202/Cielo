@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/seo";
 import { setRequestLocale } from "next-intl/server";
 import { maxDailyFdp } from "@cielo/core";
 import { PageHeader } from "@/components/marketing/sections";
@@ -7,7 +8,7 @@ import { ToolFaq } from "@/components/marketing/tools/ToolFaq";
 import { FDP, TOOLS_INDEX } from "@/content/tools";
 import { absolute, breadcrumbLd, faqLd, organizationLd, pageMeta, toolLd } from "@/lib/seo";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: "fr" | "en" }> }) {
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   const c = FDP[locale];
   return pageMeta(locale, "/outils/fdp-maximum", { title: c.metaTitle, description: c.description });
@@ -22,7 +23,7 @@ const BANDS: [string, number][] = [
 const SECTORS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 const hm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 
-export default async function FdpPage({ params }: { params: Promise<{ locale: "fr" | "en" }> }) {
+export default async function FdpPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const c = FDP[locale];

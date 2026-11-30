@@ -399,6 +399,57 @@ export function Segmented<T extends string>({
   );
 }
 
+/** A drop-down list: the current choice with a chevron; touching it unfolds the options underneath. */
+export function Select<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  label?: string;
+}) {
+  const c = useTheme();
+  const [open, setOpen] = React.useState(false);
+  const current = options.find((o) => o.value === value);
+  return (
+    <View style={{ gap: 4 }}>
+      {label ? <Txt variant="label">{label}</Txt> : null}
+      <View style={[styles.input, { paddingHorizontal: 0, paddingVertical: 0, backgroundColor: glass(c).input, borderColor: glass(c).edge, overflow: "hidden" }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          accessibilityState={{ expanded: open }}
+          onPress={() => (tap(), setOpen((o) => !o))}
+          style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.md, paddingVertical: 12 }}
+        >
+          <Text style={{ color: c.text, ...font.semibold, fontSize: 15 }}>{current?.label ?? value}</Text>
+          <Text style={{ color: c.muted, fontSize: 13 }}>{open ? "▲" : "▼"}</Text>
+        </Pressable>
+        {open
+          ? options.map((o) => {
+              const on = o.value === value;
+              return (
+                <Pressable
+                  key={o.value}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                  onPress={() => (tap(), setOpen(false), on || onChange(o.value))}
+                  style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.md, paddingVertical: 11, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: glass(c).edge }}
+                >
+                  <Text style={{ color: on ? c.text : c.muted, ...(on ? font.semibold : font.regular), fontSize: 15 }}>{o.label}</Text>
+                  {on ? <Text style={{ color: c.accent, fontSize: 15 }}>✓</Text> : null}
+                </Pressable>
+              );
+            })
+          : null}
+      </View>
+    </View>
+  );
+}
+
 export function ToggleRow({ label, value, onChange, hint }: { label: string; value: boolean; onChange: (v: boolean) => void; hint?: string }) {
   const c = useTheme();
   return (

@@ -38,7 +38,7 @@ export async function exportLogbookPdf(flights: Flight[], balances: OpeningBalan
     pilotName: pilot.fullName || pilot.email || "Pilot",
     licenceNumber: pilot.licenceNumber,
     opening: openingTotals(balances),
-    locale: pilot.locale,
+    locale: pilot.locale === "fr" ? "fr" : "en",
     appName: "Geardown",
     generatedAt: new Date(),
     holderDetails: layout === "HKCAD" && pilot.employer ? [["Employer", pilot.employer]] : undefined,

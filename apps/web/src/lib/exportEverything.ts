@@ -23,7 +23,7 @@ export async function exportEverything(flights: Flight[], balances: OpeningBalan
     licenceNumber: pilot?.licenceNumber,
     periodLabel: "All time",
     opening: openingTotals(balances.filter((b) => !b.deletedAt)),
-    locale: pilot?.locale ?? "fr",
+    locale: pilot?.locale === "fr" ? "fr" : "en",
     signatures,
   });
   downloadBlob(pdf as BlobPart, `${name}-${layout}.pdf`, "application/pdf");

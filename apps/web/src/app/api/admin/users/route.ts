@@ -79,7 +79,7 @@ export function POST(req: Request) {
       const { data: p } = await db.from("pilots").select("email, test_account").eq("id", b.pilotId).maybeSingle();
       if (!p?.test_account || !p.email) throw new HttpError(403, "not_test_account");
       const origin = new URL(req.url).origin;
-      const lang = b.locale === "en" ? "en" : "fr";
+      const lang = b.locale === "fr" ? "fr" : "en";
       const { data, error } = await db.auth.admin.generateLink({ type: "magiclink", email: p.email, options: { redirectTo: `${origin}/${lang}/app` } });
       if (error || !data.properties?.action_link) throw new HttpError(502, "link_failed");
       return Response.json({ link: data.properties.action_link });

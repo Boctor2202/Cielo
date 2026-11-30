@@ -1,3 +1,4 @@
+import { intlTag } from "@cielo/core";
 import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import * as WebBrowser from "expo-web-browser";
@@ -63,7 +64,7 @@ function Jobs() {
   const salary = (j: Job) => {
     const s = j.salary;
     if (!s) return "";
-    const f = (n: number) => new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-GB", { style: "currency", currency: s.currency, maximumFractionDigits: 0 }).format(n);
+    const f = (n: number) => new Intl.NumberFormat(intlTag(locale), { style: "currency", currency: s.currency, maximumFractionDigits: 0 }).format(n);
     return `${[s.min, s.max].filter((x): x is number => x != null).map(f).join("–")} ${t(`jobs.per.${s.period}` as I18nKey)}`;
   };
 

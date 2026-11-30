@@ -1,7 +1,8 @@
+import type { Locale } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import { LEGAL, LEGAL_UPDATED } from "@/content/legal";
 
-export async function LegalPage({ locale, doc }: { locale: "fr" | "en"; doc: keyof (typeof LEGAL)["fr"] }) {
+export async function LegalPage({ locale, doc }: { locale: Locale; doc: keyof (typeof LEGAL)["fr"] }) {
   const t = await getTranslations("legal");
   const d = LEGAL[locale][doc];
   return (

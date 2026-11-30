@@ -1,3 +1,5 @@
+import { pick, intlTag } from "@cielo/core";
+import type { Locale } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -9,23 +11,23 @@ export function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: "fr" | "en"; slug: string }> }) {
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale; slug: string }> }) {
   const { locale, slug } = await params;
   const p = POSTS.find((x) => x.slug === slug);
   if (!p) return {};
-  const meta = pageMeta(locale, { pathname: "/blog/[slug]", params: { slug } }, { title: p[locale].title, description: p[locale].excerpt, type: "article" });
+  const meta = pageMeta(locale, { pathname: "/blog/[slug]", params: { slug } }, { title: pick(p, locale).title, description: pick(p, locale).excerpt, type: "article" });
   return { ...meta, openGraph: { ...meta.openGraph, type: "article", publishedTime: p.date } };
 }
 
-export default async function PostPage({ params }: { params: Promise<{ locale: "fr" | "en"; slug: string }> }) {
+export default async function PostPage({ params }: { params: Promise<{ locale: Locale; slug: string }> }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("blog");
   const post = POSTS.find((x) => x.slug === slug);
   if (!post) notFound();
-  const c = post[locale];
+  const c = pick(post, locale);
   const url = absolute({ pathname: "/blog/[slug]", params: { slug } }, locale);
-  const df = new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", { dateStyle: "long" });
+  const df = new Intl.DateTimeFormat(intlTag(locale), { dateStyle: "long" });
   return (
     <article className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
       <JsonLd

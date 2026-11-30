@@ -1,4 +1,5 @@
 "use client";
+import type { Locale } from "@/lib/seo";
 
 import { addDays, distanceNm, isoDate, type FlightFormInput, type PilotFunction } from "@cielo/core";
 import type { AirportIndex } from "@cielo/reference-data";
@@ -20,7 +21,7 @@ const REGS = ["F-HGDN", "F-HGDW", "F-HGDX", "F-HGDY"];
 
 const clock = (ms: number) => new Date(ms).toISOString().slice(11, 16);
 
-export async function loadDemo(airports: AirportIndex, locale: "fr" | "en") {
+export async function loadDemo(airports: AirportIndex, locale: Locale) {
   const rand = rng(42);
   const pilot = await ensurePilot(locale);
   await localStore.setMeta(DEMO_META, "1");

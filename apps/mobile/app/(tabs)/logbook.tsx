@@ -3,7 +3,7 @@ import { OpeningPrompt } from "../../src/components/OpeningPrompt";
 import { Alert, Animated, Pressable, ScrollView, SectionList, StyleSheet, TextInput, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
-import { PRIVATE_OPERATOR, TRAINING_OPERATOR, formatClock, formatDuration, operatorIndex, sumFlights, type Flight } from "@cielo/core";
+import { PRIVATE_OPERATOR, TRAINING_OPERATOR, formatClock, formatDuration, operatorIndex, sumFlights, type Flight, intlTag } from "@cielo/core";
 import { useWide, Button, Chip, EmptyState, Row, Segmented, Txt, tap } from "../../src/components/ui";
 import { LogbookCalendar } from "../../src/components/LogbookCalendar";
 import Storage from "expo-sqlite/kv-store";
@@ -395,7 +395,7 @@ export default function Logbook() {
                 <View style={{ width: 44, alignItems: "center", paddingVertical: 4, borderRadius: 10, backgroundColor: glass(c).input }}>
                   <Txt style={{ fontSize: 20, fontWeight: "700", lineHeight: 23 }}>{d.getUTCDate()}</Txt>
                   <Txt variant="small" style={{ fontSize: 11, textTransform: "uppercase" }}>
-                    {d.toLocaleDateString(locale === "fr" ? "fr-FR" : "en-GB", { weekday: "short", timeZone: "UTC" }).replace(".", "")}
+                    {d.toLocaleDateString(intlTag(locale), { weekday: "short", timeZone: "UTC" }).replace(".", "")}
                   </Txt>
                 </View>
                 <View style={{ flex: 1, gap: 4 }}>

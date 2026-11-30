@@ -22,7 +22,7 @@ export const REFERENCE_TYPES: AircraftType[] = AIRCRAFT_TYPES.map((t) => ({ ...t
 
 /* ---------- Pilot ---------- */
 
-export async function ensurePilot(locale: Locale = "fr"): Promise<Pilot> {
+export async function ensurePilot(locale: Locale = "en"): Promise<Pilot> {
   const id = await localStore.getMeta("pilotId");
   if (id) {
     const p = await db().t("pilots").get(id);
