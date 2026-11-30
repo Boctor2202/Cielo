@@ -719,7 +719,10 @@ function PlatformTab() {
         <ul className="space-y-3">
           {Object.entries(data.flags).map(([k, on]) => (
             <li key={k} className="flex items-center justify-between gap-3">
-              <span>{t(`flag.${k}`)}</span>
+              <span>
+                {t(`flag.${k}`)}
+                {t.has(`flagHint.${k}`) && <span className="block text-xs text-muted">{t(`flagHint.${k}`)}</span>}
+              </span>
               <button type="button" role="switch" aria-checked={on} onClick={() => toggle(k, !on)} className={`relative h-6 w-11 rounded-full transition-colors ${on ? "bg-accent" : "bg-surface-2"}`}>
                 <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`} />
               </button>

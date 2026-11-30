@@ -57,7 +57,7 @@ export function handle(fn: () => Promise<Response>): Promise<Response> {
   });
 }
 
-export const FLAG_KEYS = ["radar", "layovers", "aircraftPhotos", "flightTracks", "jobs"] as const;
+export const FLAG_KEYS = ["roger", "radar", "layovers", "aircraftPhotos", "flightTracks", "jobs"] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
 /** Platform switches, cached 30 s per server instance. Missing table/key = enabled. */

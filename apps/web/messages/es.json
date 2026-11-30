@@ -2392,6 +2392,7 @@
         "features": "Funciones",
         "featuresHelp": "Desactive una función si algo va mal (cuota alcanzada, servicio caído): desaparece para todos los usuarios en un minuto, sin volver a desplegar.",
         "flag": {
+          "roger": "Roger (asistente)",
           "radar": "Radar en directo",
           "layovers": "Escalas",
           "aircraftPhotos": "Fotos de aeronaves (Planespotters)",
@@ -2419,6 +2420,9 @@
           "failed": "error",
           "error": "No se ha podido comprobar.",
           "withFa": "Consultar también FlightAware (2 consultas de pago)"
+        },
+        "flagHint": {
+          "roger": "Desactivado: las preguntas de los pilotos se rechazan al instante, y el botón, Siri y «Oye Roger» desaparecen en 10 minutos; los administradores lo conservan para probarlo."
         }
       },
       "apis": {
