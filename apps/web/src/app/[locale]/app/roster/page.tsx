@@ -3,7 +3,7 @@
 import { Check, ChevronLeft, ChevronRight, Hotel, Loader2, NotebookPen, Plus, RefreshCw, Trash2, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ROSTER_KINDS, analyseTable, mergeRosterImport, printedDutiesToEvents, type PrintedDuty, combineUtc, icalToRosterEvent, isoDate, parseCsv, parseFlexibleDate, parseIcal, stamp, type RosterEvent, type RosterEventKind, rosterLayovers } from "@cielo/core";
+import { ROSTER_KINDS, analyseTable, mergeRosterImport, printedDutiesToEvents, type PrintedDuty, combineUtc, icalToRosterEvent, isoDate, parseCsv, parseFlexibleDate, parseIcal, stamp, type RosterEvent, type RosterEventKind, rosterLayovers, rosterMonthSummary, formatDuration } from "@cielo/core";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Card, Empty, Field, Modal, PageTitle, Segmented, useToast } from "@/components/app/ui";
 import { DropZone } from "@/components/app/DropZone";
@@ -221,6 +221,8 @@ export default function RosterPage() {
         <Segmented value={view} onChange={setView} options={[{ value: "month", label: t("month") }, { value: "list", label: t("list") }]} />
       </div>
 
+      <MonthSummary events={sorted} month={cursor} />
+
       {view === "month" ? (
         <div className="card overflow-hidden">
           <div className="grid grid-cols-7 border-b border-border bg-surface-2/50">
@@ -363,5 +365,29 @@ function EventEditor({ draft, onClose }: { draft: Partial<RosterEvent> | null; o
         </div>
       </form>
     </Modal>
+  );
+}
+
+/** The month's figures above the calendar: flights and their planned block time, days off, standbys, simulators, leave. */
+function MonthSummary({ events, month }: { events: RosterEvent[]; month: string }) {
+  const t = useTranslations("app.roster");
+  const s = rosterMonthSummary(events, month);
+  const items: [string, string][] = [
+    [String(s.flights), t("sumFlights", { n: s.flights })],
+    [formatDuration(s.blockMinutes), t("sumBlock")],
+    [String(s.offDays), t("sumOff", { n: s.offDays })],
+    ...(s.standbys ? ([[String(s.standbys), t("sumStandby", { n: s.standbys })]] as [string, string][]) : []),
+    ...(s.sims ? ([[String(s.sims), t("sumSim", { n: s.sims })]] as [string, string][]) : []),
+    ...(s.leaveDays ? ([[String(s.leaveDays), t("sumLeave", { n: s.leaveDays })]] as [string, string][]) : []),
+  ];
+  return (
+    <ul aria-label={t("sumTitle")} className="mb-4 flex flex-wrap gap-2">
+      {items.map(([n, label]) => (
+        <li key={label} className="rounded-xl border border-border bg-surface px-3 py-2 text-xs text-muted">
+          <span className="num block text-lg font-semibold leading-tight text-text">{n}</span>
+          {label}
+        </li>
+      ))}
+    </ul>
   );
 }

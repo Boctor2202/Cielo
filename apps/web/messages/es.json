@@ -1332,7 +1332,14 @@
           "rate_limited": "Demasiadas sincronizaciones, inténtelo de nuevo más tarde.",
           "upstream": "No se ha podido leer el calendario en este momento."
         }
-      }
+      },
+      "sumFlights": "{n, plural, one {vuelo} other {vuelos}}",
+      "sumBlock": "horas bloque previstas",
+      "sumOff": "{n, plural, one {día libre} other {días libres}}",
+      "sumStandby": "{n, plural, one {imaginaria} other {imaginarias}}",
+      "sumSim": "{n, plural, one {simulador} other {simuladores}}",
+      "sumLeave": "{n, plural, one {día de vacaciones} other {días de vacaciones}}",
+      "sumTitle": "Este mes"
     },
     "layover": {
       "title": "Escala {icao}",

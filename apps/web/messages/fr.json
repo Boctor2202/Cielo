@@ -1332,7 +1332,14 @@
           "rate_limited": "Trop de synchronisations, réessayez plus tard.",
           "upstream": "Le calendrier est illisible pour le moment."
         }
-      }
+      },
+      "sumFlights": "{n, plural, one {vol} other {vols}}",
+      "sumBlock": "heures bloc prévues",
+      "sumOff": "{n, plural, one {jour OFF} other {jours OFF}}",
+      "sumStandby": "{n, plural, one {réserve} other {réserves}}",
+      "sumSim": "{n, plural, one {simulateur} other {simulateurs}}",
+      "sumLeave": "{n, plural, one {jour de congé} other {jours de congé}}",
+      "sumTitle": "Ce mois-ci"
     },
     "layover": {
       "title": "Escale {icao}",

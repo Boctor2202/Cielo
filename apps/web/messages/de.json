@@ -1332,7 +1332,14 @@
           "rate_limited": "Zu viele Synchronisierungen, versuchen Sie es später erneut.",
           "upstream": "Der Kalender konnte derzeit nicht gelesen werden."
         }
-      }
+      },
+      "sumFlights": "{n, plural, one {Flug} other {Flüge}}",
+      "sumBlock": "Blockstunden geplant",
+      "sumOff": "{n, plural, one {freier Tag} other {freie Tage}}",
+      "sumStandby": "{n, plural, one {Bereitschaft} other {Bereitschaften}}",
+      "sumSim": "{n, plural, one {Simulator} other {Simulatoren}}",
+      "sumLeave": "{n, plural, one {Urlaubstag} other {Urlaubstage}}",
+      "sumTitle": "Dieser Monat"
     },
     "layover": {
       "title": "Layover {icao}",
