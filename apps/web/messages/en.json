@@ -162,6 +162,19 @@
           "Deadlines tracked: 90-day solo, flight review every 24 calendar months",
           "Record of the endorsements given, for instructors (14 CFR 61.189)"
         ]
+      },
+      "roger": {
+        "title": "Roger, your assistant",
+        "text": "Ask in plain words, typed or spoken: Roger answers from your own logbook with the app's calculations, reads your roster and explains a METAR or TAF. On iPhone, ask with Siri or say “Hey Roger”. Say “add yesterday's flight” and the flight is filled in for you to check. Included with Max.",
+        "points": [
+          "Totals, recency, FTL and your next flights, from your own data",
+          "Say “add yesterday's flight”: Roger fills it in from your roster and ADS-B times; you check it and save",
+          "Prepares a setting change for you to confirm",
+          "Reads its answers aloud, airports by name",
+          "Aviation and Geardown questions only; 50 questions a month"
+        ],
+        "demoQ": "Add yesterday's flight",
+        "demoA": "Ready: Paris Charles de Gaulle → Nice on F-HGDN, 07:12–08:41 UTC from ADS-B. Check it, then save."
       }
     },
     "layShow": {
@@ -190,7 +203,7 @@
       },
       "premium": {
         "name": "Max",
-        "desc": "For airline and business pilots: roster, FTL, job offers, CV, layovers, radar and ADS-B tracks."
+        "desc": "For airline and business pilots: Roger, roster, FTL, job offers, CV, layovers, radar and ADS-B tracks."
       }
     },
     "highlights": {
@@ -205,6 +218,7 @@
       ],
       "premium": [
         "Everything in Basic",
+        "Roger, the built-in assistant, typed or spoken: questions on your logbook, rules, METAR / TAF, and flights added in one sentence (50 questions a month)",
         "Pilot job offers ranked for your profile, and a pilot CV",
         "Airline roster import and ORO.FTL limits",
         "Logbook audit (17 checks)",
@@ -233,12 +247,14 @@
       "radar": "Live radar and ADS-B tracks (coverage permitting)",
       "audit": "Automatic logbook audit (17 checks)",
       "signature": "Digital signature",
-      "scan": "Paper logbook photo scan (beta)"
+      "scan": "Paper logbook photo scan (beta)",
+      "roger": "Roger assistant (text, voice, Siri)"
     },
     "values": {
       "fifty": "50",
       "unlimited": "Unlimited",
-      "oneDevice": "1 device"
+      "oneDevice": "1 device",
+      "rogerQuota": "50 questions / month"
     },
     "vat": "Prices incl. VAT for new subscribers. Renews automatically at the same interval, cancel any time: cancelling takes effect at the end of the period paid. Without a subscription, your logbook stays readable and exportable.",
     "trialNote": "No card during the %TRIAL%-day trial. A card is only asked if you choose to subscribe. Without a subscription when the trial ends, your logbook becomes read-only: it stays readable and exportable, and nothing is deleted.",
@@ -283,6 +299,10 @@
       {
         "q": "Does the app work offline?",
         "a": "Yes. Logging and browsing work offline. Sync resumes automatically once you're back online."
+      },
+      {
+        "q": "What is Roger?",
+        "a": "Roger is the assistant built into Geardown, included with Max. Ask it about your logbook (totals, recency, FTL, your next flights from the roster), about Geardown, or an aviation question such as a METAR or TAF, by typing or by voice; on iPhone also with Siri or by saying “Hey Roger”. It answers from your own data with the app's calculations and can add a flight you ask for by voice or text (“add yesterday's flight”), filled in from your roster and ADS-B times, for you to check before it is saved. Max includes 50 questions a month (5 during the free trial). Roger can make mistakes: check official sources; decisions stay with the pilot in command."
       }
     ]
   },
@@ -3459,6 +3479,10 @@
       "live": {
         "t": "I'm flying now",
         "d": "Off-block, take-off, landing and on-block stamped in one tap, airports found by GPS, the flight filled in on arrival."
+      },
+      "roger": {
+        "t": "Roger, the assistant (Max)",
+        "d": "Questions on your logbook, roster, rules or a METAR, and flights added by voice; with Siri on iPhone."
       }
     },
     "mobile": {
