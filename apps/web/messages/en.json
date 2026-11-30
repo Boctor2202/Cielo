@@ -389,7 +389,9 @@
     "errMismatch": "The two passwords do not match.",
     "errGeneric": "Sign-in did not go through. Please try again in a moment.",
     "newPasswordIntro": "Choose your new password.",
-    "errPwned": "This password appears in a known data breach: choose another one."
+    "errPwned": "This password appears in a known data breach: choose another one.",
+    "agree": "I accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>.",
+    "mustAgree": "To create your account, accept the terms of use and the privacy policy."
   },
   "legal": {
     "updated": "Last updated"

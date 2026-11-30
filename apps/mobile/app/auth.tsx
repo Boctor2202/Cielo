@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Platform, Pressable, View } from "react-native";
+import { Linking, Platform, Pressable, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { Button, Card, Field, Row, Screen, Txt, tap } from "../src/components/ui";
@@ -10,6 +11,7 @@ import { enabledProviders, isAppleSignInAvailable, isCloudEnabled, signInWithApp
 import { useApp } from "../src/state";
 import { useTheme } from "../src/theme";
 import type { I18nKey } from "../src/i18n";
+import { API_URL } from "../src/api";
 
 type Step = "form" | "verify" | "forgot" | "reset";
 
@@ -24,6 +26,8 @@ export default function AuthScreen() {
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  /** sign-up only: the terms of use and the privacy policy accepted */
+  const [agreed, setAgreed] = useState(false);
   const gear = useGear();
   /** the e-mail button is running: its lights tell the outcome */
   const emailGear = useRef(false);
@@ -173,6 +177,38 @@ export default function AuthScreen() {
   );
   const validEmail = /^\S+@\S+\.\S+$/.test(email.trim());
 
+  const legalUrl = (k: "terms" | "privacy") => `${API_URL}/${locale === "fr" ? (k === "terms" ? "fr/legal/cgu" : "fr/legal/confidentialite") : k === "terms" ? "en/legal/terms" : "en/legal/privacy"}`;
+  /** in sign-up mode an account is only created once the terms and the privacy policy are accepted */
+  const needAgree = () => {
+    if (mode !== "signup" || agreed) return false;
+    setError(t("auth.mustAgree"));
+    return true;
+  };
+  const legalLinks = (
+    <Txt variant="small" color={c.muted}>
+      {t(mode === "signup" ? "auth.agreePrefix" : "auth.continuePrefix")}
+      <Text style={{ color: c.accent, fontWeight: "600" }} onPress={() => void Linking.openURL(legalUrl("terms"))}>{t("auth.terms")}</Text>
+      {t("auth.agreeAnd")}
+      <Text style={{ color: c.accent, fontWeight: "600" }} onPress={() => void Linking.openURL(legalUrl("privacy"))}>{t("auth.privacy")}</Text>
+      .
+    </Txt>
+  );
+  const consent =
+    mode === "signup" ? (
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: agreed }}
+        hitSlop={6}
+        onPress={() => (setAgreed(!agreed), setError(""))}
+        style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}
+      >
+        <Ionicons name={agreed ? "checkbox" : "square-outline"} size={22} color={agreed ? c.success : c.muted} />
+        <View style={{ flex: 1 }}>{legalLinks}</View>
+      </Pressable>
+    ) : (
+      legalLinks
+    );
+
   return (
     <Screen backdrop>
       {step === "form" ? (
@@ -184,16 +220,17 @@ export default function AuthScreen() {
             <Txt variant="title">{t(mode === "login" ? "auth.tabLogin" : "auth.tabSignup")}</Txt>
             <Txt variant="muted">{t(mode === "login" ? "auth.lead" : "auth.leadSignup")}</Txt>
           </View>
+          {mode === "signup" ? consent : null}
           {apple && Platform.OS === "ios" ? (
             <AppleAuthentication.AppleAuthenticationButton
               buttonType={mode === "login" ? AppleAuthentication.AppleAuthenticationButtonType.CONTINUE : AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP}
               buttonStyle={c.scheme === "dark" ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
               cornerRadius={14}
               style={{ height: 50 }}
-              onPress={() => void go(async () => void (await signInWithApple()))}
+              onPress={() => (needAgree() ? undefined : void go(async () => void (await signInWithApple())))}
             />
           ) : null}
-          {google ? <GoogleButton title={t("auth.google")} onPress={() => void go(async () => void (await signInWithGoogle()))} /> : null}
+          {google ? <GoogleButton title={t("auth.google")} onPress={() => (needAgree() ? undefined : void go(async () => void (await signInWithGoogle())))} /> : null}
           {(apple && Platform.OS === "ios") || google ? (
             <Row style={{ alignItems: "center", gap: 12, marginVertical: 4 }}>
               <View style={{ flex: 1, height: 1, backgroundColor: c.border }} />
@@ -216,17 +253,18 @@ export default function AuthScreen() {
             message={gear.message}
             label={mode === "login" ? t("auth.signIn") : t("auth.register")}
             doneLabel={t("gear.signedIn")}
-            disabled={!validEmail || !password || busy}
+            disabled={!validEmail || !password || busy || (mode === "signup" && !agreed)}
             onPress={() => void (mode === "login" ? signIn() : signUp())}
           />
           {feedback}
+          {mode === "login" ? consent : null}
           <Row style={{ justifyContent: mode === "login" ? "space-between" : "center", flexWrap: "wrap" }}>
             {mode === "login" ? (
               <Pressable hitSlop={8} onPress={() => (setStep("forgot"), setError(""), setInfo(""))}>
                 <Txt style={{ fontWeight: "600" }} color={c.accent}>{t("auth.forgot")}</Txt>
               </Pressable>
             ) : null}
-            <Pressable hitSlop={8} onPress={() => (setMode(mode === "login" ? "signup" : "login"), setError(""), setInfo(""))}>
+            <Pressable hitSlop={8} onPress={() => (setMode(mode === "login" ? "signup" : "login"), setAgreed(false), setError(""), setInfo(""))}>
               <Txt style={{ fontWeight: "600" }} color={c.accent}>{t(mode === "login" ? "auth.toSignup" : "auth.toLogin")}</Txt>
             </Pressable>
           </Row>
