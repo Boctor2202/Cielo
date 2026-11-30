@@ -11,6 +11,7 @@ import { useAutoSign } from "../../src/signing";
 import { SyncBadge } from "../../src/components/SyncBadge";
 import { TrialPill } from "../../src/components/TrialPill";
 import { BackButton } from "../../src/components/BackButton";
+import { RogerFab } from "../../src/components/RogerFab";
 import { font, glass, useTheme } from "../../src/theme";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
@@ -55,6 +56,7 @@ export default function TabsLayout() {
   );
   const bar = () => <BlurView tint={g.tint} intensity={g.intensity + 20} style={[StyleSheet.absoluteFill, { backgroundColor: g.pane }]} />;
   return (
+    <View style={{ flex: 1 }}>
     <Tabs
       backBehavior="history"
       screenOptions={{
@@ -113,5 +115,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="jobs" options={sub(t("jobs.title"))} />
       <Tabs.Screen name="cv" options={sub(t("cv.title"))} />
     </Tabs>
+    <RogerFab />
+    </View>
   );
 }
