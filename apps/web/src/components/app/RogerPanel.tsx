@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Flag, Lightbulb, Plane, RotateCcw, Send, X } from "lucide-react";
+import { Flag, Lightbulb, Plane, RotateCcw, Send, Volume2, VolumeX, X } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { RogerFab, RogerIcon } from "./RogerFab";
-import { applyProposal, askRoger, buildRogerContext, describeProposal, emptyRogerSession, toLocale, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
+import { applyProposal, askRoger, buildRogerContext, describeProposal, emptyRogerSession, INTL_TAG, speakable, toLocale, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
 import { useAirports } from "@/lib/airports";
 import { useCloud } from "@/lib/cloud";
 import { useFlights, usePilot, useTable, useToday } from "@/lib/hooks";
@@ -32,6 +32,15 @@ export function RogerPanel() {
   const [busy, setBusy] = useState(false);
   const [ideaSent, setIdeaSent] = useState<number | null>(null);
   const [applied, setApplied] = useState<number[]>([]);
+  const [speaking, setSpeaking] = useState<number | null>(null);
+  const [autoRead, setAutoRead] = useState(false);
+  useEffect(() => {
+    try {
+      setAutoRead(localStorage.getItem("rogerAutoRead") === "1");
+    } catch {
+      /* off */
+    }
+  }, []);
   const [reported, setReported] = useState<number[]>([]);
   const end = useRef<HTMLDivElement>(null);
 
@@ -98,6 +107,7 @@ export function RogerPanel() {
       });
       setSession(next);
       if (reply.usage) setStatus((s) => (s ? { ...s, usage: reply.usage } : s));
+      if (reply.answer && autoRead) setTimeout(() => speak(lines.length + 1, reply.answer!.text), 50);
       if (reply.answer) setLines((l) => [...l, { who: "roger", text: reply.answer!.text, sources: reply.answer!.sources, idea: reply.answer!.ideaForTeam, refused: reply.answer!.refused, draft: reply.answer!.flightDraft, proposal: reply.answer!.proposal }]);
       else setLines((l) => [...l, { who: "roger", text: errorText(reply.error, reply.usage), error: true }]);
     } catch {
@@ -106,6 +116,20 @@ export function RogerPanel() {
       setBusy(false);
     }
   }
+
+  /** Says an answer with the browser's voice in the app's language (airports by name, raw reports left out). */
+  const speak = (i: number, text: string) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    if (speaking === i) return setSpeaking(null);
+    const u = new SpeechSynthesisUtterance(speakable(text, { locale, name: (c) => (airports?.get(c) ? airports.shortName(c) : undefined) }));
+    u.lang = INTL_TAG[locale];
+    const voice = window.speechSynthesis.getVoices().find((v) => v.lang.replace("_", "-").toLowerCase().startsWith(locale));
+    if (voice) u.voice = voice;
+    u.onend = () => setSpeaking((s) => (s === i ? null : s));
+    setSpeaking(i);
+    window.speechSynthesis.speak(u);
+  };
 
   const reset = () => {
     setLines([]);
@@ -129,6 +153,27 @@ export function RogerPanel() {
               <p className="font-semibold leading-tight">{t("title")}</p>
               <p className="truncate text-xs text-muted">{t("subtitle")}</p>
             </div>
+            {typeof window !== "undefined" && "speechSynthesis" in window && (
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !autoRead;
+                  setAutoRead(next);
+                  if (!next) window.speechSynthesis.cancel();
+                  try {
+                    localStorage.setItem("rogerAutoRead", next ? "1" : "0");
+                  } catch {
+                    /* not kept */
+                  }
+                }}
+                className={`btn btn-ghost btn-sm !px-2 ${autoRead ? "text-accent" : ""}`}
+                title={t("autoRead")}
+                aria-label={t("autoRead")}
+                aria-pressed={autoRead}
+              >
+                {autoRead ? <Volume2 size={16} /> : <VolumeX size={16} />}
+              </button>
+            )}
             {lines.length > 0 && (
               <button type="button" onClick={reset} className="btn btn-ghost btn-sm !px-2" title={t("newChat")} aria-label={t("newChat")}>
                 <RotateCcw size={16} />
@@ -200,6 +245,11 @@ export function RogerPanel() {
                       }}
                     >
                       <Plane size={14} /> {t("openDraft")}
+                    </button>
+                  )}
+                  {!l.error && typeof window !== "undefined" && "speechSynthesis" in window && (
+                    <button type="button" onClick={() => speak(i, l.text)} className="mr-3 mt-1 inline-flex items-center gap-1 text-[11px] text-muted hover:text-accent">
+                      {speaking === i ? <VolumeX size={11} /> : <Volume2 size={11} />} {speaking === i ? t("stopVoice") : t("listen")}
                     </button>
                   )}
                   {!l.error && !l.refused && (

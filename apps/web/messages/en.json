@@ -3050,7 +3050,10 @@
       "openDraft": "Open the prefilled flight",
       "apply": "Apply",
       "applied": "Applied",
-      "openExport": "Open the export"
+      "openExport": "Open the export",
+      "listen": "Listen",
+      "stopVoice": "Stop",
+      "autoRead": "Read answers aloud"
     }
   },
   "why": {

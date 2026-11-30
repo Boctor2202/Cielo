@@ -127,3 +127,17 @@ describe("next flights from the roster", () => {
     expect(flights.duties.map((d: { id: string }) => d.id)).toEqual(["next"]);
   });
 });
+
+describe("Roger's voice", () => {
+  it("says airports by name, routes, UTC times, and skips raw reports", async () => {
+    const { speakable } = await import("../src");
+    const names: Record<string, string> = { LFPG: "Paris – Charles de Gaulle", LFPO: "Paris – Orly", LPPT: "Lisbon" };
+    const s = (t: string, locale = "fr") => speakable(t, { locale, name: (c) => names[c] });
+    expect(s("Votre vol part de LFPG à 14:05Z.")).toBe("Votre vol part de Paris Charles de Gaulle à 14:05 UTC.");
+    expect(s("Prochain vol : LFPO-LPPT, SKY6323.")).toBe("Prochain vol : Paris Orly vers Lisbon, SKY6323.");
+    expect(s("LFPO → LPPT", "en")).toBe("Paris Orly to Lisbon");
+    expect(s("METAR LFPG 301030Z 24010KT 9999 FEW020 08/03 Q1012\nVent du 240 à 10 nœuds, visibilité supérieure à 10 km.")).toBe("Vent du 240 à 10 nœuds, visibilité supérieure à 10 km.");
+    // a code that is not an airport stays as it is
+    expect(s("Votre IFR et votre PICUS : rien à signaler, ABCD.")).toBe("Votre IFR et votre PICUS : rien à signaler, ABCD.");
+  });
+});
