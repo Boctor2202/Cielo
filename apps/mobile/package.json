@@ -45,6 +45,7 @@
     "expo-notifications": "~58.1.9",
     "expo-router": "~58.0.31",
     "expo-sharing": "~58.0.23",
+    "expo-speech": "58.0.3",
     "expo-speech-recognition": "58.0.1",
     "expo-splash-screen": "~58.0.14",
     "expo-sqlite": "~58.0.17",

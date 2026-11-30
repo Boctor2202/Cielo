@@ -2,7 +2,10 @@ import React, { useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
-import { applyProposal, askRoger, buildRogerContext, describeProposal, emptyRogerSession, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
+import * as Speech from "expo-speech";
+import Storage from "expo-sqlite/kv-store";
+import { airports } from "../src/airports";
+import { applyProposal, askRoger, buildRogerContext, describeProposal, INTL_TAG, speakable, emptyRogerSession, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
 import { router } from "expo-router";
 import { API_URL } from "../src/api";
 import { Button, Txt, tap } from "../src/components/ui";
@@ -33,6 +36,26 @@ export default function Roger() {
   const [busy, setBusy] = useState(false);
   const [ideaSent, setIdeaSent] = useState<number | null>(null);
   const [applied, setApplied] = useState<number[]>([]);
+  const [speaking, setSpeaking] = useState<number | null>(null);
+  const [autoRead, setAutoRead] = useState(() => {
+    try {
+      return Storage.getItemSync("rogerAutoRead") === "1";
+    } catch {
+      return false;
+    }
+  });
+  /** Says an answer with iOS's voice in the app's language (airports by name, raw reports left out). */
+  const speak = (i: number, text: string) => {
+    void Speech.stop();
+    if (speaking === i) return setSpeaking(null);
+    const idx = airports();
+    setSpeaking(i);
+    Speech.speak(speakable(text, { locale, name: (c) => (idx.get(c) ? idx.shortName(c) : undefined) }), {
+      language: INTL_TAG[locale],
+      onDone: () => setSpeaking((s) => (s === i ? null : s)),
+      onStopped: () => setSpeaking((s) => (s === i ? null : s)),
+    });
+  };
   const [reported, setReported] = useState<number[]>([]);
   const dictation = useDictation(locale, (said) => setText(said));
   const scroll = useRef<{ scrollToEnd: (o?: { animated?: boolean }) => void } | null>(null);
@@ -78,6 +101,7 @@ export default function Roger() {
       setConv(next);
       if (reply.usage) setStatus({ enabled: true, usage: reply.usage });
       const a = reply.answer;
+      if (a && autoRead) speak(lines.length + 1, a.text);
       setLines((l) => [...l, a ? { who: "roger", text: a.text, sources: a.sources, idea: a.ideaForTeam, refused: a.refused, draft: a.flightDraft, proposal: a.proposal } : { who: "roger", text: errorText(reply.error, reply.usage), error: true }]);
     } catch {
       setLines((l) => [...l, { who: "roger", text: t("roger.err.generic"), error: true }]);
@@ -106,6 +130,25 @@ export default function Roger() {
             <Txt style={{ fontWeight: "700" }}>{t("roger.title")}</Txt>
             <Txt variant="small">{t("roger.subtitle")}</Txt>
           </View>
+          <Pressable
+            hitSlop={8}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: autoRead }}
+            accessibilityLabel={t("roger.autoRead")}
+            onPress={() => {
+              const next = !autoRead;
+              setAutoRead(next);
+              if (!next) void Speech.stop();
+              try {
+                Storage.setItemSync("rogerAutoRead", next ? "1" : "0");
+              } catch {
+                /* not kept */
+              }
+            }}
+            style={{ marginRight: 14 }}
+          >
+            <Ionicons name={autoRead ? "volume-high" : "volume-mute-outline"} size={20} color={autoRead ? c.accent : c.muted} />
+          </Pressable>
           {lines.length ? (
             <Pressable
               hitSlop={8}
@@ -180,6 +223,12 @@ export default function Roger() {
                     })
                   }
                 />
+              ) : null}
+              {!l.error ? (
+                <Pressable hitSlop={6} onPress={() => speak(i, l.text)} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                  <Ionicons name={speaking === i ? "stop-circle-outline" : "volume-high-outline"} size={13} color={c.accent} />
+                  <Txt variant="small" style={{ fontSize: 11 }} color={c.accent}>{speaking === i ? t("roger.stopVoice") : t("roger.listen")}</Txt>
+                </Pressable>
               ) : null}
               {!l.error && !l.refused ? (
                 reported.includes(i) ? (
