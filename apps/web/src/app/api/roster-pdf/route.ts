@@ -63,7 +63,7 @@ Return every duty in the document as one event each:
 - STANDBY: standby / reserve (SBY, RES, home or airport standby).
 - SIM: simulator session or check in a simulator.
 - GROUND: ground training, office, medical, briefing days.
-- OFF, REST, LEAVE: days off, rest, vacation / leave.
+- OFF, REST, LEAVE: days off, rest, vacation / leave. A "Scheduled Break" and "Paid Leave" are OFF.
 - OTHER: anything else that occupies the pilot.
 
 Rules:

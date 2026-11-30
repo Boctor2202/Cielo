@@ -117,7 +117,8 @@ export function icalToRosterEvent(
     if (/\b(DH|DHD|DEADHEAD|POSITIONING|MEP|PAX)\b/.test(t)) return "DEADHEAD";
     if (/\b(SBY|STBY|STANDBY|RESERVE|RSV|HSBY|ASBY)\b/.test(t)) return "STANDBY";
     if (/\b(SIM|FFS|FSTD|LOE|OPC|LPC)\b/.test(t)) return "SIM";
-    if (/\b(OFF|DAY OFF|REPOS|JOUR OFF|RDO)\b/.test(t)) return "OFF";
+    // a scheduled break (a block of days off) and paid leave count as days off, as pilots read them
+    if (/\b(OFF|DAY OFF|REPOS|JOUR OFF|RDO|SCHEDULED BREAK|SCHED BREAK|PAID LEAVE|PAID HOLIDAY)\b/.test(t)) return "OFF";
     if (/\b(LEAVE|CONGE|CONGÉ|VACATION|HOLIDAY)\b/.test(t)) return "LEAVE";
     if (/\b(HOTEL|LAYOVER|REST|NIGHTSTOP)\b/.test(t)) return "REST";
     if (/\b(GROUND|TRAINING|COURSE|OFFICE|MEDICAL|CRM|SEP|E-LEARNING)\b/.test(t)) return "GROUND";

@@ -260,7 +260,8 @@ export function dutyPeriodsFromRoster(events: RosterEvent[], settings: FtlSettin
     .sort((a, b) => a.startUtc.localeCompare(b.startUtc));
   // a roster event that names the break itself ("SPLIT", "BREAK", "PAUSE", hotel)
   const marker = (e: RosterEvent) => /\b(split|break|pause|coupure|htl|hotel|h[oô]tel|day ?room)\b/i.test(`${e.title ?? ""}`);
-  const markers = events.filter((e) => !e.deletedAt && marker(e));
+  // (a whole-day "Scheduled Break" is days off, not a break within a duty)
+  const markers = events.filter((e) => !e.deletedAt && marker(e) && minutesBetween(e.startUtc, e.endUtc) < ALL_DAY_MIN);
   let cur: DutyPeriod | null = null;
   for (const e of sorted.filter((x) => !marker(x))) {
     const isSector = e.kind === "FLIGHT";
