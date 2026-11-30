@@ -3,7 +3,7 @@
 import { Check, ChevronLeft, ChevronRight, Hotel, Loader2, NotebookPen, Plus, RefreshCw, Trash2, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ROSTER_KINDS, analyseTable, mergeRosterImport, printedDutiesToEvents, type PrintedDuty, combineUtc, icalToRosterEvent, isoDate, parseCsv, parseFlexibleDate, parseIcal, stamp, type RosterEvent, type RosterEventKind, rosterLayovers, rosterMonthSummary, formatDuration } from "@cielo/core";
+import { ROSTER_KINDS, analyseTable, mergeRosterImport, printedDutiesToEvents, type PrintedDuty, combineUtc, icalToRosterEvent, isoDate, parseCsv, parseFlexibleDate, parseIcal, stamp, type RosterEvent, type RosterEventKind, rosterLayovers, rosterMonthSummary, formatDuration, rosterByDay, rosterEventDays } from "@cielo/core";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Card, Empty, Field, Modal, PageTitle, Segmented, useToast } from "@/components/app/ui";
 import { DropZone } from "@/components/app/DropZone";
@@ -80,17 +80,8 @@ export default function RosterPage() {
     const start = Date.UTC(y, m - 1, 1 - offset);
     return Array.from({ length: 42 }, (_, i) => isoDate(start + i * 86_400_000));
   }, [cursor]);
-  const byDay = useMemo(() => {
-    const map = new Map<string, RosterEvent[]>();
-    for (const e of sorted) {
-      // a whole local day (a standby "ON" from 23:00 to 22:59 UTC) belongs to the day it mostly covers
-      const s = Date.parse(e.startUtc);
-      const len = Date.parse(e.endUtc) - s;
-      const k = len >= 20 * 3_600_000 ? new Date(s + len / 2).toISOString().slice(0, 10) : e.startUtc.slice(0, 10);
-      map.set(k, [...(map.get(k) ?? []), e]);
-    }
-    return map;
-  }, [sorted]);
+  // a block of several days (leave over New Year) shows on each of its days, in the next month too
+  const byDay = useMemo(() => rosterByDay(sorted), [sorted]);
 
   const shift = (n: number) => {
     const [y, m] = cursor.split("-").map(Number) as [number, number];
@@ -250,11 +241,11 @@ export default function RosterPage() {
         </div>
       ) : (
         <Card pad={false}>
-          {sorted.filter((e) => e.startUtc.startsWith(cursor)).length === 0 ? (
+          {sorted.filter((e) => rosterEventDays(e).some((d) => d.startsWith(cursor))).length === 0 ? (
             <Empty text={t("empty")} />
           ) : (
             <ul className="divide-y divide-border">
-              {sorted.filter((e) => e.startUtc.startsWith(cursor)).map((e) => (
+              {sorted.filter((e) => rosterEventDays(e).some((d) => d.startsWith(cursor))).map((e) => (
                 <li key={e.id} className="flex items-center gap-3 px-5 py-3">
                   <span className={`rounded border px-2 py-0.5 text-xs font-semibold ${KIND_STYLE[e.kind]} ${e.tentative ? "border-dashed opacity-70" : ""}`}>{e.tentative ? t("option") : t(`kinds.${e.kind}`)}</span>
                   <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setSelected(e)}>

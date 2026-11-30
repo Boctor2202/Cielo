@@ -30,12 +30,24 @@ export function shiftMonth(month: string, n: number): string {
   return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
 }
 
-/** Events grouped by day (rosterDayKey), each day in time order. */
+/**
+ * The days an event shows on: its day (rosterDayKey), or, for a block of several days (leave from the 31st to the
+ * 8th, a week off), every day it covers, so the next month is not left empty.
+ */
+export function rosterEventDays(e: Pick<RosterEvent, "startUtc" | "endUtc">): string[] {
+  const start = Date.parse(e.startUtc);
+  const end = Date.parse(e.endUtc);
+  if (!(end - start >= 30 * 3_600_000)) return [rosterDayKey(e)];
+  const days: string[] = [];
+  for (let t = Date.parse(`${e.startUtc.slice(0, 10)}T00:00:00Z`); t < end && days.length < 62; t += DAY) days.push(iso(t));
+  return days;
+}
+
+/** Events grouped by day, each day in time order (a block of several days on each of its days). */
 export function rosterByDay<E extends Pick<RosterEvent, "startUtc" | "endUtc" | "deletedAt">>(events: E[]): Map<string, E[]> {
   const map = new Map<string, E[]>();
   for (const e of [...events].filter((x) => !x.deletedAt).sort((a, b) => a.startUtc.localeCompare(b.startUtc))) {
-    const k = rosterDayKey(e);
-    map.set(k, [...(map.get(k) ?? []), e]);
+    for (const k of rosterEventDays(e)) map.set(k, [...(map.get(k) ?? []), e]);
   }
   return map;
 }
