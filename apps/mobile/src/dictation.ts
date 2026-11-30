@@ -1,6 +1,38 @@
 import { useRef, useState } from "react";
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from "expo-speech-recognition";
-import { INTL_TAG, type Locale } from "@cielo/core";
+import { getLocales } from "expo-localization";
+import Storage from "expo-sqlite/kv-store";
+
+/** The languages the pilot can dictate in (the recogniser's tags). */
+export const DICTATION_LANGS = ["fr-FR", "en-US", "es-ES", "de-DE"] as const;
+export type DictationLang = (typeof DICTATION_LANGS)[number];
+const KEY = "dictationLang";
+
+/**
+ * The language to listen in: the one the pilot chose last, else the phone's own language (the one they speak),
+ * not the app's (many pilots run the app in English and speak French).
+ */
+export function initialDictationLang(): DictationLang {
+  try {
+    const saved = Storage.getItemSync(KEY);
+    if (saved && (DICTATION_LANGS as readonly string[]).includes(saved)) return saved as DictationLang;
+  } catch {
+    /* none kept */
+  }
+  try {
+    const code = getLocales()[0]?.languageCode ?? "en";
+    return DICTATION_LANGS.find((l) => l.startsWith(code)) ?? "en-US";
+  } catch {
+    return "en-US";
+  }
+}
+export function saveDictationLang(l: DictationLang) {
+  try {
+    Storage.setItemSync(KEY, l);
+  } catch {
+    /* not kept */
+  }
+}
 
 /** Words the recogniser should expect from a pilot (ICAO alphabet, reports, rules). */
 const HINTS = [
@@ -13,7 +45,7 @@ const HINTS = [
  * Push-to-talk dictation with the iPhone's speech recogniser: `start` when the button is pressed, `stop` when it is
  * released; the text so far comes through `onText` (interim results), the final text when recognition ends.
  */
-export function useDictation(locale: Locale, onText: (text: string, final: boolean) => void) {
+export function useDictation(lang: DictationLang, onText: (text: string, final: boolean) => void) {
   const [listening, setListening] = useState(false);
   const [denied, setDenied] = useState(false);
   const base = useRef("");
@@ -40,7 +72,7 @@ export function useDictation(locale: Locale, onText: (text: string, final: boole
     setDenied(false);
     base.current = current.trim();
     latest.current = base.current;
-    ExpoSpeechRecognitionModule.start({ lang: INTL_TAG[locale] ?? "en-GB", interimResults: true, continuous: true, addsPunctuation: true, contextualStrings: HINTS });
+    ExpoSpeechRecognitionModule.start({ lang, interimResults: true, continuous: true, addsPunctuation: true, contextualStrings: HINTS });
   };
   const stop = () => ExpoSpeechRecognitionModule.stop();
   return { listening, denied, start, stop };

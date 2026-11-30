@@ -13,7 +13,7 @@ import { lookupAirport } from "../src/airports";
 import { sendReport } from "../src/api";
 import { useFtlSettings } from "../src/ftlSettings";
 import { postRoger, useRogerStatus } from "../src/roger";
-import { useDictation } from "../src/dictation";
+import { DICTATION_LANGS, initialDictationLang, saveDictationLang, useDictation, type DictationLang } from "../src/dictation";
 import { todayUtc, useApp } from "../src/state";
 import { font, glass, radius, space, useTheme } from "../src/theme";
 import type { I18nKey } from "../src/i18n";
@@ -57,7 +57,13 @@ export default function Roger() {
     });
   };
   const [reported, setReported] = useState<number[]>([]);
-  const dictation = useDictation(locale, (said) => setText(said));
+  const [dictLang, setDictLang] = useState<DictationLang>(initialDictationLang);
+  const dictation = useDictation(dictLang, (said) => setText(said));
+  const nextDictLang = () => {
+    const next = DICTATION_LANGS[(DICTATION_LANGS.indexOf(dictLang) + 1) % DICTATION_LANGS.length]!;
+    setDictLang(next);
+    saveDictationLang(next);
+  };
   const scroll = useRef<{ scrollToEnd: (o?: { animated?: boolean }) => void } | null>(null);
 
   const ctx = useMemo(
@@ -280,6 +286,16 @@ export default function Roger() {
             maxLength={2000}
             style={{ flex: 1, minHeight: 44, maxHeight: 120, borderRadius: radius.md, borderWidth: 1, borderColor: glass(c).edge, backgroundColor: glass(c).input, color: c.text, paddingHorizontal: 12, paddingTop: 11, paddingBottom: 11, fontSize: 15, ...font.regular }}
           />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${t("roger.dictLang")}: ${dictLang}`}
+            onPress={nextDictLang}
+            disabled={dictation.listening}
+            hitSlop={6}
+            style={{ height: 44, minWidth: 38, borderRadius: 12, alignItems: "center", justifyContent: "center", paddingHorizontal: 6, borderWidth: 1, borderColor: glass(c).edge, backgroundColor: glass(c).input }}
+          >
+            <Txt style={{ fontWeight: "800", fontSize: 12 }}>{dictLang.slice(0, 2).toUpperCase()}</Txt>
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("roger.holdToTalk")}

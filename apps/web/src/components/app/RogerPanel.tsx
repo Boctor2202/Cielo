@@ -132,7 +132,8 @@ export function RogerPanel() {
     const Ctor = recognitionCtor();
     if (!Ctor) return;
     const r = new Ctor();
-    r.lang = INTL_TAG[locale];
+    // the language the pilot speaks (the browser's), not necessarily the app's
+    r.lang = navigator.language || INTL_TAG[locale];
     r.interimResults = true;
     r.continuous = true;
     const base = text.trim();

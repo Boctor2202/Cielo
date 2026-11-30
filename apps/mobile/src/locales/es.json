@@ -1983,5 +1983,6 @@
   "roger.openExport": "Abrir la exportación",
   "roger.listen": "Escuchar",
   "roger.stopVoice": "Detener",
-  "roger.autoRead": "Leer las respuestas en voz alta"
+  "roger.autoRead": "Leer las respuestas en voz alta",
+  "roger.dictLang": "Idioma del dictado"
 }

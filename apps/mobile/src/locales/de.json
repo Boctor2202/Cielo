@@ -1983,5 +1983,6 @@
   "roger.openExport": "Export öffnen",
   "roger.listen": "Anhören",
   "roger.stopVoice": "Stopp",
-  "roger.autoRead": "Antworten vorlesen"
+  "roger.autoRead": "Antworten vorlesen",
+  "roger.dictLang": "Diktiersprache"
 }
