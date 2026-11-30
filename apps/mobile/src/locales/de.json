@@ -1971,5 +1971,6 @@
   "roger.err.busy": "Roger ist beschäftigt. Versuchen Sie es gleich noch einmal.",
   "roger.err.generic": "Roger konnte nicht antworten. Versuchen Sie es erneut.",
   "roger.report": "Diese Antwort melden",
-  "roger.reported": "Danke, gemeldet."
+  "roger.reported": "Danke, gemeldet.",
+  "roger.openDraft": "Vorausgefüllten Flug öffnen"
 }

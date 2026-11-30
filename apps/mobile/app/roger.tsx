@@ -2,7 +2,9 @@ import React, { useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
-import { askRoger, buildRogerContext, emptyRogerSession, type RogerReply, type RogerSession } from "@cielo/core";
+import { askRoger, buildRogerContext, emptyRogerSession, type RogerFlightDraft, type RogerReply, type RogerSession } from "@cielo/core";
+import { router } from "expo-router";
+import { API_URL } from "../src/api";
 import { Button, Txt, tap } from "../src/components/ui";
 import { lookupAirport } from "../src/airports";
 import { sendReport } from "../src/api";
@@ -12,14 +14,14 @@ import { todayUtc, useApp } from "../src/state";
 import { font, glass, radius, space, useTheme } from "../src/theme";
 import type { I18nKey } from "../src/i18n";
 
-type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; error?: boolean; refused?: boolean };
+type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; error?: boolean; refused?: boolean; draft?: RogerFlightDraft };
 
 /**
  * Roger, the assistant: questions about the logbook, Geardown and aviation. The conversation stays in memory on
  * the phone; the logbook tools run here, with the app's own calculations. The keyboard's microphone dictates.
  */
 export default function Roger() {
-  const { t, session, pilot, flights, balances, licenses, aircraftTypes, access, locale } = useApp();
+  const { t, session, pilot, flights, balances, licenses, aircraftTypes, rosterEvents, access, locale } = useApp();
   const c = useTheme();
   const { settings: ftlSettings } = useFtlSettings();
   const token = session?.access_token;
@@ -45,8 +47,13 @@ export default function Roger() {
         airports: lookupAirport,
         max: access.has("ftl"),
         ftlSettings,
+        rosterEvents,
+        lookupFlights: async (reg, date) => {
+          const r = await fetch(`${API_URL}/api/flight-lookup?reg=${encodeURIComponent(reg)}&date=${date}`, { headers: { Authorization: `Bearer ${session?.access_token ?? ""}` } });
+          return r.json();
+        },
       }),
-    [pilot, flights, balances, licenses, aircraftTypes, locale, access, ftlSettings],
+    [pilot, flights, balances, licenses, aircraftTypes, rosterEvents, locale, access, ftlSettings, session?.access_token],
   );
 
   const errorText = (e: RogerReply["error"], u?: RogerReply["usage"]) =>
@@ -68,7 +75,7 @@ export default function Roger() {
       setConv(next);
       if (reply.usage) setStatus({ enabled: true, usage: reply.usage });
       const a = reply.answer;
-      setLines((l) => [...l, a ? { who: "roger", text: a.text, sources: a.sources, idea: a.ideaForTeam, refused: a.refused } : { who: "roger", text: errorText(reply.error, reply.usage), error: true }]);
+      setLines((l) => [...l, a ? { who: "roger", text: a.text, sources: a.sources, idea: a.ideaForTeam, refused: a.refused, draft: a.flightDraft } : { who: "roger", text: errorText(reply.error, reply.usage), error: true }]);
     } catch {
       setLines((l) => [...l, { who: "roger", text: t("roger.err.generic"), error: true }]);
     } finally {
@@ -127,6 +134,30 @@ export default function Roger() {
             <View key={i} style={[bubble, { alignSelf: "flex-start", backgroundColor: c.surface, borderWidth: 1, borderColor: l.error ? c.caution : glass(c).edge, borderBottomLeftRadius: 6, gap: 6 }]}>
               <Txt>{l.text}</Txt>
               {l.sources?.length ? <Txt variant="small">{`${t("roger.sources")}: ${l.sources.join(" · ")}`}</Txt> : null}
+              {l.draft ? (
+                <Button
+                  title={t("roger.openDraft")}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/flight/[id]",
+                      params: {
+                        id: "new",
+                        draft: "1",
+                        liveDate: l.draft!.date,
+                        liveDep: l.draft!.depIcao ?? "",
+                        liveArr: l.draft!.arrIcao ?? "",
+                        liveOut: l.draft!.out ?? "",
+                        liveOff: l.draft!.off ?? "",
+                        liveOn: l.draft!.on ?? "",
+                        liveIn: l.draft!.in ?? "",
+                        liveReg: l.draft!.registration ?? "",
+                        liveNumber: l.draft!.flightNumber ?? "",
+                        ...(l.draft!.rosterEventId ? { rosterEventId: l.draft!.rosterEventId } : {}),
+                      },
+                    })
+                  }
+                />
+              ) : null}
               {!l.error && !l.refused ? (
                 reported.includes(i) ? (
                   <Txt variant="small" style={{ fontSize: 11 }}>{t("roger.reported")}</Txt>

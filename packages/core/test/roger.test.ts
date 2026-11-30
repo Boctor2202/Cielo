@@ -69,3 +69,22 @@ describe("askRoger (the app's side of a turn)", () => {
     expect(session.sig).toBe("s2");
   });
 });
+
+describe("flight drafts", () => {
+  it("keeps only well-formed fields and reads the roster", async () => {
+    const { cleanFlightDraft } = await import("../src");
+    expect(cleanFlightDraft({ date: "2026-11-29", depIcao: "lfpo", arrIcao: "LPPT", out: "16:34", in: "25:00", registration: "f-hgdx", flightNumber: "sky6323", extra: 1 })).toEqual({
+      date: "2026-11-29", depIcao: "LFPO", arrIcao: "LPPT", out: "16:34", off: undefined, on: undefined, in: undefined, registration: "F-HGDX", aircraftType: undefined, flightNumber: "SKY6323", rosterEventId: undefined,
+    });
+    expect(cleanFlightDraft({ date: "yesterday" })).toBeUndefined();
+    const c = { ...ctx([]), roster: [{ id: "r1", kind: "FLIGHT", startUtc: "2026-11-29T16:30:00Z", endUtc: "2026-11-29T19:00:00Z", depIcao: "LFPO", arrIcao: "LPPT", registration: "F-HGDX", flightNumber: "SKY6323", logged: false }] };
+    const r = JSON.parse(runRogerTool("roster_duties", { from: "2026-11-29", to: "2026-11-29" }, c));
+    expect(r[0]).toMatchObject({ id: "r1", route: "LFPO-LPPT", start: "16:30", registration: "F-HGDX" });
+  });
+
+  it("looks a flight up through the app's lookup", async () => {
+    const { runRogerToolAsync } = await import("../src");
+    const c = { ...ctx([]), lookupFlights: async (reg: string, date: string) => ({ flights: [{ registration: reg, dep: "LFPO", out: `${date}T16:34:00Z` }] }) };
+    expect(JSON.parse(await runRogerToolAsync("flight_lookup", { registration: "f-hgdx", date: "2026-11-29" }, c)).flights[0].registration).toBe("F-HGDX");
+  });
+});

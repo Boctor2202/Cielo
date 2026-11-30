@@ -3046,7 +3046,8 @@
         "generic": "Roger n'a pas pu répondre. Réessayez."
       },
       "report": "Signaler cette réponse",
-      "reported": "Merci, c'est signalé."
+      "reported": "Merci, c'est signalé.",
+      "openDraft": "Ouvrir le vol prérempli"
     }
   },
   "why": {

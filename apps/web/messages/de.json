@@ -3046,7 +3046,8 @@
         "generic": "Roger konnte nicht antworten. Versuchen Sie es erneut."
       },
       "report": "Diese Antwort melden",
-      "reported": "Danke, gemeldet."
+      "reported": "Danke, gemeldet.",
+      "openDraft": "Vorausgefüllten Flug öffnen"
     }
   },
   "why": {

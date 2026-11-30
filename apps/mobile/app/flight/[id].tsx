@@ -124,6 +124,8 @@ function FlightForm() {
     rosterEventId?: string;
     /** "1": a flight logged with "I'm flying now", its times and airports below */
     live?: string;
+    /** "1": a flight Roger prepared (same fields as live, without ending a flight in progress) */
+    draft?: string;
     liveDate?: string;
     liveDep?: string;
     liveArr?: string;
@@ -143,7 +145,7 @@ function FlightForm() {
 
   const [form, setForm] = useState<FormState>(() => {
     const base = initialState(existing, rosterEvent);
-    if (existing || live.live !== "1") return base;
+    if (existing || (live.live !== "1" && live.draft !== "1")) return base;
     // "I'm flying now": the stamped times, the airports and the aircraft
     const ac = live.liveAircraft ? aircraft.find((a) => a.id === live.liveAircraft) : undefined;
     const tg = Number(live.liveTg ?? 0);

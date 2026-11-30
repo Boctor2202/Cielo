@@ -1989,6 +1989,7 @@ const en = {
   "roger.err.generic": "Roger could not answer. Try again.",
   "roger.report": "Report this answer",
   "roger.reported": "Thanks, reported.",
+  "roger.openDraft": "Open the prefilled flight",
 } as const;
 
 export type I18nKey = keyof typeof en;
@@ -3980,6 +3981,7 @@ const fr: Dict = {
   "roger.err.generic": "Roger n'a pas pu répondre. Réessayez.",
   "roger.report": "Signaler cette réponse",
   "roger.reported": "Merci, c'est signalé.",
+  "roger.openDraft": "Ouvrir le vol prérempli",
 };
 
 /** Spanish and German: any text not translated yet falls back to English. */

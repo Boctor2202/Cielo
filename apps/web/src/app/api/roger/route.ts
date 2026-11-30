@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import {
   accessFor,
+  cleanFlightDraft,
   isRogerClientTool,
   noCardTrialDays,
   ROGER_MAX_REFUSALS_PER_DAY,
@@ -180,7 +181,8 @@ export async function POST(req: Request) {
       const text = refused ? REFUSAL[locale] : String(answer.input.text ?? "").slice(0, 4000);
       const sources = Array.isArray(answer.input.sources) ? answer.input.sources.map(String).slice(0, 8) : undefined;
       const idea = typeof answer.input.ideaForTeam === "string" ? answer.input.ideaForTeam.slice(0, 500) : undefined;
-      return done({ category, text, sources, ideaForTeam: idea, refused });
+      const flightDraft = refused ? undefined : cleanFlightDraft(answer.input.flightDraft);
+      return done({ category, text, sources, ideaForTeam: idea, refused, ...(flightDraft ? { flightDraft } : {}) });
     }
     const client_ = calls.filter((c) => isRogerClientTool(c.name));
     const server = calls.filter((c) => c.name === "weather");

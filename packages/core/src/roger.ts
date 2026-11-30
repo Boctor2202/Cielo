@@ -6,7 +6,7 @@ import { frameworkOf } from "./regulators";
 import { computeRecency } from "./recency";
 import { addDays } from "./time";
 import { dashboardPeriods, groupTotals, openingTotals, sumFlights, type GroupKey, type Totals } from "./totals";
-import type { AircraftType, Airport, Flight, License, Locale, OpeningBalance, Pilot, RegulatoryFramework } from "./types";
+import type { AircraftType, Airport, Flight, License, Locale, OpeningBalance, Pilot, RegulatoryFramework, RosterEvent } from "./types";
 
 /**
  * Roger, the in-app assistant: the tools it may call. The server runs the conversation with Claude; every tool
@@ -29,10 +29,14 @@ export interface RogerContext {
   licences?: { kind: string; code: string; validUntil?: string | null }[];
   /** a few settings, read-only (time display, default function, home base…) */
   settings?: Record<string, string | number | boolean | undefined>;
+  /** the roster (duties around the question's dates) */
+  roster?: { id: string; kind: string; startUtc: string; endUtc: string; depIcao?: string; arrIcao?: string; registration?: string; aircraftType?: string; flightNumber?: string; logged: boolean }[];
+  /** actual times of an aircraft's flights on a day (ADS-B, then FlightAware): the app's /api/flight-lookup */
+  lookupFlights?: (registration: string, date: string) => Promise<unknown>;
 }
 
 /** The tool names the app executes. */
-export const ROGER_CLIENT_TOOLS = ["logbook_totals", "totals_by", "find_flights", "recency", "ftl_status", "audit_summary", "licences", "app_help"] as const;
+export const ROGER_CLIENT_TOOLS = ["logbook_totals", "totals_by", "find_flights", "recency", "ftl_status", "audit_summary", "licences", "app_help", "roster_duties", "flight_lookup"] as const;
 export type RogerClientTool = (typeof ROGER_CLIENT_TOOLS)[number];
 export const isRogerClientTool = (n: string): n is RogerClientTool => (ROGER_CLIENT_TOOLS as readonly string[]).includes(n);
 
@@ -102,6 +106,16 @@ export const ROGER_TOOLS = [
     input_schema: obj({ topic: str("one of the topics") }, ["topic"]),
   },
   {
+    name: "roster_duties",
+    description: "The pilot's roster between two dates: flights (with times, airports, registration, flight number), positioning, simulator, standby, days off; and whether each flight is already in the logbook.",
+    input_schema: obj({ from: str(`first day, ${DATE}`), to: str(`last day, ${DATE}`) }, ["from", "to"]),
+  },
+  {
+    name: "flight_lookup",
+    description: "Actual times (off-block, take-off, landing, on-block, UTC), airports and callsign of an aircraft's flights on a day, from its ADS-B trace and FlightAware. Needs the registration. Use it to fill a flight the pilot wants to log.",
+    input_schema: obj({ registration: str("aircraft registration, e.g. F-HGDX"), date: str(DATE) }, ["registration", "date"]),
+  },
+  {
     name: "weather",
     description: "Current METAR and TAF of an aerodrome (aviationweather.gov), raw, with the issue time and its age in minutes.",
     input_schema: obj({ icao: str("4-letter ICAO code, e.g. LFPG") }, ["icao"]),
@@ -116,6 +130,25 @@ export const ROGER_TOOLS = [
         text: str("the answer, in the pilot's language, plain text, short"),
         sources: { type: "array", items: { type: "string" }, description: "where the facts come from: app screens (e.g. 'Logbook totals'), regulation references, 'METAR LFPG 301030Z'" },
         ideaForTeam: str("only when the pilot asked for something Geardown cannot do yet: the feature idea in one sentence"),
+        flightDraft: {
+          type: "object",
+          description: "when the pilot asked to log a flight: the flight to prefill in the New flight form (the pilot checks and saves it). Times HH:MM UTC.",
+          properties: {
+            date: str(DATE),
+            depIcao: str("departure ICAO"),
+            arrIcao: str("arrival ICAO"),
+            out: str("off-block HH:MM UTC"),
+            off: str("take-off HH:MM UTC"),
+            on: str("landing HH:MM UTC"),
+            in: str("on-block HH:MM UTC"),
+            registration: str("registration"),
+            aircraftType: str("ICAO type designator"),
+            flightNumber: str("flight number or callsign"),
+            rosterEventId: str("the roster duty it comes from, when any"),
+          },
+          required: ["date"],
+          additionalProperties: false,
+        },
       },
       ["category", "text"],
     ),
@@ -292,12 +325,33 @@ export function runRogerTool(name: string, input: Record<string, unknown>, ctx: 
           daysLeft: l.validUntil ? Math.round((Date.parse(l.validUntil) - Date.parse(ctx.today)) / 86_400_000) : undefined,
         })),
       );
+    case "roster_duties": {
+      const from = day(input.from) ?? ctx.today;
+      const to = day(input.to) ?? from;
+      const list = (ctx.roster ?? []).filter((e) => e.startUtc.slice(0, 10) >= from && e.startUtc.slice(0, 10) <= to).slice(0, 30);
+      if (!ctx.roster) return out({ available: false, reason: "No roster on this device (Max plan)." });
+      return out(list.map((e) => ({ id: e.id, kind: e.kind, date: e.startUtc.slice(0, 10), start: e.startUtc.slice(11, 16), end: e.endUtc.slice(11, 16), route: e.depIcao && e.arrIcao ? `${e.depIcao}-${e.arrIcao}` : undefined, registration: e.registration, aircraftType: e.aircraftType, flightNumber: e.flightNumber, alreadyLogged: e.logged || undefined })));
+    }
     case "app_help": {
       const t = String(input.topic ?? "").toLowerCase();
       return out({ topic: t, help: HELP[t] ?? `Unknown topic. Topics: ${Object.keys(HELP).join(", ")}.` });
     }
     default:
       return out({ error: `unknown tool ${name}` });
+  }
+}
+
+/** runRogerTool, plus the tools that need the network (flight_lookup). */
+export async function runRogerToolAsync(name: string, input: Record<string, unknown>, ctx: RogerContext): Promise<string> {
+  if (name !== "flight_lookup") return runRogerTool(name, input, ctx);
+  const reg = typeof input.registration === "string" ? input.registration.trim().toUpperCase() : "";
+  const date = day(input.date);
+  if (!reg || !date) return JSON.stringify({ error: "Give the registration and the date." });
+  if (!ctx.lookupFlights) return JSON.stringify({ error: "Flight lookup is not available here." });
+  try {
+    return JSON.stringify(await ctx.lookupFlights(reg, date)).slice(0, 8_000);
+  } catch {
+    return JSON.stringify({ error: "The lookup failed. Try again later." });
   }
 }
 
@@ -313,13 +367,52 @@ export interface RogerToolCall {
   name: string;
   input: Record<string, unknown>;
 }
+/** A flight Roger prepared: the app opens the New flight form with it; nothing is saved until the pilot does. */
+export interface RogerFlightDraft {
+  date: string;
+  depIcao?: string;
+  arrIcao?: string;
+  out?: string;
+  off?: string;
+  on?: string;
+  in?: string;
+  registration?: string;
+  aircraftType?: string;
+  flightNumber?: string;
+  rosterEventId?: string;
+}
+
+/** Only well-formed fields of a draft (dates, ICAO codes, HH:MM times) are kept. */
+export function cleanFlightDraft(raw: unknown): RogerFlightDraft | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const r = raw as Record<string, unknown>;
+  const date = day(r.date);
+  if (!date) return undefined;
+  const icao = (v: unknown) => (typeof v === "string" && /^[A-Z0-9]{3,4}$/.test(v.trim().toUpperCase()) ? v.trim().toUpperCase() : undefined);
+  const time = (v: unknown) => (typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v.trim()) ? v.trim() : undefined);
+  const text = (v: unknown, n: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : undefined);
+  return {
+    date,
+    depIcao: icao(r.depIcao),
+    arrIcao: icao(r.arrIcao),
+    out: time(r.out),
+    off: time(r.off),
+    on: time(r.on),
+    in: time(r.in),
+    registration: text(r.registration, 12)?.toUpperCase(),
+    aircraftType: text(r.aircraftType, 6)?.toUpperCase(),
+    flightNumber: text(r.flightNumber, 12)?.toUpperCase(),
+    rosterEventId: text(r.rosterEventId, 64),
+  };
+}
+
 /** What /api/roger returns. */
 export interface RogerReply {
   history: RogerMessage[];
   sig: string;
   /** tools the app must run, then post back */
   toolCalls?: RogerToolCall[];
-  answer?: { category: RogerCategory; text: string; sources?: string[]; ideaForTeam?: string; refused?: boolean };
+  answer?: { category: RogerCategory; text: string; sources?: string[]; ideaForTeam?: string; refused?: boolean; flightDraft?: RogerFlightDraft };
   usage?: { used: number; limit: number; paused?: boolean };
   error?: "quota" | "paused" | "plan" | "disabled" | "conversation_full" | "busy" | "upstream" | "bad_request" | "unauthorized" | "not_configured";
 }
@@ -351,7 +444,7 @@ export async function askRoger(
   const base = { locale: ctx.locale, framework: ctx.framework, today: ctx.today };
   let reply = await post({ ...base, history: session.history, sig: session.sig, question });
   for (let i = 0; i < 6 && reply.toolCalls?.length && reply.history; i++) {
-    const toolResults = reply.toolCalls.map((c) => ({ id: c.id, content: runRogerTool(c.name, c.input ?? {}, ctx) }));
+    const toolResults = await Promise.all(reply.toolCalls.map(async (c) => ({ id: c.id, content: await runRogerToolAsync(c.name, c.input ?? {}, ctx) })));
     reply = await post({ ...base, history: reply.history, sig: reply.sig, toolResults });
   }
   const next = reply.history && reply.sig ? { history: reply.history, sig: reply.sig } : session;
@@ -374,6 +467,8 @@ export function buildRogerContext(o: {
   airports?: (icao: string) => Airport | undefined;
   max: boolean;
   ftlSettings?: FtlSettings;
+  rosterEvents?: RosterEvent[];
+  lookupFlights?: RogerContext["lookupFlights"];
 }): RogerContext {
   const flights = o.flights.filter((f) => !f.deletedAt);
   const licences = o.licences.filter((l) => !l.deletedAt);
@@ -391,5 +486,9 @@ export function buildRogerContext(o: {
     audit: o.max && o.airports ? auditLogbook(flights, { today: o.today, airports: o.airports }) : undefined,
     licences: licences.map((l) => ({ kind: l.kind, code: l.code, validUntil: l.validUntil })),
     settings: { timeDisplay: o.pilot.timeDisplay, defaultFunction: o.pilot.defaultFunction, homeBase: o.pilot.homeBaseIcao, framework },
+    roster: o.rosterEvents
+      ?.filter((e) => !e.deletedAt)
+      .map((e) => ({ id: e.id, kind: e.kind, startUtc: e.startUtc, endUtc: e.endUtc, depIcao: e.depIcao, arrIcao: e.arrIcao, registration: e.aircraftReg, aircraftType: e.aircraftTypeIcao, flightNumber: e.flightNumber, logged: !!e.flightId })),
+    lookupFlights: o.lookupFlights,
   };
 }

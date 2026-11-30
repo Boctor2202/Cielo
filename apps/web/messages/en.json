@@ -3046,7 +3046,8 @@
         "generic": "Roger could not answer. Try again."
       },
       "report": "Report this answer",
-      "reported": "Thanks, reported."
+      "reported": "Thanks, reported.",
+      "openDraft": "Open the prefilled flight"
     }
   },
   "why": {
