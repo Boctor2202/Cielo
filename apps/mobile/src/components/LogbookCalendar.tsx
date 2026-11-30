@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
-import { formatClock, formatDuration, sumFlights, type Flight } from "@cielo/core";
+import { formatClock, formatDuration, sumFlights, type Flight, intlTag } from "@cielo/core";
 import { Card, Row, Txt, tap } from "./ui";
 import { formatMonth } from "../i18n";
 import { todayUtc, useApp } from "../state";
@@ -45,7 +45,7 @@ export function LogbookCalendar({ flights }: { flights: Flight[] }) {
   const cells: (string | null)[] = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => `${month}-${pad(i + 1)}`)];
   while (cells.length % 7) cells.push(null);
   const weekdays = Array.from({ length: 7 }, (_, i) =>
-    new Date(Date.UTC(2026, 0, 5 + i)).toLocaleDateString(locale === "fr" ? "fr-FR" : "en-GB", { weekday: "narrow", timeZone: "UTC" }),
+    new Date(Date.UTC(2026, 0, 5 + i)).toLocaleDateString(intlTag(locale), { weekday: "narrow", timeZone: "UTC" }),
   );
   const flownDays = byDay.size;
   const selected = day ? byDay.get(day) ?? [] : [];
@@ -121,7 +121,7 @@ export function LogbookCalendar({ flights }: { flights: Flight[] }) {
 
       {day ? (
         <Card>
-          <Txt variant="label">{new Date(`${day}T12:00:00Z`).toLocaleDateString(locale === "fr" ? "fr-FR" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}</Txt>
+          <Txt variant="label">{new Date(`${day}T12:00:00Z`).toLocaleDateString(intlTag(locale), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}</Txt>
           {selected.length === 0 ? <Txt variant="small">{t("cal.noFlight")}</Txt> : null}
           {selected.map((f) => (
             <Pressable key={f.id} onPress={() => (tap(), router.push({ pathname: "/flight/[id]", params: { id: f.id } }))}>

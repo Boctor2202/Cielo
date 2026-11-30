@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Alert, Linking, Platform, Pressable, View } from "react-native";
 import type { CustomerInfo, PurchasesPackage } from "react-native-purchases";
-import { PRICES_EUR, YEARLY_PRICES_EUR } from "@cielo/core";
+import { PRICES_EUR, YEARLY_PRICES_EUR, moneyTag } from "@cielo/core";
 import { router } from "expo-router";
 import { Badge, Button, Card, Row, Screen, Segmented, Txt } from "../src/components/ui";
 import { CancelledNotice } from "../src/components/CancelledNotice";
@@ -56,7 +56,7 @@ export default function Subscription() {
     }
   };
 
-  const money = (n: number) => new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-IE", { style: "currency", currency: "EUR" }).format(n);
+  const money = (n: number) => new Intl.NumberFormat(moneyTag(locale), { style: "currency", currency: "EUR" }).format(n);
   const fallbackPrice = (p: Plan) => money(interval === "yearly" ? YEARLY_PRICES_EUR[p] : PRICES_EUR[p]);
   /** The monthly equivalent of a yearly plan: the App Store's own figure (in the pilot's currency), else the website's price / 12. */
   const perMonth = (pkg: PurchasesPackage | undefined, plan: Plan) => {
@@ -64,7 +64,7 @@ export default function Subscription() {
     if (p?.pricePerMonthString) return p.pricePerMonthString;
     if (p && p.price > 0) {
       try {
-        return new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-IE", { style: "currency", currency: p.currencyCode }).format(Math.floor((p.price / 12) * 100) / 100);
+        return new Intl.NumberFormat(moneyTag(locale), { style: "currency", currency: p.currencyCode }).format(Math.floor((p.price / 12) * 100) / 100);
       } catch {
         /* unknown currency code: fall through */
       }

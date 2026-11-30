@@ -1,4 +1,5 @@
 "use client";
+import type { Locale } from "@/lib/seo";
 
 import { useMemo, useState } from "react";
 import { maxDailyFdp, subpartQMaxFdp } from "@cielo/core";
@@ -7,7 +8,9 @@ import { Link } from "@/i18n/navigation";
 const L = {
   fr: { regime: "Règlement", easa: "EASA ORO.FTL (équipage acclimaté)", q: "EU-OPS Subpart Q", report: "Heure de présentation (heure de référence)", sectors: "Nombre d'étapes", max: "FDP de base maximale", end: "Fin de FDP au plus tard", next: "le lendemain", note: "Sans extension, sans service fractionné ni repos en vol. Le schéma FTL approuvé de votre exploitant prévaut.", cta: "Geardown calcule vos limites FTL à partir de votre carnet et de votre planning.", try: "Essayer 30 jours gratuits" },
   en: { regime: "Rules", easa: "EASA ORO.FTL (acclimatised crew)", q: "EU-OPS Subpart Q", report: "Reporting time (reference time)", sectors: "Number of sectors", max: "Maximum basic FDP", end: "Latest end of FDP", next: "next day", note: "Without extension, split duty or in-flight rest. Your operator's approved FTL scheme prevails.", cta: "Geardown works out your FTL limits from your logbook and roster.", try: "Try 30 days free" },
-};
+  es: { regime: "Normativa", easa: "EASA ORO.FTL (tripulación aclimatada)", q: "EU-OPS Subpart Q", report: "Hora de presentación (hora de referencia)", sectors: "Número de sectores", max: "FDP básico máximo", end: "Hora límite de fin del FDP", next: "al día siguiente", note: "Sin ampliación, sin actividad partida ni descanso a bordo. El esquema FTL aprobado de su operador prevalece.", cta: "Geardown calcula sus límites FTL a partir de su libro de vuelo y de su programación.", try: "Pruébelo gratis 30 días" },
+  de: { regime: "Vorschriften", easa: "EASA ORO.FTL (akklimatisierte Besatzung)", q: "EU-OPS Subpart Q", report: "Meldezeit (Referenzzeit)", sectors: "Anzahl der Sektoren", max: "Maximale Grund-FDP", end: "Spätestes Ende der FDP", next: "am Folgetag", note: "Ohne Verlängerung, ohne geteilten Dienst und ohne Ruhezeit während des Fluges. Die genehmigte FTL-Regelung Ihres Betreibers hat Vorrang.", cta: "Geardown berechnet Ihre FTL-Grenzen aus Ihrem Flugbuch und Ihrem Dienstplan.", try: "30 Tage kostenlos testen" },
+} satisfies Record<Locale, unknown>;
 const hm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 
 /** Subpart Q's WOCL reduction depends on the FDP itself: the length that is exactly its own limit. */
@@ -21,7 +24,7 @@ function subpartQ(start: number, sectors: number): number {
   return fdp;
 }
 
-export function FdpCalculator({ locale }: { locale: "fr" | "en" }) {
+export function FdpCalculator({ locale }: { locale: Locale }) {
   const t = L[locale];
   const [regime, setRegime] = useState<"easa" | "q">("easa");
   const [report, setReport] = useState("06:30");

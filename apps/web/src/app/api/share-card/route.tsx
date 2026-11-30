@@ -1,11 +1,13 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
-import { badgeEmblemSvg, decodeShareRoutes, DISCOVERY_SERIES, HOUR_LEVELS, hoursLabel, rankStripes, tierOfRank, wingsSvg, type DiscoveryId } from "@cielo/core";
+import { badgeEmblemSvg, decodeShareRoutes, DISCOVERY_SERIES, HOUR_LEVELS, hoursLabel, rankStripes, tierOfRank, wingsSvg, type DiscoveryId, intlTag } from "@cielo/core";
 import { TIER_COLORS, epauletteSvg } from "@/lib/badgeArt";
 import { routeMapSvg, serverAirports, type MapPoint } from "@/lib/server/routeMapSvg";
 import en from "../../../../messages/en.json";
 import fr from "../../../../messages/fr.json";
+import es from "../../../../messages/es.json";
+import de from "../../../../messages/de.json";
 
 export const runtime = "nodejs";
 
@@ -41,8 +43,8 @@ const loadFonts = (origin: string) =>
 
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
-  const lang = q.get("lang") === "fr" ? "fr" : "en";
-  const B = (lang === "fr" ? fr : en).app.badges as unknown as { d: Record<string, string>; dd: Record<string, string>; title: Record<string, string>; club: string };
+  const lang = (["fr", "es", "de"].includes(q.get("lang") ?? "") ? q.get("lang") : "en") as "fr" | "en" | "es" | "de";
+  const B = (({ fr, es, de } as Record<string, typeof en>)[lang] ?? en).app.badges as unknown as { d: Record<string, string>; dd: Record<string, string>; title: Record<string, string>; club: string };
   const fmt = q.get("fmt") === "square" ? "square" : q.get("fmt") === "og" ? "og" : "portrait";
   if (q.get("type") === "map") return mapCard(req, q, lang, fmt);
   // everything is laid out at 1× and drawn at 2× (HD)
@@ -68,7 +70,7 @@ export async function GET(req: Request) {
     medalLabel = hoursLabel(level.hours);
     glow = from;
     kicker = B.title[String(level.hours)] ?? "";
-    title = B.club.replace("{n}", level.hours.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB").replace(/[\u202f\u00a0]/g, " "));
+    title = B.club.replace("{n}", level.hours.toLocaleString(intlTag(lang)).replace(/[\u202f\u00a0]/g, " "));
   } else {
     const id = q.get("id");
     const s = DISCOVERY_SERIES.find((x) => x.steps.some((st) => st.id === id));
@@ -83,12 +85,12 @@ export async function GET(req: Request) {
     sub = B.dd[id] ?? "";
   }
   const on = /^\d{4}-\d{2}-\d{2}$/.test(q.get("on") ?? "") ? q.get("on")! : undefined;
-  const date = on ? new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${on}T12:00:00Z`)) : "";
+  const date = on ? new Intl.DateTimeFormat(intlTag(lang), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${on}T12:00:00Z`)) : "";
   const name = clip(q.get("name"), 40);
   const rank = clip(q.get("rank"), 40);
   const stripes = rankStripes(rank);
   // French groups thousands with a narrow no-break space, which Inter does not have here
-  const nf = (n: number) => n.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB").replace(/[\u202f\u00a0]/g, " ");
+  const nf = (n: number) => n.toLocaleString(intlTag(lang)).replace(/[\u202f\u00a0]/g, " ");
   const stats = [
     { v: num(q.get("hrs")), l: lang === "fr" ? "heures de vol" : "flight hours" },
     { v: num(q.get("ap")), l: lang === "fr" ? "aérodromes" : "airports" },
@@ -190,7 +192,7 @@ function brandMark(u: (n: number) => number, size = 36, color = "#fff") {
 }
 
 /** The route map card: the routes flown on the map, the four totals under it, the pilot and geardown.app. */
-async function mapCard(req: Request, q: URLSearchParams, lang: "fr" | "en", fmt: "portrait" | "square" | "og") {
+async function mapCard(req: Request, q: URLSearchParams, lang: "fr" | "en" | "es" | "de", fmt: "portrait" | "square" | "og") {
   const k = 2;
   const u = (n: number) => Math.round(n * k);
   const W = fmt === "og" ? 1200 : 1080;
@@ -229,7 +231,7 @@ async function mapCard(req: Request, q: URLSearchParams, lang: "fr" | "en", fmt:
     busiest.push(d);
   }
 
-  const nf = (n: number) => n.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB").replace(/[\u202f\u00a0]/g, " ");
+  const nf = (n: number) => n.toLocaleString(intlTag(lang)).replace(/[\u202f\u00a0]/g, " ");
   const name = clip(q.get("name"), 40);
   const rank = clip(q.get("rank"), 40);
   const per = clip(q.get("per"), 30);

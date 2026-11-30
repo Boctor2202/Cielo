@@ -3,7 +3,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useLocale } from "next-intl";
 import { useEffect, useState } from "react";
-import { formatDuration, isoDate, type Locale, type TableMap, type TableName } from "@cielo/core";
+import { formatDuration, isoDate, type Locale, type TableMap, type TableName, intlTag } from "@cielo/core";
 import { db } from "./db";
 import { allTypes, ensurePilot } from "./repo";
 
@@ -51,6 +51,6 @@ export function useFormatDate() {
   return (iso: string | undefined | null, opts: Intl.DateTimeFormatOptions = { day: "2-digit", month: "short", year: "numeric" }) => {
     if (!iso) return "";
     const d = iso.length === 10 ? new Date(`${iso}T12:00:00Z`) : new Date(iso);
-    return new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", { timeZone: "UTC", ...opts }).format(d);
+    return new Intl.DateTimeFormat(intlTag(locale), { timeZone: "UTC", ...opts }).format(d);
   };
 }

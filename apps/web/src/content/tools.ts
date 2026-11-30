@@ -1,5 +1,6 @@
+import type { Locale } from "@/lib/seo";
 /**
- * Free public tools (no account): the copy of each page, in both languages. The calculations are the app's own
+ * Free public tools (no account): the copy of each page, in each language. The calculations are the app's own
  * (packages/core), so a tool and the logbook always give the same answer.
  */
 type Faq = { q: string; a: string }[];
@@ -11,12 +12,14 @@ interface ToolCopy {
   faq: Faq;
 }
 
-export const TOOLS_INDEX = {
+export const TOOLS_INDEX: Record<Locale, Omit<ToolCopy, "faq">> = {
   fr: { metaTitle: "Outils gratuits pour pilotes", description: "Calculateur d'heures de nuit et calculateur de FDP maximal EASA, gratuits et sans compte.", title: "Outils gratuits pour pilotes", intro: "Les calculs de Geardown, ouverts à tous, sans compte." },
   en: { metaTitle: "Free tools for pilots", description: "Night time calculator and EASA maximum FDP calculator, free and without an account.", title: "Free tools for pilots", intro: "Geardown's own calculations, open to everyone, no account needed." },
+  es: { metaTitle: "Herramientas gratuitas para pilotos", description: "Calculadora de tiempo nocturno y calculadora del FDP máximo EASA, gratuitas y sin cuenta.", title: "Herramientas gratuitas para pilotos", intro: "Los cálculos de Geardown, abiertos a todos, sin cuenta." },
+  de: { metaTitle: "Kostenlose Tools für Piloten", description: "Nachtzeit-Rechner und Rechner für die maximale EASA-Flugdienstzeit (FDP), kostenlos und ohne Konto.", title: "Kostenlose Tools für Piloten", intro: "Die Berechnungen von Geardown, offen für alle, ohne Konto." },
 };
 
-export const NIGHT: Record<"fr" | "en", ToolCopy> = {
+export const NIGHT: Record<Locale, ToolCopy> = {
   fr: {
     metaTitle: "Calculateur d'heures de nuit pour le carnet de vol",
     description: "Calculez le temps de nuit d'un vol à inscrire au carnet (crépuscule civil, soleil 6° sous l'horizon) à partir des aéroports et des heures bloc. Gratuit, sans compte.",
@@ -39,9 +42,31 @@ export const NIGHT: Record<"fr" | "en", ToolCopy> = {
       { q: "What about the FAA?", a: "For logging, the FAA also defines night from civil twilight (14 CFR 1.1). Note that night recency (61.57(b)) counts takeoffs and landings between one hour after sunset and one hour before sunrise." },
     ],
   },
+  es: {
+    metaTitle: "Calculadora de tiempo nocturno para el libro de vuelo",
+    description: "Calcule el tiempo nocturno de un vuelo para anotarlo en su libro de vuelo (crepúsculo civil, sol 6° por debajo del horizonte) a partir de los aeropuertos y las horas calzo a calzo. Gratis, sin cuenta.",
+    title: "Calculadora de tiempo nocturno",
+    intro: "Indique los aeropuertos y las horas en UTC: la calculadora sigue a la aeronave a lo largo de la ruta, minuto a minuto, y cuenta el tiempo volado de noche.",
+    faq: [
+      { q: "¿Cuándo empieza la noche a efectos del libro de vuelo?", a: "Para EASA, la noche va desde el final del crepúsculo civil vespertino hasta el comienzo del crepúsculo civil matutino, es decir, mientras el centro del sol está más de 6° por debajo del horizonte. La puesta de sol es, por tanto, demasiado pronto." },
+      { q: "¿Cómo se calcula el tiempo nocturno en vuelo?", a: "La aeronave está en el aeropuerto de salida hasta el despegue, después sigue la ortodrómica a velocidad constante y, tras el aterrizaje, está en el aeropuerto de llegada. La altura del sol se calcula cada minuto en su posición." },
+      { q: "¿Y para la FAA?", a: "Para la anotación en el libro de vuelo, la FAA también define la noche a partir del crepúsculo civil (14 CFR 1.1). Atención: la experiencia reciente nocturna (61.57(b)) cuenta los despegues y aterrizajes realizados entre una hora después de la puesta de sol y una hora antes de la salida del sol." },
+    ],
+  },
+  de: {
+    metaTitle: "Nachtzeit-Rechner für das Flugbuch",
+    description: "Berechnen Sie die Nachtzeit eines Flugs für Ihr Flugbuch (bürgerliche Dämmerung, Sonne 6° unter dem Horizont) aus den Flughäfen und den Blockzeiten. Kostenlos, ohne Konto.",
+    title: "Nachtzeit-Rechner",
+    intro: "Geben Sie die Flughäfen und die Zeiten in UTC ein: Der Rechner verfolgt das Luftfahrzeug Minute für Minute entlang der Strecke und zählt die bei Nacht geflogene Zeit.",
+    faq: [
+      { q: "Wann beginnt die Nacht für das Flugbuch?", a: "Nach EASA reicht die Nacht vom Ende der bürgerlichen Abenddämmerung bis zum Beginn der bürgerlichen Morgendämmerung, also solange der Mittelpunkt der Sonne mehr als 6° unter dem Horizont steht. Der Sonnenuntergang ist daher zu früh." },
+      { q: "Wie wird die Nachtzeit im Flug berechnet?", a: "Das Luftfahrzeug befindet sich bis zum Start am Abflughafen, folgt dann mit konstanter Geschwindigkeit dem Großkreis und befindet sich nach der Landung am Zielflughafen. Die Sonnenhöhe wird jede Minute an seiner jeweiligen Position berechnet." },
+      { q: "Und bei der FAA?", a: "Für die Eintragung im Flugbuch definiert auch die FAA die Nacht anhand der bürgerlichen Dämmerung (14 CFR 1.1). Achtung: Für die fortlaufende Flugerfahrung bei Nacht (61.57(b)) zählen Starts und Landungen zwischen einer Stunde nach Sonnenuntergang und einer Stunde vor Sonnenaufgang." },
+    ],
+  },
 };
 
-export const FDP: Record<"fr" | "en", ToolCopy> = {
+export const FDP: Record<Locale, ToolCopy> = {
   fr: {
     metaTitle: "Calculateur de FDP maximal EASA (ORO.FTL.205)",
     description: "Temps de service de vol (FDP) maximal selon l'heure de présentation et le nombre d'étapes : tableau EASA ORO.FTL.205 et EU-OPS Subpart Q. Gratuit, sans compte.",
@@ -64,11 +89,33 @@ export const FDP: Record<"fr" | "en", ToolCopy> = {
       { q: "Are extensions included?", a: "No. The operator may extend the FDP by up to one hour, at most twice in 7 consecutive days (ORO.FTL.205(d)), and split duty or in-flight rest can extend it too. Your operator's approved FTL scheme always prevails." },
     ],
   },
+  es: {
+    metaTitle: "Calculadora del FDP máximo EASA (ORO.FTL.205)",
+    description: "Periodo de actividad de vuelo (FDP) máximo según la hora de presentación y el número de sectores: tabla EASA ORO.FTL.205 y EU-OPS Subpart Q. Gratis, sin cuenta.",
+    title: "Calculadora del FDP máximo",
+    intro: "Hora de presentación y número de sectores: la calculadora indica el periodo de actividad de vuelo diario básico máximo y la hora límite de fin del FDP.",
+    faq: [
+      { q: "¿Cuál es el FDP máximo EASA?", a: "Para un miembro de la tripulación aclimatado, la tabla 2 de ORO.FTL.205 establece 13 horas para 1 o 2 sectores con una presentación entre las 06:00 y las 13:29, menos 30 minutos por sector a partir del tercero, con un mínimo de 9 horas. Las presentaciones al final del día y de noche dan menos." },
+      { q: "¿Qué hora debo utilizar?", a: "La hora de referencia: la hora local del lugar en el que la tripulación está aclimatada, en el momento de la presentación." },
+      { q: "¿Se incluyen las ampliaciones?", a: "No. El operador puede ampliar el FDP en una hora como máximo, un máximo de dos veces en 7 días consecutivos (ORO.FTL.205(d)), y la actividad partida o el descanso a bordo también pueden prolongarlo. El esquema FTL aprobado de su operador prevalece siempre." },
+    ],
+  },
+  de: {
+    metaTitle: "Rechner für die maximale EASA-Flugdienstzeit (ORO.FTL.205)",
+    description: "Maximale Flugdienstzeit (FDP) nach Meldezeit und Anzahl der Sektoren: Tabelle EASA ORO.FTL.205 und EU-OPS Subpart Q. Kostenlos, ohne Konto.",
+    title: "Rechner für die maximale FDP",
+    intro: "Meldezeit und Anzahl der Sektoren: Der Rechner ermittelt die maximale tägliche Grund-Flugdienstzeit und das späteste Ende der FDP.",
+    faq: [
+      { q: "Wie lang ist die maximale FDP nach EASA?", a: "Für ein akklimatisiertes Besatzungsmitglied sieht Tabelle 2 von ORO.FTL.205 13 Stunden für 1 oder 2 Sektoren bei einer Meldezeit zwischen 06:00 und 13:29 vor, abzüglich 30 Minuten pro Sektor ab dem dritten, mindestens jedoch 9 Stunden. Späte Meldezeiten und Meldezeiten in der Nacht ergeben weniger." },
+      { q: "Welche Uhrzeit ist maßgeblich?", a: "Die Referenzzeit: die Ortszeit des Ortes, an dem die Besatzung akklimatisiert ist, zum Zeitpunkt der Meldung." },
+      { q: "Sind Verlängerungen berücksichtigt?", a: "Nein. Der Betreiber kann die FDP um höchstens eine Stunde verlängern, höchstens zweimal innerhalb von 7 aufeinanderfolgenden Tagen (ORO.FTL.205(d)); auch geteilter Dienst oder Ruhezeiten während des Fluges können sie verlängern. Die genehmigte FTL-Regelung Ihres Betreibers hat stets Vorrang." },
+    ],
+  },
 };
 
 const EASA_FCL = "https://www.easa.europa.eu/en/document-library/easy-access-rules/online-publications/easy-access-rules-aircrew?erules-id=ERULES-1963177438-10445";
 
-export const RECENCY: Record<"fr" | "en", ToolCopy> = {
+export const RECENCY: Record<Locale, ToolCopy> = {
   fr: {
     metaTitle: "Calculateur d'expérience récente FCL.060 (3 atterrissages en 90 jours)",
     description: "Jusqu'à quand pouvez-vous transporter des passagers ? Saisissez vos derniers décollages et atterrissages : date de fin de l'expérience récente EASA FCL.060(b), de jour et de nuit. Gratuit, sans compte.",
@@ -91,6 +138,30 @@ export const RECENCY: Record<"fr" | "en", ToolCopy> = {
       { q: "And at night?", a: "As PIC at night: at least 1 takeoff, approach and landing at night as pilot flying in the preceding 90 days, in the same type or class or an FFS, unless you hold an IR (FCL.060(b)(2))." },
       { q: "What about the FAA?", a: "14 CFR 61.57(a): to act as PIC of an aircraft carrying persons, at least 3 takeoffs and 3 landings in the preceding 90 days as sole manipulator of the flight controls, in an aircraft of the same category, class and type (if a class or type rating is required); to a full stop in a tailwheel airplane. At night (61.57(b)): 3 takeoffs and 3 landings to a full stop between 1 hour after sunset and 1 hour before sunrise." },
       { q: "How is the end date worked out?", a: "Your flights are walked back from the latest until the 3rd takeoff and the 3rd landing (1 at night for the night rule): the experience stays valid while that flight is within the preceding 90 days. Your operator may apply further requirements: its operations manual prevails." },
+    ],
+  },
+  es: {
+    metaTitle: "Calculadora de experiencia reciente FCL.060 (3 aterrizajes en 90 días)",
+    description: "¿Hasta cuándo puede transportar pasajeros? Introduzca sus últimos despegues y aterrizajes: fecha de fin de su experiencia reciente EASA FCL.060(b), de día y de noche. Gratis, sin cuenta.",
+    title: "Calculadora de experiencia reciente",
+    intro: "Introduzca sus últimos vuelos con sus despegues y aterrizajes: la calculadora indica hasta cuándo sigue siendo válida su experiencia reciente EASA, de día y de noche.",
+    faq: [
+      { q: "¿Qué exige FCL.060(b)?", a: "Para operar una aeronave en transporte aéreo comercial o transportar pasajeros, como piloto al mando o copiloto: al menos 3 despegues, aproximaciones y aterrizajes como piloto a los mandos («pilot flying») en los 90 días anteriores, en una aeronave del mismo tipo o clase, o en un FFS que represente ese tipo o clase (FCL.060(b)(1), texto vigente en las Easy Access Rules de EASA)." },
+      { q: "¿Y de noche?", a: "Como piloto al mando de noche: al menos 1 despegue, 1 aproximación y 1 aterrizaje de noche como piloto a los mandos en los 90 días anteriores, en el mismo tipo o clase o en un FFS, salvo que sea titular de una IR (FCL.060(b)(2))." },
+      { q: "¿Y para la FAA?", a: "14 CFR 61.57(a): para actuar como piloto al mando de una aeronave que transporte personas, al menos 3 despegues y 3 aterrizajes en los 90 días anteriores, como único manipulador de los mandos de vuelo, en una aeronave de la misma categoría, clase y tipo (si se requiere una habilitación de clase o de tipo); con parada completa en un avión con rueda de cola. De noche (61.57(b)): 3 despegues y 3 aterrizajes con parada completa entre una hora después de la puesta de sol y una hora antes de la salida del sol." },
+      { q: "¿Cómo se calcula la fecha de fin?", a: "Se recorren sus vuelos del más reciente al más antiguo hasta el 3.er despegue y el 3.er aterrizaje (1 de noche para la regla nocturna): la experiencia sigue siendo válida mientras ese vuelo esté dentro de los 90 días anteriores. Su operador puede aplicar requisitos adicionales: su manual de operaciones prevalece." },
+    ],
+  },
+  de: {
+    metaTitle: "Rechner für die fortlaufende Flugerfahrung FCL.060 (3 Landungen in 90 Tagen)",
+    description: "Bis wann dürfen Sie Fluggäste befördern? Geben Sie Ihre letzten Starts und Landungen ein: Enddatum Ihrer fortlaufenden Flugerfahrung nach EASA FCL.060(b), am Tag und bei Nacht. Kostenlos, ohne Konto.",
+    title: "Rechner für die fortlaufende Flugerfahrung",
+    intro: "Geben Sie Ihre letzten Flüge mit Starts und Landungen ein: Der Rechner zeigt, bis wann Ihre fortlaufende Flugerfahrung nach EASA gültig bleibt, am Tag und bei Nacht.",
+    faq: [
+      { q: "Was verlangt FCL.060(b)?", a: "Um ein Luftfahrzeug im gewerblichen Luftverkehr zu betreiben oder Fluggäste zu befördern, als verantwortlicher Pilot oder Kopilot: mindestens 3 Starts, Anflüge und Landungen als steuernder Pilot („pilot flying“) in den vorangegangenen 90 Tagen, in einem Luftfahrzeug desselben Musters oder derselben Klasse oder in einem FFS, der dieses Muster bzw. diese Klasse darstellt (FCL.060(b)(1), geltender Wortlaut in den Easy Access Rules der EASA)." },
+      { q: "Und bei Nacht?", a: "Als verantwortlicher Pilot bei Nacht: mindestens 1 Start, 1 Anflug und 1 Landung bei Nacht als steuernder Pilot in den vorangegangenen 90 Tagen, im selben Muster oder in derselben Klasse oder in einem FFS, es sei denn, Sie sind Inhaber einer IR (FCL.060(b)(2))." },
+      { q: "Und bei der FAA?", a: "14 CFR 61.57(a): Um als verantwortlicher Pilot ein Luftfahrzeug mit Personen an Bord zu führen, mindestens 3 Starts und 3 Landungen in den vorangegangenen 90 Tagen als alleiniger Bediener der Steuerorgane, in einem Luftfahrzeug derselben Kategorie, Klasse und desselben Musters (sofern eine Klassen- oder Musterberechtigung erforderlich ist); bei Spornradflugzeugen bis zum vollständigen Stillstand. Bei Nacht (61.57(b)): 3 Starts und 3 Landungen bis zum vollständigen Stillstand zwischen einer Stunde nach Sonnenuntergang und einer Stunde vor Sonnenaufgang." },
+      { q: "Wie wird das Enddatum berechnet?", a: "Ihre Flüge werden vom jüngsten zum ältesten zurückverfolgt, bis zum 3. Start und zur 3. Landung (1 bei Nacht für die Nachtregel): Die Erfahrung bleibt gültig, solange dieser Flug innerhalb der vorangegangenen 90 Tage liegt. Ihr Betreiber kann zusätzliche Anforderungen stellen: Sein Betriebshandbuch hat Vorrang." },
     ],
   },
 };
