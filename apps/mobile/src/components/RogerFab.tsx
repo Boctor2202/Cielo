@@ -14,11 +14,11 @@ const WHITE = "#E2E8F0";
 const SIZE = 58;
 const KEY = "rogerFab";
 /** room around the button for the "ASK ROGER" lettering that follows its rim (no backing, a navy halo keeps it legible) */
-const PAD = 18;
+const PAD = 21;
 
 function RingLabel() {
   const c = PAD + SIZE / 2;
-  const r = SIZE / 2 + 6;
+  const r = SIZE / 2 + 9;
   const arc = `M ${c - r} ${c} A ${r} ${r} 0 0 1 ${c + r} ${c}`;
   const text = (halo: boolean) => (
     <SvgText
@@ -54,6 +54,8 @@ export function RogerIcon({ size = 38 }: { size?: number }) {
       <Line x1="20" y1="3.5" x2="20" y2="8" stroke={WHITE} strokeWidth="2.2" strokeLinecap="round" />
       <Circle cx="20" cy="3" r="2" fill={GREEN} />
       <Rect x="5" y="8" width="30" height="27" rx="9" fill="none" stroke={WHITE} strokeWidth="2.4" />
+      <Rect x="1.5" y="17" width="3" height="9" rx="1.5" fill={WHITE} />
+      <Rect x="35.5" y="17" width="3" height="9" rx="1.5" fill={WHITE} />
       <Circle cx="13.5" cy="17.5" r="3.4" fill={GREEN} />
       <Circle cx="26.5" cy="17.5" r="3.4" fill={GREEN} />
       <Circle cx="20" cy="27.5" r="3.4" fill={GREEN} />
