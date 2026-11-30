@@ -21,7 +21,21 @@ const L = {
     note: "EASA FCL.060(b), for one type or class: takeoffs, approaches and landings count when flown as pilot flying, in an aircraft of the same type or class, or in an FFS representing it.",
     cta: "Geardown follows your recent experience for each type, from your logbook, and warns you before it lapses.", try: "Try 30 days free",
   },
-};
+  es: {
+    today: "Fecha de hoy", date: "Fecha del vuelo", to: "Despegues", ldg: "Aterrizajes", night: "de ellos de noche", add: "Añadir un vuelo", remove: "Quitar",
+    pax: "Pasajeros (3 despegues, aproximaciones y aterrizajes en 90 días)", nightRule: "Noche, como piloto al mando (1 despegue, 1 aproximación y 1 aterrizaje de noche en 90 días, salvo IR)",
+    valid: "Válida hasta el", lapsed: "No válida", missing: (t: number, l: number) => `Faltan ${t} despegue(s) y ${l} aterrizaje(s) en los últimos 90 días.`,
+    note: "Norma EASA FCL.060(b), para un tipo o una clase determinados: los despegues, aproximaciones y aterrizajes cuentan si se realizan como piloto a los mandos, en una aeronave del mismo tipo o clase, o en un FFS que lo represente.",
+    cta: "Geardown sigue su experiencia reciente para cada tipo a partir del libro de vuelo y le avisa antes del vencimiento.", try: "Pruébelo gratis 30 días",
+  },
+  de: {
+    today: "Heutiges Datum", date: "Flugdatum", to: "Starts", ldg: "Landungen", night: "davon bei Nacht", add: "Flug hinzufügen", remove: "Entfernen",
+    pax: "Fluggäste (3 Starts, Anflüge und Landungen in 90 Tagen)", nightRule: "Nacht, als verantwortlicher Pilot (1 Start, 1 Anflug und 1 Landung bei Nacht in 90 Tagen, außer mit IR)",
+    valid: "Gültig bis", lapsed: "Nicht gültig", missing: (t: number, l: number) => `Es fehlen ${t} Start(s) und ${l} Landung(en) in den letzten 90 Tagen.`,
+    note: "EASA FCL.060(b), für ein bestimmtes Muster oder eine bestimmte Klasse: Starts, Anflüge und Landungen zählen, wenn sie als steuernder Pilot durchgeführt wurden, in einem Luftfahrzeug desselben Musters oder derselben Klasse oder in einem FFS, der dieses darstellt.",
+    cta: "Geardown verfolgt Ihre fortlaufende Flugerfahrung für jedes Muster anhand Ihres Flugbuchs und warnt Sie vor dem Ablauf.", try: "30 Tage kostenlos testen",
+  },
+} satisfies Record<Locale, unknown>;
 
 type Row = { date: string; to: number; ldg: number; night: number };
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -46,7 +60,7 @@ export function RecencyCalculator({ locale }: { locale: Locale }) {
       });
     return computeRecency(flights, today);
   }, [rows, today]);
-  const fd = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const fd = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString({ fr: "fr-FR", en: "en-GB", es: "es-ES", de: "de-DE" }[locale], { day: "numeric", month: "long", year: "numeric" });
   const num = (v: string) => Math.max(0, Math.min(20, Math.round(Number(v) || 0)));
   const Check = ({ label, c, req }: { label: string; c: typeof res.passengers; req: number }) => (
     <div className="border-t border-border py-3 first:border-t-0 first:pt-0">
