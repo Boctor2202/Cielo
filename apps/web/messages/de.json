@@ -1339,7 +1339,8 @@
       "sumStandby": "{n, plural, one {Bereitschaft} other {Bereitschaften}}",
       "sumSim": "{n, plural, one {Simulator} other {Simulatoren}}",
       "sumLeave": "{n, plural, one {Urlaubstag} other {Urlaubstage}}",
-      "sumTitle": "Dieser Monat"
+      "sumTitle": "Dieser Monat",
+      "impliedOff": "Freier Tag: an diesem Tag kein Dienst im Dienstplan"
     },
     "layover": {
       "title": "Layover {icao}",

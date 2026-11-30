@@ -2026,5 +2026,6 @@
   "roster.short.OFF": "OFF",
   "roster.short.REST": "DES",
   "roster.short.LEAVE": "VAC",
-  "roster.short.OTHER": "OTR"
+  "roster.short.OTHER": "OTR",
+  "roster.impliedOff": "Día libre: ningún servicio en el roster ese día."
 }

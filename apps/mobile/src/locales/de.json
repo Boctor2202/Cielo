@@ -2026,5 +2026,6 @@
   "roster.short.OFF": "OFF",
   "roster.short.REST": "RUH",
   "roster.short.LEAVE": "URL",
-  "roster.short.OTHER": "AND"
+  "roster.short.OTHER": "AND",
+  "roster.impliedOff": "Freier Tag: An diesem Tag kein Dienst im Dienstplan."
 }

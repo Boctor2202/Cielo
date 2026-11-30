@@ -63,6 +63,30 @@ export function rosterDayMain(events: Pick<RosterEvent, "kind" | "arrIcao" | "te
   return { kind, arrIcao: moves.length ? moves[moves.length - 1]!.arrIcao ?? null : null };
 }
 
+/**
+ * The span the roster covers: from its first day to its last (a published roster ends somewhere; nothing is
+ * implied beyond it). Null with no event.
+ */
+export function rosterCoverage(events: Pick<RosterEvent, "startUtc" | "endUtc" | "deletedAt">[]): { from: string; to: string } | null {
+  let from: string | null = null;
+  let to: string | null = null;
+  for (const e of events) {
+    if (e.deletedAt) continue;
+    const d = rosterEventDays(e);
+    if (!from || d[0]! < from) from = d[0]!;
+    if (!to || d[d.length - 1]! > to) to = d[d.length - 1]!;
+  }
+  return from && to ? { from, to } : null;
+}
+
+/**
+ * A day of the roster with no duty at all (no flight, no standby, nothing): a day off, as crew portals that only
+ * publish flights and standbys leave them. Any duty added on that day replaces it (it is never stored).
+ */
+export function impliedOffDay(day: string, byDay: Map<string, unknown[]>, coverage: { from: string; to: string } | null): boolean {
+  return !!coverage && day >= coverage.from && day <= coverage.to && !(byDay.get(day)?.length);
+}
+
 export interface RosterMonthSummary {
   flights: number;
   blockMinutes: number;
@@ -97,6 +121,10 @@ export function rosterMonthSummary(events: Pick<RosterEvent, "kind" | "startUtc"
     } else if (e.kind === "STANDBY") s.standbys++;
     else if (e.kind === "SIM") s.sims++;
   }
+  // the days with nothing on them, within the roster's span, are days off too
+  const byDay = rosterByDay(events);
+  const cover = rosterCoverage(events);
+  for (const d of rosterMonthDays(month)) if (d.startsWith(month) && impliedOffDay(d, byDay, cover)) off.add(d);
   s.offDays = off.size;
   s.leaveDays = leave.size;
   return s;

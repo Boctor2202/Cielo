@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { formatDuration, intlTag, rosterByDay, rosterDayMain, rosterMonthDays, rosterMonthSummary, shiftMonth, type RosterEvent, type RosterEventKind } from "@cielo/core";
+import { formatDuration, impliedOffDay, intlTag, rosterByDay, rosterCoverage, rosterDayMain, rosterMonthDays, rosterMonthSummary, shiftMonth, type RosterEvent, type RosterEventKind } from "@cielo/core";
 import { useApp } from "../state";
 import { font, glass, radius, space, useTheme } from "../theme";
 import { Glass, tap } from "./ui";
@@ -30,6 +30,7 @@ export function RosterMonth({
   const c = useTheme();
   const days = useMemo(() => rosterMonthDays(month), [month]);
   const byDay = useMemo(() => rosterByDay(events), [events]);
+  const cover = useMemo(() => rosterCoverage(events), [events]);
   const sum = useMemo(() => rosterMonthSummary(events, month), [events, month]);
   const today = new Date().toISOString().slice(0, 10);
   const title = new Date(`${month}-01T12:00:00Z`).toLocaleDateString(intlTag(locale), { month: "long", year: "numeric", timeZone: "UTC" });
@@ -86,7 +87,8 @@ export function RosterMonth({
               <View key={week} style={{ flexDirection: "row", gap: 3, marginBottom: 3 }}>
                 {row.map((d) => {
                   const inMonth = d.startsWith(month);
-                  const main = inMonth ? rosterDayMain(byDay.get(d) ?? []) : null;
+                  // a day with nothing on it, inside the roster's span, is a day off (a duty added later replaces it)
+                  const main = inMonth ? (rosterDayMain(byDay.get(d) ?? []) ?? (impliedOffDay(d, byDay, cover) ? { kind: "OFF" as const, arrIcao: null } : null)) : null;
                   const sel = d === selected;
                   const label = main ? (main.arrIcao && (main.kind === "FLIGHT" || main.kind === "DEADHEAD") ? main.arrIcao : t(`roster.short.${main.kind as Exclude<RosterEventKind, "FLIGHT" | "DEADHEAD">}` as I18nKey)) : "";
                   const rest = main && (main.kind === "OFF" || main.kind === "REST" || main.kind === "LEAVE");
