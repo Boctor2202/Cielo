@@ -49,3 +49,23 @@ describe("Roger tools", () => {
     for (const t of ROGER_TOOLS) expect(t.input_schema.additionalProperties).toBe(false);
   });
 });
+
+describe("askRoger (the app's side of a turn)", () => {
+  it("runs the logbook tools Roger asks for on the device, posts the results back, and returns the answer", async () => {
+    const { askRoger, emptyRogerSession } = await import("../src");
+    const bodies: Record<string, unknown>[] = [];
+    const post = async (body: Record<string, unknown>) => {
+      bodies.push(body);
+      if (body.question) return { history: [{ role: "user" as const, content: "q" }, { role: "assistant" as const, content: [{ type: "tool_use", id: "t1", name: "logbook_totals", input: { period: "all" } }] }], sig: "s1", toolCalls: [{ id: "t1", name: "logbook_totals", input: { period: "all" } }] };
+      return { history: [], sig: "s2", answer: { category: "logbook" as const, text: "2:30 block." }, usage: { used: 1, limit: 50 } };
+    };
+    const { reply, session } = await askRoger("How many hours?", emptyRogerSession(), ctx([fl("2026-11-28", "A320", 150)]), post);
+    expect(reply.answer?.text).toBe("2:30 block.");
+    expect(bodies).toHaveLength(2);
+    expect(bodies[1]!.sig).toBe("s1");
+    const results = bodies[1]!.toolResults as { id: string; content: string }[];
+    expect(results[0]!.id).toBe("t1");
+    expect(JSON.parse(results[0]!.content).totals.block).toBe("2:30");
+    expect(session.sig).toBe("s2");
+  });
+});

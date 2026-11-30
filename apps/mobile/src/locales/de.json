@@ -1969,5 +1969,7 @@
   "roger.err.plan": "Roger erfordert ein Abonnement.",
   "roger.err.conversation_full": "Diese Unterhaltung ist lang genug: Beginnen Sie eine neue.",
   "roger.err.busy": "Roger ist beschäftigt. Versuchen Sie es gleich noch einmal.",
-  "roger.err.generic": "Roger konnte nicht antworten. Versuchen Sie es erneut."
+  "roger.err.generic": "Roger konnte nicht antworten. Versuchen Sie es erneut.",
+  "roger.report": "Diese Antwort melden",
+  "roger.reported": "Danke, gemeldet."
 }

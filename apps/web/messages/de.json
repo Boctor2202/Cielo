@@ -3044,7 +3044,9 @@
         "conversation_full": "Diese Unterhaltung ist lang genug: Beginnen Sie eine neue.",
         "busy": "Roger ist beschäftigt. Versuchen Sie es gleich noch einmal.",
         "generic": "Roger konnte nicht antworten. Versuchen Sie es erneut."
-      }
+      },
+      "report": "Diese Antwort melden",
+      "reported": "Danke, gemeldet."
     }
   },
   "why": {

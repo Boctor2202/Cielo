@@ -12,7 +12,7 @@ import { todayUtc, useApp } from "../src/state";
 import { font, glass, radius, space, useTheme } from "../src/theme";
 import type { I18nKey } from "../src/i18n";
 
-type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; error?: boolean };
+type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; error?: boolean; refused?: boolean };
 
 /**
  * Roger, the assistant: questions about the logbook, Geardown and aviation. The conversation stays in memory on
@@ -29,6 +29,7 @@ export default function Roger() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [ideaSent, setIdeaSent] = useState<number | null>(null);
+  const [reported, setReported] = useState<number[]>([]);
   const scroll = useRef<{ scrollToEnd: (o?: { animated?: boolean }) => void } | null>(null);
 
   const ctx = useMemo(
@@ -67,7 +68,7 @@ export default function Roger() {
       setConv(next);
       if (reply.usage) setStatus({ enabled: true, usage: reply.usage });
       const a = reply.answer;
-      setLines((l) => [...l, a ? { who: "roger", text: a.text, sources: a.sources, idea: a.ideaForTeam } : { who: "roger", text: errorText(reply.error, reply.usage), error: true }]);
+      setLines((l) => [...l, a ? { who: "roger", text: a.text, sources: a.sources, idea: a.ideaForTeam, refused: a.refused } : { who: "roger", text: errorText(reply.error, reply.usage), error: true }]);
     } catch {
       setLines((l) => [...l, { who: "roger", text: t("roger.err.generic"), error: true }]);
     } finally {
@@ -126,6 +127,24 @@ export default function Roger() {
             <View key={i} style={[bubble, { alignSelf: "flex-start", backgroundColor: c.surface, borderWidth: 1, borderColor: l.error ? c.caution : glass(c).edge, borderBottomLeftRadius: 6, gap: 6 }]}>
               <Txt>{l.text}</Txt>
               {l.sources?.length ? <Txt variant="small">{`${t("roger.sources")}: ${l.sources.join(" · ")}`}</Txt> : null}
+              {!l.error && !l.refused ? (
+                reported.includes(i) ? (
+                  <Txt variant="small" style={{ fontSize: 11 }}>{t("roger.reported")}</Txt>
+                ) : (
+                  <Pressable
+                    hitSlop={6}
+                    onPress={() =>
+                      void sendReport("bug", `Roger answer reported:\n\nQ: ${lines[i - 1]?.text ?? ""}\n\nA: ${l.text}`.slice(0, 3900), Platform.OS === "android" ? "android" : "ios", Constants.expoConfig?.version ?? "0", token)
+                        .then(() => setReported((r) => [...r, i]))
+                        .catch(() => undefined)
+                    }
+                    style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
+                  >
+                    <Ionicons name="flag-outline" size={11} color={c.muted} />
+                    <Txt variant="small" style={{ fontSize: 11 }}>{t("roger.report")}</Txt>
+                  </Pressable>
+                )
+              ) : null}
               {l.idea ? (
                 ideaSent === i ? (
                   <Txt variant="small" color={c.success}>{t("roger.ideaSent")}</Txt>

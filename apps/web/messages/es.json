@@ -3044,7 +3044,9 @@
         "conversation_full": "Esta conversación ya es larga: empiece una nueva.",
         "busy": "Roger está ocupado. Inténtelo de nuevo en un momento.",
         "generic": "Roger no ha podido responder. Inténtelo de nuevo."
-      }
+      },
+      "report": "Notificar esta respuesta",
+      "reported": "Gracias, notificada."
     }
   },
   "why": {

@@ -51,6 +51,16 @@ l'aviation. » Si la demande ressemble à une fonction qui manque à l'app, Roge
    Une conversation repart à zéro après 10 échanges.
 6. **Suivi** : taux de refus par pilote dans Admin › APIs.
 
+## État (2026-11-30)
+
+Lots 0, 1, 1b et 5 faits sur la branche `roger-lot0-1` : textes légaux (4 langues), quota et pause, route
+`/api/roger`, outils du carnet exécutés sur l'appareil, météo METAR/TAF, panneau web, écran iPhone et carte
+d'accueil, idée à l'équipe, « Signaler cette réponse ». La dictée passe par le micro du clavier iOS (lot 4a, rien
+à coder). Restent : lots 2 (actions avec aperçu), 3 (vol depuis une phrase), 4b (appui-pour-parler natif).
+
+Changement par rapport au plan : les outils s'exécutent **sur l'appareil** (mêmes chiffres que les écrans) et le
+serveur ne garde **aucune conversation** ; il signe l'historique que l'app lui renvoie (HMAC lié au compte).
+
 ## Architecture
 
 - **Serveur** : une route `apps/web/src/app/api/roger/route.ts`, appelée par le web et par l'app iOS (même jeton

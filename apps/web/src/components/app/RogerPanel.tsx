@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Lightbulb, MessageCircle, RotateCcw, Send, X } from "lucide-react";
+import { Flag, Lightbulb, MessageCircle, RotateCcw, Send, X } from "lucide-react";
 import { askRoger, buildRogerContext, emptyRogerSession, toLocale, type RogerReply, type RogerSession } from "@cielo/core";
 import { useAirports } from "@/lib/airports";
 import { useCloud } from "@/lib/cloud";
@@ -29,6 +29,7 @@ export function RogerPanel() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [ideaSent, setIdeaSent] = useState<number | null>(null);
+  const [reported, setReported] = useState<number[]>([]);
   const end = useRef<HTMLDivElement>(null);
 
   const flights = useFlights();
@@ -157,6 +158,23 @@ export function RogerPanel() {
                     <p className="mt-2 text-xs text-muted">
                       {t("sources")}: {l.sources.join(" · ")}
                     </p>
+                  )}
+                  {!l.error && !l.refused && (
+                    reported.includes(i) ? (
+                      <p className="mt-1 text-[11px] text-muted">{t("reported")}</p>
+                    ) : (
+                      <button
+                        type="button"
+                        className="mt-1 inline-flex items-center gap-1 text-[11px] text-muted hover:text-caution"
+                        onClick={() =>
+                          sendReport("bug", `Roger answer reported:\n\nQ: ${lines[i - 1]?.text ?? ""}\n\nA: ${l.text}`.slice(0, 3900), { from: "roger" })
+                            .then(() => setReported((r) => [...r, i]))
+                            .catch(() => undefined)
+                        }
+                      >
+                        <Flag size={11} /> {t("report")}
+                      </button>
+                    )
                   )}
                   {l.idea &&
                     (ideaSent === i ? (

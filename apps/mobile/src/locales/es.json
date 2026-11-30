@@ -1969,5 +1969,7 @@
   "roger.err.plan": "Roger requiere una suscripción.",
   "roger.err.conversation_full": "Esta conversación ya es larga: empiece una nueva.",
   "roger.err.busy": "Roger está ocupado. Inténtelo de nuevo en un momento.",
-  "roger.err.generic": "Roger no ha podido responder. Inténtelo de nuevo."
+  "roger.err.generic": "Roger no ha podido responder. Inténtelo de nuevo.",
+  "roger.report": "Notificar esta respuesta",
+  "roger.reported": "Gracias, notificada."
 }

@@ -3044,7 +3044,9 @@
         "conversation_full": "This conversation is long enough: start a new one.",
         "busy": "Roger is busy. Try again in a moment.",
         "generic": "Roger could not answer. Try again."
-      }
+      },
+      "report": "Report this answer",
+      "reported": "Thanks, reported."
     }
   },
   "why": {

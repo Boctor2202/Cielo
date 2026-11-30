@@ -3044,7 +3044,9 @@
         "conversation_full": "Cette conversation est assez longue : commencez-en une nouvelle.",
         "busy": "Roger est occupé. Réessayez dans un instant.",
         "generic": "Roger n'a pas pu répondre. Réessayez."
-      }
+      },
+      "report": "Signaler cette réponse",
+      "reported": "Merci, c'est signalé."
     }
   },
   "why": {

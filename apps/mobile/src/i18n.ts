@@ -1987,6 +1987,8 @@ const en = {
   "roger.err.conversation_full": "This conversation is long enough: start a new one.",
   "roger.err.busy": "Roger is busy. Try again in a moment.",
   "roger.err.generic": "Roger could not answer. Try again.",
+  "roger.report": "Report this answer",
+  "roger.reported": "Thanks, reported.",
 } as const;
 
 export type I18nKey = keyof typeof en;
@@ -3976,6 +3978,8 @@ const fr: Dict = {
   "roger.err.conversation_full": "Cette conversation est assez longue : commencez-en une nouvelle.",
   "roger.err.busy": "Roger est occupé. Réessayez dans un instant.",
   "roger.err.generic": "Roger n'a pas pu répondre. Réessayez.",
+  "roger.report": "Signaler cette réponse",
+  "roger.reported": "Merci, c'est signalé.",
 };
 
 /** Spanish and German: any text not translated yet falls back to English. */
