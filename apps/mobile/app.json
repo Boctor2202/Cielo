@@ -24,7 +24,8 @@
           "es",
           "de"
         ]
-      }
+      },
+      "appleTeamId": "3SHVYTZB9Y"
     },
     "android": {
       "package": "app.geardown.logbook",
@@ -124,7 +125,8 @@
           "speechRecognitionPermission": "Your dictated question is turned into text by Apple's speech recognition, for Roger, the assistant. Geardown keeps no recording."
         }
       ],
-      "./plugins/withAndroidLintTranslations"
+      "./plugins/withAndroidLintTranslations",
+      "@bacons/apple-targets"
     ],
     "experiments": {
       "typedRoutes": true

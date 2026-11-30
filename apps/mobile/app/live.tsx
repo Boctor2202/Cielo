@@ -7,7 +7,7 @@ import { LIVE_STEPS, formatDuration, goAround, liveMinutes, nextStep, setStepClo
 import { AircraftPicker, aircraftLabel } from "../src/components/AircraftPicker";
 import { Button, Card, Row, Txt, tap } from "../src/components/ui";
 import type { I18nKey } from "../src/i18n";
-import { airportHere, loadLive, locationAllowed, saveLive, type HereResult } from "../src/liveFlight";
+import { airportHere, loadLive, locationAllowed, prepareLive, saveLive, type HereResult } from "../src/liveFlight";
 import { lookupAirport } from "../src/airports";
 import { useApp } from "../src/state";
 import { space, useTheme } from "../src/theme";
@@ -40,24 +40,7 @@ export default function LiveFlightScreen() {
         if (!p.granted) setGps({ status: "denied", canAskAgain: p.canAskAgain });
       }
       if (saved) return setF(saved);
-      const nowMs = Date.now();
-      const duty = rosterEvents
-        .filter((e) => !e.deletedAt && e.kind === "FLIGHT" && !e.flightId && Math.abs(Date.parse(e.startUtc) - nowMs) < 4 * 3600_000)
-        .sort((a, b) => Math.abs(Date.parse(a.startUtc) - nowMs) - Math.abs(Date.parse(b.startUtc) - nowMs))[0];
-      const last = flights.find((x) => !x.isFstd && !x.deletedAt);
-      const reg = duty?.aircraftReg?.toUpperCase().replace(/[^A-Z0-9]/g, "");
-      const ac = (reg && aircraft.find((a) => !a.deletedAt && a.registration.toUpperCase().replace(/[^A-Z0-9]/g, "") === reg)) || (last?.aircraftId ? aircraft.find((a) => a.id === last.aircraftId) : undefined);
-      const fresh: LiveFlight = {
-        startedAt: new Date().toISOString(),
-        depIcao: duty?.depIcao ?? last?.arrIcao ?? pilot.homeBaseIcao ?? undefined,
-        depFrom: duty?.depIcao ? "roster" : "last",
-        arrIcao: duty?.arrIcao,
-        arrFrom: duty?.arrIcao ? "roster" : undefined,
-        aircraftId: ac?.id ?? null,
-        registration: ac?.registration ?? duty?.aircraftReg,
-        flightNumber: duty?.flightNumber,
-        rosterEventId: duty?.id,
-      };
+      const fresh = prepareLive({ flights, aircraft, rosterEvents, pilot });
       setF(fresh);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -1976,5 +1976,22 @@
   "roger.listening": "Ich höre zu … loslassen zum Beenden",
   "roger.micDenied": "Erlauben Sie Geardown Mikrofon und Spracherkennung in den Einstellungen, um zu diktieren.",
   "roger.dictate": "Diktieren",
-  "roger.stopDictate": "Diktat beenden"
+  "roger.stopDictate": "Diktat beenden",
+  "watch.startOnPhone": "Kein Flug läuft: Off-Block tippen oder auf dem iPhone starten.",
+  "watch.done": "Flug beendet: auf dem iPhone speichern.",
+  "watch.recency": "Flugerfahrung",
+  "watch.ftl": "FTL",
+  "watch.nextDuty": "Nächster Dienst",
+  "watch.noData": "Öffnen Sie Geardown auf Ihrem iPhone.",
+  "watch.ask": "Fragen",
+  "watch.rogerHint": "Fragen Sie Roger: Flugbuch, METAR, Vorschrift.",
+  "watch.rogerOffline": "Öffnen Sie Geardown auf dem iPhone, um Roger zu fragen.",
+  "watch.rogerThinking": "Roger prüft …",
+  "watch.days": "T",
+  "watch.undo": "Letzten rückgängig",
+  "watch.duty28": "Dienst 28 T",
+  "watch.flight28": "Flug 28 T",
+  "watch.until": "gültig bis {date}",
+  "watch.missing": "{n} Landung(en) fehlen",
+  "watch.landings": "{n}/{req} Landungen"
 }

@@ -1,0 +1,7 @@
+{
+  "name": "watch-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Geardown: the link between the iPhone app and the Apple Watch app (WatchConnectivity).",
+  "main": "index.ts"
+}

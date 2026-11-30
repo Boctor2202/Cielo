@@ -10,6 +10,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppProvider, useApp, useBootError } from "../src/state";
+import { WatchSync } from "../src/watchSync";
 import { applyThemePref, loadThemePref } from "../src/appearance";
 import { useTheme } from "../src/theme";
 import { WidgetSync } from "../src/widgets/sync";
@@ -74,6 +75,7 @@ function Navigator() {
       <WidgetSync />
       <OperatorBackfill />
       <CrewInboxWatcher />
+      <WatchSync />
       <LogReminderSync />
       <KeyboardDoneBar label={t("common.ok")} />
       <Stack

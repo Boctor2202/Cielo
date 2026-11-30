@@ -1976,5 +1976,22 @@
   "roger.listening": "Escuchando… suelte para parar",
   "roger.micDenied": "Permita el micrófono y el reconocimiento de voz para Geardown en Ajustes para dictar.",
   "roger.dictate": "Dictar",
-  "roger.stopDictate": "Detener el dictado"
+  "roger.stopDictate": "Detener el dictado",
+  "watch.startOnPhone": "Ningún vuelo en curso: toque Calzos fuera o inícielo en el iPhone.",
+  "watch.done": "Vuelo terminado: guárdelo en el iPhone.",
+  "watch.recency": "Experiencia reciente",
+  "watch.ftl": "FTL",
+  "watch.nextDuty": "Próxima actividad",
+  "watch.noData": "Abra Geardown en su iPhone.",
+  "watch.ask": "Preguntar",
+  "watch.rogerHint": "Pregunte a Roger: su libro de vuelo, un METAR, una norma.",
+  "watch.rogerOffline": "Abra Geardown en el iPhone para preguntar a Roger.",
+  "watch.rogerThinking": "Roger está consultando…",
+  "watch.days": "d",
+  "watch.undo": "Deshacer el último",
+  "watch.duty28": "Actividad 28 d",
+  "watch.flight28": "Vuelo 28 d",
+  "watch.until": "válida hasta el {date}",
+  "watch.missing": "faltan {n} aterrizaje(s)",
+  "watch.landings": "{n}/{req} aterrizajes"
 }

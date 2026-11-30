@@ -1,5 +1,5 @@
 import * as Location from "expo-location";
-import { nearestAirport, type LiveFlight } from "@cielo/core";
+import { nearestAirport, type Aircraft, type Flight, type LiveFlight, type Pilot, type RosterEvent } from "@cielo/core";
 import type { SqliteStore } from "./db/sqliteStore";
 import { airports } from "./airports";
 
@@ -17,6 +17,32 @@ export async function loadLive(store: SqliteStore): Promise<LiveFlight | null> {
 
 export async function saveLive(store: SqliteStore, f: LiveFlight | null): Promise<void> {
   await store.setMeta(KEY, f ? JSON.stringify(f) : "");
+}
+
+/**
+ * A new flight in progress, prepared from the roster (a flight duty within 4 hours of now) and the last flight:
+ * departure, arrival, aircraft and flight number when known.
+ */
+export function prepareLive(o: { flights: Flight[]; aircraft: Aircraft[]; rosterEvents: RosterEvent[]; pilot: Pilot }, now = Date.now()): LiveFlight {
+  const duty = o.rosterEvents
+    .filter((e) => !e.deletedAt && e.kind === "FLIGHT" && !e.flightId && Math.abs(Date.parse(e.startUtc) - now) < 4 * 3600_000)
+    .sort((a, b) => Math.abs(Date.parse(a.startUtc) - now) - Math.abs(Date.parse(b.startUtc) - now))[0];
+  const last = o.flights.find((x) => !x.isFstd && !x.deletedAt);
+  const reg = duty?.aircraftReg?.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const ac =
+    (reg && o.aircraft.find((a) => !a.deletedAt && a.registration.toUpperCase().replace(/[^A-Z0-9]/g, "") === reg)) ||
+    (last?.aircraftId ? o.aircraft.find((a) => a.id === last.aircraftId) : undefined);
+  return {
+    startedAt: new Date(now).toISOString(),
+    depIcao: duty?.depIcao ?? last?.arrIcao ?? o.pilot.homeBaseIcao ?? undefined,
+    depFrom: duty?.depIcao ? "roster" : "last",
+    arrIcao: duty?.arrIcao,
+    arrFrom: duty?.arrIcao ? "roster" : undefined,
+    aircraftId: ac?.id ?? null,
+    registration: ac?.registration ?? duty?.aircraftReg,
+    flightNumber: duty?.flightNumber,
+    rosterEventId: duty?.id,
+  };
 }
 
 export type HereResult =

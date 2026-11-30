@@ -63,6 +63,7 @@
     "react-native-svg": "15.16.0"
   },
   "devDependencies": {
+    "@bacons/apple-targets": "5.0.0",
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3"
   },
