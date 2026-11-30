@@ -45,7 +45,7 @@
         "NSCameraUsageDescription": "Geardown utilise l'appareil photo pour votre photo de profil et pour photographier un relevé de vols, une licence ou un certificat médical à importer.",
         "NSLocationWhenInUseUsageDescription": "Geardown utilise votre position pour centrer le radar sur le trafic autour de vous et, en mode « Je vole maintenant », trouver l'aéroport où vous êtes.",
         "NSMicrophoneUsageDescription": "Geardown utilise le micro quand vous dictez une question à Roger, l'assistant.",
-        "NSSpeechRecognitionUsageDescription": "Geardown transcrit votre question dictée pour Roger, l'assistant. Rien n'est enregistré."
+        "NSSpeechRecognitionUsageDescription": "Votre question dictée est transcrite par la reconnaissance vocale d'Apple, pour Roger, l'assistant. Geardown ne garde aucun enregistrement."
       },
       "en": {
         "CFBundleDisplayName": "Geardown",
@@ -53,7 +53,7 @@
         "NSCameraUsageDescription": "Geardown uses the camera for your profile picture and to photograph a flight statement, licence or medical certificate to import.",
         "NSLocationWhenInUseUsageDescription": "Geardown uses your position to centre the radar on the traffic around you and, in \"I'm flying now\" mode, to find the airport you are at.",
         "NSMicrophoneUsageDescription": "Geardown uses the microphone when you dictate a question to Roger, the assistant.",
-        "NSSpeechRecognitionUsageDescription": "Geardown turns your dictated question into text for Roger, the assistant. Nothing is recorded."
+        "NSSpeechRecognitionUsageDescription": "Your dictated question is turned into text by Apple's speech recognition, for Roger, the assistant. Geardown keeps no recording."
       },
       "es": {
         "CFBundleDisplayName": "Geardown",
@@ -61,7 +61,7 @@
         "NSCameraUsageDescription": "Geardown usa la cámara para su foto de perfil y para fotografiar un extracto de vuelos, una licencia o un certificado médico que quiera importar.",
         "NSLocationWhenInUseUsageDescription": "Geardown usa su posición para centrar el radar en el tráfico a su alrededor y, en el modo «Estoy volando», encontrar el aeropuerto donde se encuentra.",
         "NSMicrophoneUsageDescription": "Geardown usa el micrófono cuando dicta una pregunta a Roger, el asistente.",
-        "NSSpeechRecognitionUsageDescription": "Geardown transcribe la pregunta que dicta para Roger, el asistente. No se graba nada."
+        "NSSpeechRecognitionUsageDescription": "Su pregunta dictada se transcribe con el reconocimiento de voz de Apple, para Roger, el asistente. Geardown no guarda ninguna grabación."
       },
       "de": {
         "CFBundleDisplayName": "Geardown",
@@ -69,7 +69,7 @@
         "NSCameraUsageDescription": "Geardown verwendet die Kamera für Ihr Profilbild und zum Fotografieren eines Flugauszugs, einer Lizenz oder eines Tauglichkeitszeugnisses für den Import.",
         "NSLocationWhenInUseUsageDescription": "Geardown verwendet Ihre Position, um das Radar auf den Verkehr um Sie herum zu zentrieren und im Modus „Ich fliege gerade“ den Flugplatz zu finden, an dem Sie sich befinden.",
         "NSMicrophoneUsageDescription": "Geardown nutzt das Mikrofon, wenn Sie Roger, dem Assistenten, eine Frage diktieren.",
-        "NSSpeechRecognitionUsageDescription": "Geardown wandelt Ihre diktierte Frage für Roger, den Assistenten, in Text um. Es wird nichts aufgezeichnet."
+        "NSSpeechRecognitionUsageDescription": "Ihre diktierte Frage wird von Apples Spracherkennung für Roger, den Assistenten, in Text umgewandelt. Geardown speichert keine Aufnahme."
       }
     },
     "plugins": [
@@ -121,7 +121,7 @@
         "expo-speech-recognition",
         {
           "microphonePermission": "Geardown uses the microphone when you dictate a question to Roger, the assistant.",
-          "speechRecognitionPermission": "Geardown turns your dictated question into text for Roger, the assistant. Nothing is recorded."
+          "speechRecognitionPermission": "Your dictated question is turned into text by Apple's speech recognition, for Roger, the assistant. Geardown keeps no recording."
         }
       ],
       "./plugins/withAndroidLintTranslations"
