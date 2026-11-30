@@ -3047,7 +3047,10 @@
       },
       "report": "Signaler cette réponse",
       "reported": "Merci, c'est signalé.",
-      "openDraft": "Ouvrir le vol prérempli"
+      "openDraft": "Ouvrir le vol prérempli",
+      "apply": "Appliquer",
+      "applied": "Appliqué",
+      "openExport": "Ouvrir l'export"
     }
   },
   "why": {

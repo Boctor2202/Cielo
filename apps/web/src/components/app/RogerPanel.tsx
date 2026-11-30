@@ -4,16 +4,16 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Flag, Lightbulb, MessageCircle, Plane, RotateCcw, Send, X } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
-import { askRoger, buildRogerContext, emptyRogerSession, toLocale, type RogerFlightDraft, type RogerReply, type RogerSession } from "@cielo/core";
+import { applyProposal, askRoger, buildRogerContext, describeProposal, emptyRogerSession, toLocale, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
 import { useAirports } from "@/lib/airports";
 import { useCloud } from "@/lib/cloud";
 import { useFlights, usePilot, useTable, useToday } from "@/lib/hooks";
-import { REFERENCE_TYPES } from "@/lib/repo";
+import { REFERENCE_TYPES, updatePilot } from "@/lib/repo";
 import { useAccess } from "@/lib/access";
 import { apiFetch, sendReport } from "@/lib/report";
 
 type Usage = NonNullable<RogerReply["usage"]>;
-type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; refused?: boolean; error?: boolean; draft?: RogerFlightDraft };
+type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; refused?: boolean; error?: boolean; draft?: RogerFlightDraft; proposal?: RogerProposal };
 
 /**
  * Roger, the assistant, as a side panel of the web app. Shown only when the server says Roger is on for this
@@ -30,6 +30,7 @@ export function RogerPanel() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [ideaSent, setIdeaSent] = useState<number | null>(null);
+  const [applied, setApplied] = useState<number[]>([]);
   const [reported, setReported] = useState<number[]>([]);
   const end = useRef<HTMLDivElement>(null);
 
@@ -96,7 +97,7 @@ export function RogerPanel() {
       });
       setSession(next);
       if (reply.usage) setStatus((s) => (s ? { ...s, usage: reply.usage } : s));
-      if (reply.answer) setLines((l) => [...l, { who: "roger", text: reply.answer!.text, sources: reply.answer!.sources, idea: reply.answer!.ideaForTeam, refused: reply.answer!.refused, draft: reply.answer!.flightDraft }]);
+      if (reply.answer) setLines((l) => [...l, { who: "roger", text: reply.answer!.text, sources: reply.answer!.sources, idea: reply.answer!.ideaForTeam, refused: reply.answer!.refused, draft: reply.answer!.flightDraft, proposal: reply.answer!.proposal }]);
       else setLines((l) => [...l, { who: "roger", text: errorText(reply.error, reply.usage), error: true }]);
     } catch {
       setLines((l) => [...l, { who: "roger", text: t("err.generic"), error: true }]);
@@ -166,6 +167,33 @@ export function RogerPanel() {
                     <p className="mt-2 text-xs text-muted">
                       {t("sources")}: {l.sources.join(" · ")}
                     </p>
+                  )}
+                  {l.proposal && pilot && (
+                    <div className="mt-2 space-y-1 rounded-xl border border-[var(--border)] p-2 text-xs">
+                      {describeProposal(l.proposal, pilot, locale).map((row) => (
+                        <p key={row.label}>
+                          <span className="font-semibold">{row.label}</span>: <span className="text-muted line-through">{row.before}</span> → <span className="text-accent">{row.after}</span>
+                        </p>
+                      ))}
+                      {l.proposal.kind === "export" ? (
+                        <button type="button" className="btn btn-primary btn-sm" onClick={() => (setOpen(false), router.push("/app/carnet/export"))}>
+                          {t("openExport")}
+                        </button>
+                      ) : applied.includes(i) ? (
+                        <p className="font-semibold text-success">✓ {t("applied")}</p>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={() => {
+                            const patch = applyProposal(l.proposal!, pilot);
+                            if (patch) void updatePilot(patch).then(() => setApplied((a) => [...a, i]));
+                          }}
+                        >
+                          {t("apply")}
+                        </button>
+                      )}
+                    </div>
                   )}
                   {l.draft && (
                     <button

@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
-import { askRoger, buildRogerContext, emptyRogerSession, type RogerFlightDraft, type RogerReply, type RogerSession } from "@cielo/core";
+import { applyProposal, askRoger, buildRogerContext, describeProposal, emptyRogerSession, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
 import { router } from "expo-router";
 import { API_URL } from "../src/api";
 import { Button, Txt, tap } from "../src/components/ui";
@@ -14,14 +14,14 @@ import { todayUtc, useApp } from "../src/state";
 import { font, glass, radius, space, useTheme } from "../src/theme";
 import type { I18nKey } from "../src/i18n";
 
-type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; error?: boolean; refused?: boolean; draft?: RogerFlightDraft };
+type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; error?: boolean; refused?: boolean; draft?: RogerFlightDraft; proposal?: RogerProposal };
 
 /**
  * Roger, the assistant: questions about the logbook, Geardown and aviation. The conversation stays in memory on
  * the phone; the logbook tools run here, with the app's own calculations. The keyboard's microphone dictates.
  */
 export default function Roger() {
-  const { t, session, pilot, flights, balances, licenses, aircraftTypes, rosterEvents, access, locale } = useApp();
+  const { t, session, savePilot, pilot, flights, balances, licenses, aircraftTypes, rosterEvents, access, locale } = useApp();
   const c = useTheme();
   const { settings: ftlSettings } = useFtlSettings();
   const token = session?.access_token;
@@ -31,6 +31,7 @@ export default function Roger() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [ideaSent, setIdeaSent] = useState<number | null>(null);
+  const [applied, setApplied] = useState<number[]>([]);
   const [reported, setReported] = useState<number[]>([]);
   const scroll = useRef<{ scrollToEnd: (o?: { animated?: boolean }) => void } | null>(null);
 
@@ -75,7 +76,7 @@ export default function Roger() {
       setConv(next);
       if (reply.usage) setStatus({ enabled: true, usage: reply.usage });
       const a = reply.answer;
-      setLines((l) => [...l, a ? { who: "roger", text: a.text, sources: a.sources, idea: a.ideaForTeam, refused: a.refused, draft: a.flightDraft } : { who: "roger", text: errorText(reply.error, reply.usage), error: true }]);
+      setLines((l) => [...l, a ? { who: "roger", text: a.text, sources: a.sources, idea: a.ideaForTeam, refused: a.refused, draft: a.flightDraft, proposal: a.proposal } : { who: "roger", text: errorText(reply.error, reply.usage), error: true }]);
     } catch {
       setLines((l) => [...l, { who: "roger", text: t("roger.err.generic"), error: true }]);
     } finally {
@@ -134,6 +135,26 @@ export default function Roger() {
             <View key={i} style={[bubble, { alignSelf: "flex-start", backgroundColor: c.surface, borderWidth: 1, borderColor: l.error ? c.caution : glass(c).edge, borderBottomLeftRadius: 6, gap: 6 }]}>
               <Txt>{l.text}</Txt>
               {l.sources?.length ? <Txt variant="small">{`${t("roger.sources")}: ${l.sources.join(" · ")}`}</Txt> : null}
+              {l.proposal ? (
+                <View style={{ gap: 4, borderWidth: 1, borderColor: glass(c).edge, borderRadius: radius.md, padding: 8 }}>
+                  {describeProposal(l.proposal, pilot, locale).map((row) => (
+                    <Txt key={row.label} variant="small">{`${row.label}: ${row.before} → ${row.after}`}</Txt>
+                  ))}
+                  {l.proposal.kind === "export" ? (
+                    <Button title={t("roger.openExport")} onPress={() => router.push("/more" as never)} />
+                  ) : applied.includes(i) ? (
+                    <Txt variant="small" color={c.success}>{`✓ ${t("roger.applied")}`}</Txt>
+                  ) : (
+                    <Button
+                      title={t("roger.apply")}
+                      onPress={() => {
+                        const patch = applyProposal(l.proposal!, pilot);
+                        if (patch) void savePilot(patch).then(() => setApplied((a) => [...a, i]));
+                      }}
+                    />
+                  )}
+                </View>
+              ) : null}
               {l.draft ? (
                 <Button
                   title={t("roger.openDraft")}

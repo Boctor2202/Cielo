@@ -3047,7 +3047,10 @@
       },
       "report": "Diese Antwort melden",
       "reported": "Danke, gemeldet.",
-      "openDraft": "Vorausgefüllten Flug öffnen"
+      "openDraft": "Vorausgefüllten Flug öffnen",
+      "apply": "Übernehmen",
+      "applied": "Übernommen",
+      "openExport": "Export öffnen"
     }
   },
   "why": {

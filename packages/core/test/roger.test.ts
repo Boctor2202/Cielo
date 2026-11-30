@@ -88,3 +88,18 @@ describe("flight drafts", () => {
     expect(JSON.parse(await runRogerToolAsync("flight_lookup", { registration: "f-hgdx", date: "2026-11-29" }, c)).flights[0].registration).toBe("F-HGDX");
   });
 });
+
+describe("proposals", () => {
+  it("keeps only allowed settings and widgets, describes and applies them", async () => {
+    const { cleanProposal, describeProposal, applyProposal } = await import("../src");
+    expect(cleanProposal({ kind: "settings", settings: { timeDisplay: "decimal", regulatoryFramework: "FAA", locale: "xx", homeBaseIcao: "lfpg" } })).toEqual({ kind: "settings", settings: { timeDisplay: "decimal", homeBaseIcao: "LFPG" } });
+    expect(cleanProposal({ kind: "settings", settings: { email: "x@y" } })).toBeUndefined();
+    const w = cleanProposal({ kind: "widgets", widgets: [{ id: "ftl" }, { id: "nope" }, { id: "ftl" }, { id: "recency", size: "s" }] });
+    expect(w).toEqual({ kind: "widgets", widgets: [{ id: "ftl", size: "l" }, { id: "recency", size: "s" }] });
+    const pilot = { locale: "fr", timeDisplay: "hhmm", homeBaseIcao: "LFPO" } as never;
+    const rows = describeProposal({ kind: "settings", settings: { timeDisplay: "decimal", homeBaseIcao: "LFPG" } }, pilot, "fr");
+    expect(rows).toEqual([{ label: "Affichage des heures", before: "H:MM", after: "décimal" }, { label: "Base", before: "LFPO", after: "LFPG" }]);
+    expect(applyProposal(w!, pilot)).toEqual({ dashboard: { widgets: [{ id: "ftl", size: "l" }, { id: "recency", size: "s" }] } });
+    expect(applyProposal({ kind: "export", exportFormat: "pdf" }, pilot)).toBeNull();
+  });
+});

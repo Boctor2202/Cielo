@@ -1972,5 +1972,8 @@
   "roger.err.generic": "Roger konnte nicht antworten. Versuchen Sie es erneut.",
   "roger.report": "Diese Antwort melden",
   "roger.reported": "Danke, gemeldet.",
-  "roger.openDraft": "Vorausgefüllten Flug öffnen"
+  "roger.openDraft": "Vorausgefüllten Flug öffnen",
+  "roger.apply": "Übernehmen",
+  "roger.applied": "Übernommen",
+  "roger.openExport": "Export öffnen"
 }

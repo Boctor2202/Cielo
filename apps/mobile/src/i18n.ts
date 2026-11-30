@@ -1989,6 +1989,9 @@ const en = {
   "roger.err.generic": "Roger could not answer. Try again.",
   "roger.report": "Report this answer",
   "roger.reported": "Thanks, reported.",
+  "roger.apply": "Apply",
+  "roger.applied": "Applied",
+  "roger.openExport": "Open the export",
   "roger.openDraft": "Open the prefilled flight",
 } as const;
 
@@ -3981,6 +3984,9 @@ const fr: Dict = {
   "roger.err.generic": "Roger n'a pas pu répondre. Réessayez.",
   "roger.report": "Signaler cette réponse",
   "roger.reported": "Merci, c'est signalé.",
+  "roger.apply": "Appliquer",
+  "roger.applied": "Appliqué",
+  "roger.openExport": "Ouvrir l'export",
   "roger.openDraft": "Ouvrir le vol prérempli",
 };
 

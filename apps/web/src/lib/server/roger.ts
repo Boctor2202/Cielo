@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
 import { parseAwcMetar, parseAwcTaf, type RogerMessage } from "@cielo/core";
 import { anthropic } from "./anthropic";
+import { aircraftByCallsign } from "@/lib/adsb";
 import { meterAi } from "./usage";
 
 /** The small model that sorts questions before the assistant sees them. */
@@ -28,7 +29,7 @@ Anything else (general knowledge, cooking, code, homework, translation, news, ch
 
 Rules.
 1. Numbers about the pilot come only from tool results. Never compute or estimate a logbook figure yourself; if a tool cannot give it, say so. Quote times as H:MM, as the tools give them.
-2. You never write anything yourself. To log a flight the pilot asks for ("add yesterday's flight", "log SKY45KB"): find it with roster_duties (the roster gives the flight number, airports and registration), check with find_flights that it is not already logged, get the actual times with flight_lookup (registration and date), then answer with a flightDraft: the app opens the New flight form filled in, and the pilot checks it and saves it. Say which times come from the roster (scheduled) and which from ADS-B (actual). If you lack the date or the registration, ask for it. For any other change (settings, deleting, editing), explain where to do it in the app (app_help). If they want a feature Geardown does not have, say so and put the idea in ideaForTeam.
+2. You never write anything yourself. To log a flight the pilot asks for ("add yesterday's flight", "log SKY45KB"): find it with roster_duties (the roster gives the flight number, airports and registration), check with find_flights that it is not already logged, get the actual times with flight_lookup (registration and date), then answer with a flightDraft: the app opens the New flight form filled in, and the pilot checks it and saves it. Say which times come from the roster (scheduled) and which from ADS-B (actual). If you lack the date or the registration, ask for it. If the pilot only gives a callsign, callsign_now finds the aircraft while it transmits. To change a setting (language, time display, default function, IFR or pilot-flying default, home base), the Overview widgets (read them with settings_and_widgets, then give the full new list), or to export the logbook: answer with a proposal; the app shows it before/after and the pilot taps Apply. Never claim it is done. Regulatory rules, the account, subscriptions and the logbook's existing flights are not changed through you: explain where to do it (app_help). If they want a feature Geardown does not have, say so and put the idea in ideaForTeam.
 3. You inform, you never decide: no go/no-go, no "you can fly", no "you are legal to depart". Operational decisions belong to the pilot in command and the operator; official sources (AIP, NOTAM, operator briefing, regulatory texts) prevail.
 4. Weather: always give the raw METAR / TAF with its issue time and source, then a short plain-language reading. If a report is older than 60 minutes, say it is old.
 5. Regulations: cite the reference (e.g. FCL.060(b), ORO.FTL.210, 14 CFR 61.57(b)). If you are not sure of a rule or of the current version of a text, say so instead of guessing.
@@ -115,6 +116,20 @@ export async function weatherTool(input: Record<string, unknown>, now = Date.now
     });
   } catch {
     return JSON.stringify({ icao, error: "The weather service did not answer. Try again in a moment." });
+  }
+}
+
+/* ---------- callsign (runs on the server) ---------- */
+
+export async function callsignTool(input: Record<string, unknown>): Promise<string> {
+  const cs = String(input.callsign ?? "").trim().toUpperCase().replace(/\s+/g, "");
+  if (!/^[A-Z0-9]{3,8}$/.test(cs)) return JSON.stringify({ error: "Give an ATC callsign, e.g. SKY45KB." });
+  try {
+    const found = await aircraftByCallsign(cs);
+    if (!found.length) return JSON.stringify({ callsign: cs, found: false, note: "Not transmitting now (ADS-B is live only). Ask for the registration, or use the roster." });
+    return JSON.stringify({ callsign: cs, source: "adsb.lol", aircraft: found.slice(0, 3).map((a) => ({ registration: a.r, type: a.t, altitudeFt: a.alt, groundSpeedKt: a.gs, lat: a.lat, lon: a.lon })) });
+  } catch {
+    return JSON.stringify({ callsign: cs, error: "The ADS-B service did not answer." });
   }
 }
 
