@@ -200,7 +200,8 @@ export function parseLeonRoster(pages: PdfTextItem[][]): PrintedRoster | null {
 
   // pair each start with the next end of the same code: one event per stretch (e.g. a day on call)
   const kindOf = (code: string): RosterEventKind =>
-    code === "OFF" ? "OFF" : code === "SIM" ? "SIM" : code === "LVE" || code === "LEAVE" || code === "VAC" ? "LEAVE" : /^(ON|SBY|RES|STBY|HSBY|ASBY)$/.test(code) ? "STANDBY" : code === "REST" ? "REST" : "OTHER";
+    // OFF, a scheduled break and paid leave are days off
+    /^(OFF|SB|SBR|SCHB|BRK|BREAK|PL|PDL|PLV|PAL)$/.test(code) ? "OFF" : code === "SIM" ? "SIM" : code === "LVE" || code === "LEAVE" || code === "VAC" ? "LEAVE" : /^(ON|SBY|RES|STBY|HSBY|ASBY)$/.test(code) ? "STANDBY" : code === "REST" ? "REST" : "OTHER";
   const used = new Set<number>();
   codes.forEach((c, i) => {
     if (used.has(i)) return;
