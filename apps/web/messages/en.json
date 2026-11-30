@@ -1332,7 +1332,14 @@
           "rate_limited": "Too many syncs, try again in a while.",
           "upstream": "The calendar could not be read right now."
         }
-      }
+      },
+      "sumFlights": "{n, plural, one {flight} other {flights}}",
+      "sumBlock": "block hours planned",
+      "sumOff": "{n, plural, one {day off} other {days off}}",
+      "sumStandby": "{n, plural, one {standby} other {standbys}}",
+      "sumSim": "{n, plural, one {simulator} other {simulators}}",
+      "sumLeave": "{n, plural, one {day of leave} other {days of leave}}",
+      "sumTitle": "This month"
     },
     "layover": {
       "title": "Layover {icao}",

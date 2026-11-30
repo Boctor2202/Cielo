@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { rosterDayKey, rosterDayMain, rosterMonthDays, rosterMonthSummary, shiftMonth } from "../src";
+
+const ev = (kind: string, startUtc: string, endUtc: string, extra: Record<string, unknown> = {}) => ({ kind, startUtc, endUtc, deletedAt: null, tentative: false, arrIcao: null, ...extra }) as never;
+
+describe("roster by month", () => {
+  it("lays out a month from the Monday before the 1st", () => {
+    const d = rosterMonthDays("2026-12");
+    expect(d).toHaveLength(42);
+    expect(d[0]).toBe("2026-11-30");
+    expect(d[1]).toBe("2026-12-01");
+    expect(shiftMonth("2026-12", 1)).toBe("2027-01");
+    expect(shiftMonth("2026-01", -1)).toBe("2025-12");
+  });
+  it("puts a whole-day standby on the day it covers", () => {
+    expect(rosterDayKey({ startUtc: "2026-12-05T23:00:00Z", endUtc: "2026-12-06T22:59:00Z" })).toBe("2026-12-06");
+    expect(rosterDayKey({ startUtc: "2026-12-05T06:00:00Z", endUtc: "2026-12-05T09:00:00Z" })).toBe("2026-12-05");
+  });
+  it("sums the month", () => {
+    const s = rosterMonthSummary(
+      [
+        ev("FLIGHT", "2026-12-03T06:10:00Z", "2026-12-03T08:45:00Z"),
+        ev("FLIGHT", "2026-12-03T10:40:00Z", "2026-12-03T13:00:00Z"),
+        ev("FLIGHT", "2026-12-04T10:40:00Z", "2026-12-04T13:00:00Z", { tentative: true }),
+        ev("FLIGHT", "2026-11-30T10:00:00Z", "2026-11-30T11:00:00Z"),
+        ev("STANDBY", "2026-12-05T23:00:00Z", "2026-12-06T22:59:00Z"),
+        ev("OFF", "2026-12-08T23:00:00Z", "2026-12-09T22:59:00Z"),
+        ev("OFF", "2026-12-09T23:00:00Z", "2026-12-10T22:59:00Z"),
+        ev("LEAVE", "2026-12-30T00:00:00Z", "2027-01-03T00:00:00Z"),
+        ev("SIM", "2026-12-15T08:00:00Z", "2026-12-15T12:00:00Z"),
+      ],
+      "2026-12",
+    );
+    expect(s).toEqual({ flights: 2, blockMinutes: 155 + 140, offDays: 2, standbys: 1, sims: 1, leaveDays: 2 });
+  });
+  it("names a day by its main duty and last arrival", () => {
+    expect(rosterDayMain([ev("STANDBY", "a", "b"), ev("FLIGHT", "a", "b", { arrIcao: "LPPT" }), ev("FLIGHT", "a", "b", { arrIcao: "LFPG" })])).toEqual({ kind: "FLIGHT", arrIcao: "LFPG" });
+    expect(rosterDayMain([ev("OFF", "a", "b")])).toEqual({ kind: "OFF", arrIcao: null });
+    expect(rosterDayMain([])).toBeNull();
+  });
+});
