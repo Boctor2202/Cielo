@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from "expo-speech-recognition";
 import { getLocales } from "expo-localization";
 import Storage from "expo-sqlite/kv-store";
@@ -87,13 +87,26 @@ export function useDictation(lang: DictationLang, onText: (text: string, final: 
     const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync().catch(() => null);
     if (!perm?.granted) return setDenied(true);
     setDenied(false);
-    // the "Hey Roger" listener gives way
-    if (owner === "wake") ExpoSpeechRecognitionModule.abort();
+    // the "Hey Roger" listener gives way, and the recogniser gets a moment to really stop (else this one starts deaf)
+    if (owner === "wake") {
+      ExpoSpeechRecognitionModule.abort();
+      await new Promise((r) => setTimeout(r, 400));
+    }
     owner = "dictation";
     base.current = current.trim();
     latest.current = base.current;
     ExpoSpeechRecognitionModule.start({ lang, interimResults: true, continuous: !handsFree, addsPunctuation: true, contextualStrings: HINTS });
   };
   const stop = () => mine() && ExpoSpeechRecognitionModule.stop();
+  // leaving the screen mid-dictation: stop and give the microphone back ("Hey Roger" listens again)
+  useEffect(
+    () => () => {
+      if (owner === "dictation") {
+        ExpoSpeechRecognitionModule.abort();
+        owner = null;
+      }
+    },
+    [],
+  );
   return { listening, denied, start, stop };
 }

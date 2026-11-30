@@ -58,7 +58,10 @@ export function HeyRoger() {
   }, []);
 
   const listen = async () => {
-    if (!wantRef.current || speechOwner()) return;
+    if (!wantRef.current) return;
+    // outside the Roger screen nothing else dictates: an owner left behind there (screen closed mid-dictation) is stale
+    if (speechOwner() === "dictation") setSpeechOwner(null);
+    if (speechOwner()) return;
     const perm = await ExpoSpeechRecognitionModule.getPermissionsAsync().catch(() => null);
     if (!perm?.granted) return; // asked the first time from the settings switch
     const onDevice = (() => {
@@ -69,8 +72,9 @@ export function HeyRoger() {
       }
     })();
     fired.current = false;
+    goTo.current = null;
     setSpeechOwner("wake");
-    ExpoSpeechRecognitionModule.start({ lang: initialDictationLang(), interimResults: true, continuous: true, requiresOnDeviceRecognition: onDevice, contextualStrings: ["Hey Roger", "Hé Roger", "Roger"] });
+    ExpoSpeechRecognitionModule.start({ lang: initialDictationLang(), interimResults: true, continuous: true, maxAlternatives: 3, requiresOnDeviceRecognition: onDevice, contextualStrings: ["Hey Roger", "Hé Roger", "Hallo Roger", "Oye Roger", "Roger"] });
   };
   const later = (ms: number) => {
     if (restart.current) clearTimeout(restart.current);
@@ -89,37 +93,54 @@ export function HeyRoger() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [want]);
 
-  // after the wake phrase, the question is taken once the pilot pauses (1.2 s without new words)
+  // after the wake phrase, the question is taken once the pilot pauses (1.2 s without new words); Roger opens only
+  // once this recogniser has really stopped, so its own dictation can take the microphone (else it starts deaf)
   const pending = useRef<{ q: string; timer: ReturnType<typeof setTimeout> } | null>(null);
-  const fire = (q: string) => {
-    pending.current = null;
-    fired.current = true;
-    ExpoSpeechRecognitionModule.abort();
+  const goTo = useRef<string | null>(null);
+  const open = () => {
+    const q = goTo.current;
+    if (q === null) return;
+    goTo.current = null;
     setSpeechOwner(null);
     router.push({ pathname: "/roger" as never, params: q ? { q, voice: "1" } : { listen: "1", voice: "1" } } as never);
   };
+  const fire = (q: string) => {
+    if (pending.current) clearTimeout(pending.current.timer);
+    pending.current = null;
+    fired.current = true;
+    goTo.current = q;
+    ExpoSpeechRecognitionModule.abort();
+    setTimeout(open, 900); // in case the recogniser never says it ended
+  };
   useSpeechRecognitionEvent("result", (e) => {
     if (speechOwner() !== "wake" || fired.current) return;
-    const q = wakeQuestion(e.results[0]?.transcript ?? "");
+    // every alternative the recogniser offers: the wake phrase may only be in the second or third one
+    let q: string | null = null;
+    for (const r of e.results ?? []) {
+      q = wakeQuestion(r?.transcript ?? "");
+      if (q !== null) break;
+    }
     if (q === null) return;
     if (pending.current) clearTimeout(pending.current.timer);
     if (e.isFinal) return fire(q);
-    pending.current = { q, timer: setTimeout(() => fire(q), 1200) };
+    const heard = q;
+    pending.current = { q: heard, timer: setTimeout(() => fire(heard), 1200) };
   });
   // the recogniser stops by itself now and then: listen again while the switch is on
   useSpeechRecognitionEvent("end", () => {
     if (speechOwner() !== "wake") return;
-    if (pending.current) {
-      clearTimeout(pending.current.timer);
-      return fire(pending.current.q);
-    }
+    if (goTo.current !== null) return open();
+    if (pending.current) return fire(pending.current.q);
     setSpeechOwner(null);
-    if (wantRef.current && !fired.current) later(500);
+    if (wantRef.current && !fired.current) later(250);
   });
   useSpeechRecognitionEvent("error", (e) => {
     if (speechOwner() !== "wake") return;
+    if (goTo.current !== null) return open();
     setSpeechOwner(null);
-    if (wantRef.current && e.error !== "not-allowed" && e.error !== "service-not-allowed") later(2000);
+    if (!wantRef.current || e.error === "not-allowed" || e.error === "service-not-allowed") return;
+    // silence ("no-speech") is normal: listen again at once; other errors after a short pause
+    later(e.error === "no-speech" || e.error === "speech-timeout" || e.error === "aborted" ? 250 : 1500);
   });
 
   return null;

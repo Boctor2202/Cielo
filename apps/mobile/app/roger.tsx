@@ -141,7 +141,11 @@ export default function Roger() {
     if (params.q) void ask(String(params.q), params.voice === "1");
     else if (params.listen === "1") {
       handsFree.current = true;
-      void dictation.start("", true);
+      // a moment for the screen (and the audio session) to settle before the microphone opens
+      setTimeout(() => {
+        tap("medium"); // felt on the wrist / in the hand: Roger is listening
+        void dictation.start("", true);
+      }, 300);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.q, params.listen, token]);

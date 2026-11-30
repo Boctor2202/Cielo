@@ -152,6 +152,10 @@ describe("Hey Roger", () => {
     expect(wakeQuestion("Roger, cleared to land runway 26")).toBeNull();
     expect(wakeQuestion("Wilco, roger that")).toBeNull();
     expect(wakeQuestion("they roger")).toBeNull();
+    expect(wakeQuestion("Eh Rodger, mes prochains vols")).toBe("mes prochains vols");
+    expect(wakeQuestion("Ey Rogers")).toBe("");
+    expect(wakeQuestion("bonjour. Hé, Roger ? quelle heure")).toBe("quelle heure");
+    expect(wakeQuestion("Ay Roger")).toBe("");
   });
 });
 
