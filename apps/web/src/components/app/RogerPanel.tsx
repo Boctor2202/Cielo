@@ -149,7 +149,10 @@ export function RogerPanel() {
       .then(setStatus)
       .catch(() => setStatus({ enabled: false }));
   }, [cloud.session]);
-  useEffect(() => end.current?.scrollIntoView({ block: "end", behavior: "smooth" }), [lines, busy]);
+  // braces: recent browsers make scrollIntoView return a Promise, which React would take for a clean-up and crash on
+  useEffect(() => {
+    void end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+  }, [lines, busy]);
 
   const ctx = useMemo(() => {
     if (!flights || !balances || !licences || !pilot) return null;
