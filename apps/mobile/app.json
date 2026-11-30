@@ -125,7 +125,8 @@
           "speechRecognitionPermission": "Your dictated question is turned into text by Apple's speech recognition, for Roger, the assistant. Geardown keeps no recording."
         }
       ],
-      "./plugins/withAndroidLintTranslations"
+      "./plugins/withAndroidLintTranslations",
+      "./plugins/withRogerSiri"
     ],
     "experiments": {
       "typedRoutes": true

@@ -141,3 +141,16 @@ describe("Roger's voice", () => {
     expect(s("Votre IFR et votre PICUS : rien à signaler, ABCD.")).toBe("Votre IFR et votre PICUS : rien à signaler, ABCD.");
   });
 });
+
+describe("Hey Roger", () => {
+  it("wakes on the phrase in each language, never on Roger alone", async () => {
+    const { wakeQuestion } = await import("../src");
+    expect(wakeQuestion("Hey Roger, quels sont mes prochains vols")).toBe("quels sont mes prochains vols");
+    expect(wakeQuestion("hé Roger")).toBe("");
+    expect(wakeQuestion("Oye Roger ¿cuántas horas tengo?")).toBe("¿cuántas horas tengo?");
+    expect(wakeQuestion("Hallo Roger wie viele Stunden")).toBe("wie viele Stunden");
+    expect(wakeQuestion("Roger, cleared to land runway 26")).toBeNull();
+    expect(wakeQuestion("Wilco, roger that")).toBeNull();
+    expect(wakeQuestion("they roger")).toBeNull();
+  });
+});

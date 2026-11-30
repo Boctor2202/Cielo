@@ -4,6 +4,9 @@ import { Alert, Linking, Platform } from "react-native";
 import { router } from "expo-router";
 import Constants from "expo-constants";
 import { PILOT_FUNCTIONS, REGULATORS, frameworkOf, regulatorById, type IfrDefault, type Locale, type PilotFunction, type TimeDisplay } from "@cielo/core";
+import { ExpoSpeechRecognitionModule } from "expo-speech-recognition";
+import { useHeyRogerSetting } from "../../src/heyRoger";
+import { useRogerStatus } from "../../src/roger";
 import { Button, Card, Chip, Field, MenuGroup, MenuRow, Row, Screen, Segmented, Select, ToggleRow, Txt } from "../../src/components/ui";
 import { WIDGETS_IN_BUILD, liveActivityEnabled, setLiveActivityEnabled } from "../../src/widgets/sync";
 import { useCrewInbox } from "../../src/crew";
@@ -22,6 +25,8 @@ import { AppearancePicker } from "../../src/components/AppearancePicker";
 export default function More() {
   const app = useApp();
   const { t, pilot, flights, balances, store, session } = app;
+  const [rogerStatus] = useRogerStatus(session?.access_token);
+  const [heyOn, setHeyOn] = useHeyRogerSetting();
   const c = useTheme();
 
   const [busy, setBusy] = useState<string | null>(null);
@@ -205,6 +210,20 @@ export default function More() {
             { value: "de", label: "Deutsch" },
           ]}
         />
+        {rogerStatus?.enabled ? (
+          <ToggleRow
+            label={t("roger.heyTitle")}
+            hint={t("roger.heyHint")}
+            value={heyOn}
+            onChange={async (v) => {
+              if (v) {
+                const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync().catch(() => null);
+                if (!perm?.granted) return Alert.alert(t("roger.heyTitle"), t("roger.micDenied"));
+              }
+              setHeyOn(v);
+            }}
+          />
+        ) : null}
       </Card>
 
       <Card>

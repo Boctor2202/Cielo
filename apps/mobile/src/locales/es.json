@@ -1984,5 +1984,7 @@
   "roger.listen": "Escuchar",
   "roger.stopVoice": "Detener",
   "roger.autoRead": "Leer las respuestas en voz alta",
-  "roger.dictLang": "Idioma del dictado"
+  "roger.dictLang": "Idioma del dictado",
+  "roger.heyTitle": "«Oye Roger»",
+  "roger.heyHint": "Con Geardown abierto, diga «Oye Roger» y su pregunta. El micrófono sigue activo mientras la app está en pantalla (punto naranja de iOS); el reconocimiento se hace en el iPhone. «Roger» solo nunca lo activa. Con Siri: «Oye Siri, pregunta a Roger»."
 }

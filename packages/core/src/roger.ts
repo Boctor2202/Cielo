@@ -694,3 +694,13 @@ export function speakable(text: string, o: { locale: string; name: (icao: string
       .trim()
   );
 }
+
+/**
+ * "Hey Roger": the wake phrase and its forms in the app's languages, never "Roger" alone (pilots say it all day on
+ * the radio). Returns what followed it (the question, possibly empty), or null when the phrase was not said.
+ */
+const WAKE = /(?:^|[\s,.!?])(?:hey|hé|hè|hei|eh|ey|oye|oiga|hallo|hola|salut|ok|okay)[\s,!.]+roger\b[\s,!.:]*(.*)$/i;
+export const wakeQuestion = (heard: string): string | null => {
+  const m = WAKE.exec(heard);
+  return m ? (m[1] ?? "").trim() : null;
+};

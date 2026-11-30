@@ -12,6 +12,7 @@ import { SyncBadge } from "../../src/components/SyncBadge";
 import { TrialPill } from "../../src/components/TrialPill";
 import { BackButton } from "../../src/components/BackButton";
 import { RogerFab } from "../../src/components/RogerFab";
+import { HeyRoger } from "../../src/heyRoger";
 import { font, glass, useTheme } from "../../src/theme";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
@@ -116,6 +117,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="cv" options={sub(t("cv.title"))} />
     </Tabs>
     <RogerFab />
+    <HeyRoger />
     </View>
   );
 }
