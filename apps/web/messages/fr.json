@@ -3038,9 +3038,9 @@
       "ideaSent": "Idée envoyée. Merci !",
       "err": {
         "quota": "Vous avez utilisé les {limit} questions du mois. Le compteur repart le 1er.",
-        "quotaBasic": "Basic et l'essai comprennent {limit} questions par mois ; Max en comprend 50.",
+        "quotaBasic": "L'essai comprend {limit} questions par mois ; Max en comprend 50.",
         "paused": "Roger est en pause jusqu'à demain après plusieurs questions hors de son périmètre.",
-        "plan": "Roger nécessite un abonnement.",
+        "plan": "Roger est inclus dans l'offre Max.",
         "conversation_full": "Cette conversation est assez longue : commencez-en une nouvelle.",
         "busy": "Roger est occupé. Réessayez dans un instant.",
         "generic": "Roger n'a pas pu répondre. Réessayez."

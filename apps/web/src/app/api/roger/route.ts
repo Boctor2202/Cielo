@@ -55,7 +55,7 @@ export async function GET(req: Request) {
   if (!(await enabledFor(db, user.id))) return Response.json({ enabled: false });
   const access = await accessOf(db, user.id);
   const admin = isAdminId(user.id);
-  if (!access.plan && !admin) return Response.json({ enabled: false });
+  if (!access.has("roger") && !admin) return Response.json({ enabled: false });
   const limit = limitFor(access, admin);
   const { data: row } = await db.from("roger_usage").select("questions, refusal_day, refusals_day").eq("pilot_id", user.id).eq("month", month()).maybeSingle();
   return Response.json(
@@ -73,7 +73,7 @@ async function accessOf(db: Db, userId: string) {
   });
 }
 const limitFor = (access: Awaited<ReturnType<typeof accessOf>>, admin: boolean) =>
-  admin ? 1000 : access.trial ? ROGER_QUOTA.trial : access.plan === "premium" ? ROGER_QUOTA.premium : ROGER_QUOTA.basic;
+  admin ? 1000 : access.trial ? ROGER_QUOTA.trial : ROGER_QUOTA.premium;
 
 export async function POST(req: Request) {
   const user = await userFrom(req).catch(() => null);
@@ -92,7 +92,7 @@ export async function POST(req: Request) {
   // plan and allowance, from the account (never from what the app says)
   const access = await accessOf(db, user.id);
   const admin = isAdminId(user.id);
-  if (!access.plan && !admin) return reply({ error: "plan" }, 403);
+  if (!access.has("roger") && !admin) return reply({ error: "plan" }, 403);
   const limit = limitFor(access, admin);
   const { data: row, error: usageError } = await db.from("roger_usage").select("questions, refusal_day, refusals_day").eq("pilot_id", user.id).eq("month", month()).maybeSingle();
   if (usageError && !admin) return reply({ error: "not_configured" }, 503);

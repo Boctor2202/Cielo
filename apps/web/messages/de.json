@@ -3038,9 +3038,9 @@
       "ideaSent": "Idee gesendet. Danke!",
       "err": {
         "quota": "Sie haben die {limit} Fragen dieses Monats verbraucht. Der Zähler beginnt am 1. neu.",
-        "quotaBasic": "Basic und der Testzeitraum enthalten {limit} Fragen pro Monat, Max enthält 50.",
+        "quotaBasic": "Der Testzeitraum enthält {limit} Fragen pro Monat, Max enthält 50.",
         "paused": "Roger pausiert bis morgen nach mehreren Fragen außerhalb seines Themenbereichs.",
-        "plan": "Roger erfordert ein Abonnement.",
+        "plan": "Roger ist im Tarif Max enthalten.",
         "conversation_full": "Diese Unterhaltung ist lang genug: Beginnen Sie eine neue.",
         "busy": "Roger ist beschäftigt. Versuchen Sie es gleich noch einmal.",
         "generic": "Roger konnte nicht antworten. Versuchen Sie es erneut."

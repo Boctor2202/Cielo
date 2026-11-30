@@ -30,7 +30,7 @@ export function founderSeatsShown(subscribers: number, seats = FOUNDER_SEATS): n
 }
 
 /** Features reserved to Max (internal key "premium"). Everything else is in Basic. */
-export const MAX_FEATURES = ["roster", "ftl", "audit", "scan", "radar", "tracks", "layovers", "jobs", "cv"] as const;
+export const MAX_FEATURES = ["roster", "ftl", "audit", "scan", "radar", "tracks", "layovers", "jobs", "cv", "roger"] as const;
 /** Named features of every plan (checked by name like the Max ones): any live plan has them. */
 export const BASIC_FEATURES = ["signature"] as const;
 /** a feature checked by name (kept as "MaxFeature" for the existing call sites) */

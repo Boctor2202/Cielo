@@ -234,7 +234,7 @@ const HELP: Record<string, string> = {
   layovers: "Layovers (Max plan): METAR, TAF, local time, hotel, contacts and places around, for each night away.",
   audit: "Logbook › Audit (Max plan): overlaps, duplicates, inconsistent times, night above total, broken continuity, each with its reason and a link to the flight.",
   licences: "Documents: licences, ratings and medical with expiry dates; reminders before they expire. A photo or PDF can be read automatically (Max).",
-  subscription: "Account › Subscription: Basic (logbook, imports, exports, signatures, recency) or Max (adds roster, FTL, layovers, radar, audit, jobs, CV and Roger's full allowance). 30-day trial without a card.",
+  subscription: "Account › Subscription: Basic (logbook, imports, exports, signatures, recency) or Max (adds roster, FTL, layovers, radar, audit, jobs, CV and Roger, this assistant: 50 questions a month). 30-day trial without a card, with everything in Max and 5 questions to Roger.",
   data: "Settings › My data: download all your data (JSON) or delete your account. Your logbook stays readable and exportable even without a subscription.",
   settings: "Settings: language (English, French, Spanish, German), time display (H:MM or decimal), regulatory framework, default function and IFR, reminders, appearance.",
   faa_endorsements: "Endorsements: the 96 sample endorsements of FAA AC 61-65K, signed by the instructor on screen or by link, and the Form 8710-1 table computed from the logbook.",
@@ -546,8 +546,8 @@ export interface RogerReply {
   error?: "quota" | "paused" | "plan" | "disabled" | "conversation_full" | "busy" | "upstream" | "bad_request" | "unauthorized" | "not_configured";
 }
 
-/** Questions per month by plan. */
-export const ROGER_QUOTA = { premium: 50, basic: 5, trial: 5 } as const;
+/** Questions per month: Max only (Basic has no Roger); the trial, which has everything in Max, gets a taste. */
+export const ROGER_QUOTA = { premium: 50, trial: 5 } as const;
 /** After this many off-topic questions in a day, Roger pauses until the next day. */
 export const ROGER_MAX_REFUSALS_PER_DAY = 3;
 /** Questions per conversation before it starts afresh. */

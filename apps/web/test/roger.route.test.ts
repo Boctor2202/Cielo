@@ -79,9 +79,16 @@ describe("/api/roger", () => {
     expect(lastUser.content[0]).toMatchObject({ type: "tool_result", tool_use_id: "a1" });
   });
 
-  it("stops at the monthly allowance (Basic: 5)", async () => {
+  it("is for Max only: Basic gets neither the button nor answers", async () => {
     state.tier = "basic";
-    state.usage.questions = 5;
+    expect(await (await GET(new Request("http://x"))).json()).toEqual({ enabled: false });
+    const r = await post({ question: "hours?" });
+    expect(r.status).toBe(403);
+    expect((await r.json()).error).toBe("plan");
+  });
+
+  it("stops at the monthly allowance (Max: 50)", async () => {
+    state.usage.questions = 50;
     const r = await post({ question: "hours?" });
     expect(r.status).toBe(429);
     expect((await r.json()).error).toBe("quota");
