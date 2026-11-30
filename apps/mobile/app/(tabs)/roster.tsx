@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Alert, Pressable, SectionList, View } from "react-native";
 import { router } from "expo-router";
-import { formatClock, formatDuration, minutesBetween, intlTag, rosterByDay } from "@cielo/core";
+import { formatClock, formatDuration, minutesBetween, intlTag, rosterByDay, rosterCoverage, impliedOffDay } from "@cielo/core";
 import { RosterMonth } from "../../src/components/RosterMonth";
 import { useWide, Button, EmptyState, Fab, Glass, Row, Segmented, Txt } from "../../src/components/ui";
 import { type I18nKey } from "../../src/i18n";
@@ -144,7 +144,7 @@ function RosterScreen() {
             ) : null}
           </View>
         }
-        ListEmptyComponent={when === "month" ? <Txt variant="small" style={{ textAlign: "center", marginTop: space.md }}>{t("roster.noDuty")}</Txt> : when === "next" ? <EmptyState title={t("roster.empty")} hint={t("roster.emptyHintMobile")} /> : <EmptyState title={t("roster.pastEmpty")} />}
+        ListEmptyComponent={when === "month" ? <Txt variant="small" style={{ textAlign: "center", marginTop: space.md }}>{impliedOffDay(selDay, rosterByDay(rosterEvents), rosterCoverage(rosterEvents)) ? t("roster.impliedOff") : t("roster.noDuty")}</Txt> : when === "next" ? <EmptyState title={t("roster.empty")} hint={t("roster.emptyHintMobile")} /> : <EmptyState title={t("roster.pastEmpty")} />}
         renderSectionHeader={({ section }) => (
           <Txt style={{ fontSize: 20, fontWeight: "700", marginTop: space.lg, marginBottom: space.sm, textTransform: "capitalize" }}>{dayTitle(section.day)}</Txt>
         )}

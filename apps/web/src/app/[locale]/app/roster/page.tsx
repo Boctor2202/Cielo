@@ -3,7 +3,7 @@
 import { Check, ChevronLeft, ChevronRight, Hotel, Loader2, NotebookPen, Plus, RefreshCw, Trash2, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ROSTER_KINDS, analyseTable, mergeRosterImport, printedDutiesToEvents, type PrintedDuty, combineUtc, icalToRosterEvent, isoDate, parseCsv, parseFlexibleDate, parseIcal, stamp, type RosterEvent, type RosterEventKind, rosterLayovers, rosterMonthSummary, formatDuration, rosterByDay, rosterEventDays } from "@cielo/core";
+import { ROSTER_KINDS, analyseTable, mergeRosterImport, printedDutiesToEvents, type PrintedDuty, combineUtc, icalToRosterEvent, isoDate, parseCsv, parseFlexibleDate, parseIcal, stamp, type RosterEvent, type RosterEventKind, rosterLayovers, rosterMonthSummary, formatDuration, rosterByDay, rosterEventDays, rosterCoverage, impliedOffDay } from "@cielo/core";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Card, Empty, Field, Modal, PageTitle, Segmented, useToast } from "@/components/app/ui";
 import { DropZone } from "@/components/app/DropZone";
@@ -82,6 +82,7 @@ export default function RosterPage() {
   }, [cursor]);
   // a block of several days (leave over New Year) shows on each of its days, in the next month too
   const byDay = useMemo(() => rosterByDay(sorted), [sorted]);
+  const cover = useMemo(() => rosterCoverage(sorted), [sorted]);
 
   const shift = (n: number) => {
     const [y, m] = cursor.split("-").map(Number) as [number, number];
@@ -228,6 +229,10 @@ export default function RosterPage() {
                   <p className={`num mb-1 text-xs ${day === today ? "inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent font-bold text-accent-contrast" : "text-muted"}`}>{+day.slice(8)}</p>
                   <div className="space-y-0.5">
                     {evs.slice(0, 3).map((e) => <EventChip key={e.id} e={e} />)}
+                    {/* nothing on the roster this day, inside its span: a day off (a duty added later replaces it) */}
+                    {inMonth && impliedOffDay(day, byDay, cover) && (
+                      <span title={t("impliedOff")} className="block rounded border border-border px-1 text-[10.5px] font-semibold text-muted">OFF</span>
+                    )}
                     {evs.length > 3 && (
                       <button type="button" onClick={() => setDayOpen(day)} className="w-full rounded px-1 text-left text-[10.5px] font-semibold text-accent hover:bg-surface-2">
                         +{evs.length - 3}

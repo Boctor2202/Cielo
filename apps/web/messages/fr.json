@@ -1339,7 +1339,8 @@
       "sumStandby": "{n, plural, one {réserve} other {réserves}}",
       "sumSim": "{n, plural, one {simulateur} other {simulateurs}}",
       "sumLeave": "{n, plural, one {jour de congé} other {jours de congé}}",
-      "sumTitle": "Ce mois-ci"
+      "sumTitle": "Ce mois-ci",
+      "impliedOff": "Jour OFF : aucun service au roster ce jour-là"
     },
     "layover": {
       "title": "Escale {icao}",
