@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import {
   accessFor,
+  isDemoAccount,
   cleanFlightDraft,
   cleanProposal,
   isRogerClientTool,
@@ -56,7 +57,7 @@ export async function GET(req: Request) {
   const access = await accessOf(db, user.id);
   const admin = isAdminId(user.id);
   if (!access.has("roger") && !admin) return Response.json({ enabled: false });
-  const limit = limitFor(access, admin);
+  const limit = limitFor(access, admin, isDemoAccount(user.email));
   const { data: row } = await db.from("roger_usage").select("questions, refusal_day, refusals_day").eq("pilot_id", user.id).eq("month", month()).maybeSingle();
   return Response.json(
     { enabled: true, usage: { used: row?.questions ?? 0, limit, paused: row?.refusal_day === today() && (row?.refusals_day ?? 0) >= ROGER_MAX_REFUSALS_PER_DAY } },
@@ -72,8 +73,9 @@ async function accessOf(db: Db, userId: string) {
     noCardTrialDays: noCardTrialDays(process.env.NEXT_PUBLIC_NO_CARD_TRIAL_DAYS),
   });
 }
-const limitFor = (access: Awaited<ReturnType<typeof accessOf>>, admin: boolean) =>
-  admin ? 1000 : access.trial ? ROGER_QUOTA.trial : ROGER_QUOTA.premium;
+/** The App Review demo account gets the full Max allowance (reviewers ask many questions). */
+const limitFor = (access: Awaited<ReturnType<typeof accessOf>>, admin: boolean, demo = false) =>
+  admin ? 1000 : demo ? ROGER_QUOTA.premium : access.trial ? ROGER_QUOTA.trial : ROGER_QUOTA.premium;
 
 export async function POST(req: Request) {
   const user = await userFrom(req).catch(() => null);
@@ -93,7 +95,7 @@ export async function POST(req: Request) {
   const access = await accessOf(db, user.id);
   const admin = isAdminId(user.id);
   if (!access.has("roger") && !admin) return reply({ error: "plan" }, 403);
-  const limit = limitFor(access, admin);
+  const limit = limitFor(access, admin, isDemoAccount(user.email));
   const { data: row, error: usageError } = await db.from("roger_usage").select("questions, refusal_day, refusals_day").eq("pilot_id", user.id).eq("month", month()).maybeSingle();
   if (usageError && !admin) return reply({ error: "not_configured" }, 503);
   let usage: Usage = { used: row?.questions ?? 0, limit, paused: row?.refusal_day === today() && (row?.refusals_day ?? 0) >= ROGER_MAX_REFUSALS_PER_DAY };
