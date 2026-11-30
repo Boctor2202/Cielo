@@ -23,7 +23,8 @@
           "fr",
           "es",
           "de"
-        ]
+        ],
+        "NSMicrophoneUsageDescription": "Geardown uses the microphone when you dictate a question to Roger, the assistant."
       }
     },
     "android": {
@@ -104,7 +105,7 @@
         {
           "photosPermission": "Geardown uses your photos for your profile picture, the photo on your CV and to import a flight statement, licence or medical certificate.",
           "cameraPermission": "Geardown uses the camera for your profile picture and to photograph a flight statement, licence or medical certificate to import.",
-          "microphonePermission": false
+          "microphonePermission": "Geardown uses the microphone when you dictate a question to Roger, the assistant."
         }
       ],
       "expo-font",
