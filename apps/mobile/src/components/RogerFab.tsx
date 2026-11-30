@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, PanResponder, useWindowDimensions } from "react-native";
-import Svg, { Circle, Defs, Line, Path, Rect, Text as SvgText, TextPath } from "react-native-svg";
+import Svg, { Circle, Line, Rect, Text as SvgText } from "react-native-svg";
+import { ringLetters } from "@cielo/core";
 import Storage from "expo-sqlite/kv-store";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -14,33 +15,33 @@ const WHITE = "#E2E8F0";
 const SIZE = 58;
 const KEY = "rogerFab";
 /** room around the button for the "ASK ROGER" lettering that follows its rim (no backing, a navy halo keeps it legible) */
-const PAD = 21;
+const PAD = 18;
 
 function RingLabel() {
   const c = PAD + SIZE / 2;
-  const r = SIZE / 2 + 9;
-  const arc = `M ${c - r} ${c} A ${r} ${r} 0 0 1 ${c + r} ${c}`;
-  const text = (halo: boolean) => (
-    <SvgText
-      fontSize={10.5}
-      fontWeight="800"
-      letterSpacing={1.6}
-      fill={halo ? "none" : GREEN}
-      stroke={halo ? NAVY : "none"}
-      strokeWidth={halo ? 3 : 0}
-      strokeLinejoin="round"
-      textAnchor="middle"
-    >
-      <TextPath href="#rogerArc" startOffset="50%">
-        ASK ROGER
-      </TextPath>
-    </SvgText>
-  );
+  const r = SIZE / 2 + 6;
+  const letters = ringLetters("ASK ROGER", { cx: c, cy: c, r, fontSize: 10.5, letterSpacing: 1.6 });
+  const text = (halo: boolean) =>
+    letters.map((l, i) => (
+      <SvgText
+        key={`${halo ? "h" : "t"}${i}`}
+        x={l.x}
+        y={l.y}
+        rotation={l.deg}
+        origin={`${l.x}, ${l.y}`}
+        fontSize={10.5}
+        fontWeight="800"
+        fill={halo ? "none" : GREEN}
+        stroke={halo ? NAVY : "none"}
+        strokeWidth={halo ? 3 : 0}
+        strokeLinejoin="round"
+        textAnchor="middle"
+      >
+        {l.ch}
+      </SvgText>
+    ));
   return (
     <Svg width={SIZE + 2 * PAD} height={SIZE + 2 * PAD} style={{ position: "absolute", left: 0, top: 0 }} pointerEvents="none">
-      <Defs>
-        <Path id="rogerArc" d={arc} />
-      </Defs>
       {text(true)}
       {text(false)}
     </Svg>
