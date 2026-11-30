@@ -2392,6 +2392,7 @@
         "features": "Features",
         "featuresHelp": "Switch a feature off if something goes wrong (quota reached, service down): it disappears for every user within a minute, without redeploying.",
         "flag": {
+          "roger": "Roger (assistant)",
           "radar": "Live radar",
           "layovers": "Layovers",
           "aircraftPhotos": "Aircraft photos (Planespotters)",
@@ -2419,6 +2420,9 @@
           "failed": "error",
           "error": "Could not check.",
           "withFa": "Also query FlightAware (2 paid queries)"
+        },
+        "flagHint": {
+          "roger": "Off: pilots' questions are refused at once and the button, Siri and “Hey Roger” disappear within 10 minutes; admins keep it for testing."
         }
       },
       "apis": {

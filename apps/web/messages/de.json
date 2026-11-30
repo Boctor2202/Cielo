@@ -2392,6 +2392,7 @@
         "features": "Funktionen",
         "featuresHelp": "Schalten Sie eine Funktion ab, wenn etwas schiefgeht (Kontingent erreicht, Dienst ausgefallen): Sie verschwindet innerhalb einer Minute für alle Nutzer, ohne neues Deployment.",
         "flag": {
+          "roger": "Roger (Assistent)",
           "radar": "Live-Radar",
           "layovers": "Layovers",
           "aircraftPhotos": "Luftfahrzeugfotos (Planespotters)",
@@ -2419,6 +2420,9 @@
           "failed": "Fehler",
           "error": "Prüfung nicht möglich.",
           "withFa": "Auch FlightAware abfragen (2 kostenpflichtige Abfragen)"
+        },
+        "flagHint": {
+          "roger": "Aus: Fragen von Piloten werden sofort abgelehnt, die Schaltfläche, Siri und „Hey Roger“ verschwinden innerhalb von 10 Minuten; Admins behalten ihn zum Testen."
         }
       },
       "apis": {

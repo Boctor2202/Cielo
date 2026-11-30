@@ -4,8 +4,8 @@ import type React from "react";
 import { useEffect, useState } from "react";
 
 /** Platform switches set from the admin back office (all on until loaded or if unreachable). */
-export type Flags = Record<"radar" | "layovers" | "aircraftPhotos" | "flightTracks" | "jobs", boolean>;
-const ALL_ON: Flags = { radar: true, layovers: true, aircraftPhotos: true, flightTracks: true, jobs: true };
+export type Flags = Record<"roger" | "radar" | "layovers" | "aircraftPhotos" | "flightTracks" | "jobs", boolean>;
+const ALL_ON: Flags = { roger: true, radar: true, layovers: true, aircraftPhotos: true, flightTracks: true, jobs: true };
 let cache: Flags | null = null;
 let pending: Promise<Flags> | null = null;
 

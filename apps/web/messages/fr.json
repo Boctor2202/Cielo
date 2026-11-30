@@ -2392,6 +2392,7 @@
         "features": "Fonctions",
         "featuresHelp": "Coupez une fonction en cas de souci (quota atteint, service en panne) : elle disparaît pour tous les utilisateurs en moins d'une minute, sans redéployer.",
         "flag": {
+          "roger": "Roger (assistant)",
           "radar": "Radar en direct",
           "layovers": "Escales",
           "aircraftPhotos": "Photos d'avions (Planespotters)",
@@ -2419,6 +2420,9 @@
           "failed": "erreur",
           "error": "Vérification impossible.",
           "withFa": "Interroger aussi FlightAware (2 requêtes payantes)"
+        },
+        "flagHint": {
+          "roger": "Coupé : les questions des pilotes sont refusées tout de suite, et le bouton, Siri et « Hey Roger » disparaissent dans les 10 minutes ; les admins le gardent pour tester."
         }
       },
       "apis": {
