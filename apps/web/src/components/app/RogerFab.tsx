@@ -57,7 +57,7 @@ export function RogerFab({ label, onOpen }: { label: string; onOpen: () => void 
       type="button"
       aria-label={label}
       title={label}
-      className="fixed z-40 grid touch-none select-none place-items-center rounded-full shadow-xl transition-[left,top] duration-200 ease-out data-[drag=true]:transition-none"
+      className="roger-fab fixed z-40 grid touch-none select-none place-items-center rounded-full transition-[left,top] duration-200 ease-out data-[drag=true]:transition-none"
       data-drag={!!drag}
       style={{ left: x, top: y, width: SIZE, height: SIZE, background: NAVY, border: `2.5px solid ${GREEN}`, cursor: drag ? "grabbing" : "grab" }}
       onPointerDown={(e) => {
@@ -91,6 +91,12 @@ export function RogerFab({ label, onOpen }: { label: string; onOpen: () => void 
       }}
     >
       <RogerIcon />
+      {/* the glowing rim: a soft green halo that breathes (still when the pilot prefers less motion) */}
+      <style>{`
+        .roger-fab { box-shadow: 0 0 10px 2px rgba(34,197,94,.55), 0 0 22px 4px rgba(34,197,94,.25), 0 8px 18px rgba(0,0,0,.35); animation: roger-glow 2.6s ease-in-out infinite; }
+        @keyframes roger-glow { 50% { box-shadow: 0 0 14px 4px rgba(34,197,94,.75), 0 0 30px 8px rgba(34,197,94,.32), 0 8px 18px rgba(0,0,0,.35); } }
+        @media (prefers-reduced-motion: reduce) { .roger-fab { animation: none; } }
+      `}</style>
     </button>
   );
 }
