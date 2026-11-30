@@ -1,5 +1,5 @@
 SCREEN RECORDING (iPhone, latest iOS, build 1.0 (16)):
-[VIDEO LINK]
+https://drive.google.com/file/d/1zTVDf5SG4yU_SuzyVKVPANVhrgZDuknW/view
 It starts at app launch and shows: sign-up with e-mail, sign-in with the demo account, logging a flight, the logbook, the subscription screen with the purchase sheet, and account deletion.
 
 1. PURPOSE AND AUDIENCE
