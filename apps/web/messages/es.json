@@ -3017,6 +3017,36 @@
       "noteLaunches": "Remolques y lanzamientos (planeadores): el libro de vuelo no los registra, por lo que estas columnas quedan vacías.",
       "noteUnknown": "{n} vuelo(s) excluido(s): se desconoce la categoría de su tipo de aeronave. Complétela en Aeronaves.",
       "noteCheck": "Compruebe estas cifras antes de firmar su solicitud: usted sigue siendo responsable de ellas."
+    },
+    "roger": {
+      "title": "Roger",
+      "ask": "Pregunte a Roger",
+      "subtitle": "Su libro de vuelo, Geardown y la aviación",
+      "placeholder": "Pregunte por su libro de vuelo, un METAR, una norma…",
+      "send": "Enviar",
+      "thinking": "Roger está consultando su libro de vuelo…",
+      "sources": "Fuentes",
+      "counter": "{used} / {limit} preguntas este mes",
+      "newChat": "Nueva conversación",
+      "close": "Cerrar",
+      "disclaimer": "Roger puede equivocarse. Compruebe las fuentes oficiales; la decisión corresponde al comandante.",
+      "privacy": "Las conversaciones se quedan en este dispositivo; solo se envían la pregunta y los extractos necesarios del libro de vuelo.",
+      "suggest1": "¿Cuántas horas de PIC tengo en A320?",
+      "suggest2": "¿Tengo experiencia reciente para llevar pasajeros?",
+      "suggest3": "METAR y TAF de LEMD",
+      "sendIdea": "Enviar esta idea al equipo",
+      "ideaSent": "Idea enviada. ¡Gracias!",
+      "err": {
+        "quota": "Ha utilizado las {limit} preguntas de este mes. El contador se reinicia el día 1.",
+        "quotaBasic": "Basic y la prueba incluyen {limit} preguntas al mes; Max incluye 50.",
+        "paused": "Roger está en pausa hasta mañana tras varias preguntas fuera de su ámbito.",
+        "plan": "Roger requiere una suscripción.",
+        "conversation_full": "Esta conversación ya es larga: empiece una nueva.",
+        "busy": "Roger está ocupado. Inténtelo de nuevo en un momento.",
+        "generic": "Roger no ha podido responder. Inténtelo de nuevo."
+      },
+      "report": "Notificar esta respuesta",
+      "reported": "Gracias, notificada."
     }
   },
   "why": {

@@ -8,7 +8,7 @@ type Key = "notice" | "privacy" | "terms" | "cookies";
 const c = SITE.company;
 const P = SITE.pricing;
 const eur = (n: number | undefined, locale: Locale) => (n === undefined ? "" : locale === "en" ? `€${n.toFixed(2)}` : `${n.toFixed(2).replace(".", ",")} €`);
-export const LEGAL_UPDATED = "2026-11-27";
+export const LEGAL_UPDATED = "2026-11-30";
 
 export const LEGAL: Record<Locale, Record<Key, Doc>> = {
   fr: {
@@ -37,13 +37,21 @@ export const LEGAL: Record<Locale, Record<Key, Doc>> = {
           ],
         },
         {
+          h: "Assistant Roger",
+          p: [
+            "Roger répond à vos questions sur votre carnet, sur Geardown et sur l'aviation, y compris la météo aéronautique (METAR, TAF). Quand vous lui posez une question, le texte de la question et les extraits de votre carnet nécessaires pour y répondre (totaux, vols concernés, échéances) sont envoyés à Anthropic, qui rédige la réponse pour Geardown. Les calculs eux-mêmes sont faits par Geardown, sur votre appareil. Pour la météo, seul le code OACI du terrain est envoyé à aviationweather.gov (service météo américain).",
+            "Geardown ne conserve pas vos conversations : elles restent sur votre appareil et s'effacent quand vous les fermez. Nous ne gardons qu'un compteur mensuel de questions par compte, pour appliquer le quota de votre offre et éviter les abus. Anthropic n'utilise pas ces contenus pour entraîner ses modèles et les supprime dans les 30 jours (sauf contrôle du respect de sa politique d'utilisation ou obligation légale).",
+            "Base légale : exécution du contrat (fonction que vous utilisez à votre demande). N'utilisez pas Roger si vous ne souhaitez pas que ces extraits soient transmis : le reste de l'app fonctionne sans lui.",
+          ],
+        },
+        {
           h: "Destinataires et sous-traitants",
           p: [
             "Base de données et documents : Supabase, serveurs à Londres (Royaume-Uni).",
             "Site et fonctions serveur : Vercel (États-Unis).",
             "Paiement : Stripe (abonnements web) ; Apple et RevenueCat (abonnements dans l'app iPhone).",
             "E-mails (connexion, alertes d'échéance, rappels de fin d'essai) : Resend (États-Unis).",
-            "Lecture automatique des documents que vous importez (photos de carnet, relevés PDF, licence, certificat médical) et rédaction de lettres de motivation, à votre demande : Anthropic (États-Unis), comme sous-traitant. Ces contenus ne servent pas à entraîner ses modèles et sont supprimés par Anthropic dans les 30 jours (sauf contrôle du respect de sa politique d'utilisation ou obligation légale).",
+            "Lecture automatique des documents que vous importez (photos de carnet, relevés PDF, licence, certificat médical) rédaction de lettres de motivation et réponses de l'assistant Roger, à votre demande : Anthropic (États-Unis), comme sous-traitant. Ces contenus ne servent pas à entraîner ses modèles et sont supprimés par Anthropic dans les 30 jours (sauf contrôle du respect de sa politique d'utilisation ou obligation légale).",
             "Remplissage d'un vol depuis l'ADS-B : seuls l'immatriculation et la date sont envoyés à FlightAware.",
             "Aucune donnée n'est vendue ni utilisée à des fins publicitaires.",
           ],
@@ -60,6 +68,7 @@ export const LEGAL: Record<Locale, Record<Key, Doc>> = {
         { h: "Objet", p: ["Les présentes CGU encadrent l'utilisation du site et des applications Geardown, carnet de vol électronique pour pilotes."] },
         { h: "Compte", p: ["Vous êtes responsable de la confidentialité de vos moyens de connexion et de l'exactitude des informations saisies."] },
         { h: "Responsabilité du pilote", p: ["Geardown est un outil d'aide. Les calculs (temps de nuit, expérience récente, FTL, échéances) sont fournis à titre indicatif. Le pilote demeure seul responsable de la tenue de son carnet de vol et du respect de la réglementation (Part-FCL, ORO.FTL, manuel d'exploitation)."] },
+        { h: "Assistant Roger", p: ["Roger est un assistant rédigé par intelligence artificielle. Ses réponses, y compris sur la météo (METAR, TAF) et la réglementation, sont fournies à titre d'information et peuvent contenir des erreurs : elles ne remplacent ni les sources officielles (AIP, NOTAM, briefing de l'exploitant, textes réglementaires) ni la décision du commandant de bord. Roger ne répond qu'aux questions liées à Geardown et à l'aviation.", "Le nombre de questions est limité chaque mois selon l'offre ; le compteur est affiché dans l'app. Un usage détourné (questions sans rapport, tentatives de contourner ses règles) peut entraîner la suspension de l'assistant pour le compte concerné."] },
         { h: "Offres et prix", p: [`Basic : ${eur(P.basic.monthly, "fr")} par mois ou ${eur(P.basic.yearly, "fr")} par an. Max : ${eur(P.premium.monthly, "fr")} par mois ou ${eur(P.premium.yearly, "fr")} par an. Prix TTC, en euros, pour les nouveaux abonnés. Le contenu de chaque offre est décrit sur la page Tarifs.`, "Un changement de prix ne s'applique jamais à une période déjà payée. Il vous est annoncé au moins 30 jours avant votre prochain renouvellement, et vous pouvez résilier avant. Les premiers abonnés bénéficiant du prix fondateur gardent leur prix tant qu'ils restent abonnés sans interruption."] },
         { h: "Essai gratuit", p: [`Chaque nouveau compte bénéficie de ${P.trialDays} jours d'essai, sans carte bancaire. Rien n'est prélevé à la fin de l'essai : pour continuer à saisir des vols, vous choisissez une offre. Sans abonnement, vos données restent consultables et exportables.`] },
         { h: "Souscription et paiement sur le site", p: ["Le paiement est traité par Stripe. L'abonnement commence à la confirmation du paiement et se renouvelle automatiquement à la fin de chaque période (mois ou année), au prix en vigueur pour vous. Une facture est disponible pour chaque paiement."] },
@@ -105,13 +114,21 @@ export const LEGAL: Record<Locale, Record<Key, Doc>> = {
           ],
         },
         {
+          h: "Roger assistant",
+          p: [
+            "Roger answers your questions about your logbook, Geardown and aviation, including aviation weather (METAR, TAF). When you ask a question, its text and the parts of your logbook needed to answer it (totals, relevant flights, expiries) are sent to Anthropic, which writes the answer for Geardown. The calculations themselves are made by Geardown, on your device. For weather, only the aerodrome's ICAO code is sent to aviationweather.gov (US weather service).",
+            "Geardown does not keep your conversations: they stay on your device and are erased when you close them. We only keep a monthly count of questions per account, to apply your plan's allowance and prevent abuse. Anthropic does not use this content to train its models and deletes it within 30 days (except to enforce its usage policy or to comply with the law).",
+            "Legal basis: contract (a feature you use at your request). Do not use Roger if you do not want these extracts sent: the rest of the app works without it.",
+          ],
+        },
+        {
           h: "Recipients and processors",
           p: [
             "Database and attachments: Supabase, servers in London (United Kingdom).",
             "Website and server functions: Vercel (United States).",
             "Payment: Stripe (web subscriptions); Apple and RevenueCat (in-app subscriptions on iPhone).",
             "E-mail (sign-in, expiry alerts, trial reminders): Resend (United States).",
-            "Automatic reading of documents you import (logbook photos, PDF statements, licence, medical certificate) and cover letters written at your request: Anthropic (United States), as a processor. This content is not used to train its models and is deleted by Anthropic within 30 days (except to enforce its usage policy or to comply with the law).",
+            "Automatic reading of documents you import (logbook photos, PDF statements, licence, medical certificate) cover letters and answers of the Roger assistant, at your request: Anthropic (United States), as a processor. This content is not used to train its models and is deleted by Anthropic within 30 days (except to enforce its usage policy or to comply with the law).",
             "Filling a flight from ADS-B: only the registration and date are sent to FlightAware.",
             "No data is sold or used for advertising.",
           ],
@@ -128,6 +145,7 @@ export const LEGAL: Record<Locale, Record<Key, Doc>> = {
         { h: "Purpose", p: ["These terms govern the use of the Geardown website and apps, an electronic logbook for pilots."] },
         { h: "Account", p: ["You are responsible for keeping your sign-in credentials confidential and for the accuracy of the data you enter."] },
         { h: "Pilot responsibility", p: ["Geardown is an aid. Calculations (night time, recent experience, FTL, expiries) are indicative. The pilot remains solely responsible for keeping their logbook and complying with regulations (Part-FCL, ORO.FTL, operations manual)."] },
+        { h: "Roger assistant", p: ["Roger is an assistant written by artificial intelligence. Its answers, including on weather (METAR, TAF) and regulations, are for information and may contain errors: they replace neither official sources (AIP, NOTAM, operator briefing, regulatory texts) nor the pilot in command's decision. Roger only answers questions about Geardown and aviation.", "The number of questions is limited each month depending on the plan; the count is shown in the app. Misuse (unrelated questions, attempts to get around its rules) may lead to the assistant being suspended for the account concerned."] },
         { h: "Plans and prices", p: [`Basic: ${eur(P.basic.monthly, "en")} per month or ${eur(P.basic.yearly, "en")} per year. Max: ${eur(P.premium.monthly, "en")} per month or ${eur(P.premium.yearly, "en")} per year. Prices include VAT, in euros, for new subscribers. What each plan includes is described on the Pricing page.`, "A price change never applies to a period already paid. It is announced at least 30 days before your next renewal, and you can cancel before then. The first subscribers with the founder price keep it as long as they stay subscribed without interruption."] },
         { h: "Free trial", p: [`Every new account gets a ${P.trialDays}-day trial, with no card. Nothing is charged when it ends: to keep logging flights, you choose a plan. Without a subscription, your data stays viewable and exportable.`] },
         { h: "Subscribing and paying on the website", p: ["Payment is processed by Stripe. The subscription starts when the payment is confirmed and renews automatically at the end of each period (month or year), at the price that applies to you. An invoice is available for every payment."] },
@@ -175,13 +193,21 @@ export const LEGAL: Record<Locale, Record<Key, Doc>> = {
           ],
         },
         {
+          h: "Asistente Roger",
+          p: [
+            "Roger responde a sus preguntas sobre su libro de vuelo, sobre Geardown y sobre aviación, incluida la meteorología aeronáutica (METAR, TAF). Cuando le hace una pregunta, el texto de la pregunta y los extractos de su libro de vuelo necesarios para responderla (totales, vuelos afectados, vencimientos) se envían a Anthropic, que redacta la respuesta para Geardown. Los cálculos los realiza Geardown, en su dispositivo. Para la meteorología, solo se envía el código OACI del aeródromo a aviationweather.gov (servicio meteorológico estadounidense).",
+            "Geardown no conserva sus conversaciones: permanecen en su dispositivo y se borran al cerrarlas. Solo guardamos un contador mensual de preguntas por cuenta, para aplicar la cuota de su plan y evitar abusos. Anthropic no utiliza estos contenidos para entrenar sus modelos y los elimina en un plazo de 30 días (salvo control del cumplimiento de su política de uso u obligación legal).",
+            "Base jurídica: ejecución del contrato (función que usted utiliza a petición suya). No utilice Roger si no desea que se transmitan estos extractos: el resto de la app funciona sin él.",
+          ],
+        },
+        {
           h: "Destinatarios y encargados del tratamiento",
           p: [
             "Base de datos y documentos: Supabase, servidores en Londres (Reino Unido).",
             "Sitio web y funciones de servidor: Vercel (Estados Unidos).",
             "Pago: Stripe (suscripciones web); Apple y RevenueCat (suscripciones dentro de la app para iPhone).",
             "Correos electrónicos (inicio de sesión, alertas de vencimiento, recordatorios de fin de la prueba): Resend (Estados Unidos).",
-            "Lectura automática de los documentos que usted importe (fotos del libro de vuelo, extractos en PDF, licencia, certificado médico) y redacción de cartas de presentación, a petición suya: Anthropic (Estados Unidos), como encargado del tratamiento. Estos contenidos no se utilizan para entrenar sus modelos y Anthropic los suprime en un plazo de 30 días (salvo para controlar el cumplimiento de su política de uso o por obligación legal).",
+            "Lectura automática de los documentos que usted importe (fotos del libro de vuelo, extractos en PDF, licencia, certificado médico) redacción de cartas de presentación y respuestas del asistente Roger, a petición suya: Anthropic (Estados Unidos), como encargado del tratamiento. Estos contenidos no se utilizan para entrenar sus modelos y Anthropic los suprime en un plazo de 30 días (salvo para controlar el cumplimiento de su política de uso o por obligación legal).",
             "Completar un vuelo a partir de ADS-B: solo se envían a FlightAware la matrícula y la fecha.",
             "Ningún dato se vende ni se utiliza con fines publicitarios.",
           ],
@@ -199,6 +225,7 @@ export const LEGAL: Record<Locale, Record<Key, Doc>> = {
         { h: "Objeto", p: ["Las presentes condiciones generales regulan el uso del sitio web y de las aplicaciones Geardown, libro de vuelo electrónico para pilotos."] },
         { h: "Cuenta", p: ["Usted es responsable de la confidencialidad de sus medios de inicio de sesión y de la exactitud de la información que introduzca."] },
         { h: "Responsabilidad del piloto", p: ["Geardown es una herramienta de ayuda. Los cálculos (tiempo nocturno, experiencia reciente, FTL, vencimientos) se facilitan a título indicativo. El piloto sigue siendo el único responsable de la llevanza de su libro de vuelo y del cumplimiento de la normativa (Part-FCL, ORO.FTL, manual de operaciones)."] },
+        { h: "Asistente Roger", p: ["Roger es un asistente redactado por inteligencia artificial. Sus respuestas, incluidas las relativas a la meteorología (METAR, TAF) y a la normativa, se facilitan a título informativo y pueden contener errores: no sustituyen a las fuentes oficiales (AIP, NOTAM, briefing del operador, textos normativos) ni a la decisión del comandante. Roger solo responde a preguntas relacionadas con Geardown y con la aviación.", "El número de preguntas está limitado cada mes según el plan; el contador se muestra en la app. Un uso indebido (preguntas sin relación, intentos de eludir sus reglas) puede dar lugar a la suspensión del asistente para la cuenta afectada."] },
         { h: "Planes y precios", p: [`Basic: ${eur(P.basic.monthly, "es")} al mes o ${eur(P.basic.yearly, "es")} al año. Max: ${eur(P.premium.monthly, "es")} al mes o ${eur(P.premium.yearly, "es")} al año. Precios con IVA incluido, en euros, para los nuevos suscriptores. El contenido de cada plan se describe en la página Precios.`, "Un cambio de precio nunca se aplica a un periodo ya pagado. Se le comunica con al menos 30 días de antelación a su próxima renovación, y usted puede cancelar la suscripción antes. Los primeros suscriptores que disfrutan del precio fundador lo conservan mientras sigan suscritos sin interrupción."] },
         { h: "Prueba gratuita", p: [`Cada cuenta nueva disfruta de ${P.trialDays} días de prueba, sin tarjeta bancaria. No se cobra nada al final de la prueba: para seguir registrando vuelos, usted elige un plan. Sin suscripción, sus datos siguen pudiendo consultarse y exportarse.`] },
         { h: "Suscripción y pago en el sitio web", p: ["El pago lo procesa Stripe. La suscripción comienza con la confirmación del pago y se renueva automáticamente al final de cada periodo (mes o año), al precio vigente para usted. Para cada pago hay una factura disponible."] },
@@ -247,13 +274,21 @@ export const LEGAL: Record<Locale, Record<Key, Doc>> = {
           ],
         },
         {
+          h: "Assistent Roger",
+          p: [
+            "Roger beantwortet Ihre Fragen zu Ihrem Flugbuch, zu Geardown und zur Luftfahrt, einschließlich Flugwetter (METAR, TAF). Wenn Sie eine Frage stellen, werden deren Text und die zur Beantwortung nötigen Auszüge Ihres Flugbuchs (Summen, betroffene Flüge, Fristen) an Anthropic gesendet, das die Antwort für Geardown verfasst. Die Berechnungen selbst führt Geardown auf Ihrem Gerät aus. Für das Wetter wird nur der ICAO-Code des Flugplatzes an aviationweather.gov (US-Wetterdienst) gesendet.",
+            "Geardown speichert Ihre Unterhaltungen nicht: Sie bleiben auf Ihrem Gerät und werden beim Schließen gelöscht. Wir speichern nur einen monatlichen Fragenzähler pro Konto, um das Kontingent Ihres Tarifs anzuwenden und Missbrauch zu verhindern. Anthropic verwendet diese Inhalte nicht zum Training seiner Modelle und löscht sie innerhalb von 30 Tagen (außer zur Durchsetzung seiner Nutzungsrichtlinie oder aufgrund gesetzlicher Pflichten).",
+            "Rechtsgrundlage: Vertragserfüllung (eine Funktion, die Sie auf Ihren Wunsch nutzen). Nutzen Sie Roger nicht, wenn Sie die Übermittlung dieser Auszüge nicht wünschen: Der Rest der App funktioniert ohne ihn.",
+          ],
+        },
+        {
           h: "Empfänger und Auftragsverarbeiter",
           p: [
             "Datenbank und Dokumente: Supabase, Server in London (Vereinigtes Königreich).",
             "Website und Serverfunktionen: Vercel (Vereinigte Staaten).",
             "Zahlung: Stripe (Web-Abonnements); Apple und RevenueCat (In-App-Abonnements auf dem iPhone).",
             "E-Mails (Anmeldung, Ablaufwarnungen, Erinnerungen zum Ende des Testzeitraums): Resend (Vereinigte Staaten).",
-            "Automatisches Auslesen der von Ihnen importierten Dokumente (Fotos des Flugbuchs, PDF-Auszüge, Lizenz, Tauglichkeitszeugnis) und Verfassen von Anschreiben auf Ihren Wunsch: Anthropic (Vereinigte Staaten), als Auftragsverarbeiter. Diese Inhalte werden nicht zum Training seiner Modelle verwendet und von Anthropic innerhalb von 30 Tagen gelöscht (außer zur Kontrolle der Einhaltung seiner Nutzungsrichtlinie oder aufgrund gesetzlicher Pflichten).",
+            "Automatisches Auslesen der von Ihnen importierten Dokumente (Fotos des Flugbuchs, PDF-Auszüge, Lizenz, Tauglichkeitszeugnis) Verfassen von Anschreiben und Antworten des Assistenten Roger auf Ihren Wunsch: Anthropic (Vereinigte Staaten), als Auftragsverarbeiter. Diese Inhalte werden nicht zum Training seiner Modelle verwendet und von Anthropic innerhalb von 30 Tagen gelöscht (außer zur Kontrolle der Einhaltung seiner Nutzungsrichtlinie oder aufgrund gesetzlicher Pflichten).",
             "Ausfüllen eines Flugs anhand von ADS-B-Daten: Nur das Kennzeichen und das Datum werden an FlightAware übermittelt.",
             "Es werden keine Daten verkauft oder zu Werbezwecken verwendet.",
           ],
@@ -271,6 +306,7 @@ export const LEGAL: Record<Locale, Record<Key, Doc>> = {
         { h: "Gegenstand", p: ["Diese Bedingungen regeln die Nutzung der Website und der Apps von Geardown, einem elektronischen Flugbuch für Piloten."] },
         { h: "Konto", p: ["Sie sind für die Vertraulichkeit Ihrer Anmeldedaten und für die Richtigkeit der von Ihnen eingegebenen Angaben verantwortlich."] },
         { h: "Verantwortung des Piloten", p: ["Geardown ist ein Hilfsmittel. Die Berechnungen (Nachtzeit, fortlaufende Flugerfahrung, FTL, Fristen) dienen nur zur Orientierung. Der Pilot bleibt allein verantwortlich für die Führung seines Flugbuchs und die Einhaltung der Vorschriften (Part-FCL, ORO.FTL, Betriebshandbuch)."] },
+        { h: "Assistent Roger", p: ["Roger ist ein von künstlicher Intelligenz verfasster Assistent. Seine Antworten, auch zu Wetter (METAR, TAF) und Vorschriften, dienen der Information und können Fehler enthalten: Sie ersetzen weder die amtlichen Quellen (AIP, NOTAM, Briefing des Betreibers, Rechtstexte) noch die Entscheidung des verantwortlichen Piloten. Roger beantwortet nur Fragen zu Geardown und zur Luftfahrt.", "Die Zahl der Fragen ist je nach Tarif monatlich begrenzt; der Zähler wird in der App angezeigt. Missbrauch (themenfremde Fragen, Versuche, seine Regeln zu umgehen) kann zur Sperrung des Assistenten für das betroffene Konto führen."] },
         { h: "Tarife und Preise", p: [`Basic: ${eur(P.basic.monthly, "de")} pro Monat oder ${eur(P.basic.yearly, "de")} pro Jahr. Max: ${eur(P.premium.monthly, "de")} pro Monat oder ${eur(P.premium.yearly, "de")} pro Jahr. Preise inkl. MwSt., in Euro, für Neukunden. Der Leistungsumfang jedes Tarifs ist auf der Seite Preise beschrieben.`, "Eine Preisänderung gilt nie für einen bereits bezahlten Zeitraum. Sie wird Ihnen mindestens 30 Tage vor Ihrer nächsten Verlängerung angekündigt, und Sie können vorher kündigen. Die ersten Abonnenten mit dem Gründerpreis behalten diesen Preis, solange sie ohne Unterbrechung abonniert bleiben."] },
         { h: "Kostenloser Testzeitraum", p: [`Jedes neue Konto erhält einen Testzeitraum von ${P.trialDays} Tagen, ohne Zahlungskarte. Am Ende des Testzeitraums wird nichts abgebucht: Um weiterhin Flüge zu erfassen, wählen Sie einen Tarif. Ohne Abonnement bleiben Ihre Daten einsehbar und exportierbar.`] },
         { h: "Abschluss und Zahlung auf der Website", p: ["Die Zahlung wird von Stripe abgewickelt. Das Abonnement beginnt mit der Bestätigung der Zahlung und verlängert sich automatisch am Ende jedes Zeitraums (Monat oder Jahr) zu dem für Sie geltenden Preis. Für jede Zahlung steht eine Rechnung zur Verfügung."] },

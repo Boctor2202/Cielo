@@ -1,0 +1,195 @@
+import React, { useMemo, useRef, useState } from "react";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
+import Constants from "expo-constants";
+import { Ionicons } from "@expo/vector-icons";
+import { askRoger, buildRogerContext, emptyRogerSession, type RogerReply, type RogerSession } from "@cielo/core";
+import { Button, Txt, tap } from "../src/components/ui";
+import { lookupAirport } from "../src/airports";
+import { sendReport } from "../src/api";
+import { useFtlSettings } from "../src/ftlSettings";
+import { postRoger, useRogerStatus } from "../src/roger";
+import { todayUtc, useApp } from "../src/state";
+import { font, glass, radius, space, useTheme } from "../src/theme";
+import type { I18nKey } from "../src/i18n";
+
+type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; error?: boolean; refused?: boolean };
+
+/**
+ * Roger, the assistant: questions about the logbook, Geardown and aviation. The conversation stays in memory on
+ * the phone; the logbook tools run here, with the app's own calculations. The keyboard's microphone dictates.
+ */
+export default function Roger() {
+  const { t, session, pilot, flights, balances, licenses, aircraftTypes, access, locale } = useApp();
+  const c = useTheme();
+  const { settings: ftlSettings } = useFtlSettings();
+  const token = session?.access_token;
+  const [status, setStatus] = useRogerStatus(token);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [conv, setConv] = useState<RogerSession>(emptyRogerSession);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [ideaSent, setIdeaSent] = useState<number | null>(null);
+  const [reported, setReported] = useState<number[]>([]);
+  const scroll = useRef<{ scrollToEnd: (o?: { animated?: boolean }) => void } | null>(null);
+
+  const ctx = useMemo(
+    () =>
+      buildRogerContext({
+        pilot,
+        flights,
+        balances,
+        licences: licenses,
+        types: aircraftTypes,
+        today: todayUtc(),
+        locale,
+        airports: lookupAirport,
+        max: access.has("ftl"),
+        ftlSettings,
+      }),
+    [pilot, flights, balances, licenses, aircraftTypes, locale, access, ftlSettings],
+  );
+
+  const errorText = (e: RogerReply["error"], u?: RogerReply["usage"]) =>
+    e === "quota"
+      ? `${t("roger.err.quota", { limit: u?.limit ?? 0 })}${(u?.limit ?? 0) < 50 ? ` ${t("roger.err.quotaBasic", { limit: u?.limit ?? 0 })}` : ""}`
+      : e === "paused" || e === "plan" || e === "conversation_full" || e === "busy"
+        ? t(`roger.err.${e}` as I18nKey)
+        : t("roger.err.generic");
+
+  const ask = async (q: string) => {
+    const question = q.trim();
+    if (!question || busy || !token) return;
+    tap();
+    setText("");
+    setLines((l) => [...l, { who: "me", text: question }]);
+    setBusy(true);
+    try {
+      const { reply, session: next } = await askRoger(question, conv, ctx, (body) => postRoger(token, body));
+      setConv(next);
+      if (reply.usage) setStatus({ enabled: true, usage: reply.usage });
+      const a = reply.answer;
+      setLines((l) => [...l, a ? { who: "roger", text: a.text, sources: a.sources, idea: a.ideaForTeam, refused: a.refused } : { who: "roger", text: errorText(reply.error, reply.usage), error: true }]);
+    } catch {
+      setLines((l) => [...l, { who: "roger", text: t("roger.err.generic"), error: true }]);
+    } finally {
+      setBusy(false);
+      setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
+    }
+  };
+
+  if (!token || status?.enabled === false)
+    return (
+      <View style={{ flex: 1, padding: space.lg, backgroundColor: c.bg }}>
+        <Txt variant="muted">{t("roger.err.plan")}</Txt>
+      </View>
+    );
+
+  const bubble = { borderRadius: radius.lg, paddingHorizontal: 14, paddingVertical: 10, maxWidth: "88%" as const };
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={90}>
+      <ScrollView ref={scroll as never} contentContainerStyle={{ padding: space.lg, gap: 12 }} keyboardShouldPersistTaps="handled">
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.accent, alignItems: "center", justifyContent: "center" }}>
+            <Txt style={{ fontWeight: "800", fontSize: 18 }} color={c.onAccent}>R</Txt>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Txt style={{ fontWeight: "700" }}>{t("roger.title")}</Txt>
+            <Txt variant="small">{t("roger.subtitle")}</Txt>
+          </View>
+          {lines.length ? (
+            <Pressable
+              hitSlop={8}
+              accessibilityLabel={t("roger.newChat")}
+              onPress={() => (setLines([]), setConv(emptyRogerSession()), setIdeaSent(null))}
+            >
+              <Ionicons name="refresh" size={20} color={c.muted} />
+            </Pressable>
+          ) : null}
+        </View>
+
+        {!lines.length ? (
+          <View style={{ gap: 8 }}>
+            {(["roger.suggest1", "roger.suggest2", "roger.suggest3"] as const).map((k) => (
+              <Pressable key={k} onPress={() => void ask(t(k))} style={{ borderWidth: 1, borderColor: glass(c).edge, backgroundColor: glass(c).input, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 11 }}>
+                <Txt>{t(k)}</Txt>
+              </Pressable>
+            ))}
+            <Txt variant="small">{t("roger.privacy")}</Txt>
+          </View>
+        ) : null}
+
+        {lines.map((l, i) =>
+          l.who === "me" ? (
+            <View key={i} style={[bubble, { alignSelf: "flex-end", backgroundColor: c.accent, borderBottomRightRadius: 6 }]}>
+              <Txt color={c.onAccent}>{l.text}</Txt>
+            </View>
+          ) : (
+            <View key={i} style={[bubble, { alignSelf: "flex-start", backgroundColor: c.surface, borderWidth: 1, borderColor: l.error ? c.caution : glass(c).edge, borderBottomLeftRadius: 6, gap: 6 }]}>
+              <Txt>{l.text}</Txt>
+              {l.sources?.length ? <Txt variant="small">{`${t("roger.sources")}: ${l.sources.join(" · ")}`}</Txt> : null}
+              {!l.error && !l.refused ? (
+                reported.includes(i) ? (
+                  <Txt variant="small" style={{ fontSize: 11 }}>{t("roger.reported")}</Txt>
+                ) : (
+                  <Pressable
+                    hitSlop={6}
+                    onPress={() =>
+                      void sendReport("bug", `Roger answer reported:\n\nQ: ${lines[i - 1]?.text ?? ""}\n\nA: ${l.text}`.slice(0, 3900), Platform.OS === "android" ? "android" : "ios", Constants.expoConfig?.version ?? "0", token)
+                        .then(() => setReported((r) => [...r, i]))
+                        .catch(() => undefined)
+                    }
+                    style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
+                  >
+                    <Ionicons name="flag-outline" size={11} color={c.muted} />
+                    <Txt variant="small" style={{ fontSize: 11 }}>{t("roger.report")}</Txt>
+                  </Pressable>
+                )
+              ) : null}
+              {l.idea ? (
+                ideaSent === i ? (
+                  <Txt variant="small" color={c.success}>{t("roger.ideaSent")}</Txt>
+                ) : (
+                  <Button
+                    kind="secondary"
+                    title={t("roger.sendIdea")}
+                    onPress={() =>
+                      void sendReport("idea", l.idea!, Platform.OS === "android" ? "android" : "ios", Constants.expoConfig?.version ?? "0", token)
+                        .then(() => setIdeaSent(i))
+                        .catch(() => undefined)
+                    }
+                  />
+                )
+              ) : null}
+            </View>
+          ),
+        )}
+        {busy ? <Txt variant="muted">{t("roger.thinking")}</Txt> : null}
+      </ScrollView>
+
+      <View style={{ paddingHorizontal: space.lg, paddingTop: 8, paddingBottom: 24, gap: 6, borderTopWidth: 1, borderTopColor: glass(c).edge }}>
+        <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            placeholder={t("roger.placeholder")}
+            placeholderTextColor={c.muted}
+            multiline
+            maxLength={2000}
+            style={{ flex: 1, minHeight: 44, maxHeight: 120, borderRadius: radius.md, borderWidth: 1, borderColor: glass(c).edge, backgroundColor: glass(c).input, color: c.text, paddingHorizontal: 12, paddingTop: 11, paddingBottom: 11, fontSize: 15, ...font.regular }}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("roger.send")}
+            disabled={busy || !text.trim()}
+            onPress={() => void ask(text)}
+            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.accent, alignItems: "center", justifyContent: "center", opacity: busy || !text.trim() ? 0.4 : 1 }}
+          >
+            <Ionicons name="arrow-up" size={22} color={c.onAccent} />
+          </Pressable>
+        </View>
+        <Txt variant="small" style={{ fontSize: 11 }}>{t("roger.disclaimer")}</Txt>
+        {status?.usage ? <Txt variant="small" style={{ fontSize: 11 }}>{t("roger.counter", { used: status.usage.used, limit: status.usage.limit })}</Txt> : null}
+      </View>
+    </KeyboardAvoidingView>
+  );
+}

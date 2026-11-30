@@ -18,6 +18,7 @@ import { AccessBanner, TrialPill, useAccess, usePendingCheckout } from "@/lib/ac
 import { useFlags, type Flags } from "@/lib/flags";
 import { apiFetch, installErrorReporter } from "@/lib/report";
 import { ReportDialog } from "./ReportDialog";
+import { RogerPanel } from "./RogerPanel";
 import { GainsToast } from "./GainsToast";
 import { loadAirlineDirectory } from "@/lib/airlines";
 import { backfillOperators, repairTypes } from "@/lib/repo";
@@ -267,6 +268,7 @@ function Shell({ children }: { children: ReactNode }) {
           </div>
         )}
         <ReportDialog open={report} onClose={() => setReport(false)} />
+        <RogerPanel />
       </div>
     </AirportsProvider>
   );

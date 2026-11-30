@@ -3017,6 +3017,36 @@
       "noteLaunches": "Remorquages et lancements (planeurs) : le carnet ne les enregistre pas, ces colonnes restent vides.",
       "noteUnknown": "{n} vol(s) laissé(s) de côté : la catégorie de leur type d'avion est inconnue. Complétez-la dans Appareils.",
       "noteCheck": "Vérifiez ces chiffres avant de signer votre demande : vous en restez responsable."
+    },
+    "roger": {
+      "title": "Roger",
+      "ask": "Demandez à Roger",
+      "subtitle": "Votre carnet, Geardown et l'aviation",
+      "placeholder": "Une question sur votre carnet, un METAR, une règle…",
+      "send": "Envoyer",
+      "thinking": "Roger consulte votre carnet…",
+      "sources": "Sources",
+      "counter": "{used} / {limit} questions ce mois-ci",
+      "newChat": "Nouvelle conversation",
+      "close": "Fermer",
+      "disclaimer": "Roger peut se tromper. Vérifiez les sources officielles ; la décision reste au commandant de bord.",
+      "privacy": "Les conversations restent sur cet appareil ; seuls la question et les extraits du carnet nécessaires sont envoyés.",
+      "suggest1": "Combien d'heures CDB ai-je sur A320 ?",
+      "suggest2": "Suis-je en état de transporter des passagers ?",
+      "suggest3": "METAR et TAF de LFPG",
+      "sendIdea": "Envoyer cette idée à l'équipe",
+      "ideaSent": "Idée envoyée. Merci !",
+      "err": {
+        "quota": "Vous avez utilisé les {limit} questions du mois. Le compteur repart le 1er.",
+        "quotaBasic": "Basic et l'essai comprennent {limit} questions par mois ; Max en comprend 50.",
+        "paused": "Roger est en pause jusqu'à demain après plusieurs questions hors de son périmètre.",
+        "plan": "Roger nécessite un abonnement.",
+        "conversation_full": "Cette conversation est assez longue : commencez-en une nouvelle.",
+        "busy": "Roger est occupé. Réessayez dans un instant.",
+        "generic": "Roger n'a pas pu répondre. Réessayez."
+      },
+      "report": "Signaler cette réponse",
+      "reported": "Merci, c'est signalé."
     }
   },
   "why": {

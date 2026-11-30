@@ -3017,6 +3017,36 @@
       "noteLaunches": "Flugzeugschlepps und Starts (Segelflugzeuge): Das Flugbuch erfasst sie nicht, daher bleiben diese Spalten leer.",
       "noteUnknown": "{n} Flug/Flüge ausgelassen: Die Kategorie ihres Luftfahrzeugmusters ist unbekannt. Ergänzen Sie sie unter Luftfahrzeuge.",
       "noteCheck": "Prüfen Sie diese Zahlen, bevor Sie Ihren Antrag unterschreiben: Sie bleiben dafür verantwortlich."
+    },
+    "roger": {
+      "title": "Roger",
+      "ask": "Roger fragen",
+      "subtitle": "Ihr Flugbuch, Geardown und die Luftfahrt",
+      "placeholder": "Fragen Sie zu Ihrem Flugbuch, einem METAR, einer Regel…",
+      "send": "Senden",
+      "thinking": "Roger prüft Ihr Flugbuch…",
+      "sources": "Quellen",
+      "counter": "{used} / {limit} Fragen in diesem Monat",
+      "newChat": "Neue Unterhaltung",
+      "close": "Schließen",
+      "disclaimer": "Roger kann sich irren. Prüfen Sie die amtlichen Quellen; die Entscheidung liegt beim verantwortlichen Piloten.",
+      "privacy": "Unterhaltungen bleiben auf diesem Gerät; gesendet werden nur die Frage und die nötigen Flugbuch-Auszüge.",
+      "suggest1": "Wie viele PIC-Stunden habe ich auf der A320?",
+      "suggest2": "Darf ich derzeit Passagiere befördern?",
+      "suggest3": "METAR und TAF für EDDF",
+      "sendIdea": "Diese Idee an das Team senden",
+      "ideaSent": "Idee gesendet. Danke!",
+      "err": {
+        "quota": "Sie haben die {limit} Fragen dieses Monats verbraucht. Der Zähler beginnt am 1. neu.",
+        "quotaBasic": "Basic und der Testzeitraum enthalten {limit} Fragen pro Monat, Max enthält 50.",
+        "paused": "Roger pausiert bis morgen nach mehreren Fragen außerhalb seines Themenbereichs.",
+        "plan": "Roger erfordert ein Abonnement.",
+        "conversation_full": "Diese Unterhaltung ist lang genug: Beginnen Sie eine neue.",
+        "busy": "Roger ist beschäftigt. Versuchen Sie es gleich noch einmal.",
+        "generic": "Roger konnte nicht antworten. Versuchen Sie es erneut."
+      },
+      "report": "Diese Antwort melden",
+      "reported": "Danke, gemeldet."
     }
   },
   "why": {
