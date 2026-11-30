@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, PanResponder, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, Animated, Easing, PanResponder, useWindowDimensions } from "react-native";
 import Svg, { Circle, Line, Rect } from "react-native-svg";
 import Storage from "expo-sqlite/kv-store";
 import { router } from "expo-router";
@@ -95,6 +95,23 @@ export function RogerFab() {
     }),
   ).current;
 
+  // the glowing rim breathes (still when the pilot asked iOS for less motion)
+  const glow = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    let loop: Animated.CompositeAnimation | undefined;
+    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (reduce) return;
+      loop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(glow, { toValue: 1, duration: 1300, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
+          Animated.timing(glow, { toValue: 0, duration: 1300, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
+        ]),
+      );
+      loop.start();
+    });
+    return () => loop?.stop();
+  }, [glow]);
+
   if (!status?.enabled) return null;
   return (
     <Animated.View
@@ -116,10 +133,10 @@ export function RogerFab() {
         borderColor: GREEN,
         alignItems: "center",
         justifyContent: "center",
-        shadowColor: "#000",
-        shadowOpacity: 0.4,
-        shadowRadius: 10,
-        shadowOffset: { width: 0, height: 6 },
+        shadowColor: GREEN,
+        shadowOpacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0.95] }),
+        shadowRadius: glow.interpolate({ inputRange: [0, 1], outputRange: [9, 16] }),
+        shadowOffset: { width: 0, height: 0 },
         elevation: 8,
         zIndex: 50,
       }}
