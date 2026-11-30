@@ -1,11 +1,12 @@
-import type { AuditIssue } from "./audit";
-import type { CurrencyItem } from "./currency";
-import type { FtlReport } from "./ftl";
-import { FTL_LIMITS } from "./ftl";
+import { auditLogbook, type AuditIssue } from "./audit";
+import { computeCurrency, type CurrencyItem } from "./currency";
+import { analyseFtl, buildDutyPeriods, DEFAULT_FTL_SETTINGS, FTL_LIMITS, type FtlReport, type FtlSettings } from "./ftl";
+import { licenseStatus } from "./licenses";
+import { frameworkOf } from "./regulators";
 import { computeRecency } from "./recency";
 import { addDays } from "./time";
 import { dashboardPeriods, groupTotals, openingTotals, sumFlights, type GroupKey, type Totals } from "./totals";
-import type { Flight, Locale, OpeningBalance, RegulatoryFramework } from "./types";
+import type { AircraftType, Airport, Flight, License, Locale, OpeningBalance, Pilot, RegulatoryFramework } from "./types";
 
 /**
  * Roger, the in-app assistant: the tools it may call. The server runs the conversation with Claude; every tool
@@ -355,4 +356,40 @@ export async function askRoger(
   }
   const next = reply.history && reply.sig ? { history: reply.history, sig: reply.sig } : session;
   return { reply, session: next };
+}
+
+/**
+ * The context Roger works from, computed the way the app's screens compute it: recency per type or class (a valid
+ * IR waives the EASA night requirement), the FTL report and the audit when the plan has them.
+ */
+export function buildRogerContext(o: {
+  pilot: Pilot;
+  flights: Flight[];
+  balances: OpeningBalance[];
+  licences: License[];
+  types: AircraftType[];
+  today: string;
+  locale: Locale;
+  /** airport lookup, for the audit (left out without it) */
+  airports?: (icao: string) => Airport | undefined;
+  max: boolean;
+  ftlSettings?: FtlSettings;
+}): RogerContext {
+  const flights = o.flights.filter((f) => !f.deletedAt);
+  const licences = o.licences.filter((l) => !l.deletedAt);
+  const framework = frameworkOf(o.pilot);
+  const holdsIr = licences.some((l) => /^(IR|EIR|CB-IR|BIR)\b/i.test(l.code.trim()) && licenseStatus(l, o.today).state !== "expired");
+  const ftlSet: FtlSettings = o.ftlSettings ?? { ...DEFAULT_FTL_SETTINGS, regime: o.pilot.ftlRegime ?? "oro", homeBaseIcao: o.pilot.homeBaseIcao };
+  return {
+    today: o.today,
+    locale: o.locale,
+    framework,
+    flights,
+    balances: o.balances,
+    currency: computeCurrency(flights, o.today, { framework, types: o.types, holdsIr }),
+    ftl: o.max ? analyseFtl(buildDutyPeriods(flights, ftlSet), new Date().toISOString(), ftlSet) : null,
+    audit: o.max && o.airports ? auditLogbook(flights, { today: o.today, airports: o.airports }) : undefined,
+    licences: licences.map((l) => ({ kind: l.kind, code: l.code, validUntil: l.validUntil })),
+    settings: { timeDisplay: o.pilot.timeDisplay, defaultFunction: o.pilot.defaultFunction, homeBase: o.pilot.homeBaseIcao, framework },
+  };
 }

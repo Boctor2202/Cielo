@@ -44,6 +44,35 @@ async function enabledFor(db: NonNullable<ReturnType<typeof adminDb>>, userId: s
   return data?.enabled === true;
 }
 
+/** GET /api/roger — whether Roger is on for this pilot, and this month's count (the app shows the button only when on). */
+export async function GET(req: Request) {
+  const user = await userFrom(req).catch(() => null);
+  if (!user) return reply({ error: "unauthorized" }, 401);
+  const db = adminDb();
+  if (!db || !process.env.ANTHROPIC_API_KEY) return Response.json({ enabled: false });
+  if (!(await enabledFor(db, user.id))) return Response.json({ enabled: false });
+  const access = await accessOf(db, user.id);
+  const admin = isAdminId(user.id);
+  if (!access.plan && !admin) return Response.json({ enabled: false });
+  const limit = limitFor(access, admin);
+  const { data: row } = await db.from("roger_usage").select("questions, refusal_day, refusals_day").eq("pilot_id", user.id).eq("month", month()).maybeSingle();
+  return Response.json(
+    { enabled: true, usage: { used: row?.questions ?? 0, limit, paused: row?.refusal_day === today() && (row?.refusals_day ?? 0) >= ROGER_MAX_REFUSALS_PER_DAY } },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
+
+type Db = NonNullable<ReturnType<typeof adminDb>>;
+async function accessOf(db: Db, userId: string) {
+  const { data: p } = await db.from("pilots").select("created_at, trial_started_at, subscription_tier, subscription_expires_at").eq("id", userId).maybeSingle();
+  return accessFor(p ? { createdAt: p.trial_started_at ?? p.created_at, subscriptionTier: p.subscription_tier, subscriptionExpiresAt: p.subscription_expires_at } : undefined, {
+    signedIn: true,
+    noCardTrialDays: noCardTrialDays(process.env.NEXT_PUBLIC_NO_CARD_TRIAL_DAYS),
+  });
+}
+const limitFor = (access: Awaited<ReturnType<typeof accessOf>>, admin: boolean) =>
+  admin ? 1000 : access.trial ? ROGER_QUOTA.trial : access.plan === "premium" ? ROGER_QUOTA.premium : ROGER_QUOTA.basic;
+
 export async function POST(req: Request) {
   const user = await userFrom(req).catch(() => null);
   if (!user) return reply({ error: "unauthorized" }, 401);
@@ -59,14 +88,10 @@ export async function POST(req: Request) {
   if (!verifyHistory(user.id, history, b?.sig)) return reply({ error: "bad_request" }, 400);
 
   // plan and allowance, from the account (never from what the app says)
-  const { data: p } = await db.from("pilots").select("created_at, trial_started_at, subscription_tier, subscription_expires_at").eq("id", user.id).maybeSingle();
-  const access = accessFor(p ? { createdAt: p.trial_started_at ?? p.created_at, subscriptionTier: p.subscription_tier, subscriptionExpiresAt: p.subscription_expires_at } : undefined, {
-    signedIn: true,
-    noCardTrialDays: noCardTrialDays(process.env.NEXT_PUBLIC_NO_CARD_TRIAL_DAYS),
-  });
+  const access = await accessOf(db, user.id);
   const admin = isAdminId(user.id);
   if (!access.plan && !admin) return reply({ error: "plan" }, 403);
-  const limit = admin ? 1000 : access.trial ? ROGER_QUOTA.trial : access.plan === "premium" ? ROGER_QUOTA.premium : ROGER_QUOTA.basic;
+  const limit = limitFor(access, admin);
   const { data: row, error: usageError } = await db.from("roger_usage").select("questions, refusal_day, refusals_day").eq("pilot_id", user.id).eq("month", month()).maybeSingle();
   if (usageError && !admin) return reply({ error: "not_configured" }, 503);
   let usage: Usage = { used: row?.questions ?? 0, limit, paused: row?.refusal_day === today() && (row?.refusals_day ?? 0) >= ROGER_MAX_REFUSALS_PER_DAY };

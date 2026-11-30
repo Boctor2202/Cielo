@@ -1,0 +1,215 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Lightbulb, MessageCircle, RotateCcw, Send, X } from "lucide-react";
+import { askRoger, buildRogerContext, emptyRogerSession, toLocale, type RogerReply, type RogerSession } from "@cielo/core";
+import { useAirports } from "@/lib/airports";
+import { useCloud } from "@/lib/cloud";
+import { useFlights, usePilot, useTable, useToday } from "@/lib/hooks";
+import { REFERENCE_TYPES } from "@/lib/repo";
+import { useAccess } from "@/lib/access";
+import { apiFetch, sendReport } from "@/lib/report";
+
+type Usage = NonNullable<RogerReply["usage"]>;
+type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; refused?: boolean; error?: boolean };
+
+/**
+ * Roger, the assistant, as a side panel of the web app. Shown only when the server says Roger is on for this
+ * account. The conversation lives in this tab's memory only; the logbook tools run here, on the pilot's own data.
+ */
+export function RogerPanel() {
+  const t = useTranslations("app.roger");
+  const locale = toLocale(useLocale());
+  const cloud = useCloud();
+  const [status, setStatus] = useState<{ enabled: boolean; usage?: Usage } | null>(null);
+  const [open, setOpen] = useState(false);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [session, setSession] = useState<RogerSession>(emptyRogerSession);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [ideaSent, setIdeaSent] = useState<number | null>(null);
+  const end = useRef<HTMLDivElement>(null);
+
+  const flights = useFlights();
+  const balances = useTable("opening_balances");
+  const licences = useTable("licenses");
+  const custom = useTable("aircraft_types");
+  const pilot = usePilot();
+  const airports = useAirports();
+  const today = useToday();
+  const access = useAccess();
+
+  useEffect(() => {
+    if (!cloud.session) return setStatus(null);
+    apiFetch("/api/roger")
+      .then((r) => (r.ok ? r.json() : { enabled: false }))
+      .then(setStatus)
+      .catch(() => setStatus({ enabled: false }));
+  }, [cloud.session]);
+  useEffect(() => end.current?.scrollIntoView({ block: "end", behavior: "smooth" }), [lines, busy]);
+
+  const ctx = useMemo(() => {
+    if (!flights || !balances || !licences || !pilot) return null;
+    return buildRogerContext({
+      pilot,
+      flights,
+      balances,
+      licences,
+      types: [...REFERENCE_TYPES, ...(custom ?? [])],
+      today,
+      locale,
+      airports: airports ? (c) => airports.get(c) : undefined,
+      max: access.has("ftl"),
+    });
+  }, [flights, balances, licences, custom, pilot, airports, today, locale, access]);
+
+  if (!status?.enabled) return null;
+  const usage = status.usage;
+
+  const errorText = (e: RogerReply["error"], u?: Usage) =>
+    e === "quota"
+      ? `${t("err.quota", { limit: u?.limit ?? 0 })}${(u?.limit ?? 0) < 50 ? ` ${t("err.quotaBasic", { limit: u?.limit ?? 0 })}` : ""}`
+      : e === "paused" || e === "plan" || e === "conversation_full" || e === "busy"
+        ? t(`err.${e}`)
+        : t("err.generic");
+
+  async function ask(q: string) {
+    const question = q.trim();
+    if (!question || busy || !ctx) return;
+    setText("");
+    setLines((l) => [...l, { who: "me", text: question }]);
+    setBusy(true);
+    try {
+      const { reply, session: next } = await askRoger(question, session, ctx, async (body) => {
+        const r = await apiFetch("/api/roger", { method: "POST", body: JSON.stringify(body) });
+        return (await r.json().catch(() => ({ error: "upstream" }))) as RogerReply;
+      });
+      setSession(next);
+      if (reply.usage) setStatus((s) => (s ? { ...s, usage: reply.usage } : s));
+      if (reply.answer) setLines((l) => [...l, { who: "roger", text: reply.answer!.text, sources: reply.answer!.sources, idea: reply.answer!.ideaForTeam, refused: reply.answer!.refused }]);
+      else setLines((l) => [...l, { who: "roger", text: errorText(reply.error, reply.usage), error: true }]);
+    } catch {
+      setLines((l) => [...l, { who: "roger", text: t("err.generic"), error: true }]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const reset = () => {
+    setLines([]);
+    setSession(emptyRogerSession());
+    setIdeaSent(null);
+  };
+
+  return (
+    <>
+      {!open && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="fixed bottom-[104px] right-4 z-40 flex items-center gap-2 rounded-full bg-accent px-4 py-3 text-sm font-semibold text-[var(--accent-contrast)] shadow-xl lg:bottom-6 lg:right-6"
+        >
+          <MessageCircle size={18} /> {t("ask")}
+        </button>
+      )}
+      {open && (
+        <aside
+          aria-label={t("title")}
+          className="app-glass fixed inset-x-2 bottom-[96px] top-16 z-50 flex flex-col overflow-hidden rounded-[24px] lg:inset-x-auto lg:bottom-4 lg:right-4 lg:top-4 lg:w-[420px]"
+        >
+          <header className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">
+            <span className="grid size-9 place-items-center rounded-full bg-accent font-display text-base font-bold text-[var(--accent-contrast)]">R</span>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold leading-tight">{t("title")}</p>
+              <p className="truncate text-xs text-muted">{t("subtitle")}</p>
+            </div>
+            {lines.length > 0 && (
+              <button type="button" onClick={reset} className="btn btn-ghost btn-sm !px-2" title={t("newChat")} aria-label={t("newChat")}>
+                <RotateCcw size={16} />
+              </button>
+            )}
+            <button type="button" onClick={() => setOpen(false)} className="btn btn-ghost btn-sm !px-2" aria-label={t("close")}>
+              <X size={18} />
+            </button>
+          </header>
+
+          <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+            {lines.length === 0 && (
+              <div className="space-y-2">
+                {(["suggest1", "suggest2", "suggest3"] as const).map((k) => (
+                  <button key={k} type="button" onClick={() => ask(t(k))} className="block w-full rounded-xl border border-[var(--border)] px-3 py-2 text-left text-sm hover:bg-accent/10">
+                    {t(k)}
+                  </button>
+                ))}
+                <p className="pt-2 text-xs text-muted">{t("privacy")}</p>
+              </div>
+            )}
+            {lines.map((l, i) =>
+              l.who === "me" ? (
+                <p key={i} className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-accent px-3 py-2 text-sm text-[var(--accent-contrast)]">
+                  {l.text}
+                </p>
+              ) : (
+                <div key={i} className={`max-w-[92%] rounded-2xl rounded-bl-md border px-3 py-2 text-sm ${l.error ? "border-caution/50" : "border-[var(--border)]"} bg-[var(--surface)]`}>
+                  <p className="whitespace-pre-wrap">{l.text}</p>
+                  {!!l.sources?.length && (
+                    <p className="mt-2 text-xs text-muted">
+                      {t("sources")}: {l.sources.join(" · ")}
+                    </p>
+                  )}
+                  {l.idea &&
+                    (ideaSent === i ? (
+                      <p className="mt-2 text-xs text-success">{t("ideaSent")}</p>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm mt-2"
+                        onClick={() => sendReport("idea", l.idea!, { from: "roger" }).then(() => setIdeaSent(i)).catch(() => undefined)}
+                      >
+                        <Lightbulb size={14} /> {t("sendIdea")}
+                      </button>
+                    ))}
+                </div>
+              ),
+            )}
+            {busy && <p className="animate-pulse text-sm text-muted">{t("thinking")}</p>}
+            <div ref={end} />
+          </div>
+
+          <form
+            className="border-t border-[var(--border)] px-3 pb-3 pt-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void ask(text);
+            }}
+          >
+            <div className="flex items-end gap-2">
+              <textarea
+                className="input min-h-[44px] flex-1 resize-none"
+                rows={1}
+                maxLength={2000}
+                value={text}
+                placeholder={t("placeholder")}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    void ask(text);
+                  }
+                }}
+              />
+              <button type="submit" className="btn btn-primary !px-3" disabled={busy || !text.trim() || !ctx} aria-label={t("send")}>
+                <Send size={18} />
+              </button>
+            </div>
+            <p className="mt-2 flex justify-between gap-2 text-[11px] text-muted">
+              <span>{t("disclaimer")}</span>
+              {usage && <span className="shrink-0 num">{t("counter", { used: usage.used, limit: usage.limit })}</span>}
+            </p>
+          </form>
+        </aside>
+      )}
+    </>
+  );
+}
