@@ -6,6 +6,8 @@ import { TIER_COLORS, epauletteSvg } from "@/lib/badgeArt";
 import { routeMapSvg, serverAirports, type MapPoint } from "@/lib/server/routeMapSvg";
 import en from "../../../../messages/en.json";
 import fr from "../../../../messages/fr.json";
+import es from "../../../../messages/es.json";
+import de from "../../../../messages/de.json";
 
 export const runtime = "nodejs";
 
@@ -41,8 +43,8 @@ const loadFonts = (origin: string) =>
 
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
-  const lang = q.get("lang") === "fr" ? "fr" : "en";
-  const B = (lang === "fr" ? fr : en).app.badges as unknown as { d: Record<string, string>; dd: Record<string, string>; title: Record<string, string>; club: string };
+  const lang = (["fr", "es", "de"].includes(q.get("lang") ?? "") ? q.get("lang") : "en") as "fr" | "en" | "es" | "de";
+  const B = (({ fr, es, de } as Record<string, typeof en>)[lang] ?? en).app.badges as unknown as { d: Record<string, string>; dd: Record<string, string>; title: Record<string, string>; club: string };
   const fmt = q.get("fmt") === "square" ? "square" : q.get("fmt") === "og" ? "og" : "portrait";
   if (q.get("type") === "map") return mapCard(req, q, lang, fmt);
   // everything is laid out at 1× and drawn at 2× (HD)
@@ -190,7 +192,7 @@ function brandMark(u: (n: number) => number, size = 36, color = "#fff") {
 }
 
 /** The route map card: the routes flown on the map, the four totals under it, the pilot and geardown.app. */
-async function mapCard(req: Request, q: URLSearchParams, lang: "fr" | "en", fmt: "portrait" | "square" | "og") {
+async function mapCard(req: Request, q: URLSearchParams, lang: "fr" | "en" | "es" | "de", fmt: "portrait" | "square" | "og") {
   const k = 2;
   const u = (n: number) => Math.round(n * k);
   const W = fmt === "og" ? 1200 : 1080;

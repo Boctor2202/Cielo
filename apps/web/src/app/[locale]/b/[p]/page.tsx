@@ -7,6 +7,8 @@ import { isShortShareId, unpackShare } from "@cielo/core";
 import { adminDb } from "@/lib/server/admin";
 import en from "../../../../../messages/en.json";
 import fr from "../../../../../messages/fr.json";
+import es from "../../../../../messages/es.json";
+import de from "../../../../../messages/de.json";
 
 type Props = { params: Promise<{ locale: string; p: string }> };
 
@@ -19,7 +21,7 @@ async function settingsOf(p: string): Promise<URLSearchParams | null> {
 
 /** What the shared image says, for the page title. */
 function titleOf(q: URLSearchParams, locale: string) {
-  const B = (locale === "fr" ? fr : en).app.badges as unknown as { d: Record<string, string>; title: Record<string, string>; club: string };
+  const B = (({ fr, es, de } as Record<string, typeof en>)[locale] ?? en).app.badges as unknown as { d: Record<string, string>; title: Record<string, string>; club: string };
   const name = q.get("name") ?? "";
   if (q.get("type") === "map") {
     const fr_ = locale === "fr";
