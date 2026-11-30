@@ -95,6 +95,12 @@ export async function aircraftNear(lat: number, lon: number, radiusNm: number): 
   return (d.ac ?? []).flatMap((a) => slim(a) ?? []);
 }
 
+/** Aircraft currently transmitting under this ATC callsign (usually 0 or 1). */
+export async function aircraftByCallsign(callsign: string): Promise<LiveAircraft[]> {
+  const d = await get<{ ac?: RawAircraft[] }>(`/v2/callsign/${encodeURIComponent(callsign.toUpperCase())}`, 8_000);
+  return (d.ac ?? []).flatMap((a) => slim(a) ?? []);
+}
+
 /** Aircraft currently transmitting with this registration (usually 0 or 1). */
 export async function aircraftByRegistration(reg: string): Promise<LiveAircraft[]> {
   const d = await get<{ ac?: RawAircraft[] }>(`/v2/reg/${encodeURIComponent(reg.toUpperCase())}`, 8_000);

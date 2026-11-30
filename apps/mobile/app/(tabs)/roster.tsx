@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Alert, Pressable, SectionList, View } from "react-native";
 import { router } from "expo-router";
-import { formatClock, formatDuration, minutesBetween, intlTag } from "@cielo/core";
+import { formatClock, formatDuration, minutesBetween, intlTag, rosterByDay } from "@cielo/core";
+import { RosterMonth } from "../../src/components/RosterMonth";
 import { useWide, Button, EmptyState, Fab, Glass, Row, Segmented, Txt } from "../../src/components/ui";
 import { type I18nKey } from "../../src/i18n";
 import { useApp } from "../../src/state";
@@ -27,7 +28,10 @@ function RosterScreen() {
   const c = useTheme();
   const [importing, setImporting] = useState(false);
   // upcoming duties by default; "past" shows the last 90 days, newest first, so earlier events can be corrected
-  const [when, setWhen] = useState<"next" | "past">("next");
+  const [when, setWhen] = useState<"next" | "month" | "past">("next");
+  // Month: the calendar of one month, and the duties of the day touched in it
+  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [selDay, setSelDay] = useState(() => new Date().toISOString().slice(0, 10));
   // the calendar links subscribed to: read again from the top of the screen (greyed out without one)
   const [feedCount, setFeedCount] = useState(0);
   const [syncing, setSyncing] = useState(false);
@@ -84,6 +88,10 @@ function RosterScreen() {
     const now = new Date().toISOString();
     const from = new Date(Date.now() - 90 * 86_400_000).toISOString();
     const by = new Map<string, typeof rosterEvents>();
+    if (when === "month") {
+      const data = rosterByDay(rosterEvents).get(selDay) ?? [];
+      return data.length ? [{ day: selDay, data }] : [];
+    }
     const list =
       when === "next"
         ? rosterEvents.filter((x) => !x.deletedAt && x.endUtc >= now).sort((x, y) => x.startUtc.localeCompare(y.startUtc))
@@ -93,7 +101,7 @@ function RosterScreen() {
       by.set(k, [...(by.get(k) ?? []), e]);
     }
     return [...by.entries()].map(([day, data]) => ({ day, data }));
-  }, [rosterEvents, when]);
+  }, [rosterEvents, when, selDay]);
   const today = new Date().toISOString().slice(0, 10);
   const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
   const dayTitle = (d: string) =>
@@ -112,23 +120,31 @@ function RosterScreen() {
         contentContainerStyle={[{ padding: space.lg, paddingBottom: 140, flexGrow: 1 }, wide ? { width: "100%", maxWidth: 760, alignSelf: "center" } : null]}
         ListHeaderComponent={
           <View style={{ gap: 4 }}>
-            <Segmented<"next" | "past">
+            <Segmented<"next" | "month" | "past">
               value={when}
               onChange={setWhen}
               options={[
                 { value: "next", label: t("roster.upcoming") },
+                { value: "month", label: t("roster.month") },
                 { value: "past", label: t("roster.past") },
               ]}
             />
+            {when === "month" ? (
+              <RosterMonth events={rosterEvents} month={month} onMonth={setMonth} selected={selDay} onSelect={setSelDay} kindColor={kindColor} />
+            ) : null}
+            {when !== "month" ? (
+              <>
             <Row style={{ gap: space.sm }}>
               <Button style={{ flex: 1 }} kind="secondary" small title={feedCount ? t("roster.sync") : t("roster.syncNone")} loading={syncing} disabled={!feedCount || syncing} onPress={() => void syncAll()} />
               <Button style={{ flex: 1 }} kind="secondary" small title={t("roster.import")} loading={importing} onPress={() => void importRoster()} />
             </Row>
             <Txt variant="small" style={{ textAlign: "center" }}>{t("roster.importHint")}</Txt>
             <CalendarFeedsCard />
+              </>
+            ) : null}
           </View>
         }
-        ListEmptyComponent={when === "next" ? <EmptyState title={t("roster.empty")} hint={t("roster.emptyHintMobile")} /> : <EmptyState title={t("roster.pastEmpty")} />}
+        ListEmptyComponent={when === "month" ? <Txt variant="small" style={{ textAlign: "center", marginTop: space.md }}>{t("roster.noDuty")}</Txt> : when === "next" ? <EmptyState title={t("roster.empty")} hint={t("roster.emptyHintMobile")} /> : <EmptyState title={t("roster.pastEmpty")} />}
         renderSectionHeader={({ section }) => (
           <Txt style={{ fontSize: 20, fontWeight: "700", marginTop: space.lg, marginBottom: space.sm, textTransform: "capitalize" }}>{dayTitle(section.day)}</Txt>
         )}

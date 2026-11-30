@@ -1,26 +1,32 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
-import { askRoger, buildRogerContext, emptyRogerSession, type RogerReply, type RogerSession } from "@cielo/core";
+import * as Speech from "expo-speech";
+import Storage from "expo-sqlite/kv-store";
+import { airports } from "../src/airports";
+import { applyProposal, askRoger, buildRogerContext, describeProposal, speakable, emptyRogerSession, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
+import { router, useLocalSearchParams } from "expo-router";
+import { API_URL } from "../src/api";
 import { Button, Txt, tap } from "../src/components/ui";
 import { lookupAirport } from "../src/airports";
 import { sendReport } from "../src/api";
 import { useFtlSettings } from "../src/ftlSettings";
 import { postRoger, useRogerStatus } from "../src/roger";
-import { useDictation } from "../src/dictation";
+import { rogerSpeechOptions } from "../src/voice";
+import { DICTATION_LANGS, initialDictationLang, saveDictationLang, useDictation, type DictationLang } from "../src/dictation";
 import { todayUtc, useApp } from "../src/state";
 import { font, glass, radius, space, useTheme } from "../src/theme";
 import type { I18nKey } from "../src/i18n";
 
-type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; error?: boolean; refused?: boolean };
+type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; error?: boolean; refused?: boolean; draft?: RogerFlightDraft; proposal?: RogerProposal };
 
 /**
  * Roger, the assistant: questions about the logbook, Geardown and aviation. The conversation stays in memory on
  * the phone; the logbook tools run here, with the app's own calculations. The keyboard's microphone dictates.
  */
 export default function Roger() {
-  const { t, session, pilot, flights, balances, licenses, aircraftTypes, access, locale } = useApp();
+  const { t, session, savePilot, pilot, flights, balances, licenses, aircraftTypes, rosterEvents, access, locale } = useApp();
   const c = useTheme();
   const { settings: ftlSettings } = useFtlSettings();
   const token = session?.access_token;
@@ -30,8 +36,48 @@ export default function Roger() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [ideaSent, setIdeaSent] = useState<number | null>(null);
+  const [applied, setApplied] = useState<number[]>([]);
+  const [speaking, setSpeaking] = useState<number | null>(null);
+  const [autoRead, setAutoRead] = useState(() => {
+    try {
+      return Storage.getItemSync("rogerAutoRead") === "1";
+    } catch {
+      return false;
+    }
+  });
+  /** Says an answer with the voice chosen in Plus (else the best iOS voice of the app's language) (airports by name, raw reports left out). */
+  const speak = (i: number, text: string) => {
+    void Speech.stop();
+    if (speaking === i) return setSpeaking(null);
+    const idx = airports();
+    setSpeaking(i);
+    const said = speakable(text, { locale, name: (c) => (idx.get(c) ? idx.shortName(c) : undefined) });
+    void rogerSpeechOptions(locale).then((o) =>
+      Speech.speak(said, {
+        ...o,
+        onDone: () => setSpeaking((s) => (s === i ? null : s)),
+        onStopped: () => setSpeaking((s) => (s === i ? null : s)),
+      }),
+    );
+  };
   const [reported, setReported] = useState<number[]>([]);
-  const dictation = useDictation(locale, (said) => setText(said));
+  const [dictLang, setDictLang] = useState<DictationLang>(initialDictationLang);
+  // opened by Siri or "Hey Roger": a question to ask at once (q), or listen hands-free for it (listen); voice: say the answer
+  const params = useLocalSearchParams<{ q?: string; listen?: string; voice?: string }>();
+  const handsFree = useRef(false);
+  const askRef = useRef<(q: string, voice?: boolean) => void>(() => undefined);
+  const dictation = useDictation(dictLang, (said, final) => {
+    setText(said);
+    if (final && handsFree.current) {
+      handsFree.current = false;
+      if (said.trim()) askRef.current(said, true);
+    }
+  });
+  const nextDictLang = () => {
+    const next = DICTATION_LANGS[(DICTATION_LANGS.indexOf(dictLang) + 1) % DICTATION_LANGS.length]!;
+    setDictLang(next);
+    saveDictationLang(next);
+  };
   const scroll = useRef<{ scrollToEnd: (o?: { animated?: boolean }) => void } | null>(null);
 
   const ctx = useMemo(
@@ -47,8 +93,13 @@ export default function Roger() {
         airports: lookupAirport,
         max: access.has("ftl"),
         ftlSettings,
+        rosterEvents,
+        lookupFlights: async (reg, date) => {
+          const r = await fetch(`${API_URL}/api/flight-lookup?reg=${encodeURIComponent(reg)}&date=${date}`, { headers: { Authorization: `Bearer ${session?.access_token ?? ""}` } });
+          return r.json();
+        },
       }),
-    [pilot, flights, balances, licenses, aircraftTypes, locale, access, ftlSettings],
+    [pilot, flights, balances, licenses, aircraftTypes, rosterEvents, locale, access, ftlSettings, session?.access_token],
   );
 
   const errorText = (e: RogerReply["error"], u?: RogerReply["usage"]) =>
@@ -58,7 +109,7 @@ export default function Roger() {
         ? t(`roger.err.${e}` as I18nKey)
         : t("roger.err.generic");
 
-  const ask = async (q: string) => {
+  const ask = async (q: string, voice = false) => {
     const question = q.trim();
     if (!question || busy || !token) return;
     tap();
@@ -70,7 +121,8 @@ export default function Roger() {
       setConv(next);
       if (reply.usage) setStatus({ enabled: true, usage: reply.usage });
       const a = reply.answer;
-      setLines((l) => [...l, a ? { who: "roger", text: a.text, sources: a.sources, idea: a.ideaForTeam, refused: a.refused } : { who: "roger", text: errorText(reply.error, reply.usage), error: true }]);
+      if (a && (autoRead || voice)) speak(lines.length + 1, a.text);
+      setLines((l) => [...l, a ? { who: "roger", text: a.text, sources: a.sources, idea: a.ideaForTeam, refused: a.refused, draft: a.flightDraft, proposal: a.proposal } : { who: "roger", text: errorText(reply.error, reply.usage), error: true }]);
     } catch {
       setLines((l) => [...l, { who: "roger", text: t("roger.err.generic"), error: true }]);
     } finally {
@@ -78,6 +130,21 @@ export default function Roger() {
       setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
     }
   };
+
+  askRef.current = (q, voice) => void ask(q, voice);
+  // once per arrival from Siri or the wake phrase
+  const handled = useRef("");
+  useEffect(() => {
+    const key = `${params.q ?? ""}|${params.listen ?? ""}`;
+    if (key === "|" || handled.current === key || !token) return;
+    handled.current = key;
+    if (params.q) void ask(String(params.q), params.voice === "1");
+    else if (params.listen === "1") {
+      handsFree.current = true;
+      void dictation.start("", true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.q, params.listen, token]);
 
   if (!token || status?.enabled === false)
     return (
@@ -98,6 +165,25 @@ export default function Roger() {
             <Txt style={{ fontWeight: "700" }}>{t("roger.title")}</Txt>
             <Txt variant="small">{t("roger.subtitle")}</Txt>
           </View>
+          <Pressable
+            hitSlop={8}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: autoRead }}
+            accessibilityLabel={t("roger.autoRead")}
+            onPress={() => {
+              const next = !autoRead;
+              setAutoRead(next);
+              if (!next) void Speech.stop();
+              try {
+                Storage.setItemSync("rogerAutoRead", next ? "1" : "0");
+              } catch {
+                /* not kept */
+              }
+            }}
+            style={{ marginRight: 14 }}
+          >
+            <Ionicons name={autoRead ? "volume-high" : "volume-mute-outline"} size={20} color={autoRead ? c.accent : c.muted} />
+          </Pressable>
           {lines.length ? (
             <Pressable
               hitSlop={8}
@@ -129,6 +215,56 @@ export default function Roger() {
             <View key={i} style={[bubble, { alignSelf: "flex-start", backgroundColor: c.surface, borderWidth: 1, borderColor: l.error ? c.caution : glass(c).edge, borderBottomLeftRadius: 6, gap: 6 }]}>
               <Txt>{l.text}</Txt>
               {l.sources?.length ? <Txt variant="small">{`${t("roger.sources")}: ${l.sources.join(" · ")}`}</Txt> : null}
+              {l.proposal ? (
+                <View style={{ gap: 4, borderWidth: 1, borderColor: glass(c).edge, borderRadius: radius.md, padding: 8 }}>
+                  {describeProposal(l.proposal, pilot, locale).map((row) => (
+                    <Txt key={row.label} variant="small">{`${row.label}: ${row.before} → ${row.after}`}</Txt>
+                  ))}
+                  {l.proposal.kind === "export" ? (
+                    <Button title={t("roger.openExport")} onPress={() => router.push("/more" as never)} />
+                  ) : applied.includes(i) ? (
+                    <Txt variant="small" color={c.success}>{`✓ ${t("roger.applied")}`}</Txt>
+                  ) : (
+                    <Button
+                      title={t("roger.apply")}
+                      onPress={() => {
+                        const patch = applyProposal(l.proposal!, pilot);
+                        if (patch) void savePilot(patch).then(() => setApplied((a) => [...a, i]));
+                      }}
+                    />
+                  )}
+                </View>
+              ) : null}
+              {l.draft ? (
+                <Button
+                  title={t("roger.openDraft")}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/flight/[id]",
+                      params: {
+                        id: "new",
+                        draft: "1",
+                        liveDate: l.draft!.date,
+                        liveDep: l.draft!.depIcao ?? "",
+                        liveArr: l.draft!.arrIcao ?? "",
+                        liveOut: l.draft!.out ?? "",
+                        liveOff: l.draft!.off ?? "",
+                        liveOn: l.draft!.on ?? "",
+                        liveIn: l.draft!.in ?? "",
+                        liveReg: l.draft!.registration ?? "",
+                        liveNumber: l.draft!.flightNumber ?? "",
+                        ...(l.draft!.rosterEventId ? { rosterEventId: l.draft!.rosterEventId } : {}),
+                      },
+                    })
+                  }
+                />
+              ) : null}
+              {!l.error ? (
+                <Pressable hitSlop={6} onPress={() => speak(i, l.text)} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                  <Ionicons name={speaking === i ? "stop-circle-outline" : "volume-high-outline"} size={13} color={c.accent} />
+                  <Txt variant="small" style={{ fontSize: 11 }} color={c.accent}>{speaking === i ? t("roger.stopVoice") : t("roger.listen")}</Txt>
+                </Pressable>
+              ) : null}
               {!l.error && !l.refused ? (
                 reported.includes(i) ? (
                   <Txt variant="small" style={{ fontSize: 11 }}>{t("roger.reported")}</Txt>
@@ -179,6 +315,16 @@ export default function Roger() {
             maxLength={2000}
             style={{ flex: 1, minHeight: 44, maxHeight: 120, borderRadius: radius.md, borderWidth: 1, borderColor: glass(c).edge, backgroundColor: glass(c).input, color: c.text, paddingHorizontal: 12, paddingTop: 11, paddingBottom: 11, fontSize: 15, ...font.regular }}
           />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${t("roger.dictLang")}: ${dictLang}`}
+            onPress={nextDictLang}
+            disabled={dictation.listening}
+            hitSlop={6}
+            style={{ height: 44, minWidth: 38, borderRadius: 12, alignItems: "center", justifyContent: "center", paddingHorizontal: 6, borderWidth: 1, borderColor: glass(c).edge, backgroundColor: glass(c).input }}
+          >
+            <Txt style={{ fontWeight: "800", fontSize: 12 }}>{dictLang.slice(0, 2).toUpperCase()}</Txt>
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("roger.holdToTalk")}

@@ -3,7 +3,7 @@
     "name": "Geardown",
     "slug": "strato",
     "scheme": "geardown",
-    "version": "1.0",
+    "version": "1.1",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -23,7 +23,8 @@
           "fr",
           "es",
           "de"
-        ]
+        ],
+        "NSMicrophoneUsageDescription": "Geardown uses the microphone when you dictate a question to Roger, the assistant."
       },
       "appleTeamId": "3SHVYTZB9Y"
     },
@@ -105,7 +106,7 @@
         {
           "photosPermission": "Geardown uses your photos for your profile picture, the photo on your CV and to import a flight statement, licence or medical certificate.",
           "cameraPermission": "Geardown uses the camera for your profile picture and to photograph a flight statement, licence or medical certificate to import.",
-          "microphonePermission": false
+          "microphonePermission": "Geardown uses the microphone when you dictate a question to Roger, the assistant."
         }
       ],
       "expo-font",
@@ -126,6 +127,7 @@
         }
       ],
       "./plugins/withAndroidLintTranslations",
+      "./plugins/withRogerSiri",
       "@bacons/apple-targets"
     ],
     "experiments": {

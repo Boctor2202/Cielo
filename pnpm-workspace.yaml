@@ -5,3 +5,13 @@ onlyBuiltDependencies:
   - esbuild
   - sharp
   - unrs-resolver
+# @bacons/apple-targets (Apple Watch targets) requires these without declaring them
+packageExtensions:
+  "@bacons/apple-targets":
+    dependencies:
+      "@expo/plist": "^0.10.2"
+      chalk: "^4.1.2"
+      "@expo/image-utils": "^0.12.7"
+  "@bacons/xcode":
+    dependencies:
+      "@xmldom/xmldom": "^0.8.10"

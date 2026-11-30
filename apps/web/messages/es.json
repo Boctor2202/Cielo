@@ -162,6 +162,19 @@
           "Plazos controlados: solo de 90 días, flight review cada 24 meses naturales",
           "Registro de los endorsements otorgados, para instructores (14 CFR 61.189)"
         ]
+      },
+      "roger": {
+        "title": "Roger, su asistente",
+        "text": "Pregunte con sus palabras, por escrito o por voz: Roger responde a partir de su libro de vuelo, con los cálculos de la app, lee su roster y le explica un METAR o un TAF. En iPhone, pregunte con Siri o diga «Oye Roger». Diga «añade mi vuelo de ayer» y el vuelo se rellena, listo para revisar. Incluido en Max.",
+        "points": [
+          "Totales, experiencia reciente, FTL y próximos vuelos, según sus datos",
+          "Diga «añade mi vuelo de ayer»: Roger lo rellena con su roster y las horas ADS-B; usted lo revisa y lo guarda",
+          "Prepara un cambio de ajuste que usted confirma",
+          "Lee sus respuestas en voz alta, con los aeropuertos por su nombre",
+          "Solo aviación y Geardown; 50 preguntas al mes"
+        ],
+        "demoQ": "Añade mi vuelo de ayer",
+        "demoA": "Listo: París Charles de Gaulle → Niza en F-HGDN, 07:12–08:41 UTC según ADS-B. Revíselo y guárdelo."
       }
     },
     "layShow": {
@@ -190,7 +203,7 @@
       },
       "premium": {
         "name": "Max",
-        "desc": "Para pilotos de aerolínea y de aviación de negocios: programación, FTL, ofertas de empleo, CV, escalas, radar y trazas ADS-B."
+        "desc": "Para pilotos de aerolínea y de aviación de negocios: Roger, programación, FTL, ofertas de empleo, CV, escalas, radar y trazas ADS-B."
       }
     },
     "highlights": {
@@ -205,6 +218,7 @@
       ],
       "premium": [
         "Todo lo incluido en Basic",
+        "Roger, el asistente integrado, por escrito o por voz: preguntas sobre su libro de vuelo, la normativa, METAR / TAF, y vuelos añadidos con una frase (50 preguntas al mes)",
         "Ofertas de empleo para pilotos ordenadas según su perfil, y un CV de piloto",
         "Importación de la programación de la aerolínea y límites ORO.FTL",
         "Auditoría del libro de vuelo (17 comprobaciones)",
@@ -233,12 +247,14 @@
       "radar": "Radar en directo y trazas ADS-B (según cobertura)",
       "audit": "Auditoría automática del libro de vuelo (17 comprobaciones)",
       "signature": "Firma digital",
-      "scan": "Escaneo por foto del libro de vuelo en papel (beta)"
+      "scan": "Escaneo por foto del libro de vuelo en papel (beta)",
+      "roger": "Asistente Roger (texto, voz, Siri)"
     },
     "values": {
       "fifty": "50",
       "unlimited": "Ilimitado",
-      "oneDevice": "1 dispositivo"
+      "oneDevice": "1 dispositivo",
+      "rogerQuota": "50 preguntas / mes"
     },
     "vat": "Precios con IVA incluido para nuevos suscriptores. Se renueva automáticamente con la misma periodicidad, cancele cuando quiera: la cancelación surte efecto al final del periodo pagado. Sin suscripción, su libro de vuelo sigue siendo legible y exportable.",
     "trialNote": "Sin tarjeta durante la prueba de %TRIAL% días. Solo se le pide una tarjeta si decide suscribirse. Sin suscripción al finalizar la prueba, su libro de vuelo pasa a modo de solo lectura: sigue siendo legible y exportable, y no se elimina nada.",
@@ -283,6 +299,10 @@
       {
         "q": "¿Funciona la app sin conexión?",
         "a": "Sí. El registro y la consulta funcionan sin conexión. La sincronización se reanuda automáticamente en cuanto vuelve a tener conexión."
+      },
+      {
+        "q": "¿Qué es Roger?",
+        "a": "Roger es el asistente integrado en Geardown, incluido en Max. Pregúntele sobre su libro de vuelo (totales, experiencia reciente, FTL, sus próximos vuelos según el roster), sobre Geardown o una cuestión de aviación como un METAR o un TAF, por escrito o por voz; en iPhone, también con Siri o diciendo «Oye Roger». Responde a partir de sus propios datos, con los cálculos de la app, y puede añadir un vuelo pedido por voz o por escrito («añade mi vuelo de ayer»), rellenado con su roster y las horas ADS-B, que usted revisa antes de guardarlo. Max incluye 50 preguntas al mes (5 durante la prueba gratuita). Roger puede equivocarse: consulte las fuentes oficiales; las decisiones corresponden al comandante."
       }
     ]
   },
@@ -1312,7 +1332,14 @@
           "rate_limited": "Demasiadas sincronizaciones, inténtelo de nuevo más tarde.",
           "upstream": "No se ha podido leer el calendario en este momento."
         }
-      }
+      },
+      "sumFlights": "{n, plural, one {vuelo} other {vuelos}}",
+      "sumBlock": "horas bloque previstas",
+      "sumOff": "{n, plural, one {día libre} other {días libres}}",
+      "sumStandby": "{n, plural, one {imaginaria} other {imaginarias}}",
+      "sumSim": "{n, plural, one {simulador} other {simuladores}}",
+      "sumLeave": "{n, plural, one {día de vacaciones} other {días de vacaciones}}",
+      "sumTitle": "Este mes"
     },
     "layover": {
       "title": "Escala {icao}",
@@ -2372,6 +2399,7 @@
         "features": "Funciones",
         "featuresHelp": "Desactive una función si algo va mal (cuota alcanzada, servicio caído): desaparece para todos los usuarios en un minuto, sin volver a desplegar.",
         "flag": {
+          "roger": "Roger (asistente)",
           "radar": "Radar en directo",
           "layovers": "Escalas",
           "aircraftPhotos": "Fotos de aeronaves (Planespotters)",
@@ -2399,6 +2427,9 @@
           "failed": "error",
           "error": "No se ha podido comprobar.",
           "withFa": "Consultar también FlightAware (2 consultas de pago)"
+        },
+        "flagHint": {
+          "roger": "Desactivado: las preguntas de los pilotos se rechazan al instante, y el botón, Siri y «Oye Roger» desaparecen en 10 minutos; los administradores lo conservan para probarlo."
         }
       },
       "apis": {
@@ -3038,9 +3069,9 @@
       "ideaSent": "Idea enviada. ¡Gracias!",
       "err": {
         "quota": "Ha utilizado las {limit} preguntas de este mes. El contador se reinicia el día 1.",
-        "quotaBasic": "Basic y la prueba incluyen {limit} preguntas al mes; Max incluye 50.",
+        "quotaBasic": "La prueba incluye {limit} preguntas al mes; Max incluye 50.",
         "paused": "Roger está en pausa hasta mañana tras varias preguntas fuera de su ámbito.",
-        "plan": "Roger requiere una suscripción.",
+        "plan": "Roger está incluido en el plan Max.",
         "conversation_full": "Esta conversación ya es larga: empiece una nueva.",
         "busy": "Roger está ocupado. Inténtelo de nuevo en un momento.",
         "generic": "Roger no ha podido responder. Inténtelo de nuevo."
@@ -3051,7 +3082,32 @@
       "listening": "Escuchando… suelte para parar",
       "micDenied": "Permita el micrófono y el reconocimiento de voz para Geardown en Ajustes para dictar.",
       "dictate": "Dictar",
-      "stopDictate": "Detener el dictado"
+      "stopDictate": "Detener el dictado",
+      "openDraft": "Abrir el vuelo prerrellenado",
+      "apply": "Aplicar",
+      "applied": "Aplicado",
+      "openExport": "Abrir la exportación",
+      "listen": "Escuchar",
+      "stopVoice": "Detener",
+      "autoRead": "Leer las respuestas en voz alta",
+      "voiceTitle": "Voz de Roger",
+      "voiceHint": "Lectura de las respuestas en voz alta.",
+      "voiceGroupAuto": "Automática",
+      "voiceAuto": "Mejor voz disponible",
+      "voiceAutoHint": "Elegida por Geardown según el idioma",
+      "voiceRate": "Velocidad",
+      "rateSlow": "Lenta",
+      "rateNormal": "Normal",
+      "rateFast": "Rápida",
+      "tierPremium": "Premium",
+      "tierEnhanced": "Mejorada",
+      "tierStandard": "Estándar",
+      "voiceSample": "Hola, soy Roger. Su próximo vuelo: París Charles de Gaulle – Niza, mañana a las 7:10.",
+      "voiceListen": "Escuchar",
+      "voiceMore": "Puede descargar gratis voces más naturales en Ajustes › Accesibilidad › Contenido leído › Voces.",
+      "voiceMoreWeb": "Las voces disponibles son las de su navegador y su sistema.",
+      "voiceNone": "No hay ninguna voz instalada para este idioma: se usa la voz predeterminada del sistema.",
+      "voiceDone": "OK"
     }
   },
   "why": {
@@ -3434,6 +3490,10 @@
       "live": {
         "t": "Estoy volando",
         "d": "Calzos fuera, despegue, aterrizaje y calzos dentro marcados con un toque, aeropuertos encontrados por GPS, el vuelo rellenado a la llegada."
+      },
+      "roger": {
+        "t": "Roger, el asistente (Max)",
+        "d": "Sus preguntas sobre su libro de vuelo, su roster, la normativa o un METAR, y sus vuelos añadidos por voz; con Siri en iPhone."
       }
     },
     "mobile": {

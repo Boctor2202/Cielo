@@ -162,6 +162,19 @@
           "Deadlines tracked: 90-day solo, flight review every 24 calendar months",
           "Record of the endorsements given, for instructors (14 CFR 61.189)"
         ]
+      },
+      "roger": {
+        "title": "Roger, your assistant",
+        "text": "Ask in plain words, typed or spoken: Roger answers from your own logbook with the app's calculations, reads your roster and explains a METAR or TAF. On iPhone, ask with Siri or say “Hey Roger”. Say “add yesterday's flight” and the flight is filled in for you to check. Included with Max.",
+        "points": [
+          "Totals, recency, FTL and your next flights, from your own data",
+          "Say “add yesterday's flight”: Roger fills it in from your roster and ADS-B times; you check it and save",
+          "Prepares a setting change for you to confirm",
+          "Reads its answers aloud, airports by name",
+          "Aviation and Geardown questions only; 50 questions a month"
+        ],
+        "demoQ": "Add yesterday's flight",
+        "demoA": "Ready: Paris Charles de Gaulle → Nice on F-HGDN, 07:12–08:41 UTC from ADS-B. Check it, then save."
       }
     },
     "layShow": {
@@ -190,7 +203,7 @@
       },
       "premium": {
         "name": "Max",
-        "desc": "For airline and business pilots: roster, FTL, job offers, CV, layovers, radar and ADS-B tracks."
+        "desc": "For airline and business pilots: Roger, roster, FTL, job offers, CV, layovers, radar and ADS-B tracks."
       }
     },
     "highlights": {
@@ -205,6 +218,7 @@
       ],
       "premium": [
         "Everything in Basic",
+        "Roger, the built-in assistant, typed or spoken: questions on your logbook, rules, METAR / TAF, and flights added in one sentence (50 questions a month)",
         "Pilot job offers ranked for your profile, and a pilot CV",
         "Airline roster import and ORO.FTL limits",
         "Logbook audit (17 checks)",
@@ -233,12 +247,14 @@
       "radar": "Live radar and ADS-B tracks (coverage permitting)",
       "audit": "Automatic logbook audit (17 checks)",
       "signature": "Digital signature",
-      "scan": "Paper logbook photo scan (beta)"
+      "scan": "Paper logbook photo scan (beta)",
+      "roger": "Roger assistant (text, voice, Siri)"
     },
     "values": {
       "fifty": "50",
       "unlimited": "Unlimited",
-      "oneDevice": "1 device"
+      "oneDevice": "1 device",
+      "rogerQuota": "50 questions / month"
     },
     "vat": "Prices incl. VAT for new subscribers. Renews automatically at the same interval, cancel any time: cancelling takes effect at the end of the period paid. Without a subscription, your logbook stays readable and exportable.",
     "trialNote": "No card during the %TRIAL%-day trial. A card is only asked if you choose to subscribe. Without a subscription when the trial ends, your logbook becomes read-only: it stays readable and exportable, and nothing is deleted.",
@@ -283,6 +299,10 @@
       {
         "q": "Does the app work offline?",
         "a": "Yes. Logging and browsing work offline. Sync resumes automatically once you're back online."
+      },
+      {
+        "q": "What is Roger?",
+        "a": "Roger is the assistant built into Geardown, included with Max. Ask it about your logbook (totals, recency, FTL, your next flights from the roster), about Geardown, or an aviation question such as a METAR or TAF, by typing or by voice; on iPhone also with Siri or by saying “Hey Roger”. It answers from your own data with the app's calculations and can add a flight you ask for by voice or text (“add yesterday's flight”), filled in from your roster and ADS-B times, for you to check before it is saved. Max includes 50 questions a month (5 during the free trial). Roger can make mistakes: check official sources; decisions stay with the pilot in command."
       }
     ]
   },
@@ -1312,7 +1332,14 @@
           "rate_limited": "Too many syncs, try again in a while.",
           "upstream": "The calendar could not be read right now."
         }
-      }
+      },
+      "sumFlights": "{n, plural, one {flight} other {flights}}",
+      "sumBlock": "block hours planned",
+      "sumOff": "{n, plural, one {day off} other {days off}}",
+      "sumStandby": "{n, plural, one {standby} other {standbys}}",
+      "sumSim": "{n, plural, one {simulator} other {simulators}}",
+      "sumLeave": "{n, plural, one {day of leave} other {days of leave}}",
+      "sumTitle": "This month"
     },
     "layover": {
       "title": "Layover {icao}",
@@ -2372,6 +2399,7 @@
         "features": "Features",
         "featuresHelp": "Switch a feature off if something goes wrong (quota reached, service down): it disappears for every user within a minute, without redeploying.",
         "flag": {
+          "roger": "Roger (assistant)",
           "radar": "Live radar",
           "layovers": "Layovers",
           "aircraftPhotos": "Aircraft photos (Planespotters)",
@@ -2399,6 +2427,9 @@
           "failed": "error",
           "error": "Could not check.",
           "withFa": "Also query FlightAware (2 paid queries)"
+        },
+        "flagHint": {
+          "roger": "Off: pilots' questions are refused at once and the button, Siri and “Hey Roger” disappear within 10 minutes; admins keep it for testing."
         }
       },
       "apis": {
@@ -3038,9 +3069,9 @@
       "ideaSent": "Idea sent. Thank you!",
       "err": {
         "quota": "You have used this month's {limit} questions. The count starts again on the 1st.",
-        "quotaBasic": "Basic and the trial include {limit} questions a month; Max includes 50.",
+        "quotaBasic": "The trial includes {limit} questions a month; Max includes 50.",
         "paused": "Roger is paused until tomorrow after several questions outside its scope.",
-        "plan": "Roger needs a subscription.",
+        "plan": "Roger is included in the Max plan.",
         "conversation_full": "This conversation is long enough: start a new one.",
         "busy": "Roger is busy. Try again in a moment.",
         "generic": "Roger could not answer. Try again."
@@ -3051,7 +3082,32 @@
       "listening": "Listening… release to stop",
       "micDenied": "Allow the microphone and speech recognition for Geardown in Settings to dictate.",
       "dictate": "Dictate",
-      "stopDictate": "Stop dictation"
+      "stopDictate": "Stop dictation",
+      "openDraft": "Open the prefilled flight",
+      "apply": "Apply",
+      "applied": "Applied",
+      "openExport": "Open the export",
+      "listen": "Listen",
+      "stopVoice": "Stop",
+      "autoRead": "Read answers aloud",
+      "voiceTitle": "Roger's voice",
+      "voiceHint": "Reads the answers aloud.",
+      "voiceGroupAuto": "Automatic",
+      "voiceAuto": "Best voice available",
+      "voiceAutoHint": "Chosen by Geardown for the language",
+      "voiceRate": "Pace",
+      "rateSlow": "Slow",
+      "rateNormal": "Normal",
+      "rateFast": "Fast",
+      "tierPremium": "Premium",
+      "tierEnhanced": "Enhanced",
+      "tierStandard": "Standard",
+      "voiceSample": "Hello, this is Roger. Your next flight: Paris Charles de Gaulle to Nice, tomorrow at 07:10.",
+      "voiceListen": "Listen",
+      "voiceMore": "More natural voices can be downloaded free in iOS Settings › Accessibility › Spoken Content › Voices.",
+      "voiceMoreWeb": "The voices offered are those of your browser and system.",
+      "voiceNone": "No voice installed for this language: the system's default one is used.",
+      "voiceDone": "Done"
     }
   },
   "why": {
@@ -3434,6 +3490,10 @@
       "live": {
         "t": "I'm flying now",
         "d": "Off-block, take-off, landing and on-block stamped in one tap, airports found by GPS, the flight filled in on arrival."
+      },
+      "roger": {
+        "t": "Roger, the assistant (Max)",
+        "d": "Questions on your logbook, roster, rules or a METAR, and flights added by voice; with Siri on iPhone."
       }
     },
     "mobile": {
