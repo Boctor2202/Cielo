@@ -1971,5 +1971,10 @@
   "roger.err.busy": "Roger está ocupado. Inténtelo de nuevo en un momento.",
   "roger.err.generic": "Roger no ha podido responder. Inténtelo de nuevo.",
   "roger.report": "Notificar esta respuesta",
-  "roger.reported": "Gracias, notificada."
+  "roger.reported": "Gracias, notificada.",
+  "roger.holdToTalk": "Mantenga pulsado para dictar",
+  "roger.listening": "Escuchando… suelte para parar",
+  "roger.micDenied": "Permita el micrófono y el reconocimiento de voz para Geardown en Ajustes para dictar.",
+  "roger.dictate": "Dictar",
+  "roger.stopDictate": "Detener el dictado"
 }

@@ -1989,6 +1989,11 @@ const en = {
   "roger.err.generic": "Roger could not answer. Try again.",
   "roger.report": "Report this answer",
   "roger.reported": "Thanks, reported.",
+  "roger.holdToTalk": "Hold to dictate",
+  "roger.listening": "Listening… release to stop",
+  "roger.micDenied": "Allow the microphone and speech recognition for Geardown in Settings to dictate.",
+  "roger.dictate": "Dictate",
+  "roger.stopDictate": "Stop dictation",
 } as const;
 
 export type I18nKey = keyof typeof en;
@@ -3980,6 +3985,11 @@ const fr: Dict = {
   "roger.err.generic": "Roger n'a pas pu répondre. Réessayez.",
   "roger.report": "Signaler cette réponse",
   "roger.reported": "Merci, c'est signalé.",
+  "roger.holdToTalk": "Maintenez pour dicter",
+  "roger.listening": "J'écoute… relâchez pour arrêter",
+  "roger.micDenied": "Autorisez le micro et la reconnaissance vocale pour Geardown dans Réglages pour dicter.",
+  "roger.dictate": "Dicter",
+  "roger.stopDictate": "Arrêter la dictée",
 };
 
 /** Spanish and German: any text not translated yet falls back to English. */

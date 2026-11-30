@@ -3046,7 +3046,12 @@
         "generic": "Roger no ha podido responder. Inténtelo de nuevo."
       },
       "report": "Notificar esta respuesta",
-      "reported": "Gracias, notificada."
+      "reported": "Gracias, notificada.",
+      "holdToTalk": "Mantenga pulsado para dictar",
+      "listening": "Escuchando… suelte para parar",
+      "micDenied": "Permita el micrófono y el reconocimiento de voz para Geardown en Ajustes para dictar.",
+      "dictate": "Dictar",
+      "stopDictate": "Detener el dictado"
     }
   },
   "why": {

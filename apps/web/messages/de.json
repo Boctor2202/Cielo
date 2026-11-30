@@ -3046,7 +3046,12 @@
         "generic": "Roger konnte nicht antworten. Versuchen Sie es erneut."
       },
       "report": "Diese Antwort melden",
-      "reported": "Danke, gemeldet."
+      "reported": "Danke, gemeldet.",
+      "holdToTalk": "Gedrückt halten zum Diktieren",
+      "listening": "Ich höre zu … loslassen zum Beenden",
+      "micDenied": "Erlauben Sie Geardown Mikrofon und Spracherkennung in den Einstellungen, um zu diktieren.",
+      "dictate": "Diktieren",
+      "stopDictate": "Diktat beenden"
     }
   },
   "why": {

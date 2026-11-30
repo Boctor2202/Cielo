@@ -3046,7 +3046,12 @@
         "generic": "Roger could not answer. Try again."
       },
       "report": "Report this answer",
-      "reported": "Thanks, reported."
+      "reported": "Thanks, reported.",
+      "holdToTalk": "Hold to dictate",
+      "listening": "Listening… release to stop",
+      "micDenied": "Allow the microphone and speech recognition for Geardown in Settings to dictate.",
+      "dictate": "Dictate",
+      "stopDictate": "Stop dictation"
     }
   },
   "why": {

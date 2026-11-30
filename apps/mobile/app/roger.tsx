@@ -8,6 +8,7 @@ import { lookupAirport } from "../src/airports";
 import { sendReport } from "../src/api";
 import { useFtlSettings } from "../src/ftlSettings";
 import { postRoger, useRogerStatus } from "../src/roger";
+import { useDictation } from "../src/dictation";
 import { todayUtc, useApp } from "../src/state";
 import { font, glass, radius, space, useTheme } from "../src/theme";
 import type { I18nKey } from "../src/i18n";
@@ -30,6 +31,7 @@ export default function Roger() {
   const [busy, setBusy] = useState(false);
   const [ideaSent, setIdeaSent] = useState<number | null>(null);
   const [reported, setReported] = useState<number[]>([]);
+  const dictation = useDictation(locale, (said) => setText(said));
   const scroll = useRef<{ scrollToEnd: (o?: { animated?: boolean }) => void } | null>(null);
 
   const ctx = useMemo(
@@ -179,6 +181,16 @@ export default function Roger() {
           />
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={t("roger.holdToTalk")}
+            disabled={busy}
+            onPressIn={() => (tap(), void dictation.start(text))}
+            onPressOut={() => dictation.stop()}
+            style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: dictation.listening ? c.caution : glass(c).input, borderWidth: 1, borderColor: dictation.listening ? c.caution : glass(c).edge, transform: [{ scale: dictation.listening ? 1.12 : 1 }] }}
+          >
+            <Ionicons name={dictation.listening ? "mic" : "mic-outline"} size={22} color={dictation.listening ? c.onAccent : c.text} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
             accessibilityLabel={t("roger.send")}
             disabled={busy || !text.trim()}
             onPress={() => void ask(text)}
@@ -187,6 +199,7 @@ export default function Roger() {
             <Ionicons name="arrow-up" size={22} color={c.onAccent} />
           </Pressable>
         </View>
+        {dictation.listening ? <Txt variant="small" color={c.caution} style={{ fontWeight: "700" }}>{t("roger.listening")}</Txt> : dictation.denied ? <Txt variant="small" color={c.caution}>{t("roger.micDenied")}</Txt> : <Txt variant="small" style={{ fontSize: 11 }}>{t("roger.holdToTalk")}</Txt>}
         <Txt variant="small" style={{ fontSize: 11 }}>{t("roger.disclaimer")}</Txt>
         {status?.usage ? <Txt variant="small" style={{ fontSize: 11 }}>{t("roger.counter", { used: status.usage.used, limit: status.usage.limit })}</Txt> : null}
       </View>
