@@ -1980,5 +1980,8 @@
   "roger.openDraft": "Vorausgefüllten Flug öffnen",
   "roger.apply": "Übernehmen",
   "roger.applied": "Übernommen",
-  "roger.openExport": "Export öffnen"
+  "roger.openExport": "Export öffnen",
+  "roger.listen": "Anhören",
+  "roger.stopVoice": "Stopp",
+  "roger.autoRead": "Antworten vorlesen"
 }

@@ -661,3 +661,36 @@ export function buildRogerContext(o: {
     airports: o.airports,
   };
 }
+
+/* ---------- Roger's voice ---------- */
+
+const TO: Record<string, string> = { en: "to", fr: "vers", es: "a", de: "nach" };
+
+/**
+ * An answer as Roger says it aloud: airports by the name pilots use ("Paris Charles de Gaulle", not "LFPG"),
+ * a route as "Paris Orly to Lisbon", "14:05Z" as "14:05 UTC", and the raw METAR / TAF left out (the plain-language
+ * reading that follows them is spoken). `name` gives an airport's short name, or undefined when the code is unknown.
+ */
+export function speakable(text: string, o: { locale: string; name: (icao: string) => string | undefined }): string {
+  const say = (icao: string) => {
+    const n = o.name(icao);
+    return n && n.toUpperCase() !== icao ? n.replace(/\s*[–—]\s*/g, " ") : icao;
+  };
+  return (
+    text
+      // raw reports: "METAR LFPG 301030Z …", "TAF LFPG 301100Z …" or "LFPG 301030Z …", to the end of the line
+      .replace(/\b(?:(?:METAR|SPECI|TAF)(?:\s+(?:AMD|COR))?\s+)?[A-Z]{4}\s+\d{6}Z\b[^\n]*/g, "")
+      // routes
+      .replace(/\b([A-Z]{4})\s*(?:-|–|→|->|>)\s*([A-Z]{4})\b/g, (_, a: string, b: string) => `${say(a)} ${TO[o.locale] ?? TO.en} ${say(b)}`)
+      // lone codes
+      .replace(/\b[A-Z]{4}\b/g, (c) => say(c))
+      // UTC times
+      .replace(/\b(\d{1,2}:\d{2})\s?Z\b/g, "$1 UTC")
+      // markdown and leftovers
+      .replace(/[*_#`]/g, "")
+      .replace(/\(\s*\)/g, "")
+      .replace(/[ \t]{2,}/g, " ")
+      .replace(/\n{2,}/g, "\n")
+      .trim()
+  );
+}

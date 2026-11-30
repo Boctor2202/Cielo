@@ -3055,7 +3055,10 @@
       "openDraft": "Ouvrir le vol prérempli",
       "apply": "Appliquer",
       "applied": "Appliqué",
-      "openExport": "Ouvrir l'export"
+      "openExport": "Ouvrir l'export",
+      "listen": "Écouter",
+      "stopVoice": "Arrêter",
+      "autoRead": "Lire les réponses à voix haute"
     }
   },
   "why": {
