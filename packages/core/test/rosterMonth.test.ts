@@ -39,3 +39,13 @@ describe("roster by month", () => {
     expect(rosterDayMain([])).toBeNull();
   });
 });
+
+describe("blocks of several days", () => {
+  it("shows leave from the 31st to the 8th on each of its days, in the next month too", async () => {
+    const { rosterByDay, rosterEventDays } = await import("../src");
+    const leave = { startUtc: "2026-12-31T00:00:00Z", endUtc: "2027-01-08T00:00:00Z", deletedAt: null };
+    expect(rosterEventDays(leave)).toEqual(["2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07"]);
+    expect(rosterByDay([leave]).get("2027-01-05")).toHaveLength(1);
+    expect(rosterEventDays({ startUtc: "2026-12-05T23:00:00Z", endUtc: "2026-12-06T22:59:00Z" })).toEqual(["2026-12-06"]);
+  });
+});
