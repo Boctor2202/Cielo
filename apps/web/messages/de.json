@@ -3058,7 +3058,25 @@
       "openExport": "Export öffnen",
       "listen": "Anhören",
       "stopVoice": "Stopp",
-      "autoRead": "Antworten vorlesen"
+      "autoRead": "Antworten vorlesen",
+      "voiceTitle": "Rogers Stimme",
+      "voiceHint": "Liest die Antworten vor.",
+      "voiceGroupAuto": "Automatisch",
+      "voiceAuto": "Beste verfügbare Stimme",
+      "voiceAutoHint": "Von Geardown passend zur Sprache gewählt",
+      "voiceRate": "Tempo",
+      "rateSlow": "Langsam",
+      "rateNormal": "Normal",
+      "rateFast": "Schnell",
+      "tierPremium": "Premium",
+      "tierEnhanced": "Erweitert",
+      "tierStandard": "Standard",
+      "voiceSample": "Hallo, hier ist Roger. Ihr nächster Flug: Paris Charles de Gaulle – Nizza, morgen um 7:10 Uhr.",
+      "voiceListen": "Anhören",
+      "voiceMore": "Natürlichere Stimmen laden Sie kostenlos unter Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen.",
+      "voiceMoreWeb": "Die angebotenen Stimmen stammen von Ihrem Browser und System.",
+      "voiceNone": "Keine Stimme für diese Sprache installiert: Die Standardstimme des Systems wird verwendet.",
+      "voiceDone": "Fertig"
     }
   },
   "why": {

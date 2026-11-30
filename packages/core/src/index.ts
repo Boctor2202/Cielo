@@ -63,3 +63,4 @@ export * from "./calendarFeed";
 export * from "./classRatings";
 export * from "./logtenPdf";
 export * from "./roger";
+export * from "./ringLabel";

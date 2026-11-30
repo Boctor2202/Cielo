@@ -1,18 +1,19 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
 import * as Speech from "expo-speech";
 import Storage from "expo-sqlite/kv-store";
 import { airports } from "../src/airports";
-import { applyProposal, askRoger, buildRogerContext, describeProposal, INTL_TAG, speakable, emptyRogerSession, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
-import { router } from "expo-router";
+import { applyProposal, askRoger, buildRogerContext, describeProposal, speakable, emptyRogerSession, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
+import { router, useLocalSearchParams } from "expo-router";
 import { API_URL } from "../src/api";
 import { Button, Txt, tap } from "../src/components/ui";
 import { lookupAirport } from "../src/airports";
 import { sendReport } from "../src/api";
 import { useFtlSettings } from "../src/ftlSettings";
 import { postRoger, useRogerStatus } from "../src/roger";
+import { rogerSpeechOptions } from "../src/voice";
 import { DICTATION_LANGS, initialDictationLang, saveDictationLang, useDictation, type DictationLang } from "../src/dictation";
 import { todayUtc, useApp } from "../src/state";
 import { font, glass, radius, space, useTheme } from "../src/theme";
@@ -44,21 +45,34 @@ export default function Roger() {
       return false;
     }
   });
-  /** Says an answer with iOS's voice in the app's language (airports by name, raw reports left out). */
+  /** Says an answer with the voice chosen in Plus (else the best iOS voice of the app's language) (airports by name, raw reports left out). */
   const speak = (i: number, text: string) => {
     void Speech.stop();
     if (speaking === i) return setSpeaking(null);
     const idx = airports();
     setSpeaking(i);
-    Speech.speak(speakable(text, { locale, name: (c) => (idx.get(c) ? idx.shortName(c) : undefined) }), {
-      language: INTL_TAG[locale],
-      onDone: () => setSpeaking((s) => (s === i ? null : s)),
-      onStopped: () => setSpeaking((s) => (s === i ? null : s)),
-    });
+    const said = speakable(text, { locale, name: (c) => (idx.get(c) ? idx.shortName(c) : undefined) });
+    void rogerSpeechOptions(locale).then((o) =>
+      Speech.speak(said, {
+        ...o,
+        onDone: () => setSpeaking((s) => (s === i ? null : s)),
+        onStopped: () => setSpeaking((s) => (s === i ? null : s)),
+      }),
+    );
   };
   const [reported, setReported] = useState<number[]>([]);
   const [dictLang, setDictLang] = useState<DictationLang>(initialDictationLang);
-  const dictation = useDictation(dictLang, (said) => setText(said));
+  // opened by Siri or "Hey Roger": a question to ask at once (q), or listen hands-free for it (listen); voice: say the answer
+  const params = useLocalSearchParams<{ q?: string; listen?: string; voice?: string }>();
+  const handsFree = useRef(false);
+  const askRef = useRef<(q: string, voice?: boolean) => void>(() => undefined);
+  const dictation = useDictation(dictLang, (said, final) => {
+    setText(said);
+    if (final && handsFree.current) {
+      handsFree.current = false;
+      if (said.trim()) askRef.current(said, true);
+    }
+  });
   const nextDictLang = () => {
     const next = DICTATION_LANGS[(DICTATION_LANGS.indexOf(dictLang) + 1) % DICTATION_LANGS.length]!;
     setDictLang(next);
@@ -95,7 +109,7 @@ export default function Roger() {
         ? t(`roger.err.${e}` as I18nKey)
         : t("roger.err.generic");
 
-  const ask = async (q: string) => {
+  const ask = async (q: string, voice = false) => {
     const question = q.trim();
     if (!question || busy || !token) return;
     tap();
@@ -107,7 +121,7 @@ export default function Roger() {
       setConv(next);
       if (reply.usage) setStatus({ enabled: true, usage: reply.usage });
       const a = reply.answer;
-      if (a && autoRead) speak(lines.length + 1, a.text);
+      if (a && (autoRead || voice)) speak(lines.length + 1, a.text);
       setLines((l) => [...l, a ? { who: "roger", text: a.text, sources: a.sources, idea: a.ideaForTeam, refused: a.refused, draft: a.flightDraft, proposal: a.proposal } : { who: "roger", text: errorText(reply.error, reply.usage), error: true }]);
     } catch {
       setLines((l) => [...l, { who: "roger", text: t("roger.err.generic"), error: true }]);
@@ -116,6 +130,21 @@ export default function Roger() {
       setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
     }
   };
+
+  askRef.current = (q, voice) => void ask(q, voice);
+  // once per arrival from Siri or the wake phrase
+  const handled = useRef("");
+  useEffect(() => {
+    const key = `${params.q ?? ""}|${params.listen ?? ""}`;
+    if (key === "|" || handled.current === key || !token) return;
+    handled.current = key;
+    if (params.q) void ask(String(params.q), params.voice === "1");
+    else if (params.listen === "1") {
+      handsFree.current = true;
+      void dictation.start("", true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.q, params.listen, token]);
 
   if (!token || status?.enabled === false)
     return (

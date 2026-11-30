@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, PanResponder, useWindowDimensions } from "react-native";
-import Svg, { Circle, Line, Rect } from "react-native-svg";
+import Svg, { Circle, Line, Rect, Text as SvgText } from "react-native-svg";
+import { ringLetters } from "@cielo/core";
 import Storage from "expo-sqlite/kv-store";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,6 +14,39 @@ const GREEN = "#22C55E";
 const WHITE = "#E2E8F0";
 const SIZE = 58;
 const KEY = "rogerFab";
+/** room around the button for the "ASK ROGER" lettering that follows its rim (no backing, a navy halo keeps it legible) */
+const PAD = 18;
+
+function RingLabel() {
+  const c = PAD + SIZE / 2;
+  const r = SIZE / 2 + 6;
+  const letters = ringLetters("ASK ROGER", { cx: c, cy: c, r, fontSize: 10.5, letterSpacing: 1.6 });
+  const text = (halo: boolean) =>
+    letters.map((l, i) => (
+      <SvgText
+        key={`${halo ? "h" : "t"}${i}`}
+        x={l.x}
+        y={l.y}
+        rotation={l.deg}
+        origin={`${l.x}, ${l.y}`}
+        fontSize={10.5}
+        fontWeight="800"
+        fill={halo ? "none" : GREEN}
+        stroke={halo ? NAVY : "none"}
+        strokeWidth={halo ? 3 : 0}
+        strokeLinejoin="round"
+        textAnchor="middle"
+      >
+        {l.ch}
+      </SvgText>
+    ));
+  return (
+    <Svg width={SIZE + 2 * PAD} height={SIZE + 2 * PAD} style={{ position: "absolute", left: 0, top: 0 }} pointerEvents="none">
+      {text(true)}
+      {text(false)}
+    </Svg>
+  );
+}
 
 /** Roger's face: a robot head, two eyes and a mouth (the three lights of the Geardown logo). */
 export function RogerIcon({ size = 38 }: { size?: number }) {
@@ -21,6 +55,8 @@ export function RogerIcon({ size = 38 }: { size?: number }) {
       <Line x1="20" y1="3.5" x2="20" y2="8" stroke={WHITE} strokeWidth="2.2" strokeLinecap="round" />
       <Circle cx="20" cy="3" r="2" fill={GREEN} />
       <Rect x="5" y="8" width="30" height="27" rx="9" fill="none" stroke={WHITE} strokeWidth="2.4" />
+      <Rect x="1.5" y="17" width="3" height="9" rx="1.5" fill={WHITE} />
+      <Rect x="35.5" y="17" width="3" height="9" rx="1.5" fill={WHITE} />
       <Circle cx="13.5" cy="17.5" r="3.4" fill={GREEN} />
       <Circle cx="26.5" cy="17.5" r="3.4" fill={GREEN} />
       <Circle cx="20" cy="27.5" r="3.4" fill={GREEN} />
@@ -122,26 +158,36 @@ export function RogerFab() {
       onAccessibilityTap={() => router.push("/roger" as never)}
       style={{
         position: "absolute",
-        left: 0,
-        top: 0,
+        left: -PAD,
+        top: -PAD,
         transform: pos.getTranslateTransform(),
-        width: SIZE,
-        height: SIZE,
-        borderRadius: SIZE / 2,
-        backgroundColor: NAVY,
-        borderWidth: 2.5,
-        borderColor: GREEN,
+        width: SIZE + 2 * PAD,
+        height: SIZE + 2 * PAD,
         alignItems: "center",
         justifyContent: "center",
-        shadowColor: GREEN,
-        shadowOpacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0.95] }),
-        shadowRadius: glow.interpolate({ inputRange: [0, 1], outputRange: [9, 16] }),
-        shadowOffset: { width: 0, height: 0 },
-        elevation: 8,
         zIndex: 50,
       }}
     >
-      <RogerIcon />
+      <RingLabel />
+      <Animated.View
+        style={{
+          width: SIZE,
+          height: SIZE,
+          borderRadius: SIZE / 2,
+          backgroundColor: NAVY,
+          borderWidth: 2.5,
+          borderColor: GREEN,
+          alignItems: "center",
+          justifyContent: "center",
+          shadowColor: GREEN,
+          shadowOpacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0.95] }),
+          shadowRadius: glow.interpolate({ inputRange: [0, 1], outputRange: [9, 16] }),
+          shadowOffset: { width: 0, height: 0 },
+          elevation: 8,
+        }}
+      >
+        <RogerIcon />
+      </Animated.View>
     </Animated.View>
   );
 }

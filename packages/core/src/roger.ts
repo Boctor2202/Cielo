@@ -8,6 +8,7 @@ import { computeRecency } from "./recency";
 import { addDays } from "./time";
 import { dashboardPeriods, groupTotals, openingTotals, sumFlights, type GroupKey, type Totals } from "./totals";
 import type { AircraftType, Airport, Flight, License, Locale, OpeningBalance, Pilot, RegulatoryFramework, RosterEvent } from "./types";
+import { INTL_TAG } from "./types";
 
 /**
  * Roger, the in-app assistant: the tools it may call. The server runs the conversation with Claude; every tool
@@ -693,4 +694,79 @@ export function speakable(text: string, o: { locale: string; name: (icao: string
       .replace(/\n{2,}/g, "\n")
       .trim()
   );
+}
+
+/**
+ * "Hey Roger": the wake phrase and its forms in the app's languages, never "Roger" alone (pilots say it all day on
+ * the radio). Returns what followed it (the question, possibly empty), or null when the phrase was not said.
+ */
+const WAKE = /(?:^|[\s,.!?])(?:hey|hé|hè|hei|eh|ey|oye|oiga|hallo|hola|salut|ok|okay)[\s,!.]+roger\b[\s,!.:]*(.*)$/i;
+export const wakeQuestion = (heard: string): string | null => {
+  const m = WAKE.exec(heard);
+  return m ? (m[1] ?? "").trim() : null;
+};
+
+/* ---------- Roger's voice: which of the device's voices reads the answers ---------- */
+
+export type RogerVoiceTier = "premium" | "enhanced" | "standard";
+export type RogerVoiceRate = "slow" | "normal" | "fast";
+/** Speech rate multipliers (1 = the system's normal pace, on iOS and in browsers alike). */
+export const ROGER_VOICE_RATE: Record<RogerVoiceRate, number> = { slow: 0.85, normal: 1, fast: 1.15 };
+/** A voice as the device lists it: iOS AVSpeechSynthesisVoice (identifier, name, language, quality) or a browser's SpeechSynthesisVoice. */
+export interface RogerVoice {
+  id: string;
+  name: string;
+  /** BCP 47, "fr-FR" (some platforms write "fr_FR") */
+  language: string;
+  quality?: string;
+  tier: RogerVoiceTier;
+}
+const TIER_RANK: Record<RogerVoiceTier, number> = { premium: 0, enhanced: 1, standard: 2 };
+const langOf = (l: string) => l.replace("_", "-");
+
+/** iOS marks its downloadable voices in the identifier (…voice.premium.fr-FR.Thomas, …voice.enhanced.…); browsers in the name ("Natural", "Neural", "Premium"). */
+export function voiceTier(v: { id: string; name: string; quality?: string }): RogerVoiceTier {
+  const s = `${v.id} ${v.name}`.toLowerCase();
+  if (/premium/.test(s)) return "premium";
+  if (/enhanced|natural|neural|améliorée|erweitert|mejorada/.test(s) || v.quality === "Enhanced") return "enhanced";
+  return "standard";
+}
+
+/**
+ * The voices Roger can use in a language, the most natural first. iOS's novelty voices (Bells, Bubbles…) and the
+ * Eloquence set (Eddy, Flo, Grandpa…), listed for every language, are left out.
+ */
+export function rogerVoices(all: { id: string; name: string; language: string; quality?: string }[], locale: Locale): RogerVoice[] {
+  const seen = new Set<string>();
+  const out: RogerVoice[] = [];
+  for (const v of all) {
+    if (!v.id || seen.has(v.id)) continue;
+    if (!langOf(v.language).toLowerCase().startsWith(locale)) continue;
+    if (/speech\.synthesis\.voice|eloquence/i.test(v.id)) continue;
+    seen.add(v.id);
+    out.push({ ...v, language: langOf(v.language), tier: voiceTier(v) });
+  }
+  const home = INTL_TAG[locale].toLowerCase();
+  return out.sort(
+    (a, b) =>
+      TIER_RANK[a.tier] - TIER_RANK[b.tier] ||
+      Number(b.language.toLowerCase() === home) - Number(a.language.toLowerCase() === home) ||
+      a.name.localeCompare(b.name),
+  );
+}
+
+/** The voice to speak with: the pilot's choice while it is installed, else the most natural one of the language (undefined: the system default). */
+export function pickRogerVoice(voices: RogerVoice[], chosen: string | null | undefined): RogerVoice | undefined {
+  return (chosen ? voices.find((v) => v.id === chosen) : undefined) ?? voices[0];
+}
+
+/** "France", "Canada"… for a voice's language tag, in the app's language (the region code when Intl cannot name it). */
+export function voiceRegion(language: string, locale: Locale): string {
+  const region = langOf(language).split("-")[1];
+  if (!region) return "";
+  try {
+    return new Intl.DisplayNames([INTL_TAG[locale]], { type: "region" }).of(region.toUpperCase()) ?? region;
+  } catch {
+    return region.toUpperCase();
+  }
 }

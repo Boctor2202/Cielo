@@ -3058,7 +3058,25 @@
       "openExport": "Open the export",
       "listen": "Listen",
       "stopVoice": "Stop",
-      "autoRead": "Read answers aloud"
+      "autoRead": "Read answers aloud",
+      "voiceTitle": "Roger's voice",
+      "voiceHint": "Reads the answers aloud.",
+      "voiceGroupAuto": "Automatic",
+      "voiceAuto": "Best voice available",
+      "voiceAutoHint": "Chosen by Geardown for the language",
+      "voiceRate": "Pace",
+      "rateSlow": "Slow",
+      "rateNormal": "Normal",
+      "rateFast": "Fast",
+      "tierPremium": "Premium",
+      "tierEnhanced": "Enhanced",
+      "tierStandard": "Standard",
+      "voiceSample": "Hello, this is Roger. Your next flight: Paris Charles de Gaulle to Nice, tomorrow at 07:10.",
+      "voiceListen": "Listen",
+      "voiceMore": "More natural voices can be downloaded free in iOS Settings › Accessibility › Spoken Content › Voices.",
+      "voiceMoreWeb": "The voices offered are those of your browser and system.",
+      "voiceNone": "No voice installed for this language: the system's default one is used.",
+      "voiceDone": "Done"
     }
   },
   "why": {

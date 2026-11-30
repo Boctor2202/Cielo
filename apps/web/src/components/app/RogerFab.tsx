@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ringLetters } from "@cielo/core";
 
 const NAVY = "#0B1A2E";
 const GREEN = "#22C55E";
@@ -15,6 +16,8 @@ export function RogerIcon({ size = 38 }: { size?: number }) {
       <line x1="20" y1="3.5" x2="20" y2="8" stroke={WHITE} strokeWidth="2.2" strokeLinecap="round" />
       <circle cx="20" cy="3" r="2" fill={GREEN} />
       <rect x="5" y="8" width="30" height="27" rx="9" fill="none" stroke={WHITE} strokeWidth="2.4" />
+      <rect x="1.5" y="17" width="3" height="9" rx="1.5" fill={WHITE} />
+      <rect x="35.5" y="17" width="3" height="9" rx="1.5" fill={WHITE} />
       <circle cx="13.5" cy="17.5" r="3.4" fill={GREEN} />
       <circle cx="26.5" cy="17.5" r="3.4" fill={GREEN} />
       <circle cx="20" cy="27.5" r="3.4" fill={GREEN} />
@@ -90,6 +93,14 @@ export function RogerFab({ label, onOpen }: { label: string; onOpen: () => void 
         }
       }}
     >
+      {/* "ASK ROGER" along the rim, no backing; a navy halo keeps it legible */}
+      <svg aria-hidden width={SIZE + 36} height={SIZE + 36} className="pointer-events-none absolute" style={{ left: -20.5, top: -20.5, overflow: "visible" }}>
+        {ringLetters("ASK ROGER", { cx: 18 + SIZE / 2, cy: 18 + SIZE / 2, r: SIZE / 2 + 6, fontSize: 10.5, letterSpacing: 1.6 }).map((l, i) => (
+          <text key={i} x={l.x} y={l.y} transform={`rotate(${l.deg} ${l.x} ${l.y})`} fontSize={10.5} fontWeight={800} fill={GREEN} stroke={NAVY} strokeWidth={3} strokeLinejoin="round" paintOrder="stroke" textAnchor="middle">
+            {l.ch}
+          </text>
+        ))}
+      </svg>
       <RogerIcon />
       {/* the glowing rim: a soft green halo that breathes (still when the pilot prefers less motion) */}
       <style>{`

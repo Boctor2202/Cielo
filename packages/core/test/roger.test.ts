@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ROGER_CLIENT_TOOLS, ROGER_TOOLS, runRogerTool, type Flight, type RogerContext } from "../src";
+import { pickRogerVoice, rogerVoices, voiceRegion, voiceTier, ROGER_CLIENT_TOOLS, ROGER_TOOLS, runRogerTool, type Flight, type RogerContext } from "../src";
 
 let n = 0;
 const fl = (date: string, type: string, totalMin: number, extra: Partial<Flight> = {}): Flight =>
@@ -139,5 +139,47 @@ describe("Roger's voice", () => {
     expect(s("METAR LFPG 301030Z 24010KT 9999 FEW020 08/03 Q1012\nVent du 240 à 10 nœuds, visibilité supérieure à 10 km.")).toBe("Vent du 240 à 10 nœuds, visibilité supérieure à 10 km.");
     // a code that is not an airport stays as it is
     expect(s("Votre IFR et votre PICUS : rien à signaler, ABCD.")).toBe("Votre IFR et votre PICUS : rien à signaler, ABCD.");
+  });
+});
+
+describe("Hey Roger", () => {
+  it("wakes on the phrase in each language, never on Roger alone", async () => {
+    const { wakeQuestion } = await import("../src");
+    expect(wakeQuestion("Hey Roger, quels sont mes prochains vols")).toBe("quels sont mes prochains vols");
+    expect(wakeQuestion("hé Roger")).toBe("");
+    expect(wakeQuestion("Oye Roger ¿cuántas horas tengo?")).toBe("¿cuántas horas tengo?");
+    expect(wakeQuestion("Hallo Roger wie viele Stunden")).toBe("wie viele Stunden");
+    expect(wakeQuestion("Roger, cleared to land runway 26")).toBeNull();
+    expect(wakeQuestion("Wilco, roger that")).toBeNull();
+    expect(wakeQuestion("they roger")).toBeNull();
+  });
+});
+
+describe("Roger's voice", () => {
+  const all = [
+    { id: "com.apple.voice.compact.fr-FR.Thomas", name: "Thomas", language: "fr-FR", quality: "Default" },
+    { id: "com.apple.voice.premium.fr-FR.Audrey", name: "Audrey", language: "fr-FR", quality: "Default" },
+    { id: "com.apple.voice.enhanced.fr-CA.Amelie", name: "Amélie", language: "fr-CA", quality: "Enhanced" },
+    { id: "com.apple.eloquence.fr-FR.Eddy", name: "Eddy", language: "fr-FR" },
+    { id: "com.apple.speech.synthesis.voice.Bells", name: "Bells", language: "fr-FR" },
+    { id: "com.apple.voice.compact.en-GB.Daniel", name: "Daniel", language: "en_GB" },
+  ];
+  it("tiers, filters and sorts the voices of a language", () => {
+    const v = rogerVoices(all, "fr");
+    expect(v.map((x) => [x.name, x.tier])).toEqual([
+      ["Audrey", "premium"],
+      ["Amélie", "enhanced"],
+      ["Thomas", "standard"],
+    ]);
+    expect(rogerVoices(all, "en")[0]).toMatchObject({ name: "Daniel", language: "en-GB" });
+    expect(voiceTier({ id: "x", name: "Microsoft Denise Online (Natural) - French" })).toBe("enhanced");
+  });
+  it("keeps the pilot's choice while installed, else the best one", () => {
+    const v = rogerVoices(all, "fr");
+    expect(pickRogerVoice(v, "com.apple.voice.compact.fr-FR.Thomas")?.name).toBe("Thomas");
+    expect(pickRogerVoice(v, "gone")?.name).toBe("Audrey");
+    expect(pickRogerVoice(v, "")?.name).toBe("Audrey");
+    expect(pickRogerVoice([], "")).toBeUndefined();
+    expect(voiceRegion("fr-CA", "fr")).toBe("Canada");
   });
 });
