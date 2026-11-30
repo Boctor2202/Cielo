@@ -109,6 +109,7 @@ function Navigator() {
         <Stack.Screen name="report8710" options={{ contentStyle: { backgroundColor: c.bg }, title: t("r8710.title") }} />
         <Stack.Screen name="live" options={{ contentStyle: { backgroundColor: c.bg }, title: t("live.title"), presentation: "modal" }} />
         <Stack.Screen name="document-scan" options={{ contentStyle: { backgroundColor: c.bg }, title: t("dscan.title"), presentation: "modal" }} />
+        <Stack.Screen name="roger" options={{ contentStyle: { backgroundColor: c.bg }, title: "Roger", presentation: "modal" }} />
         <Stack.Screen name="letter" options={{ contentStyle: { backgroundColor: c.bg }, title: t("letter.title"), presentation: "modal" }} />
         <Stack.Screen name="subscription" options={{ contentStyle: { backgroundColor: c.bg }, title: t("sub.title"), presentation: "modal" }} />
         <Stack.Screen name="account" options={{ contentStyle: { backgroundColor: c.bg }, title: t("account.title") }} />
