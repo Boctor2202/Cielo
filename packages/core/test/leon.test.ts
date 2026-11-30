@@ -60,3 +60,23 @@ describe("printedDutiesToEvents", () => {
     expect(ev[0]!.endUtc).toBe("2026-07-01T23:10:00.000Z");
   });
 });
+
+describe("days written out in full", () => {
+  it("reads “Scheduled Break” and “Leave” lines without times as all-day days off and leave", () => {
+    const copy = JSON.parse(JSON.stringify(pages)) as PdfTextItem[][];
+    const items = copy[0]!;
+    const ons = items.filter((i) => i.s.trim() === "ON");
+    ons.forEach((o, n) => {
+      o.s = n < 4 ? "Scheduled Break" : "Leave";
+      for (let k = items.length - 1; k >= 0; k--) if (Math.abs(items[k]!.y - o.y) < 1.5 && /^\d{2}:\d{2}$/.test(items[k]!.s.trim())) items.splice(k, 1);
+    });
+    const r = parseLeonRoster(copy)!;
+    const off = r.events.filter((e) => e.kind === "OFF");
+    expect(off.length).toBeGreaterThan(0);
+    expect(off.every((e) => e.start === null && e.end === null && e.title === "Scheduled Break")).toBe(true);
+    // two printed lines for a day give one event
+    expect(new Set(off.map((e) => e.date)).size).toBe(off.length);
+    expect(r.events.some((e) => e.kind === "LEAVE" && e.title === "Leave")).toBe(true);
+    expect(r.events.filter((e) => e.kind === "FLIGHT")).toHaveLength(10);
+  });
+});
