@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Speech from "expo-speech";
 import Storage from "expo-sqlite/kv-store";
 import { airports } from "../src/airports";
-import { applyProposal, askRoger, buildRogerContext, describeProposal, INTL_TAG, speakable, emptyRogerSession, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
+import { applyProposal, askRoger, buildRogerContext, describeProposal, speakable, emptyRogerSession, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { API_URL } from "../src/api";
 import { Button, Txt, tap } from "../src/components/ui";
@@ -13,6 +13,7 @@ import { lookupAirport } from "../src/airports";
 import { sendReport } from "../src/api";
 import { useFtlSettings } from "../src/ftlSettings";
 import { postRoger, useRogerStatus } from "../src/roger";
+import { rogerSpeechOptions } from "../src/voice";
 import { DICTATION_LANGS, initialDictationLang, saveDictationLang, useDictation, type DictationLang } from "../src/dictation";
 import { todayUtc, useApp } from "../src/state";
 import { font, glass, radius, space, useTheme } from "../src/theme";
@@ -44,17 +45,20 @@ export default function Roger() {
       return false;
     }
   });
-  /** Says an answer with iOS's voice in the app's language (airports by name, raw reports left out). */
+  /** Says an answer with the voice chosen in Plus (else the best iOS voice of the app's language) (airports by name, raw reports left out). */
   const speak = (i: number, text: string) => {
     void Speech.stop();
     if (speaking === i) return setSpeaking(null);
     const idx = airports();
     setSpeaking(i);
-    Speech.speak(speakable(text, { locale, name: (c) => (idx.get(c) ? idx.shortName(c) : undefined) }), {
-      language: INTL_TAG[locale],
-      onDone: () => setSpeaking((s) => (s === i ? null : s)),
-      onStopped: () => setSpeaking((s) => (s === i ? null : s)),
-    });
+    const said = speakable(text, { locale, name: (c) => (idx.get(c) ? idx.shortName(c) : undefined) });
+    void rogerSpeechOptions(locale).then((o) =>
+      Speech.speak(said, {
+        ...o,
+        onDone: () => setSpeaking((s) => (s === i ? null : s)),
+        onStopped: () => setSpeaking((s) => (s === i ? null : s)),
+      }),
+    );
   };
   const [reported, setReported] = useState<number[]>([]);
   const [dictLang, setDictLang] = useState<DictationLang>(initialDictationLang);

@@ -3058,7 +3058,25 @@
       "openExport": "Abrir la exportación",
       "listen": "Escuchar",
       "stopVoice": "Detener",
-      "autoRead": "Leer las respuestas en voz alta"
+      "autoRead": "Leer las respuestas en voz alta",
+      "voiceTitle": "Voz de Roger",
+      "voiceHint": "Lectura de las respuestas en voz alta.",
+      "voiceGroupAuto": "Automática",
+      "voiceAuto": "Mejor voz disponible",
+      "voiceAutoHint": "Elegida por Geardown según el idioma",
+      "voiceRate": "Velocidad",
+      "rateSlow": "Lenta",
+      "rateNormal": "Normal",
+      "rateFast": "Rápida",
+      "tierPremium": "Premium",
+      "tierEnhanced": "Mejorada",
+      "tierStandard": "Estándar",
+      "voiceSample": "Hola, soy Roger. Su próximo vuelo: París Charles de Gaulle – Niza, mañana a las 7:10.",
+      "voiceListen": "Escuchar",
+      "voiceMore": "Puede descargar gratis voces más naturales en Ajustes › Accesibilidad › Contenido leído › Voces.",
+      "voiceMoreWeb": "Las voces disponibles son las de su navegador y su sistema.",
+      "voiceNone": "No hay ninguna voz instalada para este idioma: se usa la voz predeterminada del sistema.",
+      "voiceDone": "OK"
     }
   },
   "why": {

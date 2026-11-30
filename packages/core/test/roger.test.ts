@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ROGER_CLIENT_TOOLS, ROGER_TOOLS, runRogerTool, type Flight, type RogerContext } from "../src";
+import { pickRogerVoice, rogerVoices, voiceRegion, voiceTier, ROGER_CLIENT_TOOLS, ROGER_TOOLS, runRogerTool, type Flight, type RogerContext } from "../src";
 
 let n = 0;
 const fl = (date: string, type: string, totalMin: number, extra: Partial<Flight> = {}): Flight =>
@@ -152,5 +152,34 @@ describe("Hey Roger", () => {
     expect(wakeQuestion("Roger, cleared to land runway 26")).toBeNull();
     expect(wakeQuestion("Wilco, roger that")).toBeNull();
     expect(wakeQuestion("they roger")).toBeNull();
+  });
+});
+
+describe("Roger's voice", () => {
+  const all = [
+    { id: "com.apple.voice.compact.fr-FR.Thomas", name: "Thomas", language: "fr-FR", quality: "Default" },
+    { id: "com.apple.voice.premium.fr-FR.Audrey", name: "Audrey", language: "fr-FR", quality: "Default" },
+    { id: "com.apple.voice.enhanced.fr-CA.Amelie", name: "Amélie", language: "fr-CA", quality: "Enhanced" },
+    { id: "com.apple.eloquence.fr-FR.Eddy", name: "Eddy", language: "fr-FR" },
+    { id: "com.apple.speech.synthesis.voice.Bells", name: "Bells", language: "fr-FR" },
+    { id: "com.apple.voice.compact.en-GB.Daniel", name: "Daniel", language: "en_GB" },
+  ];
+  it("tiers, filters and sorts the voices of a language", () => {
+    const v = rogerVoices(all, "fr");
+    expect(v.map((x) => [x.name, x.tier])).toEqual([
+      ["Audrey", "premium"],
+      ["Amélie", "enhanced"],
+      ["Thomas", "standard"],
+    ]);
+    expect(rogerVoices(all, "en")[0]).toMatchObject({ name: "Daniel", language: "en-GB" });
+    expect(voiceTier({ id: "x", name: "Microsoft Denise Online (Natural) - French" })).toBe("enhanced");
+  });
+  it("keeps the pilot's choice while installed, else the best one", () => {
+    const v = rogerVoices(all, "fr");
+    expect(pickRogerVoice(v, "com.apple.voice.compact.fr-FR.Thomas")?.name).toBe("Thomas");
+    expect(pickRogerVoice(v, "gone")?.name).toBe("Audrey");
+    expect(pickRogerVoice(v, "")?.name).toBe("Audrey");
+    expect(pickRogerVoice([], "")).toBeUndefined();
+    expect(voiceRegion("fr-CA", "fr")).toBe("Canada");
   });
 });

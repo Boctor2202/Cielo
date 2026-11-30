@@ -90,6 +90,17 @@ export function RogerFab({ label, onOpen }: { label: string; onOpen: () => void 
         }
       }}
     >
+      {/* "ASK ROGER" along the rim, no backing; a navy halo keeps it legible */}
+      <svg aria-hidden width={SIZE + 36} height={SIZE + 36} className="pointer-events-none absolute" style={{ left: -20.5, top: -20.5, overflow: "visible" }}>
+        <defs>
+          <path id="rogerArcWeb" d={`M ${18 + SIZE / 2 - (SIZE / 2 + 6)} ${18 + SIZE / 2} A ${SIZE / 2 + 6} ${SIZE / 2 + 6} 0 0 1 ${18 + SIZE / 2 + (SIZE / 2 + 6)} ${18 + SIZE / 2}`} />
+        </defs>
+        <text fontSize={10.5} fontWeight={800} letterSpacing={1.6} fill={GREEN} stroke={NAVY} strokeWidth={3} strokeLinejoin="round" paintOrder="stroke" textAnchor="middle">
+          <textPath href="#rogerArcWeb" startOffset="50%">
+            ASK ROGER
+          </textPath>
+        </text>
+      </svg>
       <RogerIcon />
       {/* the glowing rim: a soft green halo that breathes (still when the pilot prefers less motion) */}
       <style>{`

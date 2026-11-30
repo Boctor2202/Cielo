@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Flag, Lightbulb, Mic, MicOff, Plane, RotateCcw, Send, Volume2, VolumeX, X } from "lucide-react";
+import { Flag, Lightbulb, Mic, MicOff, Play, Plane, RotateCcw, Send, Settings2, Square, Volume2, VolumeX, X } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { RogerFab, RogerIcon } from "./RogerFab";
-import { applyProposal, askRoger, buildRogerContext, describeProposal, emptyRogerSession, INTL_TAG, speakable, toLocale, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
+import { applyProposal, askRoger, buildRogerContext, describeProposal, emptyRogerSession, INTL_TAG, pickRogerVoice, ROGER_VOICE_RATE, rogerVoices, speakable, voiceRegion, type RogerVoice, type RogerVoiceRate, toLocale, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
 import { useAirports } from "@/lib/airports";
 import { useCloud } from "@/lib/cloud";
 import { useFlights, usePilot, useTable, useToday } from "@/lib/hooks";
@@ -46,6 +46,56 @@ export function RogerPanel() {
       /* off */
     }
   }, []);
+  // Roger's voice: one of the browser's voices ("" = the best of the language) and the pace, kept in this browser
+  const [voiceSet, setVoiceSet] = useState<{ voice: string; rate: RogerVoiceRate }>({ voice: "", rate: "normal" });
+  const [browserVoices, setBrowserVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  useEffect(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem("rogerVoice") ?? "{}");
+      setVoiceSet({ voice: typeof v.voice === "string" ? v.voice : "", rate: v.rate in ROGER_VOICE_RATE ? v.rate : "normal" });
+    } catch {
+      /* defaults */
+    }
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const load = () => setBrowserVoices(window.speechSynthesis.getVoices());
+    load();
+    window.speechSynthesis.addEventListener("voiceschanged", load);
+    return () => window.speechSynthesis.removeEventListener("voiceschanged", load);
+  }, []);
+  const voices: RogerVoice[] = useMemo(
+    () => rogerVoices(browserVoices.map((v) => ({ id: v.voiceURI, name: v.name, language: v.lang })), locale),
+    [browserVoices, locale],
+  );
+  const saveVoice = (patch: Partial<typeof voiceSet>) => {
+    const next = { ...voiceSet, ...patch };
+    setVoiceSet(next);
+    try {
+      localStorage.setItem("rogerVoice", JSON.stringify(next));
+    } catch {
+      /* not kept */
+    }
+  };
+  /** A SpeechSynthesisUtterance with the chosen (or best) voice and pace. */
+  const utterance = (text: string, voiceId?: string) => {
+    const u = new SpeechSynthesisUtterance(text);
+    const v = voiceId ? voices.find((x) => x.id === voiceId) : pickRogerVoice(voices, voiceSet.voice);
+    u.lang = v?.language ?? INTL_TAG[locale];
+    const native = v && browserVoices.find((b) => b.voiceURI === v.id);
+    if (native) u.voice = native;
+    u.rate = ROGER_VOICE_RATE[voiceSet.rate];
+    return u;
+  };
+  const [sampling, setSampling] = useState<string | null>(null);
+  const sample = (id: string) => {
+    window.speechSynthesis.cancel();
+    if (sampling === id) return setSampling(null);
+    const u = utterance(t("voiceSample"), id || undefined);
+    u.onend = () => setSampling((s) => (s === id ? null : s));
+    setSampling(id);
+    window.speechSynthesis.speak(u);
+  };
+
   const [reported, setReported] = useState<number[]>([]);
   const end = useRef<HTMLDivElement>(null);
   const rec = useRef<Recognition | null>(null);
@@ -151,15 +201,12 @@ export function RogerPanel() {
     r.start();
   };
 
-  /** Says an answer with the browser's voice in the app's language (airports by name, raw reports left out). */
+  /** Says an answer with the chosen browser voice (else the best one of the app's language) (airports by name, raw reports left out). */
   const speak = (i: number, text: string) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     if (speaking === i) return setSpeaking(null);
-    const u = new SpeechSynthesisUtterance(speakable(text, { locale, name: (c) => (airports?.get(c) ? airports.shortName(c) : undefined) }));
-    u.lang = INTL_TAG[locale];
-    const voice = window.speechSynthesis.getVoices().find((v) => v.lang.replace("_", "-").toLowerCase().startsWith(locale));
-    if (voice) u.voice = voice;
+    const u = utterance(speakable(text, { locale, name: (c) => (airports?.get(c) ? airports.shortName(c) : undefined) }));
     u.onend = () => setSpeaking((s) => (s === i ? null : s));
     setSpeaking(i);
     window.speechSynthesis.speak(u);
@@ -208,6 +255,18 @@ export function RogerPanel() {
                 {autoRead ? <Volume2 size={16} /> : <VolumeX size={16} />}
               </button>
             )}
+            {typeof window !== "undefined" && "speechSynthesis" in window && (
+              <button
+                type="button"
+                onClick={() => setVoiceOpen((o) => !o)}
+                className={`btn btn-ghost btn-sm !px-2 ${voiceOpen ? "text-accent" : ""}`}
+                title={t("voiceTitle")}
+                aria-label={t("voiceTitle")}
+                aria-expanded={voiceOpen}
+              >
+                <Settings2 size={16} />
+              </button>
+            )}
             {lines.length > 0 && (
               <button type="button" onClick={reset} className="btn btn-ghost btn-sm !px-2" title={t("newChat")} aria-label={t("newChat")}>
                 <RotateCcw size={16} />
@@ -217,6 +276,52 @@ export function RogerPanel() {
               <X size={18} />
             </button>
           </header>
+          {voiceOpen && (
+            <div className="max-h-[55%] space-y-3 overflow-y-auto border-b border-[var(--border)] px-4 py-3 text-sm">
+              <p className="font-semibold">{t("voiceTitle")}</p>
+              <ul className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]">
+                {[{ id: "", label: t("voiceAuto"), sub: t("voiceAutoHint"), tier: null as RogerVoice["tier"] | null }, ...voices.map((v) => ({ id: v.id, label: v.name, sub: voiceRegion(v.language, locale), tier: v.tier }))].map((o) => (
+                  <li key={o.id || "auto"} className="flex items-center gap-2 px-2 py-1.5">
+                    <button type="button" onClick={() => sample(o.id)} className="btn btn-ghost btn-sm !px-2 text-accent" aria-label={t("voiceListen")} title={t("voiceListen")}>
+                      {sampling === o.id ? <Square size={14} /> : <Play size={14} />}
+                    </button>
+                    <button type="button" onClick={() => saveVoice({ voice: o.id })} aria-pressed={voiceSet.voice === o.id} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate">
+                          {o.label}
+                          {o.tier && o.tier !== "standard" && (
+                            <span className={`ml-1.5 rounded px-1 py-px text-[10px] font-semibold uppercase ${o.tier === "premium" ? "bg-accent text-[var(--accent-contrast)]" : "bg-[#2E5E8C] text-white"}`}>
+                              {t(o.tier === "premium" ? "tierPremium" : "tierEnhanced")}
+                            </span>
+                          )}
+                        </span>
+                        <span className="block truncate text-xs text-muted">{o.sub}</span>
+                      </span>
+                      {voiceSet.voice === o.id && <span className="text-accent">✓</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {voices.length === 0 && <p className="text-xs text-muted">{t("voiceNone")}</p>}
+              <div className="flex items-center justify-between gap-2">
+                <span>{t("voiceRate")}</span>
+                <div className="flex rounded-lg border border-[var(--border)] p-0.5">
+                  {(["slow", "normal", "fast"] as const).map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => saveVoice({ rate: r })}
+                      aria-pressed={voiceSet.rate === r}
+                      className={`rounded-md px-2.5 py-1 text-xs ${voiceSet.rate === r ? "bg-accent text-[var(--accent-contrast)]" : "text-muted"}`}
+                    >
+                      {t(r === "slow" ? "rateSlow" : r === "normal" ? "rateNormal" : "rateFast")}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <p className="text-xs text-muted">{t("voiceMoreWeb")}</p>
+            </div>
+          )}
 
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
             {lines.length === 0 && (

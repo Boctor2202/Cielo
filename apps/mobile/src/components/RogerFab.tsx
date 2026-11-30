@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, PanResponder, useWindowDimensions } from "react-native";
-import Svg, { Circle, Line, Rect } from "react-native-svg";
+import Svg, { Circle, Defs, Line, Path, Rect, Text as SvgText, TextPath } from "react-native-svg";
 import Storage from "expo-sqlite/kv-store";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,6 +13,39 @@ const GREEN = "#22C55E";
 const WHITE = "#E2E8F0";
 const SIZE = 58;
 const KEY = "rogerFab";
+/** room around the button for the "ASK ROGER" lettering that follows its rim (no backing, a navy halo keeps it legible) */
+const PAD = 18;
+
+function RingLabel() {
+  const c = PAD + SIZE / 2;
+  const r = SIZE / 2 + 6;
+  const arc = `M ${c - r} ${c} A ${r} ${r} 0 0 1 ${c + r} ${c}`;
+  const text = (halo: boolean) => (
+    <SvgText
+      fontSize={10.5}
+      fontWeight="800"
+      letterSpacing={1.6}
+      fill={halo ? "none" : GREEN}
+      stroke={halo ? NAVY : "none"}
+      strokeWidth={halo ? 3 : 0}
+      strokeLinejoin="round"
+      textAnchor="middle"
+    >
+      <TextPath href="#rogerArc" startOffset="50%">
+        ASK ROGER
+      </TextPath>
+    </SvgText>
+  );
+  return (
+    <Svg width={SIZE + 2 * PAD} height={SIZE + 2 * PAD} style={{ position: "absolute", left: 0, top: 0 }} pointerEvents="none">
+      <Defs>
+        <Path id="rogerArc" d={arc} />
+      </Defs>
+      {text(true)}
+      {text(false)}
+    </Svg>
+  );
+}
 
 /** Roger's face: a robot head, two eyes and a mouth (the three lights of the Geardown logo). */
 export function RogerIcon({ size = 38 }: { size?: number }) {
@@ -122,26 +155,36 @@ export function RogerFab() {
       onAccessibilityTap={() => router.push("/roger" as never)}
       style={{
         position: "absolute",
-        left: 0,
-        top: 0,
+        left: -PAD,
+        top: -PAD,
         transform: pos.getTranslateTransform(),
-        width: SIZE,
-        height: SIZE,
-        borderRadius: SIZE / 2,
-        backgroundColor: NAVY,
-        borderWidth: 2.5,
-        borderColor: GREEN,
+        width: SIZE + 2 * PAD,
+        height: SIZE + 2 * PAD,
         alignItems: "center",
         justifyContent: "center",
-        shadowColor: GREEN,
-        shadowOpacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0.95] }),
-        shadowRadius: glow.interpolate({ inputRange: [0, 1], outputRange: [9, 16] }),
-        shadowOffset: { width: 0, height: 0 },
-        elevation: 8,
         zIndex: 50,
       }}
     >
-      <RogerIcon />
+      <RingLabel />
+      <Animated.View
+        style={{
+          width: SIZE,
+          height: SIZE,
+          borderRadius: SIZE / 2,
+          backgroundColor: NAVY,
+          borderWidth: 2.5,
+          borderColor: GREEN,
+          alignItems: "center",
+          justifyContent: "center",
+          shadowColor: GREEN,
+          shadowOpacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0.95] }),
+          shadowRadius: glow.interpolate({ inputRange: [0, 1], outputRange: [9, 16] }),
+          shadowOffset: { width: 0, height: 0 },
+          elevation: 8,
+        }}
+      >
+        <RogerIcon />
+      </Animated.View>
     </Animated.View>
   );
 }

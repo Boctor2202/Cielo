@@ -6,6 +6,7 @@ import Constants from "expo-constants";
 import { PILOT_FUNCTIONS, REGULATORS, frameworkOf, regulatorById, type IfrDefault, type Locale, type PilotFunction, type TimeDisplay } from "@cielo/core";
 import { ExpoSpeechRecognitionModule } from "expo-speech-recognition";
 import { useHeyRogerSetting } from "../../src/heyRoger";
+import { VoiceSettingRow } from "../../src/components/VoicePicker";
 import { useRogerStatus } from "../../src/roger";
 import { Button, Card, Chip, Field, MenuGroup, MenuRow, Row, Screen, Segmented, Select, ToggleRow, Txt } from "../../src/components/ui";
 import { WIDGETS_IN_BUILD, liveActivityEnabled, setLiveActivityEnabled } from "../../src/widgets/sync";
@@ -224,6 +225,7 @@ export default function More() {
             }}
           />
         ) : null}
+        {rogerStatus?.enabled ? <VoiceSettingRow /> : null}
       </Card>
 
       <Card>
