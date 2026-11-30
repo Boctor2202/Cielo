@@ -31,7 +31,7 @@ describe("roster by month", () => {
       ],
       "2026-12",
     );
-    // 2 days marked off, and the 23 December days with nothing on them inside the span the roster covers
+    // 2 days marked off, and the other December days with nothing on them (December is published)
     expect(s).toEqual({ flights: 2, blockMinutes: 155 + 140, offDays: 25, standbys: 1, sims: 1, leaveDays: 2 });
   });
   it("names a day by its main duty and last arrival", () => {
@@ -60,9 +60,12 @@ describe("days with nothing on them", () => {
     const cover = rosterCoverage(evs);
     expect(["2026-12-02", "2026-12-03", "2026-12-04"].every((d) => impliedOffDay(d, by, cover))).toBe(true);
     expect(impliedOffDay("2026-12-01", by, cover)).toBe(false);
-    expect(impliedOffDay("2026-12-06", by, cover)).toBe(false); // after the last published day: unknown
-    expect(rosterMonthSummary(evs, "2026-12").offDays).toBe(3);
+    // a month with nothing published (or only leave) implies nothing
+    expect(impliedOffDay("2027-01-10", by, cover)).toBe(false);
+    const leaveOnly = [...evs, { kind: "LEAVE", startUtc: "2027-01-01T00:00:00Z", endUtc: "2027-01-08T00:00:00Z", deletedAt: null, tentative: false, arrIcao: null } as never];
+    expect(rosterMonthSummary(leaveOnly, "2027-01").offDays).toBe(0);
+    expect(rosterMonthSummary(evs, "2026-12").offDays).toBe(29);
     const more = [...evs, flight("2026-12-03")];
-    expect(rosterMonthSummary(more, "2026-12").offDays).toBe(2);
+    expect(rosterMonthSummary(more, "2026-12").offDays).toBe(28);
   });
 });

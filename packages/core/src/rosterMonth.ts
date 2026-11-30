@@ -64,27 +64,25 @@ export function rosterDayMain(events: Pick<RosterEvent, "kind" | "arrIcao" | "te
 }
 
 /**
- * The span the roster covers: from its first day to its last (a published roster ends somewhere; nothing is
- * implied beyond it). Null with no event.
+ * The months the roster is published for: those with at least one duty in them. Leave is left out (it is planned
+ * far ahead, often in a personal calendar), so a month with only leave in it is not published yet.
  */
-export function rosterCoverage(events: Pick<RosterEvent, "startUtc" | "endUtc" | "deletedAt">[]): { from: string; to: string } | null {
-  let from: string | null = null;
-  let to: string | null = null;
+export function rosterCoverage(events: Pick<RosterEvent, "kind" | "startUtc" | "endUtc" | "deletedAt">[]): Set<string> {
+  const months = new Set<string>();
   for (const e of events) {
-    if (e.deletedAt) continue;
-    const d = rosterEventDays(e);
-    if (!from || d[0]! < from) from = d[0]!;
-    if (!to || d[d.length - 1]! > to) to = d[d.length - 1]!;
+    if (e.deletedAt || e.kind === "LEAVE") continue;
+    for (const d of rosterEventDays(e)) months.add(d.slice(0, 7));
   }
-  return from && to ? { from, to } : null;
+  return months;
 }
 
 /**
- * A day of the roster with no duty at all (no flight, no standby, nothing): a day off, as crew portals that only
- * publish flights and standbys leave them. Any duty added on that day replaces it (it is never stored).
+ * A day with no duty at all (no flight, no standby, nothing) in a month the roster is published for: a day off, as
+ * crew portals that only publish flights and standbys leave them. A month with nothing published yet implies
+ * nothing, and any duty added on that day replaces it (it is never stored).
  */
-export function impliedOffDay(day: string, byDay: Map<string, unknown[]>, coverage: { from: string; to: string } | null): boolean {
-  return !!coverage && day >= coverage.from && day <= coverage.to && !(byDay.get(day)?.length);
+export function impliedOffDay(day: string, byDay: Map<string, unknown[]>, published: Set<string>): boolean {
+  return published.has(day.slice(0, 7)) && !(byDay.get(day)?.length);
 }
 
 export interface RosterMonthSummary {
