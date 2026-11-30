@@ -139,7 +139,7 @@ Ce sont des estimations : les vrais chiffres sortiront de `api_usage` dès le lo
 - **Max** : 50 demandes / mois (≈ 1 à 1,75 $ par pilote au pire), soit moins de 25 % du net d'un abonnement
   mensuel à 8,99 € après la commission Apple.
 - Les refus hors périmètre comptent (voir « Périmètre ») ; ils coûtent peu (réponse fixe courte).
-- **Basic** et **essai 30 jours** : 5 demandes pour découvrir Roger, puis invitation à passer à Max.
+- **Basic** : pas de Roger (réservé à Max). **Essai 30 jours** : 5 demandes pour découvrir Roger, puis invitation à passer à Max.
 - Compteur visible (« 38 demandes restantes ce mois-ci »).
 - Option à mesurer après le lot 1 : Haiku 5.5 pour la correction de dictée et les questions simples (≈ 20× moins
   cher), Sonnet 5.5 pour le reste. Deux modèles = deux caches distincts : on ne le fait que si la mesure le justifie.
