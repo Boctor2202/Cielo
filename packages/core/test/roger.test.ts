@@ -79,7 +79,7 @@ describe("flight drafts", () => {
     expect(cleanFlightDraft({ date: "yesterday" })).toBeUndefined();
     const c = { ...ctx([]), roster: [{ id: "r1", kind: "FLIGHT", startUtc: "2026-11-29T16:30:00Z", endUtc: "2026-11-29T19:00:00Z", depIcao: "LFPO", arrIcao: "LPPT", registration: "F-HGDX", flightNumber: "SKY6323", logged: false }] };
     const r = JSON.parse(runRogerTool("roster_duties", { from: "2026-11-29", to: "2026-11-29" }, c));
-    expect(r[0]).toMatchObject({ id: "r1", route: "LFPO-LPPT", start: "16:30", registration: "F-HGDX" });
+    expect(r.duties[0]).toMatchObject({ id: "r1", route: "LFPO-LPPT", startUtc: "16:30Z", registration: "F-HGDX" });
   });
 
   it("looks a flight up through the app's lookup", async () => {
@@ -101,5 +101,29 @@ describe("proposals", () => {
     expect(rows).toEqual([{ label: "Affichage des heures", before: "H:MM", after: "décimal" }, { label: "Base", before: "LFPO", after: "LFPG" }]);
     expect(applyProposal(w!, pilot)).toEqual({ dashboard: { widgets: [{ id: "ftl", size: "l" }, { id: "recency", size: "s" }] } });
     expect(applyProposal({ kind: "export", exportFormat: "pdf" }, pilot)).toBeNull();
+  });
+});
+
+describe("next flights from the roster", () => {
+  it("lists what has not ended yet, in time order, with local times, flights only on request", () => {
+    const future = (h: number) => new Date(Date.now() + h * 3600_000).toISOString().slice(0, 16) + ":00Z";
+    const today = new Date().toISOString().slice(0, 10);
+    const c = {
+      ...ctx([]),
+      today,
+      airports: (icao: string) => ({ LFPO: { timezone: "Europe/Paris" }, LPPT: { timezone: "Europe/Lisbon" } } as Record<string, { timezone: string }>)[icao] as never,
+      roster: [
+        { id: "late", kind: "FLIGHT", startUtc: future(50), endUtc: future(52), depIcao: "LPPT", arrIcao: "LFPO", flightNumber: "SKY6324", logged: false },
+        { id: "past", kind: "FLIGHT", startUtc: future(-30), endUtc: future(-28), depIcao: "LFPO", arrIcao: "LPPT", logged: true },
+        { id: "sby", kind: "STANDBY", startUtc: future(20), endUtc: future(28), depIcao: "LFPO", logged: false },
+        { id: "next", kind: "FLIGHT", startUtc: future(3), endUtc: future(5), depIcao: "LFPO", arrIcao: "LPPT", flightNumber: "SKY6323", logged: false },
+      ],
+    };
+    const all = JSON.parse(runRogerTool("roster_duties", {}, c));
+    expect(all.duties.map((d: { id: string }) => d.id)).toEqual(["next", "sby", "late"]);
+    expect(all.duties[0].startLocal).toMatch(/\(Europe\/Paris\)$/);
+    expect(all.duties[0].endLocal).toMatch(/\(Europe\/Lisbon\)$/);
+    const flights = JSON.parse(runRogerTool("roster_duties", { onlyFlights: true, limit: 1 }, c));
+    expect(flights.duties.map((d: { id: string }) => d.id)).toEqual(["next"]);
   });
 });

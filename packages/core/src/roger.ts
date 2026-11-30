@@ -34,6 +34,8 @@ export interface RogerContext {
   pilot?: Pilot;
   /** the roster (duties around the question's dates) */
   roster?: { id: string; kind: string; startUtc: string; endUtc: string; depIcao?: string; arrIcao?: string; registration?: string; aircraftType?: string; flightNumber?: string; logged: boolean }[];
+  /** airport lookup (names, time zones) */
+  airports?: (icao: string) => Airport | undefined;
   /** actual times of an aircraft's flights on a day (ADS-B, then FlightAware): the app's /api/flight-lookup */
   lookupFlights?: (registration: string, date: string) => Promise<unknown>;
 }
@@ -110,8 +112,9 @@ export const ROGER_TOOLS = [
   },
   {
     name: "roster_duties",
-    description: "The pilot's roster between two dates: flights (with times, airports, registration, flight number), positioning, simulator, standby, days off; and whether each flight is already in the logbook.",
-    input_schema: obj({ from: str(`first day, ${DATE}`), to: str(`last day, ${DATE}`) }, ["from", "to"]),
+    description:
+      "The pilot's roster, in time order: flights (departure and arrival with UTC and local times, flight number, registration, type), positioning, simulator, standby, days off; and whether each flight is already in the logbook. Use it for 'my next flights', 'what am I flying on Friday', 'when is my next standby'. Without dates: from now on, the next 14 days. onlyFlights keeps flights only.",
+    input_schema: obj({ from: str(`first day, ${DATE} (default: today)`), to: str(`last day, ${DATE} (default: 14 days after from)`), onlyFlights: { type: "boolean", description: "flights only" }, limit: { type: "integer", description: "at most 30" } }),
   },
   {
     name: "flight_lookup",
@@ -366,11 +369,46 @@ export function runRogerTool(name: string, input: Record<string, unknown>, ctx: 
         })),
       );
     case "roster_duties": {
+      if (!ctx.roster) return out({ available: false, reason: "No roster on this device (Max plan), or none imported yet: Roster › add a calendar link or a file." });
       const from = day(input.from) ?? ctx.today;
-      const to = day(input.to) ?? from;
-      const list = (ctx.roster ?? []).filter((e) => e.startUtc.slice(0, 10) >= from && e.startUtc.slice(0, 10) <= to).slice(0, 30);
-      if (!ctx.roster) return out({ available: false, reason: "No roster on this device (Max plan)." });
-      return out(list.map((e) => ({ id: e.id, kind: e.kind, date: e.startUtc.slice(0, 10), start: e.startUtc.slice(11, 16), end: e.endUtc.slice(11, 16), route: e.depIcao && e.arrIcao ? `${e.depIcao}-${e.arrIcao}` : undefined, registration: e.registration, aircraftType: e.aircraftType, flightNumber: e.flightNumber, alreadyLogged: e.logged || undefined })));
+      const to = day(input.to) ?? addDays(from, 14);
+      const limit = Math.min(30, Math.max(1, Number(input.limit) || 30));
+      // "from today": what has not ended yet (a flight in progress counts)
+      const nowIso = new Date().toISOString();
+      const list = ctx.roster
+        .filter((e) => e.startUtc.slice(0, 10) >= from && e.startUtc.slice(0, 10) <= to && (from !== ctx.today || e.endUtc >= nowIso))
+        .filter((e) => !input.onlyFlights || e.kind === "FLIGHT")
+        .sort((a, b) => a.startUtc.localeCompare(b.startUtc))
+        .slice(0, limit);
+      const local = (iso: string, icao?: string) => {
+        const tz = icao ? ctx.airports?.(icao)?.timezone : undefined;
+        if (!tz) return undefined;
+        try {
+          return `${new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso))} (${tz})`;
+        } catch {
+          return undefined;
+        }
+      };
+      return out({
+        now: nowIso.slice(0, 16) + "Z",
+        from,
+        to,
+        duties: list.map((e) => ({
+          id: e.id,
+          kind: e.kind,
+          date: e.startUtc.slice(0, 10),
+          startUtc: e.startUtc.slice(11, 16) + "Z",
+          endUtc: e.endUtc.slice(11, 16) + "Z",
+          startLocal: local(e.startUtc, e.depIcao),
+          endLocal: local(e.endUtc, e.arrIcao ?? e.depIcao),
+          route: e.depIcao && e.arrIcao ? `${e.depIcao}-${e.arrIcao}` : e.depIcao,
+          flightNumber: e.flightNumber,
+          registration: e.registration,
+          aircraftType: e.aircraftType,
+          alreadyLogged: e.logged || undefined,
+        })),
+        note: list.length ? undefined : "Nothing on the roster in this period.",
+      });
     }
     case "settings_and_widgets": {
       const p = ctx.pilot;
@@ -620,5 +658,6 @@ export function buildRogerContext(o: {
       ?.filter((e) => !e.deletedAt)
       .map((e) => ({ id: e.id, kind: e.kind, startUtc: e.startUtc, endUtc: e.endUtc, depIcao: e.depIcao, arrIcao: e.arrIcao, registration: e.aircraftReg, aircraftType: e.aircraftTypeIcao, flightNumber: e.flightNumber, logged: !!e.flightId })),
     lookupFlights: o.lookupFlights,
+    airports: o.airports,
   };
 }
