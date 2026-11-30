@@ -15,29 +15,41 @@ Maquette de référence : v3 (5 écrans : carte d'accueil, réponse chiffrée, d
 5. **Il ne lit que le carnet du pilote connecté** (mêmes droits RLS que l'app), et le texte des documents importés
    est traité comme une donnée, jamais comme une consigne (protection contre l'injection).
 
-## Périmètre : Roger ne parle que de Geardown
+## Périmètre : Geardown et l'aviation, rien d'autre
 
-**Autorisé** : le carnet du pilote (vols, totaux, récence, FTL, audit, escales, CV), ses réglages, l'utilisation
-de l'app (« comment exporter… »), la création de vols, et les règles que l'app applique (FCL.060, 61.57,
-ORO.FTL.210) expliquées telles que Geardown les calcule, avec la source.
+**Autorisé**
+- le carnet du pilote (vols, totaux, récence, FTL, audit, escales, CV), ses réglages, l'utilisation de l'app,
+  la création de vols ;
+- **la météo aéronautique** : METAR et TAF du jour pour un terrain (source : aviationweather.gov, déjà utilisée
+  par `/api/weather`), décodés en clair, et les questions qui s'y rattachent (« le TAF de LFPG prévoit-il du
+  brouillard à 6 h ? ») ;
+- **les questions d'aviation** : réglementation (EASA, FAA…), licences, qualifications, procédures,
+  phraséologie, performances, aérodynamique, météo, carrière de pilote.
 
-**Refusé** : tout le reste — culture générale, recettes, code, devoirs, traduction, actualité, et aussi les
-questions d'aviation sans lien avec le carnet (météo du jour, préparation de vol, « est-ce que je peux voler ? »).
-Réponse fixe et courte : « Je ne réponds qu'aux questions sur votre carnet et sur Geardown. » Si la demande
-ressemble à une fonction qui manque à l'app, Roger propose de l'envoyer comme idée.
+**Refusé** : tout ce qui ne touche ni Geardown ni l'aviation — culture générale, recettes, code, devoirs,
+traduction, actualité. Réponse fixe et courte : « Je ne réponds qu'aux questions sur Geardown et sur
+l'aviation. » Si la demande ressemble à une fonction qui manque à l'app, Roger propose de l'envoyer comme idée.
 
-Le refus ne repose pas seulement sur la consigne donnée au modèle ; cinq verrous dans le code :
+**Garde-fous sur l'aviation**
+- Roger informe, il ne décide pas : jamais de « vous pouvez partir » ou de go / no-go. La décision reste au
+  commandant de bord, et les sources officielles (NOTAM, briefing de la compagnie, AIP) priment.
+- La météo est toujours donnée avec le message brut, son heure d'émission et sa source ; un METAR de plus
+  d'une heure est signalé comme ancien.
+- Une réponse réglementaire cite le texte (ex. FCL.060(b)) ; si Roger n'est pas sûr, il le dit au lieu de
+  deviner.
 
-1. **Pas d'accès au web ni de savoir général branché** : Roger n'a que nos outils (carnet, réglages, aide de
-   l'app via un outil `help(sujet)` qui lit notre propre documentation).
-2. **Toute réponse doit s'appuyer sur un outil.** Le serveur vérifie qu'au moins un outil a été appelé ; sinon la
-   réponse est remplacée par le refus fixe, quoi qu'ait écrit le modèle.
-3. **Réponses courtes** : `max_tokens` bas (≈ 1 000), pas de longs textes rédigés.
-4. **Les refus comptent dans le quota**, et au 3ᵉ refus de la journée Roger se met en pause jusqu'au lendemain
-   (message clair). Une conversation repart à zéro après 10 échanges.
-5. **Suivi** : taux de refus par pilote dans Admin › APIs ; un compte qui insiste est visible.
+**Comment le hors-sujet est bloqué dans le code, pas seulement par la consigne**
 
-L'interface oriente aussi : questions suggérées, champ « Posez une question sur votre carnet… ».
+1. **Tri à l'entrée** : chaque question passe d'abord par un petit classement (Claude Haiku 5.5, ≈ 0,0003 $)
+   qui répond « Geardown », « aviation » ou « hors sujet ». Hors sujet → refus fixe, la question n'atteint
+   jamais l'assistant principal.
+2. **Réponse sous forme structurée** : Roger rend sa réponse via un outil `answer` avec un champ `catégorie` ;
+   une réponse hors de cet outil, ou classée hors sujet, est remplacée par le refus fixe.
+3. **Pas d'accès au web libre** : seuls nos outils (carnet, réglages, aide de l'app, `weather(icao)`).
+4. **Réponses courtes** : `max_tokens` bas (≈ 1 000).
+5. **Les refus comptent dans le quota** ; au 3ᵉ refus de la journée, Roger se met en pause jusqu'au lendemain.
+   Une conversation repart à zéro après 10 échanges.
+6. **Suivi** : taux de refus par pilote dans Admin › APIs.
 
 ## Architecture
 
@@ -50,7 +62,7 @@ L'interface oriente aussi : questions suggérées, champ « Posez une question s
 - **Cache** : prompt système + définitions d'outils figés (≈ 5 000 jetons) mis en cache ; le contexte du pilote et
   la question viennent après. Contrôle : `cache_read_input_tokens` > 0 dans `api_usage`.
 - **Outils (lecture)** : `totals(filtre)`, `currency(règle)`, `ftl(date)`, `audit()`, `find_flights(critères)`,
-  `settings()`.
+  `settings()`, `weather(icao)` (METAR + TAF bruts et décodés), `help(sujet)` (notre documentation).
 - **Outils (proposition, sans écriture)** : `propose_settings(diff)`, `propose_flight(brouillon)`,
   `propose_reminder(...)`, `propose_export(format, filtre)`, `send_idea(texte)`. Le client affiche la carte ;
   l'écriture passe par les routes existantes une fois le bouton touché.
@@ -66,6 +78,7 @@ L'interface oriente aussi : questions suggérées, champ « Posez une question s
 | 1 | Questions-réponses : panneau web + écran mobile, outils de lecture, source affichée sous chaque chiffre | 0 | M | web + OTA |
 | 2 | Actions avec aperçu : réglages (ordre des widgets, unités, rappels), exports PDF/CSV | 1 | M | web + OTA |
 | 3 | Vol depuis une phrase : « SKY45KB hier en place droite » → brouillon complet (voir ci-dessous) | 1 | M | web + OTA |
+| 1b | Météo : outil `weather(icao)` branché sur `/api/weather`, décodage METAR/TAF, alerte d'ancienneté | 1 | S | web + OTA |
 | 4a | Dictée par le micro du clavier iOS / Web Speech API sur le web + correction par Roger (alphabet OACI, codes aéroports, « Kilo Bravo » → KB) | 1 | S | web + OTA |
 | 4b | Appui-pour-parler natif (écran 3 de la maquette) | 4a | S | **nouveau build natif (17) + revue Apple** |
 | 5 | File des idées hors périmètre + vue admin (tri, statut, réponse au pilote) | 1 | S | web |
@@ -103,6 +116,7 @@ jetons d'entrée non cachés, ≈ 1 000 jetons de sortie (réflexion courte comp
 
 | Requête | Sonnet 5.5 | Haiku 5.5 |
 |---|---|---|
+| Tri d'entrée (chaque question) | — | ≈ 0,0003 $ |
 | Question (cache chaud) | ≈ 0,020 $ | ≈ 0,001 $ |
 | Question (cache froid, 1re de la fenêtre de 5 min) | ≈ 0,033 $ | ≈ 0,002 $ |
 | Création de vol (3 appels) | ≈ 0,035 $ + appel FlightAware éventuel | ≈ 0,002 $ |
@@ -129,7 +143,8 @@ Ce sont des estimations : les vrais chiffres sortiront de `api_usage` dès le lo
 | Revue Apple (contenu généré par IA) | Mention dans les notes de revue + signalement d'une réponse depuis l'app |
 | Coût qui dérape | Quota par pilote, plafond quotidien global, effort `low`, cache vérifié |
 | Nom « Roger » | Recherche d'antériorité INPI / EUIPO avant toute communication |
-| Roger utilisé comme chatbot généraliste | Outils seuls, réponse sans outil remplacée par le refus, refus comptés, pause au 3ᵉ refus |
+| Roger utilisé comme chatbot généraliste | Tri Haiku à l'entrée, réponse structurée obligatoire, refus comptés, pause au 3ᵉ refus |
+| Une réponse météo ou réglementaire prise pour une décision | Message brut + heure + source, ancienneté signalée, jamais de go / no-go, texte cité |
 | Injection via un document importé | Texte importé passé en donnée, outils d'écriture toujours derrière un aperçu |
 
 ## Premier pas proposé
