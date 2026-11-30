@@ -389,7 +389,9 @@
     "errMismatch": "Les deux mots de passe ne sont pas identiques.",
     "errGeneric": "La connexion n'a pas abouti. Réessayez dans un instant.",
     "newPasswordIntro": "Choisissez votre nouveau mot de passe.",
-    "errPwned": "Ce mot de passe figure dans une fuite de données connue : choisissez-en un autre."
+    "errPwned": "Ce mot de passe figure dans une fuite de données connue : choisissez-en un autre.",
+    "agree": "J'accepte les <terms>conditions d'utilisation</terms> et la <privacy>politique de confidentialité</privacy>.",
+    "mustAgree": "Pour créer votre compte, acceptez les conditions d'utilisation et la politique de confidentialité."
   },
   "legal": {
     "updated": "Dernière mise à jour"

@@ -28,6 +28,8 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
   const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
+  /** sign-up only: the terms of use and the privacy policy accepted */
+  const [agreed, setAgreed] = useState(false);
   /** form → (sign-up) verify the e-mail code; forgot → code + new password */
   const [step, setStep] = useState<"form" | "verify" | "forgot" | "reset" | "newPassword">(search.get("reset") === "1" ? "newPassword" : "form");
   const cloud = isCloudEnabled();
@@ -185,6 +187,11 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
   }
 
   async function oauth(provider: "apple" | "google") {
+    if (mode === "signup" && !agreed) {
+      setError(t("mustAgree"));
+      setState("error");
+      return;
+    }
     await supabase()?.auth.signInWithOAuth({ provider, options: { redirectTo } });
   }
 
@@ -204,6 +211,17 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
 
         {cloud ? (
           <>
+            {mode === "signup" && (
+            <label className="mt-6 flex items-start gap-2.5 text-sm text-muted">
+              <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[var(--accent)]" checked={agreed} onChange={(e) => (setAgreed(e.target.checked), setState("idle"), setError(""))} />
+              <span>
+                {t.rich("agree", {
+                  terms: (c) => <Link href="/legal/cgu" className="font-semibold text-accent" target="_blank">{c}</Link>,
+                  privacy: (c) => <Link href="/legal/confidentialite" className="font-semibold text-accent" target="_blank">{c}</Link>,
+                })}
+              </span>
+            </label>
+            )}
             {(providers.apple || providers.google) && (
             <div className="mt-6 grid gap-2.5">
               {providers.apple && (
@@ -310,7 +328,7 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
                   {field(t("password"), <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className="input" autoComplete="new-password" />)}
                   {field(t("password2"), <input type="password" required minLength={8} value={password2} onChange={(e) => setPassword2(e.target.value)} className="input" autoComplete="new-password" />)}
                   <p className="text-xs text-muted">{t("passwordRule")}</p>
-                  <GearButton type="submit" phase={gear.phase} message={gear.message} label={t("register")} doneLabel={tg("signedIn")} disabled={state === "busy"} />
+                  <GearButton type="submit" phase={gear.phase} message={gear.message} label={t("register")} doneLabel={tg("signedIn")} disabled={state === "busy" || !agreed} />
                   {gear.phase !== "error" && feedback}
                 </form>
               );
@@ -336,7 +354,7 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
             {mode === "login" ? t("signupTitle") : t("loginTitle")}
           </Link>
         </p>
-        <p className="mt-3 text-center text-xs text-muted">{t("terms")}</p>
+        {mode === "login" && <p className="mt-3 text-center text-xs text-muted">{t("terms")}</p>}
       </div>
     </div>
   );
