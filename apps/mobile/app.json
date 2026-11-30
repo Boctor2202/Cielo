@@ -19,9 +19,12 @@
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
         "CFBundleLocalizations": [
+          "en",
           "fr",
-          "en"
-        ]
+          "es",
+          "de"
+        ],
+        "NSMicrophoneUsageDescription": "Geardown uses the microphone when you dictate a question to Roger, the assistant."
       }
     },
     "android": {
@@ -41,13 +44,33 @@
         "CFBundleDisplayName": "Geardown",
         "NSPhotoLibraryUsageDescription": "Geardown utilise vos photos pour votre photo de profil, la photo de votre CV et l'import d'un relevé, d'une licence ou d'un certificat médical.",
         "NSCameraUsageDescription": "Geardown utilise l'appareil photo pour votre photo de profil et pour photographier un relevé de vols, une licence ou un certificat médical à importer.",
-        "NSLocationWhenInUseUsageDescription": "Geardown utilise votre position pour centrer le radar sur le trafic autour de vous et, en mode « Je vole maintenant », trouver l'aéroport où vous êtes."
+        "NSLocationWhenInUseUsageDescription": "Geardown utilise votre position pour centrer le radar sur le trafic autour de vous et, en mode « Je vole maintenant », trouver l'aéroport où vous êtes.",
+        "NSMicrophoneUsageDescription": "Geardown utilise le micro quand vous dictez une question à Roger, l'assistant.",
+        "NSSpeechRecognitionUsageDescription": "Votre question dictée est transcrite par la reconnaissance vocale d'Apple, pour Roger, l'assistant. Geardown ne garde aucun enregistrement."
       },
       "en": {
         "CFBundleDisplayName": "Geardown",
         "NSPhotoLibraryUsageDescription": "Geardown uses your photos for your profile picture, the photo on your CV and to import a flight statement, licence or medical certificate.",
         "NSCameraUsageDescription": "Geardown uses the camera for your profile picture and to photograph a flight statement, licence or medical certificate to import.",
-        "NSLocationWhenInUseUsageDescription": "Geardown uses your position to centre the radar on the traffic around you and, in \"I'm flying now\" mode, to find the airport you are at."
+        "NSLocationWhenInUseUsageDescription": "Geardown uses your position to centre the radar on the traffic around you and, in \"I'm flying now\" mode, to find the airport you are at.",
+        "NSMicrophoneUsageDescription": "Geardown uses the microphone when you dictate a question to Roger, the assistant.",
+        "NSSpeechRecognitionUsageDescription": "Your dictated question is turned into text by Apple's speech recognition, for Roger, the assistant. Geardown keeps no recording."
+      },
+      "es": {
+        "CFBundleDisplayName": "Geardown",
+        "NSPhotoLibraryUsageDescription": "Geardown usa sus fotos para su foto de perfil, la foto de su CV y para importar un extracto de vuelos, una licencia o un certificado médico.",
+        "NSCameraUsageDescription": "Geardown usa la cámara para su foto de perfil y para fotografiar un extracto de vuelos, una licencia o un certificado médico que quiera importar.",
+        "NSLocationWhenInUseUsageDescription": "Geardown usa su posición para centrar el radar en el tráfico a su alrededor y, en el modo «Estoy volando», encontrar el aeropuerto donde se encuentra.",
+        "NSMicrophoneUsageDescription": "Geardown usa el micrófono cuando dicta una pregunta a Roger, el asistente.",
+        "NSSpeechRecognitionUsageDescription": "Su pregunta dictada se transcribe con el reconocimiento de voz de Apple, para Roger, el asistente. Geardown no guarda ninguna grabación."
+      },
+      "de": {
+        "CFBundleDisplayName": "Geardown",
+        "NSPhotoLibraryUsageDescription": "Geardown verwendet Ihre Fotos für Ihr Profilbild, das Foto in Ihrem Lebenslauf und zum Import eines Flugauszugs, einer Lizenz oder eines Tauglichkeitszeugnisses.",
+        "NSCameraUsageDescription": "Geardown verwendet die Kamera für Ihr Profilbild und zum Fotografieren eines Flugauszugs, einer Lizenz oder eines Tauglichkeitszeugnisses für den Import.",
+        "NSLocationWhenInUseUsageDescription": "Geardown verwendet Ihre Position, um das Radar auf den Verkehr um Sie herum zu zentrieren und im Modus „Ich fliege gerade“ den Flugplatz zu finden, an dem Sie sich befinden.",
+        "NSMicrophoneUsageDescription": "Geardown nutzt das Mikrofon, wenn Sie Roger, dem Assistenten, eine Frage diktieren.",
+        "NSSpeechRecognitionUsageDescription": "Ihre diktierte Frage wird von Apples Spracherkennung für Roger, den Assistenten, in Text umgewandelt. Geardown speichert keine Aufnahme."
       }
     },
     "plugins": [
@@ -82,7 +105,7 @@
         {
           "photosPermission": "Geardown uses your photos for your profile picture, the photo on your CV and to import a flight statement, licence or medical certificate.",
           "cameraPermission": "Geardown uses the camera for your profile picture and to photograph a flight statement, licence or medical certificate to import.",
-          "microphonePermission": false
+          "microphonePermission": "Geardown uses the microphone when you dictate a question to Roger, the assistant."
         }
       ],
       "expo-font",
@@ -95,6 +118,13 @@
         }
       ],
       "@react-native-community/datetimepicker",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Geardown uses the microphone when you dictate a question to Roger, the assistant.",
+          "speechRecognitionPermission": "Your dictated question is turned into text by Apple's speech recognition, for Roger, the assistant. Geardown keeps no recording."
+        }
+      ],
       "./plugins/withAndroidLintTranslations"
     ],
     "experiments": {

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Flag, Lightbulb, Plane, RotateCcw, Send, Volume2, VolumeX, X } from "lucide-react";
+import { Flag, Lightbulb, Mic, MicOff, Plane, RotateCcw, Send, Volume2, VolumeX, X } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { RogerFab, RogerIcon } from "./RogerFab";
 import { applyProposal, askRoger, buildRogerContext, describeProposal, emptyRogerSession, INTL_TAG, speakable, toLocale, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
@@ -14,6 +14,11 @@ import { useAccess } from "@/lib/access";
 import { apiFetch, sendReport } from "@/lib/report";
 
 type Usage = NonNullable<RogerReply["usage"]>;
+
+/** The browser's speech recogniser (Chrome, Edge, Safari), when it has one. */
+type Recognition = { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error: string }) => void) | null };
+const recognitionCtor = (): (new () => Recognition) | undefined =>
+  typeof window === "undefined" ? undefined : ((window as unknown as Record<string, unknown>).SpeechRecognition ?? (window as unknown as Record<string, unknown>).webkitSpeechRecognition) as (new () => Recognition) | undefined;
 type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; refused?: boolean; error?: boolean; draft?: RogerFlightDraft; proposal?: RogerProposal };
 
 /**
@@ -43,6 +48,10 @@ export function RogerPanel() {
   }, []);
   const [reported, setReported] = useState<number[]>([]);
   const end = useRef<HTMLDivElement>(null);
+  const rec = useRef<Recognition | null>(null);
+  const [listening, setListening] = useState(false);
+  const [micDenied, setMicDenied] = useState(false);
+  const canDictate = !!recognitionCtor();
 
   const flights = useFlights();
   const balances = useTable("opening_balances");
@@ -97,6 +106,7 @@ export function RogerPanel() {
   async function ask(q: string) {
     const question = q.trim();
     if (!question || busy || !ctx) return;
+    rec.current?.stop();
     setText("");
     setLines((l) => [...l, { who: "me", text: question }]);
     setBusy(true);
@@ -116,6 +126,29 @@ export function RogerPanel() {
       setBusy(false);
     }
   }
+
+  const dictate = () => {
+    if (listening) return rec.current?.stop();
+    const Ctor = recognitionCtor();
+    if (!Ctor) return;
+    const r = new Ctor();
+    r.lang = INTL_TAG[locale];
+    r.interimResults = true;
+    r.continuous = true;
+    const base = text.trim();
+    r.onresult = (e) => {
+      const said = Array.from(e.results).map((x) => x[0]?.transcript ?? "").join(" ").trim();
+      setText([base, said].filter(Boolean).join(" "));
+    };
+    r.onerror = (e) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") setMicDenied(true);
+    };
+    r.onend = () => setListening(false);
+    rec.current = r;
+    setMicDenied(false);
+    setListening(true);
+    r.start();
+  };
 
   /** Says an answer with the browser's voice in the app's language (airports by name, raw reports left out). */
   const speak = (i: number, text: string) => {
@@ -310,12 +343,24 @@ export function RogerPanel() {
                   }
                 }}
               />
+              {canDictate && (
+                <button
+                  type="button"
+                  onClick={dictate}
+                  disabled={busy}
+                  className={`btn !px-3 ${listening ? "btn-danger animate-pulse" : "btn-secondary"}`}
+                  aria-label={listening ? t("stopDictate") : t("dictate")}
+                  title={listening ? t("stopDictate") : t("dictate")}
+                >
+                  {listening ? <MicOff size={18} /> : <Mic size={18} />}
+                </button>
+              )}
               <button type="submit" className="btn btn-primary !px-3" disabled={busy || !text.trim() || !ctx} aria-label={t("send")}>
                 <Send size={18} />
               </button>
             </div>
             <p className="mt-2 flex justify-between gap-2 text-[11px] text-muted">
-              <span>{t("disclaimer")}</span>
+              <span>{listening ? t("listening").split("…")[0] + "…" : micDenied ? t("micDenied") : t("disclaimer")}</span>
               {usage && <span className="shrink-0 num">{t("counter", { used: usage.used, limit: usage.limit })}</span>}
             </p>
           </form>
