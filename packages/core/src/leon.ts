@@ -43,6 +43,8 @@ const MONTH_NAMES = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JU
 const WEEKDAYS = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/;
 const DATE_LABEL = /^(\d{1,2}) ([A-Z][a-z]{2})(?: (Mon|Tue|Wed|Thu|Fri|Sat|Sun))?$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+/** Days written out in full in Leon's Description column (days off and leave), never followed by a time. */
+const DAY_WORDS = /^(Scheduled Break|Day Off|Days Off|Paid Leave|Annual Leave|Sick Leave|Leave|Vacation|Holiday|Rest Day)\b/i;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
@@ -185,6 +187,16 @@ export function parseLeonRoster(pages: PdfTextItem[][]): PrintedRoster | null {
             title: null,
             ...(tentative ? { tentative: true } : {}),
           });
+          continue;
+        }
+        // a whole day written out, without times ("Scheduled Break LFPB", "Leave LFPB"), on one or two lines: one
+        // all-day event for the day
+        const word = DAY_WORDS.exec(descText);
+        if (word && ![...desc, ...afterDesc].some((d) => TIME.test(d.s.trim()))) {
+          const kind: RosterEventKind = /break|off|paid|rest/i.test(word[1]!) ? "OFF" : "LEAVE";
+          if (!events.some((e) => e.date === lab.iso && e.kind === kind && !e.start)) {
+            events.push({ kind, date: lab.iso, report: null, start: null, end: null, endDayOffset: 0, flightNumber: null, dep: null, arr: null, aircraftReg: null, aircraftType: null, title: word[1]! });
+          }
           continue;
         }
         const code = /^([A-Z]{2,5})\b/.exec(descText)?.[1];
