@@ -43,7 +43,7 @@ Maquette de référence : v3 (5 écrans : carte d'accueil, réponse chiffrée, d
 | 2 | Actions avec aperçu : réglages (ordre des widgets, unités, rappels), exports PDF/CSV | 1 | M | web + OTA |
 | 3 | Vol depuis une phrase : « SKY45KB hier en place droite » → brouillon complet (voir ci-dessous) | 1 | M | web + OTA |
 | 4a | Dictée par le micro du clavier iOS / Web Speech API sur le web + correction par Roger (alphabet OACI, codes aéroports, « Kilo Bravo » → KB) | 1 | S | web + OTA |
-| 4b | Appui-pour-parler natif (écran 3 de la maquette) | 4a | S | **nouveau build 18 + revue Apple** |
+| 4b | Appui-pour-parler natif (écran 3 de la maquette) | 4a | S | **nouveau build natif (17) + revue Apple** |
 | 5 | File des idées hors périmètre + vue admin (tri, statut, réponse au pilote) | 1 | S | web |
 | 6 | Durcissement : tests sur 50 questions types, injection, limites de débit, notes App Review (mention IA), Reel « Ask Roger » | 1–5 | M | — |
 
