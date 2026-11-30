@@ -11,17 +11,18 @@ type Href = Parameters<typeof getPathname>[0]["href"];
 
 export const absolute = (href: Href, locale: string) => SITE_URL + getPathname({ href, locale: locale as Locale });
 
-/** Canonical URL plus hreflang alternates (fr, en, x-default) for one page. */
+/** Canonical URL plus hreflang alternates (every language and x-default) for one page. */
 export function alternatesFor(href: Href, locale: string): Metadata["alternates"] {
   return {
     canonical: absolute(href, locale),
     languages: {
-      fr: absolute(href, "fr"),
-      en: absolute(href, "en"),
+      ...Object.fromEntries(routing.locales.map((l) => [l, absolute(href, l)])),
       "x-default": absolute(href, routing.defaultLocale),
     },
   };
 }
+
+const OG_LOCALE: Record<string, string> = { en: "en_GB", fr: "fr_FR", es: "es_ES", de: "de_DE" };
 
 export const ogImage = (locale: string) => ({ url: `${SITE_URL}/og/geardown-${locale === "en" ? "en" : "fr"}.jpg`, width: 1200, height: 630, alt: "Geardown" });
 
@@ -37,7 +38,7 @@ export function pageMeta(
     description,
     alternates: alternatesFor(href, locale),
     robots: noindex ? { index: false, follow: true } : undefined,
-    openGraph: { title, description, url, siteName: SITE.name, type, locale: locale === "fr" ? "fr_FR" : "en_GB", images: [ogImage(locale)] },
+    openGraph: { title, description, url, siteName: SITE.name, type, locale: OG_LOCALE[locale] ?? "en_GB", images: [ogImage(locale)] },
     twitter: { card: "summary_large_image", title, description, images: [ogImage(locale).url] },
   };
 }
@@ -74,7 +75,7 @@ export function softwareLd(locale: string, description: string) {
     operatingSystem: "Web, iOS",
     description,
     url: absolute("/", locale),
-    inLanguage: ["fr", "en"],
+    inLanguage: [...routing.locales],
     publisher: { "@id": `${SITE_URL}/#organization` },
     offers: [
       offer("Basic (yearly)", p.basic.yearly, "ANN"),

@@ -3,7 +3,7 @@
 import { Check, Minus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocale, useMessages, useTranslations } from "next-intl";
-import { FOUNDER_SEATS, REFUND_DAYS, yearlySaving } from "@cielo/core";
+import { FOUNDER_SEATS, REFUND_DAYS, yearlySaving, moneyTag } from "@cielo/core";
 import { Link } from "@/i18n/navigation";
 import { SITE } from "@/config/site";
 
@@ -49,7 +49,7 @@ export function Pricing({ showCompare = true, asPageTitle = false }: { showCompa
   const t = useTranslations("pricing");
   const locale = useLocale();
   const messages = useMessages() as { pricing: { highlights: Record<Plan, string[]> } };
-  const money = (v: number) => new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-IE", { style: "currency", currency: SITE.pricing.currency }).format(v);
+  const money = (v: number) => new Intl.NumberFormat(moneyTag(locale), { style: "currency", currency: SITE.pricing.currency }).format(v);
   const plans: Plan[] = ["basic", "premium"];
   const seats = useFounderSeats();
   const [yearly, setYearly] = useState(true);

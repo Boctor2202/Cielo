@@ -1,4 +1,5 @@
 "use client";
+import { intlTag } from "@cielo/core";
 
 import { Briefcase, Check, ExternalLink, HelpCircle, Lock, MapPin, Plane, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -242,7 +243,7 @@ function JobCard({ job, match, showMatch }: { job: Job; match: Match; showMatch:
   const t = useTranslations("app.jobs");
   const locale = useLocale();
   const fd = useFormatDate();
-  const nf = new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-GB");
+  const nf = new Intl.NumberFormat(intlTag(locale));
   const r = job.requirements;
   const level = levelFor(match.score);
 
@@ -347,7 +348,7 @@ function JobCard({ job, match, showMatch }: { job: Job; match: Match; showMatch:
 function Criteria({ evaluation }: { evaluation: Evaluation }) {
   const t = useTranslations("app.jobs");
   const locale = useLocale();
-  const nf = new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-GB");
+  const nf = new Intl.NumberFormat(intlTag(locale));
   if (!evaluation.criteria.length) return <p className="mt-3 text-sm text-muted">{t("crit.none")}</p>;
   const hoursCode = (c: string) => c.endsWith("Hours");
   const order = { unmet: 0, unknown: 1, met: 2 } as const;

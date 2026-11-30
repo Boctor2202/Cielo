@@ -1,4 +1,5 @@
 "use client";
+import type { Locale } from "@/lib/seo";
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -18,7 +19,7 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
   const t = useTranslations("auth");
   const tg = useTranslations("gear");
   const gear = useGear();
-  const locale = useLocale() as "fr" | "en";
+  const locale = useLocale() as Locale;
   const router = useRouter();
   const search = useSearchParams();
   const [email, setEmail] = useState("");

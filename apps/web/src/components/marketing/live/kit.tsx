@@ -1,4 +1,5 @@
 "use client";
+import { intlTag } from "@cielo/core";
 
 import { animate, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -16,7 +17,7 @@ export function useLive<T extends Element>(amount = 0.35): { ref: RefObject<T | 
 }
 
 export const useFr = () => useLocale() === "fr";
-const nf = (locale: string) => (v: number) => Math.round(v).toLocaleString(locale === "fr" ? "fr-FR" : "en-GB").replace(/[  ]/g, " ");
+const nf = (locale: string) => (v: number) => Math.round(v).toLocaleString(intlTag(locale)).replace(/[  ]/g, " ");
 /** Minutes as h:mm, thousands spaced. */
 export const hm = (locale: string) => (m: number) => {
   const t = Math.round(m);

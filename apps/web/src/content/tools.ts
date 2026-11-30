@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/seo";
 /**
  * Free public tools (no account): the copy of each page, in both languages. The calculations are the app's own
  * (packages/core), so a tool and the logbook always give the same answer.
@@ -16,7 +17,7 @@ export const TOOLS_INDEX = {
   en: { metaTitle: "Free tools for pilots", description: "Night time calculator and EASA maximum FDP calculator, free and without an account.", title: "Free tools for pilots", intro: "Geardown's own calculations, open to everyone, no account needed." },
 };
 
-export const NIGHT: Record<"fr" | "en", ToolCopy> = {
+export const NIGHT: Record<Locale, ToolCopy> = {
   fr: {
     metaTitle: "Calculateur d'heures de nuit pour le carnet de vol",
     description: "Calculez le temps de nuit d'un vol à inscrire au carnet (crépuscule civil, soleil 6° sous l'horizon) à partir des aéroports et des heures bloc. Gratuit, sans compte.",
@@ -41,7 +42,7 @@ export const NIGHT: Record<"fr" | "en", ToolCopy> = {
   },
 };
 
-export const FDP: Record<"fr" | "en", ToolCopy> = {
+export const FDP: Record<Locale, ToolCopy> = {
   fr: {
     metaTitle: "Calculateur de FDP maximal EASA (ORO.FTL.205)",
     description: "Temps de service de vol (FDP) maximal selon l'heure de présentation et le nombre d'étapes : tableau EASA ORO.FTL.205 et EU-OPS Subpart Q. Gratuit, sans compte.",
@@ -68,7 +69,7 @@ export const FDP: Record<"fr" | "en", ToolCopy> = {
 
 const EASA_FCL = "https://www.easa.europa.eu/en/document-library/easy-access-rules/online-publications/easy-access-rules-aircrew?erules-id=ERULES-1963177438-10445";
 
-export const RECENCY: Record<"fr" | "en", ToolCopy> = {
+export const RECENCY: Record<Locale, ToolCopy> = {
   fr: {
     metaTitle: "Calculateur d'expérience récente FCL.060 (3 atterrissages en 90 jours)",
     description: "Jusqu'à quand pouvez-vous transporter des passagers ? Saisissez vos derniers décollages et atterrissages : date de fin de l'expérience récente EASA FCL.060(b), de jour et de nuit. Gratuit, sans compte.",

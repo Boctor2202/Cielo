@@ -100,7 +100,7 @@ export async function createSignLink(token: string | undefined, o: { flightIds: 
   const r = await fetch(`${API_URL}/api/sign-link`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ action: "create", ...o, locale: o.locale === "en" ? "en" : "fr" }),
+    body: JSON.stringify({ action: "create", ...o, locale: o.locale === "fr" ? "fr" : "en" }),
   });
   const d = (await r.json().catch(() => ({}))) as { url?: string; flights?: number; mailed?: boolean; error?: string };
   if (!r.ok || !d.url) throw new ApiError(d.error ?? "upstream", r.status);

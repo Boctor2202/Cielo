@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
 import { POSTS } from "@/content/blog";
 import { absolute } from "@/lib/seo";
+import { routing } from "@/i18n/routing";
 
-/** Public pages in both languages, each with its hreflang alternates. The app (/app) is private and left out. */
+/** Public pages in every language (blog posts: French and English only, the languages they are written in), each with its hreflang alternates. The app (/app) is private and left out. */
 export default function sitemap(): MetadataRoute.Sitemap {
   type Href = Parameters<typeof absolute>[0];
-  const pages: { href: Href; priority: number; freq: "weekly" | "monthly" | "yearly"; lastModified?: string }[] = [
+  const pages: { href: Href; priority: number; freq: "weekly" | "monthly" | "yearly"; lastModified?: string; locales?: readonly ("fr" | "en")[] }[] = [
     { href: "/", priority: 1, freq: "weekly" },
     { href: "/fonctionnalites", priority: 0.9, freq: "monthly" },
     { href: "/tarifs", priority: 0.9, freq: "monthly" },
@@ -21,15 +22,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { href: "/legal/confidentialite", priority: 0.2, freq: "yearly" },
     { href: "/legal/cgu", priority: 0.2, freq: "yearly" },
     { href: "/legal/cookies", priority: 0.2, freq: "yearly" },
-    ...POSTS.map((p) => ({ href: { pathname: "/blog/[slug]" as const, params: { slug: p.slug } }, priority: 0.6, freq: "monthly" as const, lastModified: p.date })),
+    ...POSTS.map((p) => ({ href: { pathname: "/blog/[slug]" as const, params: { slug: p.slug } }, priority: 0.6, freq: "monthly" as const, lastModified: p.date, locales: ["fr", "en"] as const })),
   ];
   return pages.flatMap((p) =>
-    (["fr", "en"] as const).map((locale) => ({
+    (p.locales ?? routing.locales).map((locale) => ({
       url: absolute(p.href, locale),
       lastModified: p.lastModified ? new Date(p.lastModified) : new Date(),
       changeFrequency: p.freq,
       priority: p.priority,
-      alternates: { languages: { fr: absolute(p.href, "fr"), en: absolute(p.href, "en") } },
+      alternates: { languages: Object.fromEntries((p.locales ?? routing.locales).map((l) => [l, absolute(p.href, l)])) },
     })),
   );
 }

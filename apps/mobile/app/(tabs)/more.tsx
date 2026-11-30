@@ -4,7 +4,7 @@ import { Alert, Linking, Platform } from "react-native";
 import { router } from "expo-router";
 import Constants from "expo-constants";
 import { PILOT_FUNCTIONS, REGULATORS, frameworkOf, regulatorById, type IfrDefault, type Locale, type PilotFunction, type TimeDisplay } from "@cielo/core";
-import { Button, Card, Chip, Field, MenuGroup, MenuRow, Row, Screen, Segmented, ToggleRow, Txt } from "../../src/components/ui";
+import { Button, Card, Chip, Field, MenuGroup, MenuRow, Row, Screen, Segmented, Select, ToggleRow, Txt } from "../../src/components/ui";
 import { WIDGETS_IN_BUILD, liveActivityEnabled, setLiveActivityEnabled } from "../../src/widgets/sync";
 import { useCrewInbox } from "../../src/crew";
 import { runningVersion } from "../../src/updates";
@@ -194,13 +194,15 @@ export default function More() {
             { value: "decimal", label: t("more.time.decimal") },
           ]}
         />
-        <Segmented<Locale>
+        <Select<Locale>
           label={t("more.language")}
           value={pilot.locale}
           onChange={(v) => void app.savePilot({ locale: v })}
           options={[
-            { value: "fr", label: "Français" },
             { value: "en", label: "English" },
+            { value: "fr", label: "Français" },
+            { value: "es", label: "Español" },
+            { value: "de", label: "Deutsch" },
           ]}
         />
       </Card>

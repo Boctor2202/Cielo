@@ -3,7 +3,7 @@
 import { Roll } from "@/components/ui/Roll";
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { countryName, distanceNm, groupTotals, normalizeRegistration, sumFlights } from "@cielo/core";
+import { countryName, distanceNm, groupTotals, normalizeRegistration, sumFlights, intlTag } from "@cielo/core";
 import { Fleet, TopAirports, type FleetItem } from "@/components/app/StatsLists";
 import { Card, Modal, PageTitle, Readout } from "@/components/app/ui";
 import { HoursBars, SplitBar } from "@/components/app/Charts";
@@ -90,7 +90,7 @@ export default function StatsPage() {
       })(),
     };
   }, [list, airports]);
-  const nf = new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-GB");
+  const nf = new Intl.NumberFormat(intlTag(locale));
 
   return (
     <>
@@ -113,7 +113,7 @@ export default function StatsPage() {
             s.nm > 0 ? (
               <span className="inline-flex items-center gap-1.5">
                 <Earth size={14} className="text-sky-500 dark:text-sky-300" aria-hidden />
-                {t("earthLaps", { n: new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-GB", { maximumFractionDigits: 1 }).format(s.nm / EARTH_NM) })}
+                {t("earthLaps", { n: new Intl.NumberFormat(intlTag(locale), { maximumFractionDigits: 1 }).format(s.nm / EARTH_NM) })}
               </span>
             ) : undefined
           }

@@ -1,5 +1,7 @@
 import { getLocales } from "expo-localization";
-import type { Locale } from "@cielo/core";
+import { INTL_TAG, toLocale, type Locale } from "@cielo/core";
+import esStrings from "./locales/es.json";
+import deStrings from "./locales/de.json";
 
 const en = {
   "app.name": "Geardown",
@@ -1963,7 +1965,7 @@ const en = {
 } as const;
 
 export type I18nKey = keyof typeof en;
-type Dict = Record<I18nKey, string>;
+export type Dict = Record<I18nKey, string>;
 
 const fr: Dict = {
   "app.name": "Geardown",
@@ -3926,11 +3928,13 @@ const fr: Dict = {
   "sub.privacy": "Politique de confidentialité",
 };
 
-const DICTS: Record<Locale, Dict> = { en, fr };
+/** Spanish and German: any text not translated yet falls back to English. */
+const DICTS: Record<Locale, Dict> = { en, fr, es: { ...en, ...(esStrings as Partial<Dict>) }, de: { ...en, ...(deStrings as Partial<Dict>) } };
 
+/** The phone's language when we have it, English otherwise. */
 export function deviceLocale(): Locale {
   try {
-    return getLocales()[0]?.languageCode === "fr" ? "fr" : "en";
+    return toLocale(getLocales()[0]?.languageCode);
   } catch {
     return "en";
   }
@@ -3950,7 +3954,7 @@ export function translator(locale: Locale): TFunction {
 /** Localised date (UTC calendar day), e.g. "10 nov. 2026". */
 export function formatDate(date: string, locale: Locale): string {
   try {
-    return new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", {
+    return new Intl.DateTimeFormat(INTL_TAG[locale] ?? "en-GB", {
       day: "2-digit", month: "short", year: "numeric", timeZone: "UTC",
     }).format(new Date(`${date.slice(0, 10)}T00:00:00Z`));
   } catch {
@@ -3960,7 +3964,7 @@ export function formatDate(date: string, locale: Locale): string {
 
 export function formatMonth(yyyymm: string, locale: Locale): string {
   try {
-    const s = new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(
+    const s = new Intl.DateTimeFormat(INTL_TAG[locale] ?? "en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(
       new Date(`${yyyymm}-01T00:00:00Z`),
     );
     return s.charAt(0).toUpperCase() + s.slice(1);

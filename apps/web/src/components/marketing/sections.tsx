@@ -1,3 +1,4 @@
+import { intlTag } from "@cielo/core";
 import { LayoverShowcase } from "./LayoverShowcase";
 import { DemoClip, type ClipName } from "./DemoClip";
 import { useLocale, useMessages, useTranslations } from "next-intl";
@@ -169,7 +170,7 @@ export function StoreBadges({ className = "" }: { className?: string }) {
 export function ProofBand() {
   const t = useTranslations("proof");
   const locale = useLocale();
-  const nf = new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-GB");
+  const nf = new Intl.NumberFormat(intlTag(locale));
   const items = [
     { v: SITE.stats.hoursLogged, l: t("hours") },
     { v: SITE.stats.pilots, l: t("pilots") },

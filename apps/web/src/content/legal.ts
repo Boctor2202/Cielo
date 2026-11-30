@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/seo";
 import { SITE } from "@/config/site";
 
 /** Legal pages: notice, privacy policy, terms and cookies, in French and English. */
@@ -6,10 +7,10 @@ type Key = "notice" | "privacy" | "terms" | "cookies";
 
 const c = SITE.company;
 const P = SITE.pricing;
-const eur = (n: number | undefined, locale: "fr" | "en") => (n === undefined ? "" : locale === "fr" ? `${n.toFixed(2).replace(".", ",")} €` : `€${n.toFixed(2)}`);
+const eur = (n: number | undefined, locale: Locale) => (n === undefined ? "" : locale === "fr" ? `${n.toFixed(2).replace(".", ",")} €` : `€${n.toFixed(2)}`);
 export const LEGAL_UPDATED = "2026-11-27";
 
-export const LEGAL: Record<"fr" | "en", Record<Key, Doc>> = {
+export const LEGAL: Record<Locale, Record<Key, Doc>> = {
   fr: {
     notice: {
       title: "Mentions légales",

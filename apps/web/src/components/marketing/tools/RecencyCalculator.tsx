@@ -1,4 +1,5 @@
 "use client";
+import type { Locale } from "@/lib/seo";
 
 import { DateInput } from "@/components/app/DateInput";
 import { useMemo, useState } from "react";
@@ -26,7 +27,7 @@ type Row = { date: string; to: number; ldg: number; night: number };
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const back = (days: number) => iso(new Date(Date.now() - days * 86_400_000));
 
-export function RecencyCalculator({ locale }: { locale: "fr" | "en" }) {
+export function RecencyCalculator({ locale }: { locale: Locale }) {
   const t = L[locale];
   const [today, setToday] = useState(iso(new Date()));
   const [rows, setRows] = useState<Row[]>([

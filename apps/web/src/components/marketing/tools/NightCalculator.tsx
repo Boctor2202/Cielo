@@ -1,4 +1,5 @@
 "use client";
+import type { Locale } from "@/lib/seo";
 
 import { useEffect, useMemo, useState } from "react";
 import { computeNight, sunElevation, CIVIL_TWILIGHT_DEG } from "@cielo/core";
@@ -27,7 +28,7 @@ function duskUtc(lat: number, lon: number, date: string): string | null {
   return null;
 }
 
-export function NightCalculator({ locale }: { locale: "fr" | "en" }) {
+export function NightCalculator({ locale }: { locale: Locale }) {
   const t = L[locale];
   const [idx, setIdx] = useState<AirportIndex | null>(null);
   useEffect(() => void loadAirports().then(setIdx).catch(() => null), []);

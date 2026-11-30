@@ -3,7 +3,7 @@
 import { Award, Clock, Cloud, Moon, Plane, Plus, SlidersHorizontal, Sun, Target, Users } from "lucide-react";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useLocale, useMessages } from "next-intl";
-import { addDays, dayPart, pilotFirstName, computeRecency, defaultGoals, goalProgress, isHourGoal, licenseStatus, type Flight, type License, type OpeningBalance, type Pilot } from "@cielo/core";
+import { addDays, dayPart, pilotFirstName, computeRecency, defaultGoals, goalProgress, isHourGoal, licenseStatus, type Flight, type License, type OpeningBalance, type Pilot, intlTag } from "@cielo/core";
 import GlassWorkspace, {
   type GlassSettings,
   type WorkspaceCashFlowPeriod,
@@ -128,7 +128,7 @@ export function GlassCockpit({ flights, opening, licenses, pilot, today, auditIs
     const prev = sum(inRange(addDays(today, -55), addDays(today, -28)), "totalMin");
     const change = prev > 0 ? Math.round(((cur - prev) / prev) * 100) : undefined;
 
-    const dl = locale === "fr" ? "fr-FR" : "en-GB";
+    const dl = intlTag(locale);
     const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(dl, { timeZone: "UTC", ...o }).format(new Date(`${iso}T12:00:00Z`)).replace(".", "");
     const week = Array.from({ length: 7 }, (_, i) => {
       const day = addDays(today, i - 6);

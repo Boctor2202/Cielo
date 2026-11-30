@@ -15,7 +15,17 @@ export interface SyncedRecord {
   deletedAt?: ISODateTime | null;
 }
 
-export type Locale = "fr" | "en";
+/** The languages of the app and the site. English is the default (and the fallback of any missing text). */
+export const LOCALES = ["en", "fr", "es", "de"] as const;
+export type Locale = (typeof LOCALES)[number];
+export const DEFAULT_LOCALE: Locale = "en";
+/** A language code ("fr-CA", "de", "pt") to one of ours, English otherwise. */
+export const toLocale = (code: string | null | undefined): Locale => {
+  const c = (code ?? "").slice(0, 2).toLowerCase();
+  return (LOCALES as readonly string[]).includes(c) ? (c as Locale) : DEFAULT_LOCALE;
+};
+/** The BCP 47 tag used for dates and numbers. */
+export const INTL_TAG: Record<Locale, string> = { en: "en-GB", fr: "fr-FR", es: "es-ES", de: "de-DE" };
 export type RegulatoryFramework = "EASA" | "FAA" | "CASA";
 export type SubscriptionTier = "free" | "basic" | "premium";
 export type SubscriptionSource = "stripe" | "apple" | "google" | null;
@@ -427,3 +437,11 @@ export interface PilotGoal {
   /** deadline YYYY-MM-DD */
   by?: string;
 }
+
+/** Text kept in some languages only: the one for this language, English otherwise. */
+export const pick = <T,>(byLocale: { en: T } & Partial<Record<Locale, T>>, locale: string | null | undefined): T =>
+  (byLocale as Partial<Record<string, T>>)[locale ?? ""] ?? byLocale.en;
+/** The BCP 47 tag of a language code, for Intl (British English by default). */
+export const intlTag = (locale: string | null | undefined): string => INTL_TAG[toLocale(locale)];
+/** The same for amounts in euros: English uses the Irish format (€8.99). */
+export const moneyTag = (locale: string | null | undefined): string => (toLocale(locale) === "en" ? "en-IE" : INTL_TAG[toLocale(locale)]);

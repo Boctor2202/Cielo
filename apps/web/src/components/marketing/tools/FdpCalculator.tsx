@@ -1,4 +1,5 @@
 "use client";
+import type { Locale } from "@/lib/seo";
 
 import { useMemo, useState } from "react";
 import { maxDailyFdp, subpartQMaxFdp } from "@cielo/core";
@@ -21,7 +22,7 @@ function subpartQ(start: number, sectors: number): number {
   return fdp;
 }
 
-export function FdpCalculator({ locale }: { locale: "fr" | "en" }) {
+export function FdpCalculator({ locale }: { locale: Locale }) {
   const t = L[locale];
   const [regime, setRegime] = useState<"easa" | "q">("easa");
   const [report, setReport] = useState("06:30");
