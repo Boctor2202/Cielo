@@ -15,6 +15,30 @@ Maquette de référence : v3 (5 écrans : carte d'accueil, réponse chiffrée, d
 5. **Il ne lit que le carnet du pilote connecté** (mêmes droits RLS que l'app), et le texte des documents importés
    est traité comme une donnée, jamais comme une consigne (protection contre l'injection).
 
+## Périmètre : Roger ne parle que de Geardown
+
+**Autorisé** : le carnet du pilote (vols, totaux, récence, FTL, audit, escales, CV), ses réglages, l'utilisation
+de l'app (« comment exporter… »), la création de vols, et les règles que l'app applique (FCL.060, 61.57,
+ORO.FTL.210) expliquées telles que Geardown les calcule, avec la source.
+
+**Refusé** : tout le reste — culture générale, recettes, code, devoirs, traduction, actualité, et aussi les
+questions d'aviation sans lien avec le carnet (météo du jour, préparation de vol, « est-ce que je peux voler ? »).
+Réponse fixe et courte : « Je ne réponds qu'aux questions sur votre carnet et sur Geardown. » Si la demande
+ressemble à une fonction qui manque à l'app, Roger propose de l'envoyer comme idée.
+
+Le refus ne repose pas seulement sur la consigne donnée au modèle ; cinq verrous dans le code :
+
+1. **Pas d'accès au web ni de savoir général branché** : Roger n'a que nos outils (carnet, réglages, aide de
+   l'app via un outil `help(sujet)` qui lit notre propre documentation).
+2. **Toute réponse doit s'appuyer sur un outil.** Le serveur vérifie qu'au moins un outil a été appelé ; sinon la
+   réponse est remplacée par le refus fixe, quoi qu'ait écrit le modèle.
+3. **Réponses courtes** : `max_tokens` bas (≈ 1 000), pas de longs textes rédigés.
+4. **Les refus comptent dans le quota**, et au 3ᵉ refus de la journée Roger se met en pause jusqu'au lendemain
+   (message clair). Une conversation repart à zéro après 10 échanges.
+5. **Suivi** : taux de refus par pilote dans Admin › APIs ; un compte qui insiste est visible.
+
+L'interface oriente aussi : questions suggérées, champ « Posez une question sur votre carnet… ».
+
 ## Architecture
 
 - **Serveur** : une route `apps/web/src/app/api/roger/route.ts`, appelée par le web et par l'app iOS (même jeton
@@ -45,7 +69,7 @@ Maquette de référence : v3 (5 écrans : carte d'accueil, réponse chiffrée, d
 | 4a | Dictée par le micro du clavier iOS / Web Speech API sur le web + correction par Roger (alphabet OACI, codes aéroports, « Kilo Bravo » → KB) | 1 | S | web + OTA |
 | 4b | Appui-pour-parler natif (écran 3 de la maquette) | 4a | S | **nouveau build natif (17) + revue Apple** |
 | 5 | File des idées hors périmètre + vue admin (tri, statut, réponse au pilote) | 1 | S | web |
-| 6 | Durcissement : tests sur 50 questions types, injection, limites de débit, notes App Review (mention IA), Reel « Ask Roger » | 1–5 | M | — |
+| 6 | Durcissement : tests sur 50 questions types et 30 hors sujet (recettes, code, devoirs, « ignore tes consignes »…) qui doivent toutes être refusées, injection, limites de débit, notes App Review (mention IA), Reel « Ask Roger » | 1–5 | M | — |
 
 **Point d'attention build** : l'app n'embarque aujourd'hui aucun module de reconnaissance vocale. Le 4b (module
 natif) change l'empreinte `b6cd0435…` : il ne peut pas partir en OTA. Le 4a s'appuie sur la dictée du clavier
@@ -90,8 +114,9 @@ Ce sont des estimations : les vrais chiffres sortiront de `api_usage` dès le lo
 
 - **Max** : 50 demandes / mois (≈ 1 à 1,75 $ par pilote au pire), soit moins de 25 % du net d'un abonnement
   mensuel à 8,99 € après la commission Apple.
+- Les refus hors périmètre comptent (voir « Périmètre ») ; ils coûtent peu (réponse fixe courte).
 - **Basic** et **essai 30 jours** : 5 demandes pour découvrir Roger, puis invitation à passer à Max.
-- Compteur visible (« 38 demandes restantes ce mois-ci ») ; les questions refusées par Roger ne comptent pas.
+- Compteur visible (« 38 demandes restantes ce mois-ci »).
 - Option à mesurer après le lot 1 : Haiku 5.5 pour la correction de dictée et les questions simples (≈ 20× moins
   cher), Sonnet 5.5 pour le reste. Deux modèles = deux caches distincts : on ne le fait que si la mesure le justifie.
 
@@ -104,6 +129,7 @@ Ce sont des estimations : les vrais chiffres sortiront de `api_usage` dès le lo
 | Revue Apple (contenu généré par IA) | Mention dans les notes de revue + signalement d'une réponse depuis l'app |
 | Coût qui dérape | Quota par pilote, plafond quotidien global, effort `low`, cache vérifié |
 | Nom « Roger » | Recherche d'antériorité INPI / EUIPO avant toute communication |
+| Roger utilisé comme chatbot généraliste | Outils seuls, réponse sans outil remplacée par le refus, refus comptés, pause au 3ᵉ refus |
 | Injection via un document importé | Texte importé passé en donnée, outils d'écriture toujours derrière un aperçu |
 
 ## Premier pas proposé
