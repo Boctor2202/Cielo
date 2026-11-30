@@ -96,6 +96,34 @@ export function RogerPanel() {
     window.speechSynthesis.speak(u);
   };
 
+  // on a computer the panel can be moved by its header (kept in this browser; a double click puts it back on the right)
+  const panel = useRef<HTMLElement>(null);
+  const grab = useRef<{ dx: number; dy: number; w: number; h: number } | null>(null);
+  const [wide, setWide] = useState(false);
+  const [place, setPlaceRaw] = useState<{ x: number; y: number } | null>(null);
+  const setPlace = (p: { x: number; y: number } | null) => setPlaceRaw(p && wide ? p : null);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => {
+      setWide(mq.matches);
+      if (!mq.matches) return setPlaceRaw(null);
+      try {
+        const p = JSON.parse(localStorage.getItem("rogerPanelPlace") ?? "null");
+        if (p && typeof p.x === "number" && typeof p.y === "number")
+          setPlaceRaw({ x: Math.max(8, Math.min(window.innerWidth - 428, p.x)), y: Math.max(8, Math.min(window.innerHeight - 200, p.y)) });
+      } catch {
+        /* default place */
+      }
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    window.addEventListener("resize", sync);
+    return () => {
+      mq.removeEventListener("change", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, []);
+
   const [reported, setReported] = useState<number[]>([]);
   const end = useRef<HTMLDivElement>(null);
   const rec = useRef<Recognition | null>(null);
@@ -223,10 +251,46 @@ export function RogerPanel() {
       {!open && <RogerFab label={t("ask")} onOpen={() => setOpen(true)} />}
       {open && (
         <aside
+          ref={panel}
           aria-label={t("title")}
-          className="app-glass fixed inset-x-2 bottom-[96px] top-16 z-50 flex flex-col overflow-hidden rounded-[24px] lg:inset-x-auto lg:bottom-4 lg:right-4 lg:top-4 lg:w-[420px]"
+          // "!fixed": .app-glass sets position: relative, which would put the panel back in the page flow
+          className="app-glass !fixed inset-x-2 bottom-[96px] top-16 z-50 flex flex-col overflow-hidden rounded-[24px] lg:inset-x-auto lg:bottom-auto lg:right-4 lg:top-4 lg:h-[min(720px,calc(100vh-32px))] lg:w-[420px]"
+          style={place ? { left: place.x, top: place.y, right: "auto" } : undefined}
         >
-          <header className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">
+          <header
+            className={`flex items-center gap-3 border-b border-[var(--border)] px-4 py-3 ${wide ? "cursor-grab touch-none select-none active:cursor-grabbing" : ""}`}
+            onPointerDown={(e) => {
+              if (!wide || (e.target as HTMLElement).closest("button")) return;
+              const r = panel.current!.getBoundingClientRect();
+              (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+              grab.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height };
+            }}
+            onPointerMove={(e) => {
+              const g = grab.current;
+              if (!g) return;
+              setPlace({
+                x: Math.max(8, Math.min(window.innerWidth - g.w - 8, e.clientX - g.dx)),
+                y: Math.max(8, Math.min(window.innerHeight - g.h - 8, e.clientY - g.dy)),
+              });
+            }}
+            onPointerUp={() => {
+              grab.current = null;
+              try {
+                if (place) localStorage.setItem("rogerPanelPlace", JSON.stringify(place));
+              } catch {
+                /* not kept */
+              }
+            }}
+            onDoubleClick={(e) => {
+              if ((e.target as HTMLElement).closest("button")) return;
+              setPlace(null);
+              try {
+                localStorage.removeItem("rogerPanelPlace");
+              } catch {
+                /* nothing kept */
+              }
+            }}
+          >
             <span className="grid size-10 place-items-center rounded-full" style={{ background: "#0B1A2E", border: "2px solid #22C55E" }}>
               <RogerIcon size={24} />
             </span>
