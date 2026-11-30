@@ -20,7 +20,7 @@ module.exports = function withRogerSiri(config) {
     "ios",
     (c) => {
       const target = path.join(c.modRequest.platformProjectRoot, c.modRequest.projectName);
-      for (const f of FILES) fs.copyFileSync(path.join(c.modRequest.projectRoot, "native", "ios", f.name), path.join(target, f.name));
+      for (const f of FILES) fs.copyFileSync(path.join(c.modRequest.projectRoot, "native", "siri", f.name), path.join(target, f.name));
       return c;
     },
   ]);
