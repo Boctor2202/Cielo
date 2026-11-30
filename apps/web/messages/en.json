@@ -3038,15 +3038,22 @@
       "ideaSent": "Idea sent. Thank you!",
       "err": {
         "quota": "You have used this month's {limit} questions. The count starts again on the 1st.",
-        "quotaBasic": "Basic and the trial include {limit} questions a month; Max includes 50.",
+        "quotaBasic": "The trial includes {limit} questions a month; Max includes 50.",
         "paused": "Roger is paused until tomorrow after several questions outside its scope.",
-        "plan": "Roger needs a subscription.",
+        "plan": "Roger is included in the Max plan.",
         "conversation_full": "This conversation is long enough: start a new one.",
         "busy": "Roger is busy. Try again in a moment.",
         "generic": "Roger could not answer. Try again."
       },
       "report": "Report this answer",
-      "reported": "Thanks, reported."
+      "reported": "Thanks, reported.",
+      "openDraft": "Open the prefilled flight",
+      "apply": "Apply",
+      "applied": "Applied",
+      "openExport": "Open the export",
+      "listen": "Listen",
+      "stopVoice": "Stop",
+      "autoRead": "Read answers aloud"
     }
   },
   "why": {

@@ -1964,12 +1964,19 @@
   "roger.sendIdea": "Diese Idee an das Team senden",
   "roger.ideaSent": "Idee gesendet. Danke!",
   "roger.err.quota": "Sie haben die {limit} Fragen dieses Monats verbraucht. Der Zähler beginnt am 1. neu.",
-  "roger.err.quotaBasic": "Basic und der Testzeitraum enthalten {limit} Fragen pro Monat, Max enthält 50.",
+  "roger.err.quotaBasic": "Der Testzeitraum enthält {limit} Fragen pro Monat, Max enthält 50.",
   "roger.err.paused": "Roger pausiert bis morgen nach mehreren Fragen außerhalb seines Themenbereichs.",
-  "roger.err.plan": "Roger erfordert ein Abonnement.",
+  "roger.err.plan": "Roger ist im Tarif Max enthalten.",
   "roger.err.conversation_full": "Diese Unterhaltung ist lang genug: Beginnen Sie eine neue.",
   "roger.err.busy": "Roger ist beschäftigt. Versuchen Sie es gleich noch einmal.",
   "roger.err.generic": "Roger konnte nicht antworten. Versuchen Sie es erneut.",
   "roger.report": "Diese Antwort melden",
-  "roger.reported": "Danke, gemeldet."
+  "roger.reported": "Danke, gemeldet.",
+  "roger.openDraft": "Vorausgefüllten Flug öffnen",
+  "roger.apply": "Übernehmen",
+  "roger.applied": "Übernommen",
+  "roger.openExport": "Export öffnen",
+  "roger.listen": "Anhören",
+  "roger.stopVoice": "Stopp",
+  "roger.autoRead": "Antworten vorlesen"
 }

@@ -2,17 +2,19 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Flag, Lightbulb, MessageCircle, RotateCcw, Send, X } from "lucide-react";
-import { askRoger, buildRogerContext, emptyRogerSession, toLocale, type RogerReply, type RogerSession } from "@cielo/core";
+import { Flag, Lightbulb, Plane, RotateCcw, Send, Volume2, VolumeX, X } from "lucide-react";
+import { useRouter } from "@/i18n/navigation";
+import { RogerFab, RogerIcon } from "./RogerFab";
+import { applyProposal, askRoger, buildRogerContext, describeProposal, emptyRogerSession, INTL_TAG, speakable, toLocale, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
 import { useAirports } from "@/lib/airports";
 import { useCloud } from "@/lib/cloud";
 import { useFlights, usePilot, useTable, useToday } from "@/lib/hooks";
-import { REFERENCE_TYPES } from "@/lib/repo";
+import { REFERENCE_TYPES, updatePilot } from "@/lib/repo";
 import { useAccess } from "@/lib/access";
 import { apiFetch, sendReport } from "@/lib/report";
 
 type Usage = NonNullable<RogerReply["usage"]>;
-type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; refused?: boolean; error?: boolean };
+type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: string; refused?: boolean; error?: boolean; draft?: RogerFlightDraft; proposal?: RogerProposal };
 
 /**
  * Roger, the assistant, as a side panel of the web app. Shown only when the server says Roger is on for this
@@ -29,6 +31,16 @@ export function RogerPanel() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [ideaSent, setIdeaSent] = useState<number | null>(null);
+  const [applied, setApplied] = useState<number[]>([]);
+  const [speaking, setSpeaking] = useState<number | null>(null);
+  const [autoRead, setAutoRead] = useState(false);
+  useEffect(() => {
+    try {
+      setAutoRead(localStorage.getItem("rogerAutoRead") === "1");
+    } catch {
+      /* off */
+    }
+  }, []);
   const [reported, setReported] = useState<number[]>([]);
   const end = useRef<HTMLDivElement>(null);
 
@@ -36,6 +48,8 @@ export function RogerPanel() {
   const balances = useTable("opening_balances");
   const licences = useTable("licenses");
   const custom = useTable("aircraft_types");
+  const roster = useTable("roster_events");
+  const router = useRouter();
   const pilot = usePilot();
   const airports = useAirports();
   const today = useToday();
@@ -62,8 +76,13 @@ export function RogerPanel() {
       locale,
       airports: airports ? (c) => airports.get(c) : undefined,
       max: access.has("ftl"),
+      rosterEvents: roster ?? [],
+      lookupFlights: async (reg, date) => {
+        const r = await apiFetch(`/api/flight-lookup?reg=${encodeURIComponent(reg)}&date=${date}`);
+        return r.json();
+      },
     });
-  }, [flights, balances, licences, custom, pilot, airports, today, locale, access]);
+  }, [flights, balances, licences, custom, roster, pilot, airports, today, locale, access]);
 
   if (!status?.enabled) return null;
   const usage = status.usage;
@@ -88,7 +107,8 @@ export function RogerPanel() {
       });
       setSession(next);
       if (reply.usage) setStatus((s) => (s ? { ...s, usage: reply.usage } : s));
-      if (reply.answer) setLines((l) => [...l, { who: "roger", text: reply.answer!.text, sources: reply.answer!.sources, idea: reply.answer!.ideaForTeam, refused: reply.answer!.refused }]);
+      if (reply.answer && autoRead) setTimeout(() => speak(lines.length + 1, reply.answer!.text), 50);
+      if (reply.answer) setLines((l) => [...l, { who: "roger", text: reply.answer!.text, sources: reply.answer!.sources, idea: reply.answer!.ideaForTeam, refused: reply.answer!.refused, draft: reply.answer!.flightDraft, proposal: reply.answer!.proposal }]);
       else setLines((l) => [...l, { who: "roger", text: errorText(reply.error, reply.usage), error: true }]);
     } catch {
       setLines((l) => [...l, { who: "roger", text: t("err.generic"), error: true }]);
@@ -96,6 +116,20 @@ export function RogerPanel() {
       setBusy(false);
     }
   }
+
+  /** Says an answer with the browser's voice in the app's language (airports by name, raw reports left out). */
+  const speak = (i: number, text: string) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    if (speaking === i) return setSpeaking(null);
+    const u = new SpeechSynthesisUtterance(speakable(text, { locale, name: (c) => (airports?.get(c) ? airports.shortName(c) : undefined) }));
+    u.lang = INTL_TAG[locale];
+    const voice = window.speechSynthesis.getVoices().find((v) => v.lang.replace("_", "-").toLowerCase().startsWith(locale));
+    if (voice) u.voice = voice;
+    u.onend = () => setSpeaking((s) => (s === i ? null : s));
+    setSpeaking(i);
+    window.speechSynthesis.speak(u);
+  };
 
   const reset = () => {
     setLines([]);
@@ -105,26 +139,41 @@ export function RogerPanel() {
 
   return (
     <>
-      {!open && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="fixed bottom-[104px] right-4 z-40 flex items-center gap-2 rounded-full bg-accent px-4 py-3 text-sm font-semibold text-[var(--accent-contrast)] shadow-xl lg:bottom-6 lg:right-6"
-        >
-          <MessageCircle size={18} /> {t("ask")}
-        </button>
-      )}
+      {!open && <RogerFab label={t("ask")} onOpen={() => setOpen(true)} />}
       {open && (
         <aside
           aria-label={t("title")}
           className="app-glass fixed inset-x-2 bottom-[96px] top-16 z-50 flex flex-col overflow-hidden rounded-[24px] lg:inset-x-auto lg:bottom-4 lg:right-4 lg:top-4 lg:w-[420px]"
         >
           <header className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">
-            <span className="grid size-9 place-items-center rounded-full bg-accent font-display text-base font-bold text-[var(--accent-contrast)]">R</span>
+            <span className="grid size-10 place-items-center rounded-full" style={{ background: "#0B1A2E", border: "2px solid #22C55E" }}>
+              <RogerIcon size={24} />
+            </span>
             <div className="min-w-0 flex-1">
               <p className="font-semibold leading-tight">{t("title")}</p>
               <p className="truncate text-xs text-muted">{t("subtitle")}</p>
             </div>
+            {typeof window !== "undefined" && "speechSynthesis" in window && (
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !autoRead;
+                  setAutoRead(next);
+                  if (!next) window.speechSynthesis.cancel();
+                  try {
+                    localStorage.setItem("rogerAutoRead", next ? "1" : "0");
+                  } catch {
+                    /* not kept */
+                  }
+                }}
+                className={`btn btn-ghost btn-sm !px-2 ${autoRead ? "text-accent" : ""}`}
+                title={t("autoRead")}
+                aria-label={t("autoRead")}
+                aria-pressed={autoRead}
+              >
+                {autoRead ? <Volume2 size={16} /> : <VolumeX size={16} />}
+              </button>
+            )}
             {lines.length > 0 && (
               <button type="button" onClick={reset} className="btn btn-ghost btn-sm !px-2" title={t("newChat")} aria-label={t("newChat")}>
                 <RotateCcw size={16} />
@@ -158,6 +207,50 @@ export function RogerPanel() {
                     <p className="mt-2 text-xs text-muted">
                       {t("sources")}: {l.sources.join(" · ")}
                     </p>
+                  )}
+                  {l.proposal && pilot && (
+                    <div className="mt-2 space-y-1 rounded-xl border border-[var(--border)] p-2 text-xs">
+                      {describeProposal(l.proposal, pilot, locale).map((row) => (
+                        <p key={row.label}>
+                          <span className="font-semibold">{row.label}</span>: <span className="text-muted line-through">{row.before}</span> → <span className="text-accent">{row.after}</span>
+                        </p>
+                      ))}
+                      {l.proposal.kind === "export" ? (
+                        <button type="button" className="btn btn-primary btn-sm" onClick={() => (setOpen(false), router.push("/app/carnet/export"))}>
+                          {t("openExport")}
+                        </button>
+                      ) : applied.includes(i) ? (
+                        <p className="font-semibold text-success">✓ {t("applied")}</p>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={() => {
+                            const patch = applyProposal(l.proposal!, pilot);
+                            if (patch) void updatePilot(patch).then(() => setApplied((a) => [...a, i]));
+                          }}
+                        >
+                          {t("apply")}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {l.draft && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm mt-2"
+                      onClick={() => {
+                        setOpen(false);
+                        router.push({ pathname: "/app/carnet/nouveau", query: { draft: JSON.stringify(l.draft) } });
+                      }}
+                    >
+                      <Plane size={14} /> {t("openDraft")}
+                    </button>
+                  )}
+                  {!l.error && typeof window !== "undefined" && "speechSynthesis" in window && (
+                    <button type="button" onClick={() => speak(i, l.text)} className="mr-3 mt-1 inline-flex items-center gap-1 text-[11px] text-muted hover:text-accent">
+                      {speaking === i ? <VolumeX size={11} /> : <Volume2 size={11} />} {speaking === i ? t("stopVoice") : t("listen")}
+                    </button>
                   )}
                   {!l.error && !l.refused && (
                     reported.includes(i) ? (

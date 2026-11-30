@@ -3038,15 +3038,22 @@
       "ideaSent": "Idea enviada. ¡Gracias!",
       "err": {
         "quota": "Ha utilizado las {limit} preguntas de este mes. El contador se reinicia el día 1.",
-        "quotaBasic": "Basic y la prueba incluyen {limit} preguntas al mes; Max incluye 50.",
+        "quotaBasic": "La prueba incluye {limit} preguntas al mes; Max incluye 50.",
         "paused": "Roger está en pausa hasta mañana tras varias preguntas fuera de su ámbito.",
-        "plan": "Roger requiere una suscripción.",
+        "plan": "Roger está incluido en el plan Max.",
         "conversation_full": "Esta conversación ya es larga: empiece una nueva.",
         "busy": "Roger está ocupado. Inténtelo de nuevo en un momento.",
         "generic": "Roger no ha podido responder. Inténtelo de nuevo."
       },
       "report": "Notificar esta respuesta",
-      "reported": "Gracias, notificada."
+      "reported": "Gracias, notificada.",
+      "openDraft": "Abrir el vuelo prerrellenado",
+      "apply": "Aplicar",
+      "applied": "Aplicado",
+      "openExport": "Abrir la exportación",
+      "listen": "Escuchar",
+      "stopVoice": "Detener",
+      "autoRead": "Leer las respuestas en voz alta"
     }
   },
   "why": {

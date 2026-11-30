@@ -1,6 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import {
   accessFor,
+  cleanFlightDraft,
+  cleanProposal,
   isRogerClientTool,
   noCardTrialDays,
   ROGER_MAX_REFUSALS_PER_DAY,
@@ -16,7 +18,7 @@ import { AI_MODEL, anthropic, reportAiFailure } from "@/lib/server/anthropic";
 import { adminDb, isAdminId, userFrom } from "@/lib/server/admin";
 import { rateLimited } from "@/lib/places";
 import { meterAi } from "@/lib/server/usage";
-import { asApi, classify, LANG_NAME, lastExchange, questionsIn, REFUSAL, ROGER_SYSTEM, sanitizeHistory, signHistory, toolUses, verifyHistory, weatherTool } from "@/lib/server/roger";
+import { asApi, callsignTool, classify, LANG_NAME, lastExchange, questionsIn, REFUSAL, ROGER_SYSTEM, sanitizeHistory, signHistory, toolUses, verifyHistory, weatherTool } from "@/lib/server/roger";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -53,7 +55,7 @@ export async function GET(req: Request) {
   if (!(await enabledFor(db, user.id))) return Response.json({ enabled: false });
   const access = await accessOf(db, user.id);
   const admin = isAdminId(user.id);
-  if (!access.plan && !admin) return Response.json({ enabled: false });
+  if (!access.has("roger") && !admin) return Response.json({ enabled: false });
   const limit = limitFor(access, admin);
   const { data: row } = await db.from("roger_usage").select("questions, refusal_day, refusals_day").eq("pilot_id", user.id).eq("month", month()).maybeSingle();
   return Response.json(
@@ -71,7 +73,7 @@ async function accessOf(db: Db, userId: string) {
   });
 }
 const limitFor = (access: Awaited<ReturnType<typeof accessOf>>, admin: boolean) =>
-  admin ? 1000 : access.trial ? ROGER_QUOTA.trial : access.plan === "premium" ? ROGER_QUOTA.premium : ROGER_QUOTA.basic;
+  admin ? 1000 : access.trial ? ROGER_QUOTA.trial : ROGER_QUOTA.premium;
 
 export async function POST(req: Request) {
   const user = await userFrom(req).catch(() => null);
@@ -90,7 +92,7 @@ export async function POST(req: Request) {
   // plan and allowance, from the account (never from what the app says)
   const access = await accessOf(db, user.id);
   const admin = isAdminId(user.id);
-  if (!access.plan && !admin) return reply({ error: "plan" }, 403);
+  if (!access.has("roger") && !admin) return reply({ error: "plan" }, 403);
   const limit = limitFor(access, admin);
   const { data: row, error: usageError } = await db.from("roger_usage").select("questions, refusal_day, refusals_day").eq("pilot_id", user.id).eq("month", month()).maybeSingle();
   if (usageError && !admin) return reply({ error: "not_configured" }, 503);
@@ -140,6 +142,7 @@ export async function POST(req: Request) {
       content: await Promise.all(
         all.map(async (c) => {
           if (c.name === "weather") return { type: "tool_result", tool_use_id: c.id, content: await weatherTool(c.input) };
+          if (c.name === "callsign_now") return { type: "tool_result", tool_use_id: c.id, content: await callsignTool(c.input) };
           const r = results.find((x) => x.id === c.id);
           return { type: "tool_result", tool_use_id: c.id, content: typeof r?.content === "string" ? r.content.slice(0, 12_000) : "{}" };
         }),
@@ -180,13 +183,15 @@ export async function POST(req: Request) {
       const text = refused ? REFUSAL[locale] : String(answer.input.text ?? "").slice(0, 4000);
       const sources = Array.isArray(answer.input.sources) ? answer.input.sources.map(String).slice(0, 8) : undefined;
       const idea = typeof answer.input.ideaForTeam === "string" ? answer.input.ideaForTeam.slice(0, 500) : undefined;
-      return done({ category, text, sources, ideaForTeam: idea, refused });
+      const flightDraft = refused ? undefined : cleanFlightDraft(answer.input.flightDraft);
+      const proposal = refused ? undefined : cleanProposal(answer.input.proposal);
+      return done({ category, text, sources, ideaForTeam: idea, refused, ...(flightDraft ? { flightDraft } : {}), ...(proposal ? { proposal } : {}) });
     }
     const client_ = calls.filter((c) => isRogerClientTool(c.name));
-    const server = calls.filter((c) => c.name === "weather");
+    const server = calls.filter((c) => c.name === "weather" || c.name === "callsign_now");
     if (client_.length) return reply({ history: msgs, sig: signHistory(user.id, msgs), toolCalls: client_, usage });
     if (server.length) {
-      msgs.push({ role: "user", content: await Promise.all(server.map(async (s) => ({ type: "tool_result", tool_use_id: s.id, content: await weatherTool(s.input) }))) });
+      msgs.push({ role: "user", content: await Promise.all(server.map(async (s) => ({ type: "tool_result", tool_use_id: s.id, content: s.name === "weather" ? await weatherTool(s.input) : await callsignTool(s.input) }))) });
       continue;
     }
     // a plain-text reply (no answer tool): accepted, the question already passed the triage
