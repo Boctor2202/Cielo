@@ -329,3 +329,30 @@ export const ROGER_QUOTA = { premium: 50, basic: 5, trial: 5 } as const;
 export const ROGER_MAX_REFUSALS_PER_DAY = 3;
 /** Questions per conversation before it starts afresh. */
 export const ROGER_MAX_TURNS = 10;
+
+/** The conversation as the app keeps it (in memory only). */
+export interface RogerSession {
+  history: RogerMessage[];
+  sig: string;
+}
+export const emptyRogerSession = (): RogerSession => ({ history: [], sig: "" });
+
+/**
+ * One question, from the app's side: sends it, runs on the device every logbook tool Roger asks for, sends the
+ * results back, until the answer (or an error) comes. `post` calls /api/roger with the pilot's token.
+ */
+export async function askRoger(
+  question: string,
+  session: RogerSession,
+  ctx: RogerContext,
+  post: (body: Record<string, unknown>) => Promise<RogerReply>,
+): Promise<{ reply: RogerReply; session: RogerSession }> {
+  const base = { locale: ctx.locale, framework: ctx.framework, today: ctx.today };
+  let reply = await post({ ...base, history: session.history, sig: session.sig, question });
+  for (let i = 0; i < 6 && reply.toolCalls?.length && reply.history; i++) {
+    const toolResults = reply.toolCalls.map((c) => ({ id: c.id, content: runRogerTool(c.name, c.input ?? {}, ctx) }));
+    reply = await post({ ...base, history: reply.history, sig: reply.sig, toolResults });
+  }
+  const next = reply.history && reply.sig ? { history: reply.history, sig: reply.sig } : session;
+  return { reply, session: next };
+}
