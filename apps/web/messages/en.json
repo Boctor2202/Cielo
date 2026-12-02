@@ -3135,7 +3135,8 @@
         "flightNumber": "Flight number",
         "remarks": "Remarks",
         "crew": "Crew member (add)",
-        "approach": "Approach (add)"
+        "approach": "Approach (add)",
+        "fstd": "Turn into a simulator session"
       },
       "pf": "PF (flying)",
       "pm": "PM (monitoring)",
@@ -3161,7 +3162,8 @@
         "operation": "The time moves to single-pilot (single- or multi-engine, from the type) or multi-pilot.",
         "aircraft": "A multi-pilot type moves the time to multi-pilot; otherwise to single- or multi-engine, from the type.",
         "night": "Night is worked out from the times and the airports; flights without times or with an unknown airport stay as they are.",
-        "loggedShare": "Every time of the flight is worked out again on the share chosen."
+        "loggedShare": "Every time of the flight is worked out again on the share chosen.",
+        "fstd": "For a simulator session logged as a flight: its time moves to the simulator column and leaves flight time, IFR, single/multi-engine and the functions. The device's identifier stays, so importing the same logbook again does not bring it back as a flight."
       },
       "preview": "{count, plural, =0 {No flight changes.} one {# flight will change.} other {# flights will change.}}",
       "signed": "{count, plural, one {# signed flight will no longer match its signature.} other {# signed flights will no longer match their signature.}}",
@@ -3175,7 +3177,8 @@
       "deleted": "{count, plural, one {# flight moved} other {# flights moved}} to the bin",
       "export": "Export",
       "sign": "Sign",
-      "exportSelection": "The {count, plural, one {# flight} other {# flights}} selected"
+      "exportSelection": "The {count, plural, one {# flight} other {# flights}} selected",
+      "fstdType": "Device type (e.g. FFS C525)"
     }
   },
   "why": {

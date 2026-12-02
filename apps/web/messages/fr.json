@@ -3135,7 +3135,8 @@
         "flightNumber": "Numéro de vol",
         "remarks": "Remarques",
         "crew": "Membre d'équipage (ajouter)",
-        "approach": "Approche (ajouter)"
+        "approach": "Approche (ajouter)",
+        "fstd": "Convertir en séance simulateur"
       },
       "pf": "PF (aux commandes)",
       "pm": "PM (surveillance)",
@@ -3161,7 +3162,8 @@
         "operation": "Les heures passent en monopilote (mono- ou multimoteur selon le type) ou en multipilote.",
         "aircraft": "Un type multipilote passe les heures en multipilote ; sinon en mono- ou multimoteur selon le type.",
         "night": "La nuit est recalculée depuis les heures et les terrains ; les vols sans heures ou avec un terrain inconnu restent tels quels.",
-        "loggedShare": "Tous les temps du vol sont recalculés sur la part choisie."
+        "loggedShare": "Tous les temps du vol sont recalculés sur la part choisie.",
+        "fstd": "Pour une séance simulateur saisie comme un vol : son temps passe en colonne simulateur et quitte le temps de vol, l'IFR, le mono/multimoteur et les fonctions. L'identifiant de l'appareil est gardé : réimporter le même carnet ne la fait pas revenir comme vol."
       },
       "preview": "{count, plural, =0 {Aucun vol ne change.} one {# vol sera modifié.} other {# vols seront modifiés.}}",
       "signed": "{count, plural, one {# vol signé ne correspondra plus à sa signature.} other {# vols signés ne correspondront plus à leur signature.}}",
@@ -3175,7 +3177,8 @@
       "deleted": "{count, plural, one {# vol mis} other {# vols mis}} à la corbeille",
       "export": "Exporter",
       "sign": "Signer",
-      "exportSelection": "{count, plural, one {Le vol sélectionné} other {Les # vols sélectionnés}}"
+      "exportSelection": "{count, plural, one {Le vol sélectionné} other {Les # vols sélectionnés}}",
+      "fstdType": "Type d'appareil (ex. FFS C525)"
     }
   },
   "why": {

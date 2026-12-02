@@ -51,6 +51,7 @@ export function BulkEditModal({ open, ids, knownOperators, onClose, onDone }: { 
       case "remarks": return remMode !== "clear" && !text.trim() ? null : { kind, mode: remMode, value: text };
       case "crew": return text.trim() ? { kind, member: { name: text, role: text2.trim() || "—" } } : null;
       case "approach": return { kind, approach: { type: apType, count: apCount, ...(text.trim() ? { airport: text.trim().toUpperCase() } : {}) } };
+      case "fstd": return { kind, ...(text.trim() ? { fstdType: text.trim() } : {}) };
     }
   }, [kind, fn, text, text2, flag, multi, share, remMode, apType, apCount]);
 
@@ -81,7 +82,7 @@ export function BulkEditModal({ open, ids, knownOperators, onClose, onDone }: { 
       {label}
     </button>
   );
-  const hint = (["function", "pilotFlying", "operation", "aircraft", "night", "loggedShare"] as BulkEditKind[]).includes(kind) ? t(`h.${kind}` as "h.function") : null;
+  const hint = (["function", "pilotFlying", "operation", "aircraft", "night", "loggedShare", "fstd"] as BulkEditKind[]).includes(kind) ? t(`h.${kind}` as "h.function") : null;
 
   return (
     <Modal open={open} onClose={onClose} title={t("title", { count: ids.length })}>
@@ -91,7 +92,7 @@ export function BulkEditModal({ open, ids, knownOperators, onClose, onDone }: { 
         {BULK_EDIT_KINDS.map((k) => <option key={k} value={k}>{t(`f.${k}` as "f.function")}</option>)}
       </select>
 
-      {kind !== "night" && <label className="mt-4 block text-xs font-semibold uppercase tracking-wide text-muted">{t("value")}</label>}
+      {kind !== "night" && kind !== "fstd" && <label className="mt-4 block text-xs font-semibold uppercase tracking-wide text-muted">{t("value")}</label>}
       <div className="mt-1.5 flex flex-wrap gap-2">
         {kind === "function" && PILOT_FUNCTIONS.map((f) => chip(fn === f, tfn(f), () => setFn(f), f))}
         {kind === "pilotFlying" && [chip(flag, t("pf"), () => setFlag(true)), chip(!flag, t("pm"), () => setFlag(false))]}
@@ -103,6 +104,7 @@ export function BulkEditModal({ open, ids, knownOperators, onClose, onDone }: { 
       {(kind === "picName" || kind === "flightNumber" || (kind === "remarks" && remMode !== "clear")) && (
         <input className="input mt-2" value={text} onChange={(e) => setText(e.target.value)} placeholder={kind === "remarks" ? t("text") : t(`f.${kind}` as "f.picName")} />
       )}
+      {kind === "fstd" && <input className="input mt-2" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("fstdType")} />}
       {kind === "operator" && <div className="mt-2"><OperatorInput value={text} onChange={setText} known={knownOperators} placeholder={t("f.operator")} /></div>}
       {kind === "aircraft" && (
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
