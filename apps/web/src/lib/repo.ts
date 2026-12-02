@@ -1,7 +1,7 @@
 "use client";
 
 import { canonicalEndorsement, endorsementValidUntil, type Endorsement, misreadOperators, retypeLogbook, typeFromText,
-  markPilotFields,
+  markPilotFields, planBulkEdit, type BulkEdit, type BulkEditPlan,
   operatorIndex,
   canonicalFlightContent, ownSignature, type SignedInfo, deriveFlightTimes, extraFlightFields, flightRevision, newId, stamp, SYNC_TABLES, type Aircraft, type AircraftType, type Flight,
   type FlightFormInput, type Layover, type License, type Locale, type OpeningBalance, type Pilot, type RosterEvent,
@@ -370,6 +370,37 @@ export async function setOperator(ids: string[], operator: string | undefined) {
     const f = await db().t("flights").get(id);
     if (f && !f.deletedAt && (f.operator ?? undefined) !== op) await putFlight({ ...f, operator: op, updatedAt: now() });
   }
+}
+
+/* ---------- Editing several flights at once (the logbook's selection) ---------- */
+
+/** What an edit would do to the selected flights (nothing is written): the changed flights and the warnings. */
+export async function previewBulkEdit(ids: string[], edit: BulkEdit, airports: AirportIndex): Promise<BulkEditPlan> {
+  const types = await allTypes();
+  const flights = (await Promise.all(ids.map((id) => db().t("flights").get(id)))).filter((f): f is Flight => !!f);
+  return planBulkEdit(flights, edit, { airports: (i) => airports.get(i), aircraftType: (i) => findType(types, i) });
+}
+
+/** Applies the edit to the selected flights; returns how many changed. Each change is kept in the flight's history. */
+export async function bulkEditFlights(ids: string[], edit: BulkEdit, airports: AirportIndex): Promise<BulkEditPlan> {
+  guard();
+  const plan = await previewBulkEdit(ids, edit, airports);
+  const t = now();
+  for (const f of plan.changed) await putFlight({ ...f, updatedAt: t });
+  return plan;
+}
+
+/** Moves the selected flights to the bin (they can be restored from it). */
+export async function deleteFlights(ids: string[]): Promise<number> {
+  guard();
+  let n = 0;
+  for (const id of ids) {
+    const f = await db().t("flights").get(id);
+    if (!f || f.deletedAt || f.locked) continue;
+    await softDelete("flights", id);
+    n++;
+  }
+  return n;
 }
 
 export async function saveFlight(input: FlightFormInput, airports: AirportIndex, opts: Parameters<typeof buildFlight>[2] = {}) {

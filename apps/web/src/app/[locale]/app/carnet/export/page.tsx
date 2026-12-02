@@ -2,7 +2,7 @@
 
 import { DateInput } from "@/components/app/DateInput";
 import { FileDown, PenLine } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { openingTotals } from "@cielo/core";
 import { frameworkOf } from "@cielo/core";
@@ -19,6 +19,8 @@ type Format = LayoutId | "csv" | "xlsx";
 
 export default function ExportPage() {
   const t = useTranslations("app.export");
+  const tb = useTranslations("app.bulk");
+  const tcm = useTranslations("common");
   const flights = useFlights();
   const balances = useTable("opening_balances");
   const pilot = usePilot();
@@ -36,7 +38,23 @@ export default function ExportPage() {
   const [holderSigns, setHolderSigns] = useState(true);
   const canSign = access.has("signature") && !!pilot?.signatureDataUrl;
 
-  const selected = useMemo(() => (flights ?? []).filter((f) => (!from || f.date >= from) && (!to || f.date <= to)), [flights, from, to]);
+  // flights chosen in the logbook's selection (Logbook › Select › Export), else a period
+  const [only, setOnly] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("selection") !== "1") return;
+    try {
+      const ids = JSON.parse(sessionStorage.getItem("export-selection") ?? "[]");
+      if (Array.isArray(ids) && ids.length) setOnly(new Set(ids.map(String)));
+    } catch {
+      /* dates instead */
+    }
+  }, []);
+  const selected = useMemo(
+    () => (flights ?? []).filter((f) => (only ? only.has(f.id) : (!from || f.date >= from) && (!to || f.date <= to))),
+    [flights, from, to, only],
+  );
+  // with a selection, the PDF carries forward what was flown before its first flight
+  const firstDate = only && selected.length ? selected.reduce((m, f) => (f.date < m ? f.date : m), selected[0]!.date) : "";
 
   async function generate() {
     setBusy(true);
@@ -58,14 +76,15 @@ export default function ExportPage() {
         else await (writeXlsxFile as any)(data, { fileName: `${name}.xlsx`, sheet: "Logbook" });
       } else {
         // Flights before the selected period are carried forward with the paper totals.
-        const before = from ? (flights ?? []).filter((f) => f.date < from) : [];
+        const since = only ? firstDate : from;
+        const before = since ? (flights ?? []).filter((f) => f.date < since) : [];
         const base = opening ? openingTotals(balances ?? []) : openingTotals([]);
         const { sumFlights } = await import("@cielo/core");
         const bytes = await buildLogbookPdf(selected, {
           layout: format as LayoutId,
           pilotName: pilot?.fullName || "—",
           licenceNumber: pilot?.licenceNumber,
-          periodLabel: from || to ? `${from || "…"} → ${to || "…"}` : "All time",
+          periodLabel: only ? `${selected.length} flights` : from || to ? `${from || "…"} → ${to || "…"}` : "All time",
           opening: sumFlights(before, base),
           locale: pilot?.locale === "fr" ? "fr" : "en",
           holderDetails: format === "HKCAD" && pilot?.employer ? [["Employer", pilot.employer]] : undefined,
@@ -100,10 +119,17 @@ export default function ExportPage() {
               </label>
             ))}
           </div>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <Field label={useTranslations("common")("from")}><DateInput className="input num" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
-            <Field label={useTranslations("common")("to")}><DateInput className="input num" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
-          </div>
+          {only ? (
+            <p className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm">
+              <span className="font-semibold">{tb("exportSelection", { count: selected.length })}</span>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOnly(null)}>{tb("cancel")}</button>
+            </p>
+          ) : (
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <Field label={tcm("from")}><DateInput className="input num" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
+              <Field label={tcm("to")}><DateInput className="input num" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
+            </div>
+          )}
           <div className="mt-5 space-y-3">
             {["EASA", "FAA", "CASA"].includes(format) && <Toggle checked={opening} onChange={setOpening} label={t("includeOpening")} />}
             {["csv", "xlsx"].includes(format) && <Toggle checked={decimal} onChange={setDecimal} label={t("decimal")} />}

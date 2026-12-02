@@ -2,7 +2,7 @@
 
 import { OpeningPrompt } from "@/components/app/OpeningPrompt";
 import { DateInput } from "@/components/app/DateInput";
-import { X, BookCopy, Building2, CalendarRange, Check, ListChecks, Clock, CloudFog, FileDown, MapPin, Moon, NotebookPen, Plane, PenLine, PlaneLanding, Plus, ScanSearch, ShieldCheck, Upload } from "lucide-react";
+import { Pencil, Trash2, X, BookCopy, Building2, CalendarRange, Check, ListChecks, Clock, CloudFog, FileDown, MapPin, Moon, NotebookPen, Plane, PenLine, PlaneLanding, Plus, ScanSearch, ShieldCheck, Upload } from "lucide-react";
 import { SignManyModal } from "@/components/app/Signature";
 import { TrashButton } from "@/components/app/Trash";
 import { useAccess } from "@/lib/access";
@@ -13,7 +13,8 @@ import { BackToTop } from "@/components/app/BackToTop";
 import { PRIVATE_OPERATOR, TRAINING_OPERATOR, operatorIndex, sumFlights } from "@cielo/core";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Card, Empty, Overlay, PageTitle, useToast } from "@/components/app/ui";
-import { setOperator as assignOperator } from "@/lib/repo";
+import { deleteFlights, setOperator as assignOperator } from "@/lib/repo";
+import { BulkEditModal } from "@/components/app/BulkEdit";
 import { useAirlineDirectory } from "@/lib/airlines";
 import { OperatorInput } from "@/components/app/OperatorInput";
 import { useDuration, useFlights, useFormatDate, useTable } from "@/lib/hooks";
@@ -98,6 +99,23 @@ export default function Logbook() {
     setPicked((p) => new Set([...p, ...filtered.filter((f) => f.date >= from && f.date <= to).map((f) => f.id)]));
   };
   const { toast, toastNode } = useToast();
+  const tb = useTranslations("app.bulk");
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const removePicked = async () => {
+    if (!picked.size || !window.confirm(tb("deleteConfirm", { count: picked.size }))) return;
+    const n = await deleteFlights([...picked]);
+    toast(tb("deleted", { count: n }));
+    stopSelecting();
+  };
+  /** The selection goes to the export page (kept for this tab only). */
+  const exportPicked = () => {
+    try {
+      sessionStorage.setItem("export-selection", JSON.stringify([...picked]));
+    } catch {
+      /* the export page falls back to dates */
+    }
+    router.push({ pathname: "/app/carnet/export", query: { selection: "1" } });
+  };
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const open = (id: string) => (selecting ? toggle(id) : router.push({ pathname: "/app/carnet/[id]", params: { id } }));
   const stopSelecting = () => (setSelecting(false), setPicked(new Set()), setAssignTo(""), setRangeFrom(""), setRangeTo(""));
@@ -379,10 +397,28 @@ export default function Logbook() {
           <button type="button" className="btn btn-primary btn-sm" disabled={!picked.size} onClick={() => void assign()}>
             {assignTo ? t("assign.go") : t("assign.clear")}
           </button>
-          <button type="button" className="btn btn-ghost btn-sm !text-white/70" onClick={stopSelecting}>{t("assign.stop")}</button>
+          <span className="flex w-full flex-wrap items-center gap-2 border-t border-white/10 pt-2">
+            <button type="button" className="btn btn-primary btn-sm" disabled={!picked.size} onClick={() => setBulkOpen(true)}><Pencil size={14} /> {tb("edit")}</button>
+            {access.has("signature") ? (
+              <button type="button" className="btn btn-sm border border-white/20 !text-white/85 hover:border-white/50" onClick={() => setSignMany(true)}><PenLine size={14} /> {tb("sign")}</button>
+            ) : null}
+            <button type="button" className="btn btn-sm border border-white/20 !text-white/85 hover:border-white/50" disabled={!picked.size} onClick={exportPicked}><FileDown size={14} /> {tb("export")}</button>
+            <button type="button" className="btn btn-sm border border-red-400/40 !text-red-300 hover:border-red-300" disabled={!picked.size} onClick={() => void removePicked()}><Trash2 size={14} /> {tb("delete")}</button>
+            <button type="button" className="btn btn-ghost btn-sm ml-auto !text-white/70" onClick={stopSelecting}>{t("assign.stop")}</button>
+          </span>
         </div>
         </Overlay>
       )}
+      <BulkEditModal
+        open={bulkOpen}
+        ids={[...picked]}
+        knownOperators={ops.all}
+        onClose={() => setBulkOpen(false)}
+        onDone={(n) => {
+          setBulkOpen(false);
+          toast(tb("done", { count: n }));
+        }}
+      />
       {toastNode}
       <BackToTop label={t("toTop")} />
     </>
