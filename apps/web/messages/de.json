@@ -3135,7 +3135,8 @@
         "flightNumber": "Flugnummer",
         "remarks": "Bemerkungen",
         "crew": "Besatzungsmitglied (hinzufügen)",
-        "approach": "Anflug (hinzufügen)"
+        "approach": "Anflug (hinzufügen)",
+        "fstd": "In Simulatorsitzung umwandeln"
       },
       "pf": "PF (fliegend)",
       "pm": "PM (überwachend)",
@@ -3161,7 +3162,8 @@
         "operation": "Die Zeit wandert zu Single-Pilot (ein- oder mehrmotorig je nach Muster) oder Multi-Pilot.",
         "aircraft": "Ein Multi-Pilot-Muster verschiebt die Zeit zu Multi-Pilot; sonst zu ein- oder mehrmotorig je nach Muster.",
         "night": "Die Nachtzeit wird aus den Zeiten und Flugplätzen berechnet; Flüge ohne Zeiten oder mit unbekanntem Flugplatz bleiben unverändert.",
-        "loggedShare": "Alle Zeiten des Flugs werden auf den gewählten Anteil neu berechnet."
+        "loggedShare": "Alle Zeiten des Flugs werden auf den gewählten Anteil neu berechnet.",
+        "fstd": "Für eine als Flug erfasste Simulatorsitzung: Ihre Zeit wandert in die Simulatorspalte und verlässt Flugzeit, IFR, ein-/mehrmotorig und die Funktionen. Die Gerätekennung bleibt, ein erneuter Import desselben Flugbuchs bringt sie nicht als Flug zurück."
       },
       "preview": "{count, plural, =0 {Kein Flug ändert sich.} one {# Flug wird geändert.} other {# Flüge werden geändert.}}",
       "signed": "{count, plural, one {# signierter Flug passt nicht mehr zu seiner Signatur.} other {# signierte Flüge passen nicht mehr zu ihrer Signatur.}}",
@@ -3175,7 +3177,8 @@
       "deleted": "{count, plural, one {# Flug} other {# Flüge}} in den Papierkorb verschoben",
       "export": "Exportieren",
       "sign": "Signieren",
-      "exportSelection": "{count, plural, one {Der ausgewählte Flug} other {Die # ausgewählten Flüge}}"
+      "exportSelection": "{count, plural, one {Der ausgewählte Flug} other {Die # ausgewählten Flüge}}",
+      "fstdType": "Gerätetyp (z. B. FFS C525)"
     }
   },
   "why": {

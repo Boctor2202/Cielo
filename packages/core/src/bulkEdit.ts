@@ -10,7 +10,9 @@ import type { Airport, AircraftType, Approach, CrewMember, Flight, OperationMode
  *  - pilot flying / monitoring gives or takes the takeoff and landing, by day or by night;
  *  - the operation and the aircraft type split the time between single-pilot single/multi-engine and multi-pilot;
  *  - night is worked out again from the times and the airports;
- *  - the share logged in an augmented crew scales every time of the flight.
+ *  - the share logged in an augmented crew scales every time of the flight;
+ *  - a simulator session logged as a flight becomes a session: its time goes to the FSTD column and leaves every
+ *    flight time column (total, single/multi-engine, multi-pilot, functions, night, IFR, cross-country).
  * Locked flights are left as they are. A signed flight that changes no longer matches its signature (the app shows
  * it as not signed any more): the caller warns before.
  */
@@ -30,11 +32,12 @@ export type BulkEdit =
   | { kind: "flightNumber"; value?: string }
   | { kind: "remarks"; mode: "append" | "replace" | "clear"; value?: string }
   | { kind: "crew"; member: CrewMember }
-  | { kind: "approach"; approach: Approach };
+  | { kind: "approach"; approach: Approach }
+  | { kind: "fstd"; fstdType?: string };
 
 export type BulkEditKind = BulkEdit["kind"];
 export const BULK_EDIT_KINDS: BulkEditKind[] = [
-  "function", "picName", "pilotFlying", "operation", "aircraft", "operator", "ifr", "actualImc", "xc", "night", "loggedShare", "flightNumber", "remarks", "crew", "approach",
+  "function", "picName", "pilotFlying", "operation", "aircraft", "operator", "ifr", "actualImc", "xc", "night", "loggedShare", "flightNumber", "remarks", "crew", "approach", "fstd",
 ];
 
 export interface BulkEditContext {
@@ -204,6 +207,23 @@ export function applyBulkEdit(f: Flight, e: BulkEdit, ctx: BulkEditContext): Fli
       const name = e.member.name.trim();
       if (!name || f.crew.some((c) => c.name.toLowerCase() === name.toLowerCase() && c.role === e.member.role)) break;
       p = { crew: [...f.crew, { name, role: e.member.role }] };
+      break;
+    }
+    case "fstd": {
+      if (f.isFstd) break;
+      // the session time: the flight's time as logged, else its clocks
+      const session = f.totalMin || minutesBetween(f.outUtc ?? f.offUtc ?? null, f.inUtc ?? f.onUtc ?? null);
+      const zero = { totalMin: 0, airMin: 0, singlePilotSeMin: 0, singlePilotMeMin: 0, multiPilotMin: 0, picMin: 0, picusMin: 0, copilotMin: 0, dualMin: 0, instructorMin: 0, examinerMin: 0, nightMin: 0, ifrMin: 0, actualImcMin: 0, xcMin: 0 };
+      p = {
+        ...zero,
+        isFstd: true,
+        fstdMin: session,
+        fstdType: e.fstdType?.trim() || f.fstdType || f.aircraftModel || f.aircraftTypeIcao || undefined,
+        depIcao: "FSTD",
+        arrIcao: "FSTD",
+        // the device's identifier stays (EU-A0055…): a later import of the same logbook finds the session
+        loggedShare: undefined,
+      };
       break;
     }
     case "approach": {

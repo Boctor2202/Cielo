@@ -7,7 +7,7 @@ export interface DuplicateMatch {
   flight: Pick<Flight, "id" | "date" | "depIcao" | "arrIcao" | "outUtc" | "offUtc" | "totalMin">;
 }
 
-type F = Pick<Flight, "id" | "date" | "depIcao" | "arrIcao" | "outUtc" | "offUtc" | "totalMin" | "isFstd" | "fstdMin" | "deletedAt"> & { source?: Flight["source"] };
+type F = Pick<Flight, "id" | "date" | "depIcao" | "arrIcao" | "outUtc" | "offUtc" | "totalMin" | "isFstd" | "fstdMin" | "deletedAt"> & { source?: Flight["source"]; registration?: string };
 
 const start = (f: F) => f.outUtc ?? f.offUtc ?? null;
 const minutes = (iso: string) => Math.round(Date.parse(iso) / 60_000);
@@ -22,7 +22,14 @@ export function findDuplicate(f: F, logbook: F[]): DuplicateMatch | null {
   let probable: DuplicateMatch | null = null;
   const s = start(f);
   for (const e of logbook) {
-    if (e.deletedAt || e.id === f.id || !!e.isFstd !== !!f.isFstd) continue;
+    if (e.deletedAt || e.id === f.id) continue;
+    // a simulator session logged as a flight in the file, that the pilot turned into a session here: the same day,
+    // device and time
+    if (e.isFstd && !f.isFstd) {
+      if (e.date === f.date && e.registration && e.registration === f.registration && (e.fstdMin || 0) === (f.totalMin || 0)) return { kind: "exact", flight: e };
+      continue;
+    }
+    if (!!e.isFstd !== !!f.isFstd) continue;
     if (f.isFstd) {
       if (e.date === f.date && Math.abs((e.fstdMin || 0) - (f.fstdMin || 0)) <= 5) return { kind: (e.fstdMin || 0) === (f.fstdMin || 0) ? "exact" : "probable", flight: e };
       continue;

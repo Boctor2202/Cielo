@@ -3135,7 +3135,8 @@
         "flightNumber": "Número de vuelo",
         "remarks": "Observaciones",
         "crew": "Miembro de la tripulación (añadir)",
-        "approach": "Aproximación (añadir)"
+        "approach": "Aproximación (añadir)",
+        "fstd": "Convertir en sesión de simulador"
       },
       "pf": "PF (a los mandos)",
       "pm": "PM (supervisión)",
@@ -3161,7 +3162,8 @@
         "operation": "Las horas pasan a monopiloto (mono o multimotor según el tipo) o a multipiloto.",
         "aircraft": "Un tipo multipiloto pasa las horas a multipiloto; si no, a mono o multimotor según el tipo.",
         "night": "La noche se recalcula a partir de las horas y los aeródromos; los vuelos sin horas o con un aeródromo desconocido no cambian.",
-        "loggedShare": "Todos los tiempos del vuelo se recalculan sobre la parte elegida."
+        "loggedShare": "Todos los tiempos del vuelo se recalculan sobre la parte elegida.",
+        "fstd": "Para una sesión de simulador registrada como vuelo: su tiempo pasa a la columna de simulador y sale del tiempo de vuelo, IFR, mono/multimotor y funciones. Se conserva el identificador del dispositivo: volver a importar el mismo libro no la trae de nuevo como vuelo."
       },
       "preview": "{count, plural, =0 {Ningún vuelo cambia.} one {Se modificará # vuelo.} other {Se modificarán # vuelos.}}",
       "signed": "{count, plural, one {# vuelo firmado ya no coincidirá con su firma.} other {# vuelos firmados ya no coincidirán con su firma.}}",
@@ -3175,7 +3177,8 @@
       "deleted": "{count, plural, one {# vuelo movido} other {# vuelos movidos}} a la papelera",
       "export": "Exportar",
       "sign": "Firmar",
-      "exportSelection": "{count, plural, one {El vuelo seleccionado} other {Los # vuelos seleccionados}}"
+      "exportSelection": "{count, plural, one {El vuelo seleccionado} other {Los # vuelos seleccionados}}",
+      "fstdType": "Tipo de dispositivo (p. ej. FFS C525)"
     }
   },
   "why": {

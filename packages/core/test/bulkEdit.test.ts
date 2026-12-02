@@ -61,3 +61,16 @@ describe("bulk edit", () => {
     expect([p.changed.map((f) => f.id), p.locked, p.signed, p.unchanged]).toEqual([["f1", "f3"], 1, 1, 1]);
   });
 });
+
+describe("a simulator session logged as a flight", () => {
+  const sim = flight({ registration: "EU-A0055", aircraftTypeIcao: "C525", aircraftModel: "C525 M2", totalMin: 120, multiPilotMin: 0, singlePilotMeMin: 120, function: "DUAL", copilotMin: 0, dualMin: 120, ifrMin: 120 });
+  it("becomes a session: its time in the simulator column, none left in flight time", async () => {
+    const s = applyBulkEdit(sim, { kind: "fstd", fstdType: "FFS C525" }, ctx);
+    expect(s).toMatchObject({ isFstd: true, fstdMin: 120, fstdType: "FFS C525", totalMin: 0, singlePilotMeMin: 0, dualMin: 0, ifrMin: 0, depIcao: "FSTD", registration: "EU-A0055" });
+    expect(applyBulkEdit(sim, { kind: "fstd" }, ctx).fstdType).toBe("C525 M2");
+    // the same logbook imported again: the line is that session, not a new flight
+    const { findDuplicate } = await import("../src/duplicates");
+    expect(findDuplicate({ ...sim, id: "new" }, [s])?.kind).toBe("exact");
+    expect(findDuplicate({ ...sim, id: "new", registration: "F-HBTV" }, [s])).toBeNull();
+  });
+});

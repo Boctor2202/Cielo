@@ -50,6 +50,7 @@ export function BulkEditSheet({ open, flights, onClose, onDone }: { open: boolea
       case "remarks": return remMode !== "clear" && !text.trim() ? null : { kind, mode: remMode, value: text };
       case "crew": return text.trim() ? { kind, member: { name: text, role: text2.trim() || "—" } } : null;
       case "approach": return { kind, approach: { type: apType, count: 1, ...(text.trim() ? { airport: text.trim().toUpperCase() } : {}) } };
+      case "fstd": return { kind, ...(text.trim() ? { fstdType: text.trim() } : {}) };
     }
   }, [kind, fn, text, text2, flag, multi, share, remMode, apType]);
 
@@ -74,7 +75,7 @@ export function BulkEditSheet({ open, flights, onClose, onDone }: { open: boolea
   };
 
   const label = (k: BulkEditKind) => t(`bulk.f.${k}` as I18nKey);
-  const hintKinds: BulkEditKind[] = ["function", "pilotFlying", "operation", "aircraft", "night", "loggedShare"];
+  const hintKinds: BulkEditKind[] = ["function", "pilotFlying", "operation", "aircraft", "night", "loggedShare", "fstd"];
   const input = (v: string, set: (s: string) => void, ph: string, caps = false) => (
     <TextInput
       value={v}
@@ -139,6 +140,7 @@ export function BulkEditSheet({ open, flights, onClose, onDone }: { open: boolea
                 </>
               )}
               {kind === "approach" && input(text, setText, t("bulk.apAirport"), true)}
+              {kind === "fstd" && input(text, setText, t("bulk.fstdType"))}
               {hintKinds.includes(kind) ? <Txt variant="small">{t(`bulk.h.${kind}` as I18nKey)}</Txt> : null}
               {plan ? (
                 <View style={{ gap: 6, marginTop: space.sm }}>
