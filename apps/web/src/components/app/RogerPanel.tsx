@@ -40,6 +40,12 @@ export function RogerPanel() {
   const [applied, setApplied] = useState<number[]>([]);
   const [speaking, setSpeaking] = useState<number | null>(null);
   const [autoRead, setAutoRead] = useState(false);
+  // opened from elsewhere (the « Getting started » steps)
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener("open-roger", show);
+    return () => window.removeEventListener("open-roger", show);
+  }, []);
   useEffect(() => {
     try {
       setAutoRead(localStorage.getItem("rogerAutoRead") === "1");
@@ -201,6 +207,12 @@ export function RogerPanel() {
     setText("");
     setLines((l) => [...l, { who: "me", text: question }]);
     setBusy(true);
+    try {
+      localStorage.setItem("gd-start-roger", "1");
+      window.dispatchEvent(new Event("gd-start"));
+    } catch {
+      /* the step stays to do */
+    }
     try {
       const { reply, session: next } = await askRoger(question, session, ctx, async (body) => {
         const r = await apiFetch("/api/roger", { method: "POST", body: JSON.stringify(body) });

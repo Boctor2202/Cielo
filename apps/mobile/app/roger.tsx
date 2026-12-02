@@ -14,6 +14,7 @@ import { sendReport } from "../src/api";
 import { useFtlSettings } from "../src/ftlSettings";
 import { postRoger, useRogerStatus } from "../src/roger";
 import { rogerSpeechOptions } from "../src/voice";
+import { markStart } from "../src/components/GettingStarted";
 import { setAccent, setBackdrop, setThemePref, useLook, useThemePref } from "../src/appearance";
 import { DICTATION_LANGS, initialDictationLang, saveDictationLang, useDictation, type DictationLang } from "../src/dictation";
 import { todayUtc, useApp } from "../src/state";
@@ -122,6 +123,7 @@ export default function Roger() {
     setText("");
     setLines((l) => [...l, { who: "me", text: question }]);
     setBusy(true);
+    markStart("gd-start-roger");
     try {
       const { reply, session: next } = await askRoger(question, conv, ctx, (body) => postRoger(token, body));
       setConv(next);

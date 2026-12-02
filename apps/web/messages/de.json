@@ -3184,6 +3184,49 @@
       "sign": "Signieren",
       "exportSelection": "{count, plural, one {Der ausgewählte Flug} other {Die # ausgewählten Flüge}}",
       "fstdType": "Gerätetyp (z. B. FFS C525)"
+    },
+    "start": {
+      "title": "Erste Schritte",
+      "intro": "Ein paar Schritte, um Geardown voll zu nutzen. Jeder wird von selbst abgehakt.",
+      "hide": "Ausblenden",
+      "progress": "{done} von {total}",
+      "s": {
+        "profile": {
+          "title": "Profil vervollständigen",
+          "hint": "Name, Basis und Lizenzbehörde: Regeln und Formate passen sich an.",
+          "go": "Profil"
+        },
+        "licences": {
+          "title": "Lizenz und Tauglichkeitszeugnis hinzufügen",
+          "hint": "Abläufe, Berechtigungen und Erinnerungen vor dem Ablauf.",
+          "go": "Dokumente"
+        },
+        "import": {
+          "title": "Flüge importieren",
+          "hint": "Aus LogTen, Flylog, CrewLounge, einer Tabelle, einem PDF oder einem Foto des Papierflugbuchs.",
+          "go": "Importieren"
+        },
+        "roster": {
+          "title": "Dienstplan-Link verbinden",
+          "hint": "Kalenderlink Ihrer Airline (Leon, iCal…): Ihre Flüge kommen von selbst.",
+          "go": "Dienstplan"
+        },
+        "signature": {
+          "title": "Unterschrift speichern",
+          "hint": "Zum Unterschreiben Ihrer Seiten und der Flüge Ihrer Schüler.",
+          "go": "Unterschreiben"
+        },
+        "roger": {
+          "title": "Roger eine Frage stellen",
+          "hint": "„Wie viele Nachtstunden dieses Jahr?“, „Trag den Flug von gestern ein“…",
+          "go": "Ausprobieren"
+        },
+        "tour": {
+          "title": "Die App entdecken",
+          "hint": "Statistiken, Karte Ihrer Flüge, FTL, Jobs, Lebenslauf und Exporte.",
+          "go": "Entdecken"
+        }
+      }
     }
   },
   "why": {

@@ -3184,6 +3184,49 @@
       "sign": "Sign",
       "exportSelection": "The {count, plural, one {# flight} other {# flights}} selected",
       "fstdType": "Device type (e.g. FFS C525)"
+    },
+    "start": {
+      "title": "Getting started",
+      "intro": "A few steps to get all of Geardown. Each one ticks itself once done.",
+      "hide": "Hide",
+      "progress": "{done} of {total}",
+      "s": {
+        "profile": {
+          "title": "Complete your profile",
+          "hint": "Name, base and licensing authority: rules and formats follow.",
+          "go": "Profile"
+        },
+        "licences": {
+          "title": "Add your licence and medical",
+          "hint": "Expiry dates, ratings and reminders before they lapse.",
+          "go": "Documents"
+        },
+        "import": {
+          "title": "Import your flights",
+          "hint": "From LogTen, Flylog, CrewLounge, a spreadsheet, a PDF or a photo of a paper logbook.",
+          "go": "Import"
+        },
+        "roster": {
+          "title": "Connect your roster link",
+          "hint": "Your airline's calendar link (Leon, iCal…): your flights come in by themselves.",
+          "go": "Roster"
+        },
+        "signature": {
+          "title": "Save your signature",
+          "hint": "To sign your pages and your students' flights.",
+          "go": "Sign"
+        },
+        "roger": {
+          "title": "Ask Roger a question",
+          "hint": "\"How many night hours this year?\", \"Add yesterday's flight\"…",
+          "go": "Try"
+        },
+        "tour": {
+          "title": "Discover the app",
+          "hint": "Statistics, map of your flights, FTL, jobs, CV and exports.",
+          "go": "Explore"
+        }
+      }
     }
   },
   "why": {

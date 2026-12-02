@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Roll } from "../../src/components/Roll";
 import { OpeningPrompt } from "../../src/components/OpeningPrompt";
+import { GettingStarted } from "../../src/components/GettingStarted";
 import { LiveFlightCard } from "../../src/components/LiveFlightCard";
 import { Pressable, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -467,6 +468,7 @@ export default function Dashboard() {
         </View>
 
         <AccessBanner />
+        <GettingStarted />
         <OpeningPrompt />
 
         {drafts.length ? (

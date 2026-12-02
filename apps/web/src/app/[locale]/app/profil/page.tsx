@@ -257,7 +257,7 @@ export default function ProfilePage() {
         </Card>
       )}
 
-      <MySignatureCard />
+      <div id="signature" className="scroll-mt-20"><MySignatureCard /></div>
 
       <Card title={t("experience")} action={hours?.asOf ? <span className="text-xs text-muted">{t("asOf", { date: hours.asOf })}</span> : null}>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">

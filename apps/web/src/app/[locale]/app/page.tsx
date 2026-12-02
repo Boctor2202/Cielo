@@ -2,6 +2,7 @@
 import type { Locale } from "@/lib/seo";
 
 import { OpeningPrompt } from "@/components/app/OpeningPrompt";
+import { GettingStarted } from "@/components/app/GettingStarted";
 import { AlertTriangle, ArrowRight, NotebookPen, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -77,6 +78,7 @@ export default function Dashboard() {
     return (
       <>
         <PageTitle title={name ? t("hello", { name }) : t("empty")} subtitle={t("today", { date: fd(today, { dateStyle: "full" }) })} />
+        <GettingStarted className="mb-4" />
         <OpeningPrompt flights={flights} balances={balances ?? []} className="mb-4" />
         <Card>
           <Empty
@@ -112,6 +114,7 @@ export default function Dashboard() {
 
   return (
     <>
+    <GettingStarted className="mb-4" />
     <OpeningPrompt flights={flights} balances={balances} className="mb-4" />
     <OverviewWidgets
       pilot={pilot}
