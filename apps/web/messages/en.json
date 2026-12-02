@@ -1129,7 +1129,11 @@
           "pageNoDate": "{read} read for {expected} written"
         }
       },
-      "leaveConfirm": "Abandon this import? The flights read will not be added to your logbook."
+      "leaveConfirm": "Abandon this import? The flights read will not be added to your logbook.",
+      "openingFound": "Previous logbook found ({total}{split}): added as opening totals (Logbook › Carry over), not as a flight.",
+      "openingCop": "co-pilot",
+      "openingDual": "dual",
+      "openingInstr": "instructor"
     },
     "audit": {
       "title": "Logbook audit",

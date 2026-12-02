@@ -2091,5 +2091,9 @@
   "uimp.leaveTitle": "¿Abandonar la importación?",
   "uimp.leaveText": "Los vuelos leídos no se añadirán a su libro de vuelo.",
   "uimp.leaveStay": "Seguir revisando",
-  "uimp.leaveGo": "Abandonar"
+  "uimp.leaveGo": "Abandonar",
+  "uimp.openingFound": "Totales de un libro anterior encontrados ({total}{split}): se añaden como totales iniciales (Libro › Arrastre), no como un vuelo.",
+  "uimp.openingCop": "copiloto",
+  "uimp.openingDual": "doble mando",
+  "uimp.openingInstr": "instructor"
 }

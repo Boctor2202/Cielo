@@ -1129,7 +1129,11 @@
           "pageNoDate": "{read} lus pour {expected} écrits"
         }
       },
-      "leaveConfirm": "Abandonner cet import ? Les vols lus ne seront pas ajoutés à votre carnet."
+      "leaveConfirm": "Abandonner cet import ? Les vols lus ne seront pas ajoutés à votre carnet.",
+      "openingFound": "Report d'un carnet précédent trouvé ({total}{split}) : ajouté en report de totaux (Carnet › Report), pas comme un vol.",
+      "openingCop": "OPL",
+      "openingDual": "double cde",
+      "openingInstr": "instructeur"
     },
     "audit": {
       "title": "Audit du carnet",

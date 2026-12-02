@@ -1129,7 +1129,11 @@
           "pageNoDate": "{read} leído para {expected} escrito"
         }
       },
-      "leaveConfirm": "¿Abandonar esta importación? Los vuelos leídos no se añadirán a su libro de vuelo."
+      "leaveConfirm": "¿Abandonar esta importación? Los vuelos leídos no se añadirán a su libro de vuelo.",
+      "openingFound": "Totales de un libro anterior encontrados ({total}{split}): se añaden como totales iniciales (Libro › Arrastre), no como un vuelo.",
+      "openingCop": "copiloto",
+      "openingDual": "doble mando",
+      "openingInstr": "instructor"
     },
     "audit": {
       "title": "Auditoría del libro de vuelo",

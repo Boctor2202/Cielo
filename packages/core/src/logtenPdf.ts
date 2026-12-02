@@ -12,9 +12,41 @@ export interface LogTenPdf {
   legs: LogbookLeg[];
   /** the totals of the first page's "TOTAL FROM PREVIOUS PAGES" line: the logbook before this export, in minutes */
   previous?: { totalMin: number; landingsDay: number; landingsNight: number };
+  /**
+   * Lines that are not flights but the totals of a previous (paper) logbook, entered in LogTen as a fictitious
+   * flight ("FICTIF" aircraft, a remark such as "Entrée fictive"): to be kept as opening totals, with their split
+   * by function (PIC, co-pilot, dual, instructor), not as one flight of thousands of hours.
+   */
+  opening: LogTenOpening[];
   /** sum of the flights read versus the "TOTAL THIS PAGE" lines: the reading checked against the document */
   checked: { pages: number; mismatches: number };
 }
+
+export interface LogTenOpening {
+  date: string;
+  label: string;
+  totalMin: number;
+  singlePilotSeMin: number;
+  singlePilotMeMin: number;
+  multiPilotMin: number;
+  picMin: number;
+  copilotMin: number;
+  dualMin: number;
+  instructorMin: number;
+  nightMin: number;
+  ifrMin: number;
+  landingsDay: number;
+  landingsNight: number;
+  takeoffsDay: number;
+  takeoffsNight: number;
+  fstdMin: number;
+}
+
+/** A line standing for a previous logbook: a fictitious aircraft, or a remark that says so. */
+const FICTITIOUS_AIRCRAFT = /^(fictif|fictive|fictitious|dummy|previous|total|totals|report|carry|forward|n\/a)$/i;
+const FICTITIOUS_REMARK = /(entr[ée]e|vol|ligne|saisie) fictive?\b|fictitious (entry|flight|line|record)|dummy (entry|flight)|carnet (papier|pr[ée]c[ée]dent)|ancien carnet|previous log ?book|paper log ?book|brought forward|carried forward|report des totaux|totaux ant[ée]rieurs/i;
+export const isOpeningLine = (l: { registration?: string; aircraftType?: string; remarks?: string }) =>
+  FICTITIOUS_AIRCRAFT.test((l.registration ?? "").trim()) || FICTITIOUS_AIRCRAFT.test((l.aircraftType ?? "").trim()) || FICTITIOUS_REMARK.test(l.remarks ?? "");
 
 const HM = /^(\d{1,5}):(\d{2})$/;
 const min = (s?: string) => {
@@ -92,7 +124,7 @@ function rightHeads(page: PdfTextItem[]): [RightCol, number][] | null {
 
 export function parseLogTenEasa(pages: PdfTextItem[][]): LogTenPdf | null {
   if (!isLogTenEasa(pages)) return null;
-  const out: LogTenPdf = { legs: [], checked: { pages: 0, mismatches: 0 } };
+  const out: LogTenPdf = { legs: [], opening: [], checked: { pages: 0, mismatches: 0 } };
   for (let i = 0; i < pages.length; i++) {
     const left = pages[i]!;
     if (!isLeft(left)) continue;
@@ -107,11 +139,21 @@ export function parseLogTenEasa(pages: PdfTextItem[][]): LogTenPdf | null {
     const rightRows = right ? right.filter((it) => /\S/.test(it.s)) : [];
     const rowYs = dates.map((d) => d.y);
     let pageMin = 0;
+    // every line of the page, flights and opening totals alike, for the check against the page's totals
+    const pageLines: { nightMin?: number; ifrMin?: number; picMin?: number }[] = [];
     for (const d of dates) {
       const cells: Partial<Record<LeftCol, string>> = {};
+      const put = (c: LeftCol | undefined, v: string) => {
+        if (c) cells[c] = cells[c] ? `${cells[c]} ${v}` : v;
+      };
       for (const it of left) if (Math.abs(it.y - d.y) <= 4 && it !== d) {
         const c = column(it.x, lh);
-        if (c) cells[c] = cells[c] ? `${cells[c]} ${it.s.trim()}` : it.s.trim();
+        // a long total runs into the PIC name and both come as one piece of text ("2063:55 WARNKE-DHERINES C")
+        const glued = /^(\d{1,5}:\d{2})\s+(\D.*)$/.exec(it.s.trim());
+        if (glued && (c === "total" || c === "pic")) {
+          put("total", glued[1]!);
+          put("pic", glued[2]!);
+        } else put(c, it.s.trim());
       }
       const rc: Partial<Record<RightCol, string>> = {};
       let remarks: string[] = [];
@@ -169,17 +211,40 @@ export function parseLogTenEasa(pages: PdfTextItem[][]): LogTenPdf | null {
         leg.fstdMin = fstdMin;
         leg.fstdType = rc.fstdType;
       }
+      pageLines.push(leg);
+      if (isOpeningLine(leg)) {
+        out.opening.push({
+          date,
+          label: leg.remarks ?? `${leg.registration ?? leg.aircraftType ?? ""}`.trim(),
+          totalMin: total,
+          singlePilotSeMin: min(cells.se),
+          singlePilotMeMin: min(cells.me),
+          multiPilotMin: leg.multiPilotMin ?? 0,
+          picMin: leg.picMin ?? 0,
+          copilotMin: leg.copilotMin ?? 0,
+          dualMin: leg.dualMin ?? 0,
+          instructorMin: leg.instructorMin ?? 0,
+          nightMin: leg.nightMin ?? 0,
+          ifrMin: leg.ifrMin ?? 0,
+          landingsDay: leg.landingsDay ?? 0,
+          landingsNight: leg.landingsNight ?? 0,
+          takeoffsDay: leg.takeoffsDay ?? 0,
+          takeoffsNight: leg.takeoffsNight ?? 0,
+          fstdMin,
+        });
+        continue;
+      }
       out.legs.push(leg);
     }
     // the right page's "TOTAL THIS PAGE" line (the first totals line under the flights): night, IFR and P1 read
     if (rh && right && dates.length) {
-      const legs = out.legs.slice(-dates.length);
+      const legs = pageLines;
       const lowest = Math.min(...rowYs);
       const totalsYs = [...new Set(right.filter((it) => HM.test(it.s.trim()) && it.y < lowest - 8).map((it) => it.y))].sort((a, b) => b - a);
       const y = totalsYs[0];
       if (y !== undefined) {
         const cell = (k: RightCol) => min(right.find((it) => Math.abs(it.y - y) <= 2 && HM.test(it.s.trim()) && column(it.x, rh) === k)?.s);
-        const sum = (k: keyof LogbookLeg) => legs.reduce((t, l) => t + ((l[k] as number) || 0), 0);
+        const sum = (k: "nightMin" | "ifrMin" | "picMin") => legs.reduce((t, l) => t + (l[k] || 0), 0);
         out.checked.pages++;
         if (cell("night") !== sum("nightMin") || cell("ifr") !== sum("ifrMin") || cell("p1") !== sum("picMin")) out.checked.mismatches++;
       }
@@ -207,4 +272,76 @@ export function parseLogTenEasa(pages: PdfTextItem[][]): LogTenPdf | null {
     }
   }
   return out.legs.length ? out : null;
+}
+
+/** An opening line read in a logbook, as the app's opening totals (Logbook › Carry over), dated the day of the line. */
+export function openingBalanceOf(o: LogTenOpening) {
+  return {
+    asOfDate: o.date,
+    label: o.label.slice(0, 120) || "Previous logbook",
+    aircraftTypeIcao: null,
+    totalMin: o.totalMin,
+    singlePilotSeMin: o.singlePilotSeMin,
+    singlePilotMeMin: o.singlePilotMeMin,
+    multiPilotMin: o.multiPilotMin,
+    picMin: o.picMin,
+    copilotMin: o.copilotMin,
+    dualMin: o.dualMin,
+    instructorMin: o.instructorMin,
+    nightMin: o.nightMin,
+    ifrMin: o.ifrMin,
+    landingsDay: o.landingsDay,
+    landingsNight: o.landingsNight,
+    fstdMin: o.fstdMin,
+  };
+}
+
+/** Whether these opening totals are already in the app (the same date and total), so a second import adds nothing. */
+export const hasOpening = (existing: { asOfDate: string; totalMin: number; deletedAt?: string | null }[], o: LogTenOpening) =>
+  existing.some((b) => !b.deletedAt && b.asOfDate === o.date && b.totalMin === o.totalMin);
+
+/** A "flight" longer than this cannot be one: it is the totals of a previous logbook (minutes). */
+const OPENING_MIN_TOTAL = 36 * 60;
+
+/**
+ * Whatever the format (a table, another app's export, a PDF read by the AI): the lines that stand for a previous
+ * logbook (a fictitious aircraft, a remark that says so, or a total no single flight can reach) are taken out of
+ * the flights and kept as opening totals, with their split by function.
+ */
+export function splitOpeningRows<R extends { input?: { date?: string; registration?: string; aircraftTypeIcao?: string; aircraftModel?: string; remarks?: string; takeoffsDay?: number; takeoffsNight?: number; landingsDay?: number; landingsNight?: number }; explicit: { total?: number; night?: number; ifr?: number; pic?: number; picus?: number; copilot?: number; dual?: number; instructor?: number; multiPilot?: number } }>(
+  rows: R[],
+): { rows: R[]; opening: LogTenOpening[] } {
+  const keep: R[] = [];
+  const opening: LogTenOpening[] = [];
+  for (const r of rows) {
+    const i = r.input;
+    const e = r.explicit;
+    const total = e.total ?? 0;
+    const fictitious = !!i && isOpeningLine({ registration: i.registration, aircraftType: i.aircraftTypeIcao ?? i.aircraftModel, remarks: i.remarks });
+    if (!i || (!fictitious && total < OPENING_MIN_TOTAL)) {
+      keep.push(r);
+      continue;
+    }
+    const multi = e.multiPilot ?? 0;
+    opening.push({
+      date: i.date ?? "",
+      label: (i.remarks ?? [i.registration, i.aircraftTypeIcao].filter(Boolean).join(" ")) || "Previous logbook",
+      totalMin: total,
+      singlePilotSeMin: 0,
+      singlePilotMeMin: 0,
+      multiPilotMin: multi,
+      picMin: (e.pic ?? 0) + (e.picus ?? 0),
+      copilotMin: e.copilot ?? 0,
+      dualMin: e.dual ?? 0,
+      instructorMin: e.instructor ?? 0,
+      nightMin: e.night ?? 0,
+      ifrMin: e.ifr ?? 0,
+      landingsDay: i.landingsDay ?? 0,
+      landingsNight: i.landingsNight ?? 0,
+      takeoffsDay: i.takeoffsDay ?? 0,
+      takeoffsNight: i.takeoffsNight ?? 0,
+      fstdMin: 0,
+    });
+  }
+  return { rows: keep, opening };
 }
