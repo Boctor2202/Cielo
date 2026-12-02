@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { OpeningPrompt } from "../../src/components/OpeningPrompt";
+import { MonthScrubber } from "../../src/components/MonthScrubber";
 import { Alert, Animated, Pressable, ScrollView, SectionList, StyleSheet, TextInput, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
@@ -29,6 +30,9 @@ interface Section {
   totals: ReturnType<typeof sumFlights>;
   data: Flight[];
 }
+
+/** a row counts as on screen once a tenth of it shows (the same object each render, as the list requires) */
+const VIEWABILITY = { itemVisiblePercentThreshold: 10 };
 
 export default function Logbook() {
   const app = useApp();
@@ -219,17 +223,68 @@ export default function Logbook() {
   // back to the top of a long list: an arrow that shows once the pilot has scrolled down, and goes away at the top
   const listRef = useRef<SectionList<Flight>>(null);
   const [far, setFar] = useState(false);
+  // and down to the end (the oldest flights), shown until the pilot is there
+  const [nearEnd, setNearEnd] = useState(false);
   const topFade = useRef(new Animated.Value(0)).current;
+  const endFade = useRef(new Animated.Value(0)).current;
   const topShown = far && view === "list" && !selecting;
+  const endShown = !nearEnd && view === "list" && !selecting && sections.length > 0 && shown.length > 12;
   useEffect(() => {
     Animated.timing(topFade, { toValue: topShown ? 1 : 0, duration: 180, useNativeDriver: true }).start();
   }, [topShown, topFade]);
+  useEffect(() => {
+    Animated.timing(endFade, { toValue: endShown ? 1 : 0, duration: 180, useNativeDriver: true }).start();
+  }, [endShown, endFade]);
+  const responder = () => (listRef.current as unknown as { getScrollResponder?: () => { scrollTo?: (o: { y: number; animated: boolean }) => void; scrollToEnd?: (o: { animated: boolean }) => void } | null })?.getScrollResponder?.();
+  // the far end of a long list is not laid out yet: go to the end again once it is
+  const toEnd = () => {
+    tap();
+    responder()?.scrollToEnd?.({ animated: true });
+    setTimeout(() => responder()?.scrollToEnd?.({ animated: false }), 450);
+    setTimeout(() => responder()?.scrollToEnd?.({ animated: false }), 900);
+  };
+
+  // the lift, month by month: the month at the top of the screen, and a jump to the one picked
+  const [scrolling, setScrolling] = useState(false);
+  const [monthAt, setMonthAt] = useState(0);
+  const monthIndex = useMemo(() => new Map(sections.map((s, i) => [s.key, i])), [sections]);
+  const onViewable = useRef(({ viewableItems }: { viewableItems: { section?: { key?: string } }[] }) => {
+    const k = viewableItems[0]?.section?.key;
+    if (k !== undefined) setMonthAt(monthIndexRef.current.get(k) ?? 0);
+  }).current;
+  const monthIndexRef = useRef(monthIndex);
+  monthIndexRef.current = monthIndex;
+  const pendingMonth = useRef(0);
+  const toMonth = (i: number) => {
+    setMonthAt(i);
+    pendingMonth.current = i;
+    listRef.current?.scrollToLocation({ sectionIndex: i, itemIndex: 0, viewOffset: 40, animated: false });
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: "transparent" }}>
       <SectionList
         ref={listRef}
-        onScroll={(e) => setFar(e.nativeEvent.contentOffset.y > 900)}
+        onScroll={(e) => {
+          const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+          setFar(contentOffset.y > 900);
+          setNearEnd(contentOffset.y + layoutMeasurement.height > contentSize.height - 300);
+        }}
+        onScrollBeginDrag={() => setScrolling(true)}
+        onMomentumScrollEnd={() => setScrolling(false)}
+        onScrollEndDrag={(e) => {
+          if (!e.nativeEvent.velocity?.y) setScrolling(false);
+        }}
+        onViewableItemsChanged={onViewable}
+        viewabilityConfig={VIEWABILITY}
+        onScrollToIndexFailed={(info) => {
+          // a month far down, not laid out yet: go near it on the average row height, then to it
+          responder()?.scrollTo?.({ y: info.averageItemLength * info.index, animated: false });
+          setTimeout(() => {
+            const i = pendingMonth.current;
+            if (sections[i]) listRef.current?.scrollToLocation({ sectionIndex: i, itemIndex: 0, viewOffset: 40, animated: false });
+          }, 120);
+        }}
         scrollEventThrottle={64}
         sections={view === "calendar" ? [] : sections}
         keyboardDismissMode="on-drag"
@@ -592,12 +647,33 @@ export default function Logbook() {
           </Row>
         </View>
       ) : null}
-      <Animated.View pointerEvents={topShown ? "auto" : "none"} style={{ position: "absolute", right: 18, bottom: 108, opacity: topFade, transform: [{ scale: topFade.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }}>
+      {view === "list" && !selecting ? (
+        <MonthScrubber
+          months={sections.map((s) => ({ key: s.key, label: s.title }))}
+          current={monthAt}
+          active={scrolling}
+          onPick={toMonth}
+          top={110}
+          bottom={220}
+        />
+      ) : null}
+      <Animated.View pointerEvents={endShown ? "auto" : "none"} style={{ position: "absolute", right: 18, bottom: 108, opacity: endFade, transform: [{ scale: endFade.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("log.toEnd")}
+          hitSlop={8}
+          onPress={toEnd}
+          style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: c.surface, borderWidth: 1, borderColor: c.accent, opacity: pressed ? 0.8 : 0.95, shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } })}
+        >
+          <Ionicons name="arrow-down" size={22} color={c.accent} />
+        </Pressable>
+      </Animated.View>
+      <Animated.View pointerEvents={topShown ? "auto" : "none"} style={{ position: "absolute", right: 18, bottom: endShown ? 160 : 108, opacity: topFade, transform: [{ scale: topFade.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("log.toTop")}
           hitSlop={8}
-          onPress={() => (tap(), (listRef.current as unknown as { getScrollResponder?: () => { scrollTo?: (o: { y: number; animated: boolean }) => void } | null })?.getScrollResponder?.()?.scrollTo?.({ y: 0, animated: true }))}
+          onPress={() => (tap(), responder()?.scrollTo?.({ y: 0, animated: true }))}
           style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: c.accent, opacity: pressed ? 0.8 : 0.95, shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } })}
         >
           <Ionicons name="arrow-up" size={22} color="#fff" />

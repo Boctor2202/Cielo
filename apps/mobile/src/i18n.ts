@@ -404,6 +404,7 @@ const en = {
 
   "log.title": "Logbook",
   "log.toTop": "Back to the top",
+  "log.toEnd": "Go to the oldest flights",
   "log.empty": "Your logbook is empty.",
   "log.emptyHint": "Tap + to log a flight. Everything is stored on this device first.",
   "log.deleteTitle": "Delete this flight?",
@@ -2519,6 +2520,7 @@ const fr: Dict = {
 
   "log.title": "Carnet de vol",
   "log.toTop": "Remonter en haut",
+  "log.toEnd": "Aller aux vols les plus anciens",
   "log.empty": "Votre carnet est vide.",
   "log.emptyHint": "Touchez + pour saisir un vol. Tout est d'abord enregistré sur cet appareil.",
   "log.deleteTitle": "Supprimer ce vol ?",

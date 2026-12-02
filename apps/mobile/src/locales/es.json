@@ -388,6 +388,7 @@
   "dash.pic": "PIC",
   "log.title": "Libro de vuelo",
   "log.toTop": "Volver arriba",
+  "log.toEnd": "Ir a los vuelos más antiguos",
   "log.empty": "Su libro de vuelo está vacío.",
   "log.emptyHint": "Toque + para registrar un vuelo. Todo se guarda primero en este dispositivo.",
   "log.deleteTitle": "¿Eliminar este vuelo?",
