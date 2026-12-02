@@ -187,3 +187,16 @@ describe("Roger's voice", () => {
     expect(voiceRegion("fr-CA", "fr")).toBe("Canada");
   });
 });
+
+describe("Roger's days off", () => {
+  it("counts the days with no duty in a published month as days off, and none in a month not published yet", () => {
+    const sby = (d: string) => ({ id: d, kind: "STANDBY", startUtc: `${d}T23:00:00Z`, endUtc: `${d.slice(0, 8)}${String(+d.slice(8) + 1).padStart(2, "0")}T22:59:00Z`, logged: false });
+    const roster = ["2026-12-02", "2026-12-03", "2026-12-18"].map(sby);
+    const c = { ...ctx([]), today: "2026-12-02", roster };
+    const r = JSON.parse(runRogerTool("roster_duties", { from: "2026-12-15", to: "2027-01-05" }, c));
+    expect(r.daysOff).toEqual([
+      { from: "2026-12-15", to: "2026-12-18", days: 4, why: "no duty" },
+      { from: "2026-12-20", to: "2026-12-31", days: 12, why: "no duty" },
+    ]);
+  });
+});

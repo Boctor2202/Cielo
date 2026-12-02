@@ -14,6 +14,9 @@ import { TrashSheet, useDeletedFlights } from "../../src/components/TrashSheet";
 import { airports } from "../../src/airports";
 import { airlines } from "../../src/airlines";
 import { OperatorField } from "../../src/components/OperatorField";
+import { BulkEditSheet } from "../../src/components/BulkEditSheet";
+import { exportLogbookCsv, exportLogbookPdf, exportLogbookXlsx } from "../../src/exporters";
+import { signaturesFor } from "../../src/signing";
 import { useSyncStatus } from "../../src/syncStatus";
 import { font, glass, mono, space, useTheme, withAlpha } from "../../src/theme";
 
@@ -118,6 +121,38 @@ export default function Logbook() {
     for (const f of flights) if (picked.has(f.id) && (f.operator ?? undefined) !== op) await put("flights", { ...f, operator: op });
     Alert.alert(t("log.assign.title"), op ? t("log.assign.done", { n, op: opLabel(op)! }) : t("log.assign.cleared", { n }));
     stopSelecting();
+  };
+  // editing, exporting or deleting the selection
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const pickedFlights = flights.filter((f) => picked.has(f.id) && !f.deletedAt);
+  const exportPicked = () => {
+    const list = [...pickedFlights].sort((a, b) => a.date.localeCompare(b.date));
+    if (!list.length) return;
+    const run = (go: (sig: Awaited<ReturnType<typeof signaturesFor>>) => Promise<void>) => void signaturesFor(app.store, list).then(go).catch(() => Alert.alert(t("bulk.exportTitle", { n: list.length }), t("common.error")));
+    // the PDF carries forward what was flown before the first flight of the selection
+    const before = flights.filter((f) => !f.deletedAt && f.date < list[0]!.date && !picked.has(f.id));
+    Alert.alert(t("bulk.exportTitle", { n: list.length }), undefined, [
+      { text: t("bulk.pdf"), onPress: () => run((s) => exportLogbookPdf(list, app.balances, pilot, { signatures: s, before })) },
+      { text: t("bulk.xlsx"), onPress: () => run((s) => exportLogbookXlsx(list, pilot, { signatures: s })) },
+      { text: t("bulk.csv"), onPress: () => run((s) => exportLogbookCsv(list, pilot, { signatures: s })) },
+      { text: t("bulk.cancel"), style: "cancel" },
+    ]);
+  };
+  const deletePicked = () => {
+    const list = pickedFlights.filter((f) => !f.locked);
+    if (!list.length) return;
+    Alert.alert(t("bulk.delete"), t("bulk.deleteConfirm", { n: list.length }), [
+      { text: t("bulk.cancel"), style: "cancel" },
+      {
+        text: t("bulk.delete"),
+        style: "destructive",
+        onPress: async () => {
+          for (const f of list) await remove("flights", f.id);
+          Alert.alert(t("bulk.delete"), t("bulk.deleted", { n: list.length }));
+          stopSelecting();
+        },
+      },
+    ]);
   };
   // the flights deleted by mistake, to restore
   const deletedFlights = useDeletedFlights();
@@ -466,6 +501,15 @@ export default function Logbook() {
         }}
       />
       <TrashSheet open={trashOpen} onClose={() => setTrashOpen(false)} />
+      <BulkEditSheet
+        open={bulkOpen}
+        flights={pickedFlights}
+        onClose={() => setBulkOpen(false)}
+        onDone={(n) => {
+          setBulkOpen(false);
+          Alert.alert(t("bulk.edit"), t("bulk.done", { n }));
+        }}
+      />
       {selecting ? (
         <View style={{ position: "absolute", left: 12, right: 12, bottom: 24, gap: 8, padding: 12, borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(6,18,38,0.97)" }}>
           <Row style={{ justifyContent: "space-between", alignItems: "center" }}>
@@ -526,6 +570,18 @@ export default function Logbook() {
               </Pressable>
             </Row>
           ) : null}
+          <Row gap={8}>
+            {[
+              { k: "edit", icon: "create-outline" as const, label: t("bulk.edit"), on: () => setBulkOpen(true), color: c.accent },
+              { k: "export", icon: "share-outline" as const, label: t("bulk.export"), on: exportPicked, color: "#fff" },
+              { k: "delete", icon: "trash-outline" as const, label: t("bulk.delete"), on: deletePicked, color: "#FF8A9A" },
+            ].map((b) => (
+              <Pressable key={b.k} disabled={!picked.size} onPress={() => (tap(), b.on())} style={{ flex: 1, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: b.k === "edit" ? c.accent : "rgba(255,255,255,0.25)", opacity: picked.size ? 1 : 0.5 }}>
+                <Ionicons name={b.icon} size={16} color={b.color} />
+                <Txt color={b.color} style={{ fontWeight: "700" }}>{b.label}</Txt>
+              </Pressable>
+            ))}
+          </Row>
           <Row gap={8}>
             <Pressable disabled={!picked.size} onPress={() => void assign()} style={{ flex: 1, alignItems: "center", paddingVertical: 11, borderRadius: 12, backgroundColor: picked.size ? c.accent : c.accent + "55" }}>
               <Txt color="#fff" style={{ fontWeight: "700" }}>{assignTo.trim() ? t("log.assign.go") : t("log.assign.clear")}</Txt>

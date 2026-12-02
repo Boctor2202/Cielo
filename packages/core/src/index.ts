@@ -65,3 +65,4 @@ export * from "./logtenPdf";
 export * from "./roger";
 export * from "./ringLabel";
 export * from "./rosterMonth";
+export * from "./bulkEdit";

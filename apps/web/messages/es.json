@@ -1128,7 +1128,12 @@
           "page": "Del {from} al {to}: {read} leído para {expected} escrito",
           "pageNoDate": "{read} leído para {expected} escrito"
         }
-      }
+      },
+      "leaveConfirm": "¿Abandonar esta importación? Los vuelos leídos no se añadirán a su libro de vuelo.",
+      "openingFound": "Totales de un libro anterior encontrados ({total}{split}): se añaden como totales iniciales (Libro › Arrastre), no como un vuelo.",
+      "openingCop": "copiloto",
+      "openingDual": "doble mando",
+      "openingInstr": "instructor"
     },
     "audit": {
       "title": "Auditoría del libro de vuelo",
@@ -3109,6 +3114,68 @@
       "voiceMoreWeb": "Las voces disponibles son las de su navegador y su sistema.",
       "voiceNone": "No hay ninguna voz instalada para este idioma: se usa la voz predeterminada del sistema.",
       "voiceDone": "OK"
+    },
+    "bulk": {
+      "title": "Modificar {count, plural, one {# vuelo} other {# vuelos}}",
+      "intro": "El campo elegido se sustituye en cada vuelo; los tiempos que dependen de él se vuelven a calcular.",
+      "field": "Campo",
+      "value": "Nuevo valor",
+      "f": {
+        "function": "Función",
+        "picName": "Nombre del comandante",
+        "pilotFlying": "Piloto a los mandos (PF / PM)",
+        "operation": "Operación (mono / multipiloto)",
+        "aircraft": "Matrícula y tipo de avión",
+        "operator": "Operador",
+        "ifr": "IFR",
+        "actualImc": "IMC real",
+        "xc": "Travesía (cross-country)",
+        "night": "Noche: volver a calcular",
+        "loggedShare": "Parte registrada (tripulación reforzada)",
+        "flightNumber": "Número de vuelo",
+        "remarks": "Observaciones",
+        "crew": "Miembro de la tripulación (añadir)",
+        "approach": "Aproximación (añadir)"
+      },
+      "pf": "PF (a los mandos)",
+      "pm": "PM (supervisión)",
+      "single": "Monopiloto",
+      "multi": "Multipiloto",
+      "all": "Todo el vuelo",
+      "none": "Ninguno",
+      "shareAll": "Todo",
+      "registration": "Matrícula (vacío: sin cambios)",
+      "type": "Tipo OACI (vacío: sin cambios)",
+      "remAppend": "Añadir",
+      "remReplace": "Sustituir",
+      "remClear": "Borrar",
+      "text": "Texto",
+      "crewName": "Nombre",
+      "crewRole": "Función (p. ej. CMD, COP, TCP)",
+      "apType": "Tipo",
+      "apCount": "Número",
+      "apAirport": "Aeródromo (OACI)",
+      "h": {
+        "function": "Las horas pasan a la columna de la función; el tiempo total no cambia.",
+        "pilotFlying": "Despegues y aterrizajes recalculados, de día o de noche.",
+        "operation": "Las horas pasan a monopiloto (mono o multimotor según el tipo) o a multipiloto.",
+        "aircraft": "Un tipo multipiloto pasa las horas a multipiloto; si no, a mono o multimotor según el tipo.",
+        "night": "La noche se recalcula a partir de las horas y los aeródromos; los vuelos sin horas o con un aeródromo desconocido no cambian.",
+        "loggedShare": "Todos los tiempos del vuelo se recalculan sobre la parte elegida."
+      },
+      "preview": "{count, plural, =0 {Ningún vuelo cambia.} one {Se modificará # vuelo.} other {Se modificarán # vuelos.}}",
+      "signed": "{count, plural, one {# vuelo firmado ya no coincidirá con su firma.} other {# vuelos firmados ya no coincidirán con su firma.}}",
+      "locked": "{count, plural, one {# vuelo bloqueado no se modificará.} other {# vuelos bloqueados no se modificarán.}}",
+      "apply": "Modificar {count, plural, one {# vuelo} other {# vuelos}}",
+      "cancel": "Cancelar",
+      "done": "{count, plural, one {# vuelo modificado} other {# vuelos modificados}}",
+      "edit": "Modificar",
+      "delete": "Eliminar",
+      "deleteConfirm": "¿Mover {count, plural, one {# vuelo} other {# vuelos}} a la papelera? Podrá restaurarlos.",
+      "deleted": "{count, plural, one {# vuelo movido} other {# vuelos movidos}} a la papelera",
+      "export": "Exportar",
+      "sign": "Firmar",
+      "exportSelection": "{count, plural, one {El vuelo seleccionado} other {Los # vuelos seleccionados}}"
     }
   },
   "why": {

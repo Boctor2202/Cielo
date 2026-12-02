@@ -7,13 +7,13 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   analyseTable, applyImportChoices, landingsFill, checkMapping, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
-  type DateOrder, type DuplicateMatch, type ImportChoices, type ImportField, type ImportRowEdit, type ImportedRow, type LogbookLeg, type StoredMapping, ep5Legs, parseAirFranceEp5, parseLogTenEasa } from "@cielo/core";
+  type DateOrder, type DuplicateMatch, type ImportChoices, type ImportField, type ImportRowEdit, type ImportedRow, type LogbookLeg, type StoredMapping, ep5Legs, parseAirFranceEp5, parseLogTenEasa, hasOpening, openingBalanceOf, splitOpeningRows, type LogTenOpening } from "@cielo/core";
 import { apiFetch } from "@/lib/report";
 import { Link } from "@/i18n/navigation";
 import { Card, Field, PageTitle, Segmented, useToast } from "@/components/app/ui";
 import { useAirports } from "@/lib/airports";
 import { useGear } from "@/components/app/GearButton";
-import { logImported, buildFlight, softDelete } from "@/lib/repo";
+import { logImported, buildFlight, saveOpening, softDelete } from "@/lib/repo";
 import { db, localStore } from "@/lib/db";
 import { announceGains } from "@/lib/gains";
 import { useAirlineDirectory } from "@/lib/airlines";
@@ -22,7 +22,7 @@ import { DropZone } from "@/components/app/DropZone";
 import { ImportReview } from "@/components/app/ImportReview";
 import { Paywall, useAccess } from "@/lib/access";
 import { track } from "@/lib/metrics";
-import { useFormatDate, usePilot } from "@/lib/hooks";
+import { useFormatDate, usePilot, useTable } from "@/lib/hooks";
 
 type Tab = "file" | "roster" | "scan";
 
@@ -86,6 +86,7 @@ async function importAny(body: Record<string, unknown>) {
     mapping?: StoredMapping;
     mappingIndex?: Record<string, number>;
     pageCheck?: PageTotalsCheck | null;
+    opening?: LogTenOpening[];
     error?: string;
   };
   return r.ok ? d : { ...d, error: d.error ?? "error" };
@@ -127,6 +128,9 @@ function FileImport({ photos = false }: { photos?: boolean }) {
   const [pdfState, setPdfState] = useState<string | null>(null);
   // who read the document: "learned" (a layout confirmed before), "report", or what Claude saw
   const [source, setSource] = useState<string | null>(null);
+  // a previous logbook's totals entered as a fictitious flight: kept as opening totals, not as a flight
+  const [opening, setOpening] = useState<LogTenOpening[]>([]);
+  const balances = useTable("opening_balances");
   const [learned, setLearned] = useState(false);
   const [share, setShare] = useState(false);
   const [paste, setPaste] = useState("");
@@ -138,7 +142,10 @@ function FileImport({ photos = false }: { photos?: boolean }) {
   const gear = useGear();
   /** a paper logbook: the flights read against the totals printed at the foot of its pages */
   const [pageCheck, setPageCheck] = useState<PageTotalsCheck | null>(null);
-  const parsed = useMemo(() => applyImportChoices(pdfRows ?? tableRows, choices).map((r) => editImportedRow(r, edits[r.rowIndex])), [pdfRows, tableRows, choices, edits]);
+  // lines that stand for a previous logbook (any format): opening totals, not flights
+  const split = useMemo(() => splitOpeningRows(pdfRows ?? tableRows), [pdfRows, tableRows]);
+  const openingAll = useMemo(() => [...opening, ...split.opening], [opening, split]);
+  const parsed = useMemo(() => applyImportChoices(split.rows, choices).map((r) => editImportedRow(r, edits[r.rowIndex])), [split, choices, edits]);
   const recognised = mapping ? Object.values(mapping).filter((i) => i >= 0).length : 0;
   // cross-checks on the data itself, recomputed whenever a column is changed by hand
   const checks = useMemo(() => (rows && mapping ? checkMapping(rows.slice(1), mapping) : []), [rows, mapping]);
@@ -203,6 +210,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     const ep5 = d.reader === "airfrance-ep5";
     const role = d.role === "CDB" || d.role === "CDT" ? "PIC" : ep5 || d.role ? "SIC" : pilot?.defaultFunction ?? "PIC";
     setPdfRows(legsToRows(d.legs, (c) => airports?.get(c)?.icao, { function: role, pilotFlying: false, airline: ep5 }));
+    setOpening(d.opening ?? []);
     setApp(d.reader === "airfrance-ep5" ? "Air France · EP4 / EP5" : d.reader === "logten-pdf" ? "LogTen" : undefined);
     setSource(d.reader === "ai" ? d.source ?? "?" : d.reader === "report" ? "report" : null);
     setPdfState(d.legs.length ? null : "none");
@@ -217,7 +225,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       const ep5 = parseAirFranceEp5(pages);
       if (ep5) return { reader: "airfrance-ep5", role: ep5.role ?? null, legs: ep5Legs(ep5) };
       const logten = parseLogTenEasa(pages);
-      if (logten) return { reader: "logten-pdf", legs: logten.legs };
+      if (logten) return { reader: "logten-pdf", legs: logten.legs, opening: logten.opening };
     } catch {
       // a PDF the browser cannot read: the server tries
     }
@@ -357,6 +365,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     await db().t("flights").bulkPut(built);
     if (review.fills.length) await db().t("flights").bulkPut(review.fills);
     await logImported(built);
+    for (const o of openingAll) if (!hasOpening(balances ?? [], o)) await saveOpening(openingBalanceOf(o));
     await rememberBatch(built.map((f) => f.id));
     announceGains(built.map((f) => f.id));
     // a table imported with its columns: the layout is kept for the next pilot (column titles only)
@@ -375,13 +384,65 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     setMapping(null);
     setPdfRows(null);
   }
+  const fmtMin = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
   const cancel = () => {
     fresh();
+    setOpening([]);
     setRows(null);
     setMapping(null);
     setPdfRows(null);
   };
+  // while the flights read are being checked, leaving (back arrow, a link, closing the tab) asks first
+  const reviewing = !!pdfRows || !!(rows && mapping);
+  useEffect(() => {
+    if (!reviewing) return;
+    const ask = () => window.confirm(t("leaveConfirm"));
+    const unload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    // the back arrow: a step is added to the history, and taking it back asks before leaving the page
+    window.history.pushState({ importReview: true }, "");
+    const pop = () => {
+      if (ask()) {
+        window.removeEventListener("popstate", pop);
+        cancel();
+        window.history.back();
+      } else window.history.pushState({ importReview: true }, "");
+    };
+    // a link to another page of the app
+    const click = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || a.origin !== window.location.origin || a.pathname === window.location.pathname) return;
+      if (!ask()) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", unload);
+    window.addEventListener("popstate", pop);
+    document.addEventListener("click", click, true);
+    return () => {
+      window.removeEventListener("beforeunload", unload);
+      window.removeEventListener("popstate", pop);
+      document.removeEventListener("click", click, true);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reviewing]);
   const reviewNode = (
+    <>
+    {openingAll.length ? (
+      <div className="mb-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm">
+        {openingAll.map((o, i) => (
+          <p key={i}>
+            {t("openingFound", {
+              total: fmtMin(o.totalMin),
+              split: [o.picMin && `PIC ${fmtMin(o.picMin)}`, o.copilotMin && `${t("openingCop")} ${fmtMin(o.copilotMin)}`, o.dualMin && `${t("openingDual")} ${fmtMin(o.dualMin)}`, o.instructorMin && `${t("openingInstr")} ${fmtMin(o.instructorMin)}`].filter(Boolean).join(" · ").replace(/^(.)/, " — $1"),
+            })}
+          </p>
+        ))}
+      </div>
+    ) : null}
     <ImportReview
       rows={parsed}
       check={review?.check ?? null}
@@ -397,6 +458,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       pageCheck={pdfRows ? pageCheck : null}
       gear={gear}
     />
+    </>
   );
 
   return (

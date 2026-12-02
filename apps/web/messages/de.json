@@ -1128,7 +1128,12 @@
           "page": "{from} bis {to}: {read} gelesen bei {expected} eingetragen",
           "pageNoDate": "{read} gelesen bei {expected} eingetragen"
         }
-      }
+      },
+      "leaveConfirm": "Diesen Import abbrechen? Die gelesenen Flüge werden nicht in Ihr Flugbuch übernommen.",
+      "openingFound": "Übertrag aus einem früheren Flugbuch gefunden ({total}{split}): als Anfangssummen übernommen (Flugbuch › Übertrag), nicht als Flug.",
+      "openingCop": "Copilot",
+      "openingDual": "Doppelsteuer",
+      "openingInstr": "Lehrer"
     },
     "audit": {
       "title": "Flugbuchprüfung",
@@ -3109,6 +3114,68 @@
       "voiceMoreWeb": "Die angebotenen Stimmen stammen von Ihrem Browser und System.",
       "voiceNone": "Keine Stimme für diese Sprache installiert: Die Standardstimme des Systems wird verwendet.",
       "voiceDone": "Fertig"
+    },
+    "bulk": {
+      "title": "{count, plural, one {# Flug} other {# Flüge}} bearbeiten",
+      "intro": "Das gewählte Feld wird bei jedem Flug ersetzt; die davon abhängigen Zeiten werden neu berechnet.",
+      "field": "Feld",
+      "value": "Neuer Wert",
+      "f": {
+        "function": "Funktion",
+        "picName": "Name des Kommandanten",
+        "pilotFlying": "Pilot flying / monitoring",
+        "operation": "Single- oder Multi-Pilot",
+        "aircraft": "Kennzeichen und Luftfahrzeugmuster",
+        "operator": "Betreiber",
+        "ifr": "IFR",
+        "actualImc": "Tatsächliche IMC",
+        "xc": "Überlandflug (cross-country)",
+        "night": "Nacht: neu berechnen",
+        "loggedShare": "Erfasster Anteil (verstärkte Besatzung)",
+        "flightNumber": "Flugnummer",
+        "remarks": "Bemerkungen",
+        "crew": "Besatzungsmitglied (hinzufügen)",
+        "approach": "Anflug (hinzufügen)"
+      },
+      "pf": "PF (fliegend)",
+      "pm": "PM (überwachend)",
+      "single": "Single-Pilot",
+      "multi": "Multi-Pilot",
+      "all": "Der ganze Flug",
+      "none": "Keine",
+      "shareAll": "Alles",
+      "registration": "Kennzeichen (leer: unverändert)",
+      "type": "ICAO-Muster (leer: unverändert)",
+      "remAppend": "Hinzufügen",
+      "remReplace": "Ersetzen",
+      "remClear": "Löschen",
+      "text": "Text",
+      "crewName": "Name",
+      "crewRole": "Rolle (z. B. CPT, FO, Kabine)",
+      "apType": "Art",
+      "apCount": "Anzahl",
+      "apAirport": "Flugplatz (ICAO)",
+      "h": {
+        "function": "Die Zeit wandert in die Spalte der Funktion; die Gesamtzeit ändert sich nicht.",
+        "pilotFlying": "Starts und Landungen werden neu berechnet, bei Tag oder Nacht.",
+        "operation": "Die Zeit wandert zu Single-Pilot (ein- oder mehrmotorig je nach Muster) oder Multi-Pilot.",
+        "aircraft": "Ein Multi-Pilot-Muster verschiebt die Zeit zu Multi-Pilot; sonst zu ein- oder mehrmotorig je nach Muster.",
+        "night": "Die Nachtzeit wird aus den Zeiten und Flugplätzen berechnet; Flüge ohne Zeiten oder mit unbekanntem Flugplatz bleiben unverändert.",
+        "loggedShare": "Alle Zeiten des Flugs werden auf den gewählten Anteil neu berechnet."
+      },
+      "preview": "{count, plural, =0 {Kein Flug ändert sich.} one {# Flug wird geändert.} other {# Flüge werden geändert.}}",
+      "signed": "{count, plural, one {# signierter Flug passt nicht mehr zu seiner Signatur.} other {# signierte Flüge passen nicht mehr zu ihrer Signatur.}}",
+      "locked": "{count, plural, one {# gesperrter Flug bleibt unverändert.} other {# gesperrte Flüge bleiben unverändert.}}",
+      "apply": "{count, plural, one {# Flug} other {# Flüge}} ändern",
+      "cancel": "Abbrechen",
+      "done": "{count, plural, one {# Flug geändert} other {# Flüge geändert}}",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "deleteConfirm": "{count, plural, one {# Flug} other {# Flüge}} in den Papierkorb verschieben? Sie können sie wiederherstellen.",
+      "deleted": "{count, plural, one {# Flug} other {# Flüge}} in den Papierkorb verschoben",
+      "export": "Exportieren",
+      "sign": "Signieren",
+      "exportSelection": "{count, plural, one {Der ausgewählte Flug} other {Die # ausgewählten Flüge}}"
     }
   },
   "why": {

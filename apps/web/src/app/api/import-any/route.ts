@@ -128,7 +128,7 @@ export async function POST(req: Request) {
       if (ep5) return Response.json({ reader: "airfrance-ep5", role: ep5.role ?? null, legs: ep5Legs(ep5) });
       // LogTen's "EASA-FCL Compliant" PDF: read without AI, checked against the page totals it prints
       const logten = parseLogTenEasa(pages);
-      if (logten) return Response.json({ reader: "logten-pdf", legs: logten.legs, previous: logten.previous ?? null, checked: logten.checked });
+      if (logten) return Response.json({ reader: "logten-pdf", legs: logten.legs, opening: logten.opening, previous: logten.previous ?? null, checked: logten.checked });
       text = pages.map((p) => p.map((i) => i.s).join(" ")).join("\n").slice(0, 60_000);
     } catch {
       // a scanned PDF: Claude reads the images

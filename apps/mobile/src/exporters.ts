@@ -1,6 +1,6 @@
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
-import { SYNC_TABLES, frameworkOf, isoDate, openingTotals, type LocalStore, type OpeningBalance, type Flight, type Pilot, type SignedInfo } from "@cielo/core";
+import { SYNC_TABLES, frameworkOf, isoDate, openingTotals, sumFlights, type LocalStore, type OpeningBalance, type Flight, type Pilot, type SignedInfo } from "@cielo/core";
 import { TABULAR_HEADERS, buildLogbookPdf, layoutForAuthority, buildXlsx, flightsToCsv, flightsToRows, type LayoutId } from "@cielo/export";
 
 export async function shareFile(name: string, content: string | Uint8Array, mimeType: string, UTI: string): Promise<void> {
@@ -23,6 +23,8 @@ export interface ExportSigning {
   signatures?: Record<string, SignedInfo>;
   /** sign the logbook with the saved signature (each page's certification) */
   holderSigns?: boolean;
+  /** flights before the exported ones (a selection): carried forward with the opening totals */
+  before?: Flight[];
 }
 
 const today = () => {
@@ -37,7 +39,7 @@ export async function exportLogbookPdf(flights: Flight[], balances: OpeningBalan
     layout,
     pilotName: pilot.fullName || pilot.email || "Pilot",
     licenceNumber: pilot.licenceNumber,
-    opening: openingTotals(balances),
+    opening: signing.before?.length ? sumFlights(signing.before, openingTotals(balances)) : openingTotals(balances),
     locale: pilot.locale === "fr" ? "fr" : "en",
     appName: "Geardown",
     generatedAt: new Date(),

@@ -1,7 +1,7 @@
 import { useGear } from "../src/components/GearButton";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, Switch, View } from "react-native";
-import { router } from "expo-router";
+import { router, useNavigation } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import * as Clipboard from "expo-clipboard";
@@ -16,7 +16,7 @@ import { API_URL } from "../src/api";
 import { lookupAirport, toIcao } from "../src/airports";
 import { prepareImportedRows, savePrepared, type PreparedImport } from "../src/importer";
 import { ImportReview } from "../src/components/ImportReview";
-import { checkImport, formatDuration, mergePageChecks, type ImportCheck, type PageTotalsCheck } from "@cielo/core";
+import { checkImport, formatDuration, hasOpening, mergePageChecks, openingBalanceOf, splitOpeningRows, type ImportCheck, type LogTenOpening, type PageTotalsCheck } from "@cielo/core";
 import { Button, Card, Row, Screen, Segmented, Txt, tap } from "../src/components/ui";
 import { useApp } from "../src/state";
 import { useTheme } from "../src/theme";
@@ -26,7 +26,7 @@ import type { I18nKey } from "../src/i18n";
 const BATCH_BYTES = 3_300_000;
 const PHOTO_BATCH_BYTES = 4_200_000;
 
-type Result = { table?: string[][]; legs?: LogbookLeg[]; role?: string | null; reader?: string; source?: string; mapping?: StoredMapping; mappingIndex?: Record<string, number>; pageCheck?: PageTotalsCheck | null; error?: string };
+type Result = { table?: string[][]; legs?: LogbookLeg[]; opening?: LogTenOpening[]; role?: string | null; reader?: string; source?: string; mapping?: StoredMapping; mappingIndex?: Record<string, number>; pageCheck?: PageTotalsCheck | null; error?: string };
 
 /**
  * The universal import, as on the website: photos of paper logbook pages, a PDF statement, a CSV or a pasted
@@ -47,8 +47,14 @@ export default function ImportScreen() {
   const [pageCheck, setPageCheck] = useState<PageTotalsCheck | null>(null);
   const rows = useMemo(() => (readRows ? applyImportChoices(readRows, choices).map((r) => editImportedRow(r, edits[r.rowIndex])) : null), [readRows, choices, edits]);
   /** A new reading: corrections and choices made for the previous one are dropped. */
+  // lines that stand for a previous logbook (any format, or found by the LogTen reader): opening totals, not flights
+  const [opening, setOpening] = useState<LogTenOpening[]>([]);
+  const readerOpening = useRef<LogTenOpening[]>([]);
   const setRows = (next: ImportedRow[] | null) => {
-    setReadRows(next);
+    const sp = next ? splitOpeningRows(next) : null;
+    setOpening(sp ? [...readerOpening.current, ...sp.opening] : []);
+    readerOpening.current = [];
+    setReadRows(sp ? sp.rows : null);
     setEdits({});
     setChoices({ rules: "doc", function: "doc", xc: "doc" });
     setReview(null);
@@ -173,6 +179,7 @@ export default function ImportScreen() {
         }
         if (!all.length) return fail("error");
         const reader = all.every((d) => d.reader === all[0]!.reader) ? all[0]!.reader : undefined;
+        readerOpening.current = all.flatMap((d) => d.opening ?? []);
         return show(all.flatMap((d) => d.legs ?? []), all.find((d) => d.role)?.role ?? null, reader === "airfrance-ep5" ? "Air France · EP4 / EP5" : reader === "logten-pdf" ? "LogTen" : all[0]!.source ?? "ai", mergePageChecks(all.map((d) => d.pageCheck)));
       }
       // Excel 97-2003 (.xls) cannot be read: ask for .xlsx or CSV
@@ -218,6 +225,7 @@ export default function ImportScreen() {
     try {
       const d = await call({ kind: "text", text });
       if (d.error || !d.legs) return fail(d.error);
+      readerOpening.current = d.opening ?? [];
       show(d.legs, null, d.reader === "report" ? "report" : d.source ?? "ai");
     } finally {
       setBusy(null);
@@ -240,12 +248,40 @@ export default function ImportScreen() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ok]);
+  // while the flights read are being checked, the back arrow (or the swipe back) asks before abandoning them
+  const navigation = useNavigation() as unknown as {
+    addListener: (ev: "beforeRemove", cb: (e: { preventDefault: () => void; data: { action: unknown } }) => void) => () => void;
+    dispatch: (action: unknown) => void;
+  };
+  const reviewing = useRef(false);
+  reviewing.current = !!rows;
+  useEffect(
+    () =>
+      navigation.addListener("beforeRemove", (e) => {
+        if (!reviewing.current) return;
+        e.preventDefault();
+        Alert.alert(t("uimp.leaveTitle"), t("uimp.leaveText"), [
+          { text: t("uimp.leaveStay"), style: "cancel" },
+          {
+            text: t("uimp.leaveGo"),
+            style: "destructive",
+            onPress: () => {
+              reviewing.current = false;
+              navigation.dispatch(e.data.action);
+            },
+          },
+        ]);
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [navigation],
+  );
   const save = async () => {
     if (!review) return;
     setBusy("save");
     gear.busy();
     try {
       const r = await savePrepared(store, review.prepared);
+      for (const o of opening) if (!hasOpening(app.balances, o)) await app.put("opening_balances", openingBalanceOf(o) as never);
       if (r.ids.length) await saveBatches([{ id: `${Date.now()}`, at: new Date().toISOString(), ids: r.ids }, ...batches]);
       // a table imported with its columns: the layout is kept for the next pilot (column titles only)
       if (table && r.imported) void call({ kind: "learn", header: table.header, mapping: mappingToTitles(table.header, table.mapping), source: source ?? undefined }).catch(() => undefined);
@@ -253,6 +289,7 @@ export default function ImportScreen() {
       await gear.done();
       Alert.alert(t("uimp.title"), t("more.importDone", { n: r.imported, d: r.duplicates, s: rows!.length - ok.length + r.skipped }));
       setRows(null);
+      reviewing.current = false;
       router.back();
     } catch (e) {
       gear.fail(t("common.error"));
@@ -288,8 +325,19 @@ export default function ImportScreen() {
   );
 
   if (rows) {
+    const hm = (m: number) => formatDuration(m, "hhmm");
     return (
       <Screen>
+        {opening.map((o, i) => (
+          <Card key={i}>
+            <Txt variant="small">
+              {t("uimp.openingFound", {
+                total: hm(o.totalMin),
+                split: [o.picMin && `PIC ${hm(o.picMin)}`, o.copilotMin && `${t("uimp.openingCop")} ${hm(o.copilotMin)}`, o.dualMin && `${t("uimp.openingDual")} ${hm(o.dualMin)}`, o.instructorMin && `${t("uimp.openingInstr")} ${hm(o.instructorMin)}`].filter(Boolean).join(" · ").replace(/^(.)/, " — $1"),
+              })}
+            </Txt>
+          </Card>
+        ))}
         <ImportReview
           rows={rows}
           check={review?.check ?? null}
