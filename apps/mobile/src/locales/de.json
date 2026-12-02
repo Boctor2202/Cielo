@@ -388,6 +388,7 @@
   "dash.pic": "PIC",
   "log.title": "Flugbuch",
   "log.toTop": "Nach oben",
+  "log.toEnd": "Zu den ältesten Flügen",
   "log.empty": "Ihr Flugbuch ist leer.",
   "log.emptyHint": "Tippen Sie auf +, um einen Flug zu erfassen. Alles wird zuerst auf diesem Gerät gespeichert.",
   "log.deleteTitle": "Diesen Flug löschen?",
