@@ -135,8 +135,21 @@ export function parseLogTenEasa(pages: PdfTextItem[][]): LogTenPdf | null {
     const dayFirst = !left.some((it) => /\(mm\/dd\/yy\)/i.test(it.s));
     const dateX = lh.find((h) => h[0] === "date")![1];
     // the flights: a date at the left of the page; the line's other items lie within 4 points of it
-    const dates = left.filter((it) => /^\d{2}\/\d{2}\/\d{2}$/.test(it.s.trim()) && Math.abs(it.x - dateX) < 30);
+    const isDate = (t: string) => /^\d{2}\/\d{2}\/\d{2}$/.test(t.trim());
+    const flightDates = left.filter((it) => isDate(it.s) && Math.abs(it.x - dateX) < 30);
     const rightRows = right ? right.filter((it) => /\S/.test(it.s)) : [];
+    // simulator sessions: their line on the left page has no date (only the device, and the takeoffs and landings
+    // flown in it); the date is in the simulator columns of the right page, on the same line
+    const regX = lh.find((h) => h[0] === "reg")![1];
+    const fDateX = rh?.find((h) => h[0] === "fstdDate")?.[1];
+    const simDates = fDateX === undefined ? [] : rightRows.filter((it) => isDate(it.s) && Math.abs(it.x - fDateX) < 30);
+    const sims = new Map<PdfTextItem, PdfTextItem>();
+    for (const it of left) {
+      if (Math.abs(it.x - regX) > 30 || !it.s.trim() || /REGISTRATION|TOTAL/i.test(it.s) || flightDates.some((d) => Math.abs(d.y - it.y) <= 4)) continue;
+      const sd = simDates.filter((x) => Math.abs(x.y - it.y) <= 8).sort((a, b) => Math.abs(a.y - it.y) - Math.abs(b.y - it.y))[0];
+      if (sd && ![...sims.values()].includes(sd)) sims.set(it, sd);
+    }
+    const dates = left.filter((it) => flightDates.includes(it) || sims.has(it));
     const rowYs = dates.map((d) => d.y);
     let pageMin = 0;
     // every line of the page, flights and opening totals alike, for the check against the page's totals
@@ -150,11 +163,17 @@ export function parseLogTenEasa(pages: PdfTextItem[][]): LogTenPdf | null {
         const c = column(it.x, lh);
         // a long total runs into the PIC name and both come as one piece of text ("2063:55 WARNKE-DHERINES C")
         const glued = /^(\d{1,5}:\d{2})\s+(\D.*)$/.exec(it.s.trim());
+        // and a takeoff count runs into the end of a name ("AUBRY-CASTILLON Wilson1")
+        const count = c === "pic" ? /^(.*\p{L}\.?)\s*(\d{1,2})$/u.exec(it.s.trim()) : null;
         if (glued && (c === "total" || c === "pic")) {
           put("total", glued[1]!);
           put("pic", glued[2]!);
+        } else if (count) {
+          put("pic", count[1]!);
+          put("toD", count[2]!);
         } else put(c, it.s.trim());
       }
+      if (sims.has(d)) cells.reg = d.s.trim();
       const rc: Partial<Record<RightCol, string>> = {};
       let remarks: string[] = [];
       if (rh) {
@@ -176,7 +195,8 @@ export function parseLogTenEasa(pages: PdfTextItem[][]): LogTenPdf | null {
           if (owner === d.y && it.y - d.y < 16) remarks.push(t);
         }
       }
-      const [a, b, c] = d.s.trim().split("/").map(Number) as [number, number, number];
+      const sim = sims.get(d);
+      const [a, b, c] = (sim ?? d).s.trim().split("/").map(Number) as [number, number, number];
       const [dd, mm] = dayFirst ? [a, b] : [b, a];
       const date = `${2000 + c}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
       const total = min(cells.total);
