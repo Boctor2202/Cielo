@@ -12,6 +12,7 @@ import { useFlights, usePilot, useTable, useToday } from "@/lib/hooks";
 import { REFERENCE_TYPES, updatePilot } from "@/lib/repo";
 import { useAccess } from "@/lib/access";
 import { apiFetch, sendReport } from "@/lib/report";
+import { applyTheme, themePref, type ThemePref } from "@/lib/theme";
 
 type Usage = NonNullable<RogerReply["usage"]>;
 
@@ -157,6 +158,11 @@ export function RogerPanel() {
     void end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
   }, [lines, busy]);
 
+  // the theme of this browser, which Roger may change (the website has no accent colours)
+  const [look, setLook] = useState<ThemePref>("system");
+  useEffect(() => {
+    setLook(themePref());
+  }, []);
   const ctx = useMemo(() => {
     if (!flights || !balances || !licences || !pilot) return null;
     return buildRogerContext({
@@ -170,12 +176,13 @@ export function RogerPanel() {
       airports: airports ? (c) => airports.get(c) : undefined,
       max: access.has("ftl"),
       rosterEvents: roster ?? [],
+      appearance: { platform: "web", theme: look },
       lookupFlights: async (reg, date) => {
         const r = await apiFetch(`/api/flight-lookup?reg=${encodeURIComponent(reg)}&date=${date}`);
         return r.json();
       },
     });
-  }, [flights, balances, licences, custom, roster, pilot, airports, today, locale, access]);
+  }, [flights, balances, licences, custom, roster, pilot, airports, today, locale, access, look]);
 
   if (!status?.enabled) return null;
   const usage = status.usage;
@@ -419,7 +426,7 @@ export function RogerPanel() {
                   )}
                   {l.proposal && pilot && (
                     <div className="mt-2 space-y-1 rounded-xl border border-[var(--border)] p-2 text-xs">
-                      {describeProposal(l.proposal, pilot, locale).map((row) => (
+                      {describeProposal(l.proposal, pilot, locale, { theme: look }).map((row) => (
                         <p key={row.label}>
                           <span className="font-semibold">{row.label}</span>: <span className="text-muted line-through">{row.before}</span> → <span className="text-accent">{row.after}</span>
                         </p>
@@ -435,6 +442,14 @@ export function RogerPanel() {
                           type="button"
                           className="btn btn-primary btn-sm"
                           onClick={() => {
+                            if (l.proposal!.kind === "appearance") {
+                              if (l.proposal!.appearance.theme) {
+                                applyTheme(l.proposal!.appearance.theme);
+                                setLook(l.proposal!.appearance.theme);
+                              }
+                              setApplied((a) => [...a, i]);
+                              return;
+                            }
                             const patch = applyProposal(l.proposal!, pilot);
                             if (patch) void updatePilot(patch).then(() => setApplied((a) => [...a, i]));
                           }}

@@ -20,7 +20,7 @@ import { isCloudEnabled } from "../../src/auth";
 import { sendReport } from "../../src/api";
 import { useApp } from "../../src/state";
 import { useTheme } from "../../src/theme";
-import { loadThemePref, setThemePref, type ThemePref } from "../../src/appearance";
+import { setThemePref, useThemePref, type ThemePref } from "../../src/appearance";
 import { AppearancePicker } from "../../src/components/AppearancePicker";
 
 export default function More() {
@@ -31,7 +31,7 @@ export default function More() {
   const c = useTheme();
 
   const [busy, setBusy] = useState<string | null>(null);
-  const [theme, setTheme] = useState<ThemePref>(loadThemePref);
+  const theme = useThemePref();
   const [live, setLive] = useState(liveActivityEnabled);
   const crewInbox = useCrewInbox();
 
@@ -170,7 +170,6 @@ export default function More() {
           label={t("more.theme")}
           value={theme}
           onChange={(v) => {
-            setTheme(v);
             setThemePref(v);
           }}
           options={[
@@ -179,7 +178,7 @@ export default function More() {
             { value: "system", label: t("more.theme.system") },
           ]}
         />
-        <AppearancePicker theme={theme} onTheme={setTheme} />
+        <AppearancePicker theme={theme} />
         {Platform.OS === "ios" && WIDGETS_IN_BUILD ? (
           <ToggleRow
             label={t("more.liveActivity")}

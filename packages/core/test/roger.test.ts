@@ -211,3 +211,16 @@ describe("textLocale", () => {
     expect(textLocale("OK", "fr")).toBe("fr");
   });
 });
+
+describe("Roger changes the app's look", () => {
+  it("keeps only the themes, accents and backdrops the app has, shown before/after", async () => {
+    const { cleanProposal, describeProposal } = await import("../src/roger");
+    expect(cleanProposal({ kind: "appearance", appearance: { theme: "light", accent: "azure", backdrop: "pink", font: "Comic" } })).toEqual({ kind: "appearance", appearance: { theme: "light", accent: "azure" } });
+    expect(cleanProposal({ kind: "appearance", appearance: { accent: "rainbow" } })).toBeUndefined();
+    const rows = describeProposal({ kind: "appearance", appearance: { theme: "light", accent: "azure" } }, {} as never, "fr", { theme: "dark", accent: "emerald" });
+    expect(rows).toEqual([
+      { label: "Thème", before: "sombre", after: "clair" },
+      { label: "Couleur d'accent", before: "émeraude", after: "azur" },
+    ]);
+  });
+});

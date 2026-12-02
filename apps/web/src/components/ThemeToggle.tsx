@@ -8,7 +8,12 @@ import { applyTheme, currentTheme } from "@/lib/theme";
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const t = useTranslations("nav");
   const [dark, setDark] = useState<boolean | null>(null);
-  useEffect(() => setDark(currentTheme() === "dark"), []);
+  useEffect(() => {
+    const read = () => setDark(currentTheme() === "dark");
+    read();
+    window.addEventListener("cielo-theme", read);
+    return () => window.removeEventListener("cielo-theme", read);
+  }, []);
   return (
     <button
       type="button"

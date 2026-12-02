@@ -14,6 +14,7 @@ import { sendReport } from "../src/api";
 import { useFtlSettings } from "../src/ftlSettings";
 import { postRoger, useRogerStatus } from "../src/roger";
 import { rogerSpeechOptions } from "../src/voice";
+import { setAccent, setBackdrop, setThemePref, useLook, useThemePref } from "../src/appearance";
 import { DICTATION_LANGS, initialDictationLang, saveDictationLang, useDictation, type DictationLang } from "../src/dictation";
 import { todayUtc, useApp } from "../src/state";
 import { font, glass, radius, space, useTheme } from "../src/theme";
@@ -80,9 +81,14 @@ export default function Roger() {
   };
   const scroll = useRef<{ scrollToEnd: (o?: { animated?: boolean }) => void } | null>(null);
 
+  // the look of the app on this iPhone, which Roger may change
+  const look = useLook();
+  const themePref = useThemePref();
+  const appearance = useMemo(() => ({ platform: "ios" as const, theme: themePref, accent: look.accent, backdrop: look.backdrop }), [themePref, look]);
   const ctx = useMemo(
     () =>
       buildRogerContext({
+        appearance,
         pilot,
         flights,
         balances,
@@ -99,7 +105,7 @@ export default function Roger() {
           return r.json();
         },
       }),
-    [pilot, flights, balances, licenses, aircraftTypes, rosterEvents, locale, access, ftlSettings, session?.access_token],
+    [pilot, flights, balances, licenses, aircraftTypes, rosterEvents, locale, access, ftlSettings, session?.access_token, appearance],
   );
 
   const errorText = (e: RogerReply["error"], u?: RogerReply["usage"]) =>
@@ -221,7 +227,7 @@ export default function Roger() {
               {l.sources?.length ? <Txt variant="small">{`${t("roger.sources")}: ${l.sources.join(" · ")}`}</Txt> : null}
               {l.proposal ? (
                 <View style={{ gap: 4, borderWidth: 1, borderColor: glass(c).edge, borderRadius: radius.md, padding: 8 }}>
-                  {describeProposal(l.proposal, pilot, locale).map((row) => (
+                  {describeProposal(l.proposal, pilot, locale, appearance).map((row) => (
                     <Txt key={row.label} variant="small">{`${row.label}: ${row.before} → ${row.after}`}</Txt>
                   ))}
                   {l.proposal.kind === "export" ? (
@@ -232,6 +238,14 @@ export default function Roger() {
                     <Button
                       title={t("roger.apply")}
                       onPress={() => {
+                        if (l.proposal!.kind === "appearance") {
+                          const a = l.proposal!.appearance;
+                          if (a.theme) setThemePref(a.theme);
+                          if (a.accent) setAccent(a.accent);
+                          if (a.backdrop) setBackdrop(a.backdrop);
+                          setApplied((x) => [...x, i]);
+                          return;
+                        }
                         const patch = applyProposal(l.proposal!, pilot);
                         if (patch) void savePilot(patch).then(() => setApplied((a) => [...a, i]));
                       }}

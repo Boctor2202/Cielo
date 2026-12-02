@@ -40,6 +40,18 @@ export interface RogerContext {
   airports?: (icao: string) => Airport | undefined;
   /** actual times of an aircraft's flights on a day (ADS-B, then FlightAware): the app's /api/flight-lookup */
   lookupFlights?: (registration: string, date: string) => Promise<unknown>;
+  /** the look of the app on this device, which Roger may change (the website has the theme only) */
+  appearance?: RogerAppearance & { platform: "ios" | "web" };
+}
+
+/** The app's look: light or dark (or following the device), and on the iPhone the accent colour and dark backdrop. */
+export const ROGER_THEMES = ["dark", "light", "system"] as const;
+export const ROGER_ACCENTS = ["emerald", "azure", "violet", "gold", "coral", "lagoon", "amber", "platinum"] as const;
+export const ROGER_BACKDROPS = ["midnight", "black", "slate"] as const;
+export interface RogerAppearance {
+  theme?: (typeof ROGER_THEMES)[number];
+  accent?: (typeof ROGER_ACCENTS)[number];
+  backdrop?: (typeof ROGER_BACKDROPS)[number];
 }
 
 /** The tool names the app executes. */
@@ -125,7 +137,7 @@ export const ROGER_TOOLS = [
   },
   {
     name: "settings_and_widgets",
-    description: "The pilot's current settings (language, time display, default function, IFR and pilot-flying defaults, home base) and Overview widgets (in order, with size), plus the widgets that can be added.",
+    description: "The pilot's current settings (language, time display, default function, IFR and pilot-flying defaults, home base), the app's look on this device (theme; on the iPhone also accent colour and dark backdrop) and Overview widgets (in order, with size), plus the widgets that can be added.",
     input_schema: obj({}),
   },
   {
@@ -151,9 +163,18 @@ export const ROGER_TOOLS = [
         proposal: {
           type: "object",
           description:
-            "when the pilot asked to change a setting, the Overview widgets, or to export: the change to show as before/after with an Apply button (nothing changes until they tap it). kind settings: only the keys to change. kind widgets: the full new list in order. kind export: the format.",
+            "when the pilot asked to change a setting, the app's look (theme, colours), the Overview widgets, or to export: the change to show as before/after with an Apply button (nothing changes until they tap it). kind settings: only the keys to change. kind appearance: only the keys to change, among those settings_and_widgets says this device can change. kind widgets: the full new list in order. kind export: the format.",
           properties: {
-            kind: str("settings, widgets or export", { enum: ["settings", "widgets", "export"] }),
+            kind: str("settings, appearance, widgets or export", { enum: ["settings", "appearance", "widgets", "export"] }),
+            appearance: {
+              type: "object",
+              properties: {
+                theme: str("dark, light, or system (follows the device)", { enum: [...ROGER_THEMES] }),
+                accent: str("accent colour: emerald (green, the default), azure (blue), violet (purple), gold, coral (pink-red), lagoon (teal), amber (orange), platinum (grey)", { enum: [...ROGER_ACCENTS] }),
+                backdrop: str("backdrop in dark mode: midnight (deep navy, the default), black, slate (grey-blue)", { enum: [...ROGER_BACKDROPS] }),
+              },
+              additionalProperties: false,
+            },
             settings: {
               type: "object",
               properties: {
@@ -418,6 +439,13 @@ export function runRogerTool(name: string, input: Record<string, unknown>, ctx: 
       if (!p) return out({ available: false });
       return out({
         settings: { locale: p.locale, timeDisplay: p.timeDisplay, defaultFunction: p.defaultFunction, defaultIfr: p.defaultIfr, defaultPilotFlying: p.defaultPilotFlying, homeBaseIcao: p.homeBaseIcao ?? null },
+        appearance: ctx.appearance
+          ? {
+              ...ctx.appearance,
+              changeable: ctx.appearance.platform === "ios" ? ["theme", "accent", "backdrop"] : ["theme"],
+              note: ctx.appearance.platform === "web" ? "On the website only the theme can change; accent colours and backdrops are chosen in the iPhone app." : "The backdrop shows in dark mode only.",
+            }
+          : null,
         widgets: dashboardWidgets(p).map((w) => ({ id: w.id, size: w.size, label: widgetLabel(w.id, "en") })),
         available: WIDGETS.map((w) => ({ id: w.id, sizes: w.sizes, label: w.label.en, maxPlan: !!w.max })),
       });
@@ -499,6 +527,7 @@ export function cleanFlightDraft(raw: unknown): RogerFlightDraft | undefined {
 /** A change Roger proposes: shown before/after, applied only when the pilot taps Apply. */
 export type RogerProposal =
   | { kind: "settings"; settings: Partial<Pick<Pilot, "locale" | "timeDisplay" | "defaultFunction" | "defaultIfr" | "defaultPilotFlying" | "homeBaseIcao">> }
+  | { kind: "appearance"; appearance: RogerAppearance }
   | { kind: "widgets"; widgets: WidgetPlacement[] }
   | { kind: "export"; exportFormat: "pdf" | "csv" | "xlsx" };
 
@@ -522,6 +551,14 @@ export function cleanProposal(raw: unknown): RogerProposal | undefined {
       else if (k === "homeBaseIcao" && /^[A-Z0-9]{4}$/.test(v.trim().toUpperCase())) out[k] = v.trim().toUpperCase();
     }
     return Object.keys(out).length ? { kind: "settings", settings: out as never } : undefined;
+  }
+  if (r.kind === "appearance" && r.appearance && typeof r.appearance === "object") {
+    const a = r.appearance as Record<string, unknown>;
+    const out: RogerAppearance = {};
+    if ((ROGER_THEMES as readonly unknown[]).includes(a.theme)) out.theme = a.theme as RogerAppearance["theme"];
+    if ((ROGER_ACCENTS as readonly unknown[]).includes(a.accent)) out.accent = a.accent as RogerAppearance["accent"];
+    if ((ROGER_BACKDROPS as readonly unknown[]).includes(a.backdrop)) out.backdrop = a.backdrop as RogerAppearance["backdrop"];
+    return Object.keys(out).length ? { kind: "appearance", appearance: out } : undefined;
   }
   if (r.kind === "widgets" && Array.isArray(r.widgets)) {
     const ids = new Set(WIDGETS.map((w) => w.id as string));
@@ -548,18 +585,23 @@ const NAMES: Record<string, Record<string, string>> = {
   defaultIfr: { en: "IFR by default", fr: "IFR par défaut", es: "IFR por defecto", de: "IFR standardmäßig" },
   defaultPilotFlying: { en: "Pilot flying by default", fr: "Pilote aux commandes par défaut", es: "Piloto a los mandos por defecto", de: "Steuernder Pilot standardmäßig" },
   homeBaseIcao: { en: "Home base", fr: "Base", es: "Base", de: "Heimatbasis" },
+  theme: { en: "Theme", fr: "Thème", es: "Tema", de: "Design" },
+  accent: { en: "Accent colour", fr: "Couleur d'accent", es: "Color de acento", de: "Akzentfarbe" },
+  backdrop: { en: "Dark backdrop", fr: "Fond sombre", es: "Fondo oscuro", de: "Dunkler Hintergrund" },
   widgets: { en: "Overview widgets", fr: "Widgets de la vue d'ensemble", es: "Widgets del resumen", de: "Übersichts-Widgets" },
 };
 const VALUES: Record<string, Record<string, string>> = {
-  en: { en: "English", fr: "French", es: "Spanish", de: "German", hhmm: "H:MM", decimal: "decimal", never: "never", always: "always", ask: "multi-pilot types", alternate: "alternate" },
-  fr: { en: "anglais", fr: "français", es: "espagnol", de: "allemand", hhmm: "H:MM", decimal: "décimal", never: "jamais", always: "toujours", ask: "types multipilotes", alternate: "en alternance" },
-  es: { en: "inglés", fr: "francés", es: "español", de: "alemán", hhmm: "H:MM", decimal: "decimal", never: "nunca", always: "siempre", ask: "tipos multipiloto", alternate: "alternando" },
-  de: { en: "Englisch", fr: "Französisch", es: "Spanisch", de: "Deutsch", hhmm: "H:MM", decimal: "dezimal", never: "nie", always: "immer", ask: "Mehrpilotenmuster", alternate: "abwechselnd" },
+  en: { en: "English", fr: "French", es: "Spanish", de: "German", hhmm: "H:MM", decimal: "decimal", never: "never", always: "always", ask: "multi-pilot types", alternate: "alternate", dark: "dark", light: "light", system: "like the device", emerald: "emerald", azure: "azure", violet: "violet", gold: "gold", coral: "coral", lagoon: "lagoon", amber: "amber", platinum: "platinum", midnight: "midnight", black: "black", slate: "slate" },
+  fr: { en: "anglais", fr: "français", es: "espagnol", de: "allemand", hhmm: "H:MM", decimal: "décimal", never: "jamais", always: "toujours", ask: "types multipilotes", alternate: "en alternance", dark: "sombre", light: "clair", system: "comme l'appareil", emerald: "émeraude", azure: "azur", violet: "violet", gold: "or", coral: "corail", lagoon: "lagon", amber: "ambre", platinum: "platine", midnight: "minuit", black: "noir", slate: "ardoise" },
+  es: { en: "inglés", fr: "francés", es: "español", de: "alemán", hhmm: "H:MM", decimal: "decimal", never: "nunca", always: "siempre", ask: "tipos multipiloto", alternate: "alternando", dark: "oscuro", light: "claro", system: "como el dispositivo", emerald: "esmeralda", azure: "azul", violet: "violeta", gold: "oro", coral: "coral", lagoon: "laguna", amber: "ámbar", platinum: "platino", midnight: "medianoche", black: "negro", slate: "pizarra" },
+  de: { en: "Englisch", fr: "Französisch", es: "Spanisch", de: "Deutsch", hhmm: "H:MM", decimal: "dezimal", never: "nie", always: "immer", ask: "Mehrpilotenmuster", alternate: "abwechselnd", dark: "dunkel", light: "hell", system: "wie das Gerät", emerald: "Smaragd", azure: "Azur", violet: "Violett", gold: "Gold", coral: "Koralle", lagoon: "Lagune", amber: "Bernstein", platinum: "Platin", midnight: "Mitternacht", black: "Schwarz", slate: "Schiefer" },
 };
 
 /** The before/after lines of a proposal, in the app's language. */
-export function describeProposal(p: RogerProposal, pilot: Pilot, locale: Locale): { label: string; before: string; after: string }[] {
+export function describeProposal(p: RogerProposal, pilot: Pilot, locale: Locale, look?: RogerAppearance): { label: string; before: string; after: string }[] {
   const v = (x: unknown) => (x === undefined || x === null || x === "" ? "—" : (VALUES[locale]?.[String(x)] ?? String(x)));
+  if (p.kind === "appearance")
+    return Object.entries(p.appearance).map(([k, after]) => ({ label: NAMES[k]?.[locale] ?? k, before: v(look?.[k as keyof RogerAppearance]), after: v(after) }));
   if (p.kind === "settings")
     return Object.entries(p.settings).map(([k, after]) => ({ label: NAMES[k]?.[locale] ?? k, before: v((pilot as unknown as Record<string, unknown>)[k]), after: v(after) }));
   if (p.kind === "widgets") {
@@ -639,6 +681,7 @@ export function buildRogerContext(o: {
   ftlSettings?: FtlSettings;
   rosterEvents?: RosterEvent[];
   lookupFlights?: RogerContext["lookupFlights"];
+  appearance?: RogerContext["appearance"];
 }): RogerContext {
   const flights = o.flights.filter((f) => !f.deletedAt);
   const licences = o.licences.filter((l) => !l.deletedAt);
@@ -661,6 +704,7 @@ export function buildRogerContext(o: {
       ?.filter((e) => !e.deletedAt)
       .map((e) => ({ id: e.id, kind: e.kind, startUtc: e.startUtc, endUtc: e.endUtc, depIcao: e.depIcao, arrIcao: e.arrIcao, registration: e.aircraftReg, aircraftType: e.aircraftTypeIcao, flightNumber: e.flightNumber, logged: !!e.flightId })),
     lookupFlights: o.lookupFlights,
+    appearance: o.appearance,
     airports: o.airports,
   };
 }

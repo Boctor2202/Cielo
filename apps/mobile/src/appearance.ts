@@ -45,6 +45,7 @@ Appearance.addChangeListener(({ colorScheme }) => {
 /** Forces the app's colour scheme (native alerts and pickers follow too); "system" follows the iPhone. */
 export function applyThemePref(p: ThemePref): void {
   pref = p;
+  prefListeners.forEach((f) => f());
   try {
     Appearance.setColorScheme(p === "system" ? "auto" : p);
   } catch {
@@ -73,6 +74,15 @@ export function setThemePref(p: ThemePref): void {
     // not persisted: still applied for this session
   }
   applyThemePref(p);
+}
+
+const prefListeners = new Set<() => void>();
+/** The theme the pilot chose (follows a change made elsewhere, such as Roger). */
+export function useThemePref(): ThemePref {
+  return useSyncExternalStore(
+    (f) => (prefListeners.add(f), () => void prefListeners.delete(f)),
+    () => pref,
+  );
 }
 
 /** The scheme the app is shown in. */

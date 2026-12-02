@@ -39,7 +39,7 @@ function Swatch({ id, accent, w, h }: { id: BackdropId | "pearl"; accent: string
  * Réglages › Apparence: the colour used across the app and the backdrop. "Pearl" is the light mode; the three
  * others are dark. Kept on this device and applied at once.
  */
-export function AppearancePicker({ theme, onTheme }: { theme: ThemePref; onTheme: (p: ThemePref) => void }) {
+export function AppearancePicker({ theme, onTheme }: { theme: ThemePref; onTheme?: (p: ThemePref) => void }) {
   const { t } = useApp();
   const look = useLook();
   const scheme = useScheme();
@@ -53,13 +53,13 @@ export function AppearancePicker({ theme, onTheme }: { theme: ThemePref; onTheme
   const chooseBackdrop = (id: BackdropId | "pearl") =>
     pick(() => {
       if (id === "pearl") {
-        onTheme("light");
+        onTheme?.("light");
         setThemePref("light");
         return;
       }
       setBackdrop(id);
       if (theme !== "dark") {
-        onTheme("dark");
+        onTheme?.("dark");
         setThemePref("dark");
       }
     });
