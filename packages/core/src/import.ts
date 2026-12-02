@@ -578,6 +578,8 @@ export function rowsToFlights(
     const isFstd = !!rawFstd || (!!fstdTime && !get(r, "registration")) || simDevice;
     const dep = get(r, "dep").toUpperCase();
     const arr = get(r, "arr").toUpperCase();
+    // (unlike a PDF logbook line, a file's line without airports is often a carried total, "previous experience":
+    // left out here)
     if (!isFstd && (!dep || !arr)) errors.push("route");
 
     const explicit: ImportedRow["explicit"] = {

@@ -315,8 +315,11 @@ export function legsToRows(legs: LogbookLeg[], toIcao: (code: string) => string 
     const sim = (l.fstdMin ?? 0) > 0;
     const d = resolveAirport(l.dep ?? "", toIcao, used);
     const a = resolveAirport(l.arr ?? "", toIcao, used);
-    const dep = sim ? "FSTD" : d.code;
-    const arr = sim ? "FSTD" : a.code;
+    // a flight logged with its time but without an airport (a logbook line left half filled) is kept, the airport
+    // written ZZZZ (the ICAO code for "no designator"), to check; without a time either, it is left out
+    const timed = (l.totalMin ?? 0) > 0;
+    const dep = sim ? "FSTD" : d.code || (timed ? "ZZZZ" : "");
+    const arr = sim ? "FSTD" : a.code || (timed ? "ZZZZ" : "");
     const errors: string[] = [];
     if (!/^\d{4}-\d{2}-\d{2}$/.test(l.date)) errors.push("date");
     // a missing airport leaves the flight out; an unknown one is kept as written, to check
@@ -360,7 +363,7 @@ export function legsToRows(legs: LogbookLeg[], toIcao: (code: string) => string 
     return {
       rowIndex: i,
       input,
-      warnings: !sim && ((dep && !d.known) || (arr && !a.known)) ? ["airport"] : undefined,
+      warnings: !sim && ((dep && !d.known) || (arr && !a.known) || dep === "ZZZZ" || arr === "ZZZZ") ? ["airport"] : undefined,
       explicit: { total: l.totalMin, night: l.nightMin, ifr: l.ifrMin, pic: l.picMin, picus: l.picusMin, copilot: l.copilotMin, dual: l.dualMin, instructor: l.instructorMin, multiPilot: l.multiPilotMin, singleEngine: l.singleEngineMin, multiEngine: l.multiEngineMin, xc: l.xcMin },
       errors,
     };

@@ -77,3 +77,34 @@ describe("a flight imported again from its file", () => {
     expect(operationFill(base, base)).toBeNull();
   });
 });
+
+// two facing pages of the 26-line layout, whose totals lines sit right under the last flight (names, registrations
+// and remarks replaced)
+describe("LogTen EASA PDF, 26 lines a page", () => {
+  const pages = JSON.parse(readFileSync(new URL("./fixtures-logten-26.json", import.meta.url), "utf8"));
+  const r = parseLogTenEasa(pages)!;
+  it("keeps the page's totals out of its last flight", () => {
+    expect(r.legs.length).toBe(26);
+    const last = r.legs[r.legs.length - 1]!;
+    expect(last.picMin).toBeLessThanOrEqual(last.totalMin!);
+    expect(last.nightMin).toBeLessThanOrEqual(last.totalMin!);
+    expect(r.checked.mismatches).toBe(0);
+  });
+});
+
+describe("a logbook line with its time but no airport", () => {
+  it("is kept, the airport written ZZZZ, to check", () => {
+    const [timed, empty] = legsToRows(
+      [
+        { date: "2016-05-03", dep: "", arr: "", totalMin: 120, dualMin: 120, aircraftType: "C525" },
+        { date: "2026-12-02", dep: "EGGP", arr: "", totalMin: 0 },
+      ],
+      (c) => (c === "EGGP" ? c : undefined),
+      { function: "PIC", pilotFlying: false },
+    );
+    expect(timed!.errors).toEqual([]);
+    expect(timed!.input).toMatchObject({ depIcao: "ZZZZ", arrIcao: "ZZZZ" });
+    expect(timed!.warnings).toContain("airport");
+    expect(empty!.errors).toContain("route");
+  });
+});

@@ -137,7 +137,21 @@ export function parseLogTenEasa(pages: PdfTextItem[][]): LogTenPdf | null {
     // the flights: a date at the left of the page; the line's other items lie within 4 points of it
     const isDate = (t: string) => /^\d{2}\/\d{2}\/\d{2}$/.test(t.trim());
     const flightDates = left.filter((it) => isDate(it.s) && Math.abs(it.x - dateX) < 30);
-    const rightRows = right ? right.filter((it) => /\S/.test(it.s)) : [];
+    // the right page's totals lines sit right under the last flight (26-line pages): never part of a flight
+    const totalsY = left.find((it) => /^TOTAL THIS PAGE$/.test(it.s.trim()))?.y;
+    // the right page is not drawn at exactly the left page's height: its own totals lines (the ones with "---" in
+    // the simulator columns) mark the cut there, else halfway between the left page's totals and its last flight
+    const nearestRow = totalsY === undefined ? undefined : left.filter((it) => isDate(it.s) && Math.abs(it.x - dateX) < 30).sort((a, b) => Math.abs(a.y - totalsY) - Math.abs(b.y - totalsY))[0]?.y;
+    const rowsAbove = totalsY !== undefined && nearestRow !== undefined && nearestRow > totalsY;
+    const dashYs = (right ?? []).filter((it) => /^-{3}$/.test(it.s.trim())).map((it) => it.y);
+    const cut =
+      totalsY === undefined || nearestRow === undefined
+        ? undefined
+        : dashYs.length
+          ? rowsAbove ? Math.max(...dashYs) + 3 : Math.min(...dashYs) - 3
+          : (totalsY + nearestRow) / 2;
+    const beyondTotals = (y: number) => cut !== undefined && (rowsAbove ? y < cut : y > cut);
+    const rightRows = right ? right.filter((it) => /\S/.test(it.s) && !beyondTotals(it.y)) : [];
     // simulator sessions: their line on the left page has no date (only the device, and the takeoffs and landings
     // flown in it); the date is in the simulator columns of the right page, on the same line
     const regX = lh.find((h) => h[0] === "reg")![1];
@@ -263,7 +277,8 @@ export function parseLogTenEasa(pages: PdfTextItem[][]): LogTenPdf | null {
       const legs = pageLines;
       const lowest = Math.min(...rowYs);
       const totalsYs = [...new Set(right.filter((it) => HM.test(it.s.trim()) && it.y < lowest - 8).map((it) => it.y))].sort((a, b) => b - a);
-      const y = totalsYs[0];
+      // its "---" cells mark it on pages where it sits close under the last flight (26 lines)
+      const y = dashYs.length ? (rowsAbove ? Math.max(...dashYs) : Math.min(...dashYs)) : totalsYs[0];
       if (y !== undefined) {
         const cell = (k: RightCol) => min(right.find((it) => Math.abs(it.y - y) <= 2 && HM.test(it.s.trim()) && column(it.x, rh) === k)?.s);
         const sum = (k: "nightMin" | "ifrMin" | "picMin") => legs.reduce((t, l) => t + (l[k] || 0), 0);
