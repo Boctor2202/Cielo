@@ -290,6 +290,8 @@ export default function Logbook() {
           }, 60);
         }}
         scrollEventThrottle={64}
+        // the lift month by month stands for the scroll bar: iOS's own would make two
+        showsVerticalScrollIndicator={!(view === "list" && !selecting && sections.length >= 4)}
         sections={view === "calendar" ? [] : sections}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
