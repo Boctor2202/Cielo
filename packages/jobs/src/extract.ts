@@ -26,9 +26,24 @@ export function detectPosition(title: string, text = ""): Position {
   return "OTHER";
 }
 
+const HELI = /\b(helicopters?|h[ée]licopt[eè]res?|hubschrauber|helic[óo]pteros?|elicotter[oi]|rotary[- ]wing|rotor[- ]?wing|rotorcraft|HAA|NVIS|voilure tournante|HEMS|HHO|(?:CPL|ATPL|IR|PPL|FI|TRI|TRE|LAPL)\s?\(H\)|(?:AS|EC|SA)\s?(?:316|318|319|330|332|341|342|350|355|365|120|130|135|145|155|175|225)|H\s?1(?:20|25|30|35|40|45|55|60|75)|H2(?:15|25)|AW\s?1(?:09|19|39|49|69|89)|A1(?:09|19)|S-?(?:61|76|92)|B(?:206|212|407|412|429|505)|Bell\s?(?:206|212|222|230|407|412|427|429|430|505|525)|BK\s?117|Bo\s?105|MD\s?(?:500|520|530|600|900|902)|NH\s?90|Mi-?(?:8|17|171)|R(?:22|44|66)|Robinson|Guimbal|Cabri|[ÉE]cureuil|Squirrel|Dauphin|(?:Super )?Puma|Alouette|Gazelle|Jet ?Ranger|Long ?Ranger|Airbus Helicopters|Leonardo Helicopters|Sikorsky)(?!\w)/i;
+const FIXED_WING = /\b(aeroplanes?|airplanes?|fixed[- ]wing|voilure fixe|avion|(?:CPL|ATPL|IR|MEP|SEP)\s?\(A\)|A3[0-9]{2}|B7[0-9]{2}|ATR|Dash ?8|Q400|King ?Air|Citation|Falcon|Gulfstream|Challenger|Embraer|Pilatus|CL-?415|DHC)\b/i;
+
+/**
+ * A helicopter pilot's post (Geardown's jobs are for aeroplane pilots): the words or helicopter types of the offer
+ * say so, or the employer only flies helicopters and the offer names nothing with wings.
+ */
+export function isHelicopterJob(title: string, text = "", helicopterEmployer = false): boolean {
+  // CPL(H), a helicopter or a helicopter type in the title: always left out
+  if (HELI.test(title)) return true;
+  const fixed = FIXED_WING.test(`${title} ${text}`);
+  if (helicopterEmployer) return !fixed;
+  return HELI.test(text) && !fixed;
+}
+
 export function isPilotJob(title: string): boolean {
   return /\b(pilot|pilote|first officer|captain|commandant|copilot|co-pilot|copilote|second officer|cadet|flight instructor|instructeur pilote|type rated|kapit[aä]n|erster offizier|flugkapit[aä]n)\b/i.test(title) &&
-    !/\b(drone|uav|rpas|ground|dispatcher|cabin|flight attendant|steward|engineer|technician|mechanic|recruit(er|ment)|assistant|coordinator|scheduler|planner|trainer \(ground\))\b/i.test(title);
+    !/\b(drone|uav|rpas|remote pilot|ground|dispatcher|cabin|flight attendant|steward|engineer|technician|mechanic|recruit(er|ment)|assistant|coordinator|scheduler|planner|trainer \(ground\))\b/i.test(title);
 }
 
 const LEVELS: [RegExp, LicenceLevel][] = [

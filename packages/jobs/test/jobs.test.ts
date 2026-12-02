@@ -222,3 +222,19 @@ describe("workload is not a requirement", () => {
     expect(extractRequirements("Captain", "Up to 900 h per year").totalHours).toBeUndefined();
   });
 });
+
+describe("helicopter offers", () => {
+  it("are left out: CPL(H) or a helicopter type in the title, helicopter words in the offer, a helicopter-only employer", async () => {
+    const { isHelicopterJob } = await import("../src/extract");
+    for (const t of ["Pilote CPL(H) H125", "CPL (H) pilot", "Pilot AW139 offshore", "Commandant de bord EC135 HEMS", "Captain S-92", "Pilote Écureuil AS350", "Helicopter Pilot", "Pilote hélicoptère", "First Officer H145 / H160", "Bell 412 Captain", "Pilote R44"])
+      expect(isHelicopterJob(t), t).toBe(true);
+    expect(isHelicopterJob("Captain", "Flying the H145 for our HEMS base")).toBe(true);
+    expect(isHelicopterJob("Pilot", "SAR missions", true)).toBe(true);
+  });
+  it("keep aeroplane offers", async () => {
+    const { isHelicopterJob } = await import("../src/extract");
+    for (const t of ["First Officer A320", "Captain Citation XLS", "Pilote CPL(A) ATR 72", "Type rated Captain B737", "Commandant de bord Falcon 7X"])
+      expect(isHelicopterJob(t, "Join our airline fleet of A320 aircraft"), t).toBe(false);
+    expect(isHelicopterJob("Pilot", "Dash 8 water bomber, base shared with helicopters", true)).toBe(false);
+  });
+});

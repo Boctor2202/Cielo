@@ -1,4 +1,4 @@
-import { extractAircraft, extractRequirements, extractSalary, detectPosition, finishSalary, isPilotJob } from "./extract";
+import { extractAircraft, extractRequirements, extractSalary, detectPosition, finishSalary, isHelicopterJob, isPilotJob } from "./extract";
 import { FETCHERS } from "./fetchers";
 import { ADZUNA_SOURCE, fetchAdzuna } from "./adzuna";
 import { authorityOf, countryFrom, regionOf } from "./regions";
@@ -95,7 +95,8 @@ export async function collectJobs(sources: Source[] = SOURCES, concurrency = 4, 
     Array.from({ length: concurrency }, async () => {
       for (let s = queue.shift(); s; s = queue.shift()) {
         try {
-          const raws = (await FETCHERS[s.ats](s)).filter((r) => isPilotJob(r.title));
+          // helicopter posts left out: Geardown's jobs are for aeroplane pilots
+          const raws = (await FETCHERS[s.ats](s)).filter((r) => isPilotJob(r.title) && !isHelicopterJob(r.title, r.text, s.segment === "helicopter"));
           for (const r of raws) out.jobs.push(toJob(r, s, now));
           out.sources.push({ company: s.company, ok: true, pilotJobs: raws.length });
         } catch (e) {
@@ -111,6 +112,8 @@ export async function collectJobs(sources: Source[] = SOURCES, concurrency = 4, 
     const direct = new Set(out.jobs.map((j) => `${j.company.toLowerCase()}|${j.title.toLowerCase()}`));
     let n = 0;
     for (const r of raws) {
+      // the segment Adzuna offers get is a guess from any mention of helicopters: the offer itself decides
+      if (isHelicopterJob(r.title, r.text)) continue;
       if (direct.has(`${r.company.toLowerCase()}|${r.title.toLowerCase()}`)) continue;
       out.jobs.push(toJob(r, { ...ADZUNA_SOURCE, company: r.company, segment: r.segment }, now));
       n++;
