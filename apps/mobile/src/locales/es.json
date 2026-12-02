@@ -257,7 +257,7 @@
   "irv.fld.fstdMin": "Duración de la sesión",
   "irv.cancel": "Cancelar la importación",
   "irv.confirm": "Importar {n} línea(s)",
-  "irv.confirmFills": "Actualizar {n} vuelo(s) registrado(s): horas reales, aeronave, despegues y aterrizajes",
+  "irv.confirmFills": "Actualizar {n} vuelo(s) registrado(s) con los datos del archivo",
   "uimp.title": "Importar vuelos",
   "uimp.intro": "Fotos de su libro de vuelo en papel, un extracto PDF de su aerolínea, un CSV o un correo posvuelo: Geardown lo lee y muestra cada vuelo antes de guardar.",
   "uimp.camera": "Fotografiar páginas del libro",

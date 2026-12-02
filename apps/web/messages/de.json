@@ -1018,7 +1018,7 @@
         "cancel": "Import abbrechen",
         "fix": "Spalten korrigieren",
         "confirm": "Bestätigen und importieren ({count, plural, one {# Flug} other {# Flüge}})",
-        "confirmFills": "{count, plural, one {# bereits erfassten Flug} other {# bereits erfasste Flüge}} aktualisieren (tatsächliche Zeiten, Luftfahrzeug, Starts und Landungen)",
+        "confirmFills": "{count, plural, one {# bereits erfassten Flug} other {# bereits erfasste Flüge}} mit den Daten der Datei aktualisieren",
         "timesTitle": "Zu prüfende Zeiten",
         "timesText": "Zeilen {rows}: Abflug- und Ankunftszeit stimmen nicht mit der eingetragenen Gesamtzeit überein. Geardown übernimmt die eingetragene Gesamtzeit; prüfen Sie die Zeiten (eine falsch gelesene oder falsch eingetragene Stunde) vor oder nach dem Import.",
         "airportsTitle": "Zu prüfende Flugplätze",

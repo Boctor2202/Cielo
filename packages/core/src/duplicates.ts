@@ -95,3 +95,15 @@ export function landingsFill(imported: Flight, logged: Flight, now = new Date().
     updatedAt: now,
   };
 }
+
+/**
+ * A flight already in the logbook, met again in the file it came from: the single-engine / multi-engine /
+ * multi-pilot split the file writes, where an earlier import worked it out from the aircraft type instead. Only when
+ * the file has those columns and the flight time is the same; never on a signed or locked flight.
+ */
+export function operationFill(imported: Flight, logged: Flight, now = new Date().toISOString()): Flight | null {
+  if (logged.deletedAt || logged.signatureId || logged.locked || logged.isFstd || imported.isFstd) return null;
+  if (logged.totalMin !== imported.totalMin) return null;
+  if (logged.multiPilotMin === imported.multiPilotMin && logged.singlePilotSeMin === imported.singlePilotSeMin && logged.singlePilotMeMin === imported.singlePilotMeMin) return null;
+  return { ...logged, multiPilotMin: imported.multiPilotMin, singlePilotSeMin: imported.singlePilotSeMin, singlePilotMeMin: imported.singlePilotMeMin, updatedAt: now };
+}

@@ -9,6 +9,7 @@ import { File } from "expo-file-system";
 import {
   findDuplicate,
   landingsFill,
+  operationFill,
   typeFromText,
   type DuplicateMatch,
   deriveFlightTimes,
@@ -193,7 +194,10 @@ export async function prepareImportedRows(store: SqliteStore, pilot: Pilot, type
       duplicateOf[r.rowIndex] = m;
       const prev = byId.get(m.flight.id);
       // only an Air France EP4/EP5: its SAB code says who took off and landed
-      const next = opts.fillLandings && prev ? landingsFill(f, prev, now, !!input.autoLandings) : null;
+      const landed = opts.fillLandings && prev ? landingsFill(f, prev, now, !!input.autoLandings) : null;
+      // a file that writes the single-/multi-engine and multi-pilot split: kept over the one an earlier import worked out
+      const hasSplit = ex.multiPilot !== undefined || ex.singleEngine !== undefined || ex.multiEngine !== undefined;
+      const next = (prev && hasSplit ? operationFill(f, landed ?? prev, now) : null) ?? landed;
       if (prev && next) fills.push({ prev, next });
       continue;
     }

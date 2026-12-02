@@ -1018,7 +1018,7 @@
         "cancel": "Cancelar la importación",
         "fix": "Corregir las columnas",
         "confirm": "Confirmar e importar ({count, plural, one {# vuelo} other {# vuelos}})",
-        "confirmFills": "Actualizar {count, plural, one {# vuelo ya registrado} other {# vuelos ya registrados}} (horas reales, aeronave, despegues y aterrizajes)",
+        "confirmFills": "Actualizar {count, plural, one {# vuelo ya registrado} other {# vuelos ya registrados}} con los datos del archivo",
         "timesTitle": "Horas que comprobar",
         "timesText": "Filas {rows}: las horas de salida y llegada no coinciden con el tiempo total escrito. Geardown conserva el total escrito; compruebe las horas (una hora mal leída o mal escrita) antes o después de importar.",
         "airportsTitle": "Aeropuertos que comprobar",

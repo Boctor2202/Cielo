@@ -6,7 +6,7 @@ import { CalendarDays, Camera, FileSpreadsheet, Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
-  analyseTable, applyImportChoices, landingsFill, checkMapping, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
+  analyseTable, applyImportChoices, landingsFill, operationFill, checkMapping, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
   type DateOrder, type DuplicateMatch, type ImportChoices, type ImportField, type ImportRowEdit, type ImportedRow, type LogbookLeg, type StoredMapping, ep5Legs, parseAirFranceEp5, parseLogTenEasa, hasOpening, openingBalanceOf, splitOpeningRows, type LogTenOpening } from "@cielo/core";
 import { apiFetch } from "@/lib/report";
 import { Link } from "@/i18n/navigation";
@@ -350,7 +350,10 @@ function FileImport({ photos = false }: { photos?: boolean }) {
         const logged = byId.get(m.flight.id);
         // only an Air France EP4/EP5: its SAB code says who took off and landed
         const fill = pdfRows && app === "Air France · EP4 / EP5" && logged ? landingsFill(built[i]!, logged, undefined, !!r.input?.autoLandings) : null;
-        if (fill) fills.push(fill);
+        // a file that writes the single-/multi-engine and multi-pilot split: kept over the one an earlier import worked out
+        const ex = r.explicit;
+        const split = logged && (ex.multiPilot !== undefined || ex.singleEngine !== undefined || ex.multiEngine !== undefined) ? operationFill(built[i]!, fill ?? logged) : null;
+        if (split ?? fill) fills.push((split ?? fill)!);
       } else pairs.push({ rowIndex: r.rowIndex, flight: built[i]! });
     });
     return { built: pairs.map((p) => p.flight), fills, check: checkImport(parsed, pairs, dups, pdfRows ? 1 : 2, dupOf) };

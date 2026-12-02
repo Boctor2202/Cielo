@@ -257,7 +257,7 @@
   "irv.fld.fstdMin": "Sitzungsdauer",
   "irv.cancel": "Import abbrechen",
   "irv.confirm": "{n} Zeile(n) importieren",
-  "irv.confirmFills": "{n} erfasste(n) Flug/Flüge aktualisieren: Ist-Zeiten, Luftfahrzeug, Starts und Landungen",
+  "irv.confirmFills": "{n} erfasste(n) Flug/Flüge mit den Daten der Datei aktualisieren",
   "uimp.title": "Flüge importieren",
   "uimp.intro": "Fotos Ihres Papierflugbuchs, eine PDF-Aufstellung Ihrer Airline, eine CSV-Datei oder eine E-Mail nach dem Flug: Geardown liest sie und zeigt jeden Flug vor dem Speichern an.",
   "uimp.camera": "Flugbuchseiten fotografieren",

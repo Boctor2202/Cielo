@@ -66,3 +66,14 @@ describe("the single-/multi-engine and multi-pilot split written in a file", () 
     expect(row!.input).toMatchObject({ aircraftTypeIcao: "C525", aircraftModel: "C525 M2" });
   });
 });
+
+describe("a flight imported again from its file", () => {
+  it("gets the file's single-/multi-engine and multi-pilot split, unless it is signed", async () => {
+    const { operationFill } = await import("../src");
+    const base = { totalMin: 90, multiPilotMin: 0, singlePilotSeMin: 90, singlePilotMeMin: 0, isFstd: false, locked: false, signatureId: null, deletedAt: null } as never;
+    const fromFile = { ...(base as object), multiPilotMin: 90, singlePilotSeMin: 0 } as never;
+    expect(operationFill(fromFile, base)).toMatchObject({ multiPilotMin: 90, singlePilotSeMin: 0 });
+    expect(operationFill(fromFile, { ...(base as object), signatureId: "s" } as never)).toBeNull();
+    expect(operationFill(base, base)).toBeNull();
+  });
+});
