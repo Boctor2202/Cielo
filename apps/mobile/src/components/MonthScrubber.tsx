@@ -29,10 +29,12 @@ export function MonthScrubber({
   const c = useTheme();
   const [height, setHeight] = useState(0);
   const [drag, setDrag] = useState<number | null>(null);
-  const fade = useRef(new Animated.Value(0)).current;
+  // always there and always grabbable (a track that could only be caught while the list moved slipped away under the
+  // finger): faint at rest, full while the list scrolls or the pilot drags it
+  const fade = useRef(new Animated.Value(0.45)).current;
   const shown = active || drag !== null;
   useEffect(() => {
-    Animated.timing(fade, { toValue: shown ? 1 : 0, duration: shown ? 120 : 400, delay: shown ? 0 : 900, useNativeDriver: true }).start();
+    Animated.timing(fade, { toValue: shown ? 1 : 0.45, duration: shown ? 120 : 400, delay: shown ? 0 : 900, useNativeDriver: true }).start();
   }, [shown, fade]);
 
   const n = months.length;
@@ -47,6 +49,11 @@ export function MonthScrubber({
       onPick(i);
     }
   };
+  // the finger's height on the screen, from the track's top on the screen (the position within the touched element
+  // would be taken from the thumb or a year label when the finger lands on one)
+  const track = useRef<React.ComponentRef<typeof View>>(null);
+  const trackTop = useRef(0);
+  const measure = () => track.current?.measureInWindow((_x: number, y: number) => (trackTop.current = y));
   const latest = useRef({ move, height });
   latest.current = { move, height };
   const pan = useRef(
@@ -54,8 +61,14 @@ export function MonthScrubber({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
       onPanResponderTerminationRequest: () => false,
-      onPanResponderGrant: (e) => latest.current.move(e.nativeEvent.locationY),
-      onPanResponderMove: (e) => latest.current.move(e.nativeEvent.locationY),
+      onPanResponderGrant: (e) => {
+        const pageY = e.nativeEvent.pageY;
+        track.current?.measureInWindow((_x: number, y: number) => {
+          trackTop.current = y;
+          latest.current.move(pageY - y);
+        });
+      },
+      onPanResponderMove: (_e, g) => latest.current.move(g.moveY - trackTop.current),
       onPanResponderRelease: () => {
         last.current = null;
         setDrag(null);
@@ -78,32 +91,56 @@ export function MonthScrubber({
 
   return (
     <Animated.View
-      pointerEvents={shown ? "auto" : "none"}
-      style={{ position: "absolute", right: 0, top, bottom, width: 34, opacity: fade }}
+      pointerEvents="box-none"
+      style={{ position: "absolute", right: 0, top, bottom, width: 46, opacity: fade }}
     >
       <View
         {...pan.panHandlers}
-        onLayout={(e: LayoutChangeEvent) => setHeight(e.nativeEvent.layout.height)}
+        ref={track}
+        onLayout={(e: LayoutChangeEvent) => {
+          setHeight(e.nativeEvent.layout.height);
+          measure();
+        }}
         style={{ flex: 1, alignItems: "flex-end", paddingRight: 6 }}
         accessibilityRole="adjustable"
         accessibilityLabel={months[pos]?.label}
         accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
         onAccessibilityAction={(e) => onPick(Math.max(0, Math.min(n - 1, pos + (e.nativeEvent.actionName === "increment" ? 1 : -1))))}
       >
-        <View style={{ position: "absolute", right: 9, top: 0, bottom: 0, width: 3, borderRadius: 2, backgroundColor: c.muted + "40" }} />
-        {height
-          ? years.filter((_, k) => k % step === 0).map((m) => (
-              <Txt key={m.year} variant="small" style={{ position: "absolute", right: 15, top: y(m.i) - 7, fontSize: 9, color: c.muted, ...font.semibold }}>
-                {`'${m.year.slice(2)}`}
-              </Txt>
+        <View pointerEvents="none" style={{ position: "absolute", right: 9, top: 0, bottom: 0, width: 3, borderRadius: 2, backgroundColor: c.muted + "40" }} />
+        {/* a tick for each month (when they are not packed too tight), a longer one and the year at each new year */}
+        {height && height / n >= 3
+          ? months.map((m, i) => (
+              <View key={m.key} pointerEvents="none" style={{ position: "absolute", right: 8, top: y(i) - 0.5, width: m.key.endsWith("-01") ? 9 : 5, height: 1, backgroundColor: c.muted + (m.key.endsWith("-01") ? "cc" : "70") }} />
             ))
           : null}
-        {height ? <View style={{ position: "absolute", right: 5, top: y(pos) - 14, width: 11, height: 28, borderRadius: 6, backgroundColor: c.accent }} /> : null}
+        {height
+          ? years.filter((_, k) => k % step === 0).map((m) => (
+              <View key={m.year} pointerEvents="none" style={{ position: "absolute", right: 19, top: y(m.i) - 7 }}>
+                <Txt variant="small" style={{ fontSize: 9, color: c.muted, ...font.semibold }}>{m.year}</Txt>
+              </View>
+            ))
+          : null}
+        {height ? <View pointerEvents="none" style={{ position: "absolute", right: 5, top: y(pos) - 14, width: 11, height: 28, borderRadius: 6, backgroundColor: c.accent }} /> : null}
       </View>
-      {drag !== null && height ? (
-        <View pointerEvents="none" style={{ position: "absolute", right: 40, top: Math.max(0, Math.min(height - 36, y(drag) - 18)), paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: c.accent }}>
-          <Txt color="#fff" style={{ fontSize: 15, ...font.semibold, textTransform: "capitalize" }} numberOfLines={1}>
-            {months[drag]?.label}
+      {/* the month and year at the thumb: small while the list scrolls, large under the finger */}
+      {height && (drag !== null || active) ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            right: 48,
+            top: Math.max(0, Math.min(height - 36, y(pos) - (drag !== null ? 18 : 12))),
+            paddingHorizontal: drag !== null ? 14 : 10,
+            paddingVertical: drag !== null ? 8 : 4,
+            borderRadius: 18,
+            backgroundColor: drag !== null ? c.accent : c.surface,
+            borderWidth: drag !== null ? 0 : 1,
+            borderColor: c.accent,
+          }}
+        >
+          <Txt color={drag !== null ? "#fff" : c.text} style={{ fontSize: drag !== null ? 16 : 12, ...font.semibold }} numberOfLines={1}>
+            {months[pos]?.label}
           </Txt>
         </View>
       ) : null}

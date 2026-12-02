@@ -255,9 +255,11 @@ export default function Logbook() {
   const monthIndexRef = useRef(monthIndex);
   monthIndexRef.current = monthIndex;
   const pendingMonth = useRef(0);
+  const tries = useRef(0);
   const toMonth = (i: number) => {
     setMonthAt(i);
     pendingMonth.current = i;
+    tries.current = 0;
     listRef.current?.scrollToLocation({ sectionIndex: i, itemIndex: 0, viewOffset: 40, animated: false });
   };
 
@@ -278,12 +280,14 @@ export default function Logbook() {
         onViewableItemsChanged={onViewable}
         viewabilityConfig={VIEWABILITY}
         onScrollToIndexFailed={(info) => {
-          // a month far down, not laid out yet: go near it on the average row height, then to it
+          // a month far down, not laid out yet: go near it on the average row height (better known each time), let the
+          // rows there be laid out, then to the month itself; a few rounds at most
+          if (tries.current++ > 8) return;
           responder()?.scrollTo?.({ y: info.averageItemLength * info.index, animated: false });
+          const i = pendingMonth.current;
           setTimeout(() => {
-            const i = pendingMonth.current;
-            if (sections[i]) listRef.current?.scrollToLocation({ sectionIndex: i, itemIndex: 0, viewOffset: 40, animated: false });
-          }, 120);
+            if (pendingMonth.current === i && sections[i]) listRef.current?.scrollToLocation({ sectionIndex: i, itemIndex: 0, viewOffset: 40, animated: false });
+          }, 60);
         }}
         scrollEventThrottle={64}
         sections={view === "calendar" ? [] : sections}
