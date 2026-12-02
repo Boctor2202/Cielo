@@ -46,3 +46,23 @@ describe("LogTen EASA PDF: simulator sessions and glued counts", () => {
     expect(r.checked.mismatches).toBe(0);
   });
 });
+
+describe("the single-/multi-engine and multi-pilot split written in a file", () => {
+  it("is kept over the one worked out from an aircraft type the app may not know", async () => {
+    const { applyExplicitOperation } = await import("../src");
+    const d = () => ({ totalMin: 60, multiPilotMin: 0, singlePilotSeMin: 60, singlePilotMeMin: 0 });
+    const me = d();
+    applyExplicitOperation(me, { multiPilot: 0, singleEngine: 0, multiEngine: 60 });
+    expect(me).toMatchObject({ singlePilotSeMin: 0, singlePilotMeMin: 60, multiPilotMin: 0 });
+    const mp = d();
+    applyExplicitOperation(mp, { multiPilot: 60, singleEngine: 0, multiEngine: 0 });
+    expect(mp).toMatchObject({ singlePilotSeMin: 0, multiPilotMin: 60 });
+    const none = d();
+    applyExplicitOperation(none, {});
+    expect(none).toEqual(d());
+  });
+  it("reads a type with its variant (C525 M2) as its designator", () => {
+    const [row] = legsToRows([{ date: "2017-01-19", dep: "LFPB", arr: "EDDB", totalMin: 97, aircraftType: "C525 M2" }], (c) => c, { function: "PIC", pilotFlying: true });
+    expect(row!.input).toMatchObject({ aircraftTypeIcao: "C525", aircraftModel: "C525 M2" });
+  });
+});

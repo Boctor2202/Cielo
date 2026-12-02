@@ -222,6 +222,9 @@ export interface LogbookLeg {
   dualMin?: number;
   instructorMin?: number;
   multiPilotMin?: number;
+  /** single-pilot time on a single-engine / multi-engine aircraft, when the document has those columns */
+  singleEngineMin?: number;
+  multiEngineMin?: number;
   /** cross-country time */
   xcMin?: number;
   landingsDay?: number;
@@ -298,6 +301,12 @@ export { normalizeRegistration };
  * multi-pilot IFR flight; otherwise (a paper logbook, an e-mail) IFR and multi-pilot come from the document or,
  * when it does not say, from the aircraft type — never assumed.
  */
+/** The ICAO designator at the start of an aircraft type as a logbook writes it ("C525 M2" → C525). */
+const designatorOf = (t?: string) => {
+  const d = t?.trim().split(/\s+/)[0]?.toUpperCase();
+  return d && /^[A-Z][A-Z0-9]{1,3}$/.test(d) ? d : undefined;
+};
+
 export function legsToRows(legs: LogbookLeg[], toIcao: (code: string) => string | undefined, base: Pick<FlightFormInput, "function" | "pilotFlying"> & { airline?: boolean }): ImportedRow[] {
   // airports read without doubt in this document: a misread code is matched to one of them first
   const used = new Set(legs.flatMap((l) => [toIcao((l.dep ?? "").trim().toUpperCase()), toIcao((l.arr ?? "").trim().toUpperCase())]).filter((c): c is string => !!c));
@@ -323,7 +332,9 @@ export function legsToRows(legs: LogbookLeg[], toIcao: (code: string) => string 
       in: l.in,
       registration: sim ? undefined : normalizeRegistration(l.registration),
       remarks: l.remarks,
-      aircraftTypeIcao: l.aircraftType && /^[A-Z][A-Z0-9]{1,3}$/.test(l.aircraftType) ? l.aircraftType : undefined,
+      // the designator, also when a variant follows it ("C525 M2"), the rest kept as the model
+      aircraftTypeIcao: designatorOf(l.aircraftType),
+      aircraftModel: l.aircraftType && designatorOf(l.aircraftType) !== l.aircraftType.trim() ? l.aircraftType.trim() : undefined,
       flightNumber: l.flightNumber,
       function: fn,
       picName: l.picName,
@@ -350,7 +361,7 @@ export function legsToRows(legs: LogbookLeg[], toIcao: (code: string) => string 
       rowIndex: i,
       input,
       warnings: !sim && ((dep && !d.known) || (arr && !a.known)) ? ["airport"] : undefined,
-      explicit: { total: l.totalMin, night: l.nightMin, ifr: l.ifrMin, pic: l.picMin, picus: l.picusMin, copilot: l.copilotMin, dual: l.dualMin, instructor: l.instructorMin, multiPilot: l.multiPilotMin, xc: l.xcMin },
+      explicit: { total: l.totalMin, night: l.nightMin, ifr: l.ifrMin, pic: l.picMin, picus: l.picusMin, copilot: l.copilotMin, dual: l.dualMin, instructor: l.instructorMin, multiPilot: l.multiPilotMin, singleEngine: l.singleEngineMin, multiEngine: l.multiEngineMin, xc: l.xcMin },
       errors,
     };
   });

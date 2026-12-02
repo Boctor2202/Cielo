@@ -520,7 +520,7 @@ export interface ImportedRow {
   rowIndex: number;
   input?: FlightFormInput;
   /** When the file provides totals, they win over computed values. */
-  explicit: { total?: number; night?: number; ifr?: number; pic?: number; picus?: number; copilot?: number; dual?: number; instructor?: number; multiPilot?: number; xc?: number };
+  explicit: ExplicitTimes;
   errors: string[];
   /** read but worth a look: "airport" (a code that is not a known airport, kept as written) */
   warnings?: string[];
@@ -590,6 +590,8 @@ export function rowsToFlights(
       dual: durOf(r, "dual"),
       instructor: durOf(r, "instructor"),
       multiPilot: durOf(r, "multiPilot"),
+      singleEngine: durOf(r, "singleEngine"),
+      multiEngine: durOf(r, "multiEngine"),
       xc: durOf(r, "xc"),
     };
     let fn = parseFunction(get(r, "function"));
@@ -677,6 +679,45 @@ export function clockSpan(out?: string, inn?: string): number | undefined {
 }
 
 /** The flight time of a row as it will be logged: the written total, else its block times. */
+/** The times a logbook file writes for a flight, kept over the ones worked out from its clocks and aircraft. */
+export interface ExplicitTimes {
+  total?: number;
+  night?: number;
+  ifr?: number;
+  pic?: number;
+  picus?: number;
+  copilot?: number;
+  dual?: number;
+  instructor?: number;
+  multiPilot?: number;
+  singleEngine?: number;
+  multiEngine?: number;
+  xc?: number;
+}
+
+/**
+ * Multi-pilot, single-pilot single-engine or single-pilot multi-engine as the file says, when it has those columns
+ * (an aircraft type the app does not know would otherwise count as single-pilot single-engine). A simulator session
+ * has none.
+ */
+export function applyExplicitOperation(
+  d: { totalMin: number; multiPilotMin: number; singlePilotSeMin: number; singlePilotMeMin: number },
+  ex: Pick<ExplicitTimes, "multiPilot" | "singleEngine" | "multiEngine">,
+  isFstd?: boolean,
+) {
+  if (isFstd || (ex.multiPilot === undefined && ex.singleEngine === undefined && ex.multiEngine === undefined)) return;
+  const total = d.totalMin;
+  const se = ex.singleEngine ?? 0;
+  const me = ex.multiEngine ?? 0;
+  const mp = (ex.multiPilot ?? 0) > 0 || (ex.multiPilot === undefined && !se && !me && d.multiPilotMin > 0);
+  if (mp) {
+    Object.assign(d, { multiPilotMin: total, singlePilotSeMin: 0, singlePilotMeMin: 0 });
+    return;
+  }
+  const multiEngine = me > 0 ? me >= se : se > 0 ? false : d.singlePilotMeMin > 0;
+  Object.assign(d, { multiPilotMin: 0, singlePilotSeMin: multiEngine ? 0 : total, singlePilotMeMin: multiEngine ? total : 0 });
+}
+
 export const rowMinutes = (r: ImportedRow) => r.explicit.total ?? clockSpan(r.input?.out, r.input?.in);
 
 /**

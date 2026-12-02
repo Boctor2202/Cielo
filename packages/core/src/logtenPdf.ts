@@ -217,6 +217,8 @@ export function parseLogTenEasa(pages: PdfTextItem[][]): LogTenPdf | null {
         dualMin: min(rc.dual),
         instructorMin: min(rc.instr),
         multiPilotMin: min(cells.mp),
+        singleEngineMin: min(cells.se),
+        multiEngineMin: min(cells.me),
         takeoffsDay: int(cells.toD),
         takeoffsNight: int(cells.toN),
         landingsDay: int(cells.ldgD),

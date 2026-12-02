@@ -6,6 +6,8 @@ import { canonicalEndorsement, endorsementValidUntil, type Endorsement, misreadO
   canonicalFlightContent, ownSignature, type SignedInfo, deriveFlightTimes, extraFlightFields, flightRevision, newId, stamp, SYNC_TABLES, type Aircraft, type AircraftType, type Flight,
   type FlightFormInput, type Layover, type License, type Locale, type OpeningBalance, type Pilot, type RosterEvent,
   type Signature, type TableMap, type TableName, type FlightRevision,
+  applyExplicitOperation,
+  type ExplicitTimes,
 } from "@cielo/core";
 import { AIRCRAFT_TYPES, type AirportIndex } from "@cielo/reference-data";
 import { db, localStore } from "./db";
@@ -211,17 +213,7 @@ export async function repairTypes(): Promise<number> {
 
 /* ---------- Flights ---------- */
 
-export interface ExplicitTimes {
-  total?: number;
-  night?: number;
-  ifr?: number;
-  pic?: number;
-  picus?: number;
-  copilot?: number;
-  dual?: number;
-  instructor?: number;
-  multiPilot?: number;
-}
+export type { ExplicitTimes } from "@cielo/core";
 
 export async function buildFlight(
   input: FlightFormInput,
@@ -263,6 +255,7 @@ export async function buildFlight(
     d.examinerMin = f === "FE" ? total : 0;
     if (input.ifr && ex.ifr === undefined) d.ifrMin = total;
   }
+  applyExplicitOperation(d, ex, input.isFstd);
   d.nightMin = Math.min(d.nightMin, d.totalMin);
   if (ex.ifr !== undefined) d.ifrMin = Math.min(ex.ifr, d.totalMin);
   if (ex.night !== undefined) {

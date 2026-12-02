@@ -25,6 +25,7 @@ import {
   type FlightRevision,
   type ImportedRow,
   type SyncedRecord,
+  applyExplicitOperation,
 } from "@cielo/core";
 import { lookupAirport, toIcao } from "./airports";
 import type { SqliteStore } from "./db/sqliteStore";
@@ -119,6 +120,7 @@ export async function prepareImportedRows(store: SqliteStore, pilot: Pilot, type
       d.examinerMin = input.function === "FE" ? ex.total : 0;
       if (input.ifr && ex.ifr === undefined) d.ifrMin = ex.total;
     }
+    applyExplicitOperation(d, ex, input.isFstd);
     d.nightMin = Math.min(d.nightMin, d.totalMin);
     if (ex.night !== undefined) d.nightMin = Math.min(ex.night, d.totalMin);
     if (ex.ifr !== undefined) d.ifrMin = Math.min(ex.ifr, d.totalMin);
