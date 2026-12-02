@@ -1128,7 +1128,8 @@
           "page": "{from} to {to}: {read} read for {expected} written",
           "pageNoDate": "{read} read for {expected} written"
         }
-      }
+      },
+      "leaveConfirm": "Abandon this import? The flights read will not be added to your logbook."
     },
     "audit": {
       "title": "Logbook audit",

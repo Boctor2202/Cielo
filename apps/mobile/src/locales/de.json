@@ -2087,5 +2087,9 @@
   "bulk.pdf": "Flugbuch als PDF",
   "bulk.xlsx": "Excel",
   "bulk.csv": "CSV",
-  "bulk.back": "Zurück"
+  "bulk.back": "Zurück",
+  "uimp.leaveTitle": "Import abbrechen?",
+  "uimp.leaveText": "Die gelesenen Flüge werden nicht in Ihr Flugbuch übernommen.",
+  "uimp.leaveStay": "Weiter prüfen",
+  "uimp.leaveGo": "Abbrechen"
 }

@@ -1,7 +1,7 @@
 import { useGear } from "../src/components/GearButton";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, Switch, View } from "react-native";
-import { router } from "expo-router";
+import { router, useNavigation } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import * as Clipboard from "expo-clipboard";
@@ -240,6 +240,33 @@ export default function ImportScreen() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ok]);
+  // while the flights read are being checked, the back arrow (or the swipe back) asks before abandoning them
+  const navigation = useNavigation() as unknown as {
+    addListener: (ev: "beforeRemove", cb: (e: { preventDefault: () => void; data: { action: unknown } }) => void) => () => void;
+    dispatch: (action: unknown) => void;
+  };
+  const reviewing = useRef(false);
+  reviewing.current = !!rows;
+  useEffect(
+    () =>
+      navigation.addListener("beforeRemove", (e) => {
+        if (!reviewing.current) return;
+        e.preventDefault();
+        Alert.alert(t("uimp.leaveTitle"), t("uimp.leaveText"), [
+          { text: t("uimp.leaveStay"), style: "cancel" },
+          {
+            text: t("uimp.leaveGo"),
+            style: "destructive",
+            onPress: () => {
+              reviewing.current = false;
+              navigation.dispatch(e.data.action);
+            },
+          },
+        ]);
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [navigation],
+  );
   const save = async () => {
     if (!review) return;
     setBusy("save");
@@ -253,6 +280,7 @@ export default function ImportScreen() {
       await gear.done();
       Alert.alert(t("uimp.title"), t("more.importDone", { n: r.imported, d: r.duplicates, s: rows!.length - ok.length + r.skipped }));
       setRows(null);
+      reviewing.current = false;
       router.back();
     } catch (e) {
       gear.fail(t("common.error"));

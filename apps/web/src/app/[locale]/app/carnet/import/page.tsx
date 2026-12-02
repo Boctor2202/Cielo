@@ -381,6 +381,43 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     setMapping(null);
     setPdfRows(null);
   };
+  // while the flights read are being checked, leaving (back arrow, a link, closing the tab) asks first
+  const reviewing = !!pdfRows || !!(rows && mapping);
+  useEffect(() => {
+    if (!reviewing) return;
+    const ask = () => window.confirm(t("leaveConfirm"));
+    const unload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    // the back arrow: a step is added to the history, and taking it back asks before leaving the page
+    window.history.pushState({ importReview: true }, "");
+    const pop = () => {
+      if (ask()) {
+        window.removeEventListener("popstate", pop);
+        cancel();
+        window.history.back();
+      } else window.history.pushState({ importReview: true }, "");
+    };
+    // a link to another page of the app
+    const click = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || a.origin !== window.location.origin || a.pathname === window.location.pathname) return;
+      if (!ask()) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", unload);
+    window.addEventListener("popstate", pop);
+    document.addEventListener("click", click, true);
+    return () => {
+      window.removeEventListener("beforeunload", unload);
+      window.removeEventListener("popstate", pop);
+      document.removeEventListener("click", click, true);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reviewing]);
   const reviewNode = (
     <ImportReview
       rows={parsed}

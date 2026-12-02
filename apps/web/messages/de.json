@@ -1128,7 +1128,8 @@
           "page": "{from} bis {to}: {read} gelesen bei {expected} eingetragen",
           "pageNoDate": "{read} gelesen bei {expected} eingetragen"
         }
-      }
+      },
+      "leaveConfirm": "Diesen Import abbrechen? Die gelesenen Flüge werden nicht in Ihr Flugbuch übernommen."
     },
     "audit": {
       "title": "Flugbuchprüfung",

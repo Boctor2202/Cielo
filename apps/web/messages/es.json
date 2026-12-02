@@ -1128,7 +1128,8 @@
           "page": "Del {from} al {to}: {read} leído para {expected} escrito",
           "pageNoDate": "{read} leído para {expected} escrito"
         }
-      }
+      },
+      "leaveConfirm": "¿Abandonar esta importación? Los vuelos leídos no se añadirán a su libro de vuelo."
     },
     "audit": {
       "title": "Auditoría del libro de vuelo",

@@ -2087,5 +2087,9 @@
   "bulk.pdf": "Libro de vuelo PDF",
   "bulk.xlsx": "Excel",
   "bulk.csv": "CSV",
-  "bulk.back": "Volver"
+  "bulk.back": "Volver",
+  "uimp.leaveTitle": "¿Abandonar la importación?",
+  "uimp.leaveText": "Los vuelos leídos no se añadirán a su libro de vuelo.",
+  "uimp.leaveStay": "Seguir revisando",
+  "uimp.leaveGo": "Abandonar"
 }

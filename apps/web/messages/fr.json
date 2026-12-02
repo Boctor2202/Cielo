@@ -1128,7 +1128,8 @@
           "page": "du {from} au {to} : {read} lus pour {expected} écrits",
           "pageNoDate": "{read} lus pour {expected} écrits"
         }
-      }
+      },
+      "leaveConfirm": "Abandonner cet import ? Les vols lus ne seront pas ajoutés à votre carnet."
     },
     "audit": {
       "title": "Audit du carnet",
