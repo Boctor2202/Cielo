@@ -1127,7 +1127,12 @@
           "off": "Les vols lus font {read}, les totaux écrits en bas des pages du carnet {expected} : un vol oublié ou une heure mal lue. À vérifier :",
           "page": "du {from} au {to} : {read} lus pour {expected} écrits",
           "pageNoDate": "{read} lus pour {expected} écrits"
-        }
+        },
+        "dupLine": "{dups} vol(s) déjà dans votre carnet, laissés de côté · {kept} nouveau(x)",
+        "afterAll": "Total général après l'import",
+        "afterFlight": "Total après, hors simulateur",
+        "afterNow": "aujourd'hui {v} · {d}",
+        "nothingNew": "Tous les vols de ce fichier sont déjà dans votre carnet : rien de nouveau à importer."
       },
       "leaveConfirm": "Abandonner cet import ? Les vols lus ne seront pas ajoutés à votre carnet.",
       "openingFound": "Report d'un carnet précédent trouvé ({total}{split}) : ajouté en report de totaux (Carnet › Report), pas comme un vol.",

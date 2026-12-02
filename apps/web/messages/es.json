@@ -1127,7 +1127,12 @@
           "off": "Los vuelos leídos suman {read}, y los totales escritos al pie de las páginas del libro de vuelo, {expected}: un vuelo omitido o una hora mal leída. Para comprobar:",
           "page": "Del {from} al {to}: {read} leído para {expected} escrito",
           "pageNoDate": "{read} leído para {expected} escrito"
-        }
+        },
+        "dupLine": "{dups} vuelo(s) ya en su libro, dejados de lado · {kept} nuevo(s)",
+        "afterAll": "Total general tras la importación",
+        "afterFlight": "Total después, sin simulador",
+        "afterNow": "hoy {v} · {d}",
+        "nothingNew": "Todos los vuelos de este archivo ya están en su libro: nada nuevo que importar."
       },
       "leaveConfirm": "¿Abandonar esta importación? Los vuelos leídos no se añadirán a su libro de vuelo.",
       "openingFound": "Totales de un libro anterior encontrados ({total}{split}): se añaden como totales iniciales (Libro › Arrastre), no como un vuelo.",

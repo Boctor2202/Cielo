@@ -6,7 +6,7 @@ import { CalendarDays, Camera, FileSpreadsheet, Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
-  analyseTable, applyImportChoices, landingsFill, operationFill, checkMapping, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
+  analyseTable, applyImportChoices, landingsFill, operationFill, totalsAfterImport, type TotalsAfterImport, checkMapping, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
   type DateOrder, type DuplicateMatch, type ImportChoices, type ImportField, type ImportRowEdit, type ImportedRow, type LogbookLeg, type StoredMapping, ep5Legs, parseAirFranceEp5, parseLogTenEasa, hasOpening, openingBalanceOf, splitOpeningRows, type LogTenOpening } from "@cielo/core";
 import { apiFetch } from "@/lib/report";
 import { Link } from "@/i18n/navigation";
@@ -310,7 +310,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
   }
 
   // the flights as they would be saved, compared with what was read: worked out again after every change
-  const [review, setReview] = useState<{ built: Flight[]; fills: Flight[]; check: ImportCheck } | null>(null);
+  const [review, setReview] = useState<{ built: Flight[]; fills: Flight[]; check: ImportCheck; after: TotalsAfterImport } | null>(null);
   const reading = !!pdfRows || !!(rows && mapping);
   useEffect(() => {
     if (!reading || !airports) return;
@@ -322,7 +322,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ok, airports, reading]);
-  async function prepare(): Promise<{ built: Flight[]; fills: Flight[]; check: ImportCheck } | null> {
+  async function prepare(): Promise<{ built: Flight[]; fills: Flight[]; check: ImportCheck; after: TotalsAfterImport } | null> {
     if (!airports) return null;
     // flights already in the logbook (or twice in the file) are skipped: importing the same file again adds nothing
     const existing = (await db().t("flights").toArray()).filter((f) => !f.deletedAt);
@@ -356,8 +356,17 @@ function FileImport({ photos = false }: { photos?: boolean }) {
         if (split ?? fill) fills.push((split ?? fill)!);
       } else pairs.push({ rowIndex: r.rowIndex, flight: built[i]! });
     });
-    return { built: pairs.map((p) => p.flight), fills, check: checkImport(parsed, pairs, dups, pdfRows ? 1 : 2, dupOf) };
+    const added = pairs.map((p) => p.flight);
+    // the logbook's totals once saved (the carried totals the file brings are added on screen, they can change)
+    const after = totalsAfterImport(existing, (await db().t("opening_balances").toArray()) as never, added, [], fills);
+    return { built: added, fills, check: checkImport(parsed, pairs, dups, pdfRows ? 1 : 2, dupOf), after };
   }
+
+  // the carried totals the file brings (those not in the logbook yet), added to the totals after the import
+  const withOpenings = (a: TotalsAfterImport): TotalsAfterImport => {
+    const fresh = openingAll.filter((o) => !hasOpening(balances ?? [], o));
+    return { ...a, flight: a.flight + fresh.reduce((t, o) => t + (o.totalMin || 0), 0), fstd: a.fstd + fresh.reduce((t, o) => t + (o.fstdMin || 0), 0) };
+  };
 
   // step 2: the pilot checked the totals: save, and keep the batch so it can be undone as a whole
   async function run() {
@@ -458,6 +467,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       onCancel={cancel}
       busy={busy || !airports}
       fills={review?.fills.length ?? 0}
+      after={review ? withOpenings(review.after) : null}
       pageCheck={pdfRows ? pageCheck : null}
       gear={gear}
     />

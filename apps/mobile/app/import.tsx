@@ -16,7 +16,7 @@ import { API_URL } from "../src/api";
 import { lookupAirport, toIcao } from "../src/airports";
 import { prepareImportedRows, savePrepared, type PreparedImport } from "../src/importer";
 import { ImportReview } from "../src/components/ImportReview";
-import { checkImport, formatDuration, hasOpening, mergePageChecks, openingBalanceOf, splitOpeningRows, type ImportCheck, type LogTenOpening, type PageTotalsCheck } from "@cielo/core";
+import { checkImport, formatDuration, hasOpening, mergePageChecks, totalsAfterImport, openingBalanceOf, splitOpeningRows, type ImportCheck, type LogTenOpening, type PageTotalsCheck } from "@cielo/core";
 import { Button, Card, Row, Screen, Segmented, Txt, tap } from "../src/components/ui";
 import { useApp } from "../src/state";
 import { useTheme } from "../src/theme";
@@ -350,6 +350,17 @@ export default function ImportScreen() {
           onCancel={() => setRows(null)}
           busy={busy === "save"}
           fills={review?.prepared.fills.length ?? 0}
+          after={
+            review
+              ? totalsAfterImport(
+                  flights,
+                  app.balances,
+                  review.prepared.pairs.map((p) => p.flight),
+                  opening.filter((o) => !hasOpening(app.balances, o)),
+                  review.prepared.fills.map((x) => x.next),
+                )
+              : null
+          }
           gear={gear}
           pageCheck={table ? null : pageCheck}
           source={source ? (source === "learned" ? t("uimp.learned") : source === "report" ? t("uimp.report") : source === "LogTen" || source === "Air France · EP4 / EP5" ? t("uimp.reader", { source }) : t("uimp.ai", { source })) : null}

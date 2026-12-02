@@ -3,7 +3,7 @@
 import { AlertTriangle, Check, Pencil, Undo2, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { formatDuration, localAirportSuggestion, missingAirport, rowMinutes, sameAircraftMissing, type CheckField, type ImportCheck, type ImportChoices, type ImportedRow, type ImportRowEdit, type PageTotalsCheck } from "@cielo/core";
+import { formatDuration, localAirportSuggestion, missingAirport, rowMinutes, sameAircraftMissing, type CheckField, type ImportCheck, type TotalsAfterImport, type ImportChoices, type ImportedRow, type ImportRowEdit, type PageTotalsCheck } from "@cielo/core";
 import { Card, ClockInput, DurationInput, Field, Segmented } from "./ui";
 import { GearButton, type GearPhase } from "./GearButton";
 
@@ -32,6 +32,7 @@ export function ImportReview({
   onCancel,
   busy,
   fills = 0,
+  after = null,
   pageCheck = null,
   gear,
 }: {
@@ -47,6 +48,8 @@ export function ImportReview({
   busy: boolean;
   /** flights already logged that get their takeoffs and landings from this document */
   fills?: number;
+  /** the logbook's totals once the import is saved */
+  after?: TotalsAfterImport | null;
   /** a paper logbook: the flights read against the totals printed at the foot of its pages */
   pageCheck?: PageTotalsCheck | null;
   /** the import's validation button state */
@@ -90,6 +93,23 @@ export function ImportReview({
 
   return (
     <Card title={t("title")} action={<span className="text-sm text-muted">{t("counts", { flights, sessions })}</span>}>
+      {check && Object.keys(dupOf).length > 0 && (
+        <p className="mb-2 text-sm font-semibold">{t("dupLine", { dups: Object.keys(dupOf).length, kept: check.kept })}</p>
+      )}
+      {after && (
+        <div className="mb-3 grid gap-2 sm:grid-cols-2">
+          {[
+            { label: t("afterAll"), now: after.flightNow + after.fstdNow, then: after.flight + after.fstd },
+            { label: t("afterFlight"), now: after.flightNow, then: after.flight },
+          ].map((x) => (
+            <div key={x.label} className="rounded-xl border border-accent/40 bg-accent/5 px-3 py-2">
+              <p className="text-[11.5px] font-semibold uppercase tracking-wide text-muted">{x.label}</p>
+              <p className="num text-xl font-semibold text-accent">{fmt("total", x.then)}</p>
+              <p className="text-[11.5px] text-muted">{t("afterNow", { v: fmt("total", x.now), d: `${x.then >= x.now ? "+" : "−"}${fmt("total", Math.abs(x.then - x.now))}` })}</p>
+            </div>
+          ))}
+        </div>
+      )}
       <p className="text-sm text-muted">{t("intro")}</p>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
         {lines.map((l) => {
@@ -209,6 +229,7 @@ export function ImportReview({
         })}
       </ul>
 
+      {check && check.kept === 0 && !fills && <p className="mt-4 rounded-lg bg-surface-2/60 px-3 py-2 text-sm">{t("nothingNew")}</p>}
       <div className="mt-5 flex flex-wrap justify-end gap-2">
         <button type="button" className="btn btn-ghost" onClick={onCancel}>{t("cancel")}</button>
         <GearButton

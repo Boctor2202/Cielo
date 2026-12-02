@@ -20,3 +20,12 @@ describe("previous-logbook lines in an import, whatever the format", () => {
     ]);
   });
 });
+
+describe("totals after an import", () => {
+  it("adds the new flights, sessions and carried totals to the logbook's, apart and together", async () => {
+    const { totalsAfterImport } = await import("../src");
+    const f = (id: string, totalMin: number, isFstd = false, fstdMin = 0) => ({ id, totalMin, isFstd, fstdMin, deletedAt: null });
+    const r = totalsAfterImport([f("a", 60), f("b", 0, true, 90), { ...f("c", 600), deletedAt: "2026-01-01" }], [{ totalMin: 1000, fstdMin: 10 }], [f("n", 120), f("s", 0, true, 30)], [{ totalMin: 500 }], [f("a", 60)]);
+    expect(r).toEqual({ flightNow: 1060, flight: 1680, fstdNow: 100, fstd: 130 });
+  });
+});

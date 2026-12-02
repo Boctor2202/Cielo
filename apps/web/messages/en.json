@@ -1127,7 +1127,12 @@
           "off": "The flights read add up to {read}, the totals written at the foot of the logbook's pages to {expected}: a flight missed or a time misread. To check:",
           "page": "{from} to {to}: {read} read for {expected} written",
           "pageNoDate": "{read} read for {expected} written"
-        }
+        },
+        "dupLine": "{dups} flight(s) already in your logbook, left out · {kept} new",
+        "afterAll": "All time after the import",
+        "afterFlight": "Flight time after (without simulator)",
+        "afterNow": "now {v} · {d}",
+        "nothingNew": "Every flight of this file is already in your logbook: nothing new to import."
       },
       "leaveConfirm": "Abandon this import? The flights read will not be added to your logbook.",
       "openingFound": "Previous logbook found ({total}{split}): added as opening totals (Logbook › Carry over), not as a flight.",

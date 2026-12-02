@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Pressable, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { formatDuration, localAirportSuggestion, missingAirport, parseDuration, rowMinutes, sameAircraftMissing, type CheckField, type ImportCheck, type ImportChoices, type ImportedRow, type ImportRowEdit, type PageTotalsCheck } from "@cielo/core";
+import { formatDuration, localAirportSuggestion, missingAirport, parseDuration, rowMinutes, sameAircraftMissing, type CheckField, type ImportCheck, type TotalsAfterImport, type ImportChoices, type ImportedRow, type ImportRowEdit, type PageTotalsCheck } from "@cielo/core";
 import { useApp } from "../state";
 import { useTheme } from "../theme";
 import type { I18nKey } from "../i18n";
@@ -42,6 +42,7 @@ export function ImportReview({
   busy,
   source,
   fills = 0,
+  after = null,
   pageCheck = null,
   gear,
 }: {
@@ -58,6 +59,8 @@ export function ImportReview({
   source?: string | null;
   /** flights already logged that get their takeoffs and landings from this document */
   fills?: number;
+  /** the logbook's totals once the import is saved */
+  after?: TotalsAfterImport | null;
   /** a paper logbook: the flights read against the totals printed at the foot of its pages */
   pageCheck?: PageTotalsCheck | null;
   /** the import's validation button state */
@@ -104,6 +107,21 @@ export function ImportReview({
         <Txt variant="h2">{t("irv.title")}</Txt>
         <Txt variant="small">{t("irv.counts", { f: flights, s: sessions })}</Txt>
         {source ? <Txt variant="small" color={c.accent}>{source}</Txt> : null}
+        {check && Object.keys(dupOf).length ? <Txt style={{ fontWeight: "700" }}>{t("irv.dupLine", { dups: Object.keys(dupOf).length, kept: check.kept })}</Txt> : null}
+        {after ? (
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            {[
+              { label: t("irv.afterAll"), now: after.flightNow + after.fstdNow, then: after.flight + after.fstd },
+              { label: t("irv.afterFlight"), now: after.flightNow, then: after.flight },
+            ].map((x) => (
+              <View key={x.label} style={{ flex: 1, borderRadius: 12, padding: 10, borderWidth: 1, borderColor: c.accent + "66", backgroundColor: c.accent + "12" }}>
+                <Txt variant="small">{x.label}</Txt>
+                <Txt mono style={{ fontSize: 20, fontWeight: "700" }} color={c.accent}>{fmt("total", x.then)}</Txt>
+                <Txt variant="small">{t("irv.afterNow", { v: fmt("total", x.now), d: `${x.then >= x.now ? "+" : "−"}${fmt("total", Math.abs(x.then - x.now))}` })}</Txt>
+              </View>
+            ))}
+          </View>
+        ) : null}
         <Txt variant="small">{t("irv.intro")}</Txt>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           {lines.map((l) => {
@@ -210,6 +228,7 @@ export function ImportReview({
         );
       })}
 
+      {check && check.kept === 0 && !fills ? <Card><Txt>{t("irv.nothingNew")}</Txt></Card> : null}
       <GearButton
         phase={gear?.phase ?? (busy ? "busy" : "idle")}
         message={gear?.message}

@@ -131,3 +131,40 @@ export function checkImport(rows: ImportedRow[], built: { rowIndex: number; flig
   for (const row of airportsToCheck) add(row, "airport");
   return { lines, rejected, kept: built.length, timesToCheck, airportsToCheck, flags, duplicateOf };
 }
+
+/** The logbook's totals once an import is saved: all time (flights and simulator) and flight time alone. */
+export interface TotalsAfterImport {
+  /** flight time, now and after */
+  flightNow: number;
+  flight: number;
+  /** simulator time, now and after */
+  fstdNow: number;
+  fstd: number;
+}
+
+/**
+ * The logbook's totals after an import: its flights and carried totals, plus the flights and sessions the import
+ * adds and the carried totals it brings (those not there yet); flights it updates are counted as they become.
+ */
+export function totalsAfterImport(
+  logbook: Pick<Flight, "id" | "totalMin" | "fstdMin" | "isFstd" | "deletedAt">[],
+  balances: { totalMin: number; fstdMin?: number | null; deletedAt?: string | null }[],
+  added: Pick<Flight, "totalMin" | "fstdMin" | "isFstd">[],
+  newBalances: { totalMin: number; fstdMin?: number | null }[] = [],
+  updated: Pick<Flight, "id" | "totalMin" | "fstdMin" | "isFstd">[] = [],
+): TotalsAfterImport {
+  const sum = (fs: Pick<Flight, "totalMin" | "fstdMin" | "isFstd">[]) =>
+    fs.reduce((t, f) => ({ flight: t.flight + (f.isFstd ? 0 : f.totalMin || 0), fstd: t.fstd + (f.isFstd ? f.fstdMin || 0 : 0) }), { flight: 0, fstd: 0 });
+  const live = logbook.filter((f) => !f.deletedAt);
+  const carried = balances.filter((b) => !b.deletedAt).reduce((t, b) => ({ flight: t.flight + (b.totalMin || 0), fstd: t.fstd + (b.fstdMin || 0) }), { flight: 0, fstd: 0 });
+  const now = sum(live);
+  const byId = new Map(updated.map((f) => [f.id, f]));
+  const after = sum([...live.map((f) => byId.get(f.id) ?? f), ...added]);
+  const brought = newBalances.reduce((t, b) => ({ flight: t.flight + (b.totalMin || 0), fstd: t.fstd + (b.fstdMin || 0) }), { flight: 0, fstd: 0 });
+  return {
+    flightNow: now.flight + carried.flight,
+    flight: after.flight + carried.flight + brought.flight,
+    fstdNow: now.fstd + carried.fstd,
+    fstd: after.fstd + carried.fstd + brought.fstd,
+  };
+}
