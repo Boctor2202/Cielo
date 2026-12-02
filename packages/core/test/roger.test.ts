@@ -200,3 +200,14 @@ describe("Roger's days off", () => {
     ]);
   });
 });
+
+describe("textLocale", () => {
+  it("reads the language of the answer, not the app's", async () => {
+    const { textLocale } = await import("../src/roger");
+    expect(textLocale("Vous avez 10 jours OFF à partir du 21 décembre.", "en")).toBe("fr");
+    expect(textLocale("You have 10 days off from 21 December.", "fr")).toBe("en");
+    expect(textLocale("Tiene 3 vuelos con el F-HGDN esta semana.", "fr")).toBe("es");
+    expect(textLocale("Sie haben 12 Stunden auf dem A320 und 3 Flüge.", "en")).toBe("de");
+    expect(textLocale("OK", "fr")).toBe("fr");
+  });
+});

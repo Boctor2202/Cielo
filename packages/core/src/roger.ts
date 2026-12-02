@@ -799,3 +799,29 @@ function daysOffIn(roster: NonNullable<RogerContext["roster"]>, from: string, to
   }
   return ranges;
 }
+
+const STOPWORDS: Record<Locale, string[]> = {
+  en: ["the", "and", "you", "your", "is", "are", "of", "to", "in", "on", "with", "for", "flight", "flights", "hours", "it", "this", "that", "have", "was", "at", "from", "day", "days", "off"],
+  fr: ["le", "la", "les", "et", "vous", "votre", "vos", "est", "sont", "de", "du", "des", "un", "une", "au", "aux", "avec", "pour", "vol", "vols", "heures", "jours", "jour", "dans", "sur", "pas", "ce", "en", "il", "ai", "avez", "à", "été", "d'", "l'"],
+  es: ["el", "los", "las", "y", "usted", "su", "sus", "es", "son", "de", "del", "un", "una", "con", "para", "vuelo", "vuelos", "horas", "días", "día", "en", "no", "ha", "tiene", "está"],
+  de: ["der", "die", "das", "und", "sie", "ihr", "ihre", "ist", "sind", "von", "mit", "für", "ein", "eine", "flug", "flüge", "stunden", "tage", "tag", "im", "auf", "nicht", "haben", "zu", "den", "dem"],
+};
+
+/**
+ * The language a text is written in (for the voice that reads it), from its common words: Roger answers in the
+ * language the pilot asked in, which is not always the app's. The app's language when the text says too little.
+ */
+export function textLocale(text: string, fallback: Locale): Locale {
+  const words = text.toLowerCase().replace(/[’']/g, "' ").split(/[^\p{L}']+/u).filter(Boolean);
+  const score = (l: Locale) => words.reduce((n, w) => n + (STOPWORDS[l].includes(w) ? 1 : 0), 0);
+  let best = fallback;
+  let top = score(fallback);
+  for (const l of Object.keys(STOPWORDS) as Locale[]) {
+    const s = score(l);
+    if (s > top + 1) {
+      best = l;
+      top = s;
+    }
+  }
+  return best;
+}

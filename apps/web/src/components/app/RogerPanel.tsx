@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Flag, Lightbulb, Mic, MicOff, Play, Plane, RotateCcw, Send, Settings2, Square, Volume2, VolumeX, X } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { RogerFab, RogerIcon } from "./RogerFab";
-import { applyProposal, askRoger, buildRogerContext, describeProposal, emptyRogerSession, INTL_TAG, pickRogerVoice, ROGER_VOICE_RATE, rogerVoices, speakable, voiceRegion, type RogerVoice, type RogerVoiceRate, toLocale, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
+import { applyProposal, askRoger, buildRogerContext, describeProposal, emptyRogerSession, INTL_TAG, pickRogerVoice, ROGER_VOICE_RATE, rogerVoices, speakable, textLocale, voiceRegion, type RogerVoice, type RogerVoiceRate, toLocale, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
 import { useAirports } from "@/lib/airports";
 import { useCloud } from "@/lib/cloud";
 import { useFlights, usePilot, useTable, useToday } from "@/lib/hooks";
@@ -79,8 +79,11 @@ export function RogerPanel() {
   /** A SpeechSynthesisUtterance with the chosen (or best) voice and pace. */
   const utterance = (text: string, voiceId?: string) => {
     const u = new SpeechSynthesisUtterance(text);
-    const v = voiceId ? voices.find((x) => x.id === voiceId) : pickRogerVoice(voices, voiceSet.voice);
-    u.lang = v?.language ?? INTL_TAG[locale];
+    // a voice of the language the text is in: Roger answers in the pilot's language, not always the site's
+    const lang = voiceId ? locale : textLocale(text, locale);
+    const inLang = lang === locale ? voices : rogerVoices(browserVoices.map((b) => ({ id: b.voiceURI, name: b.name, language: b.lang })), lang);
+    const v = voiceId ? voices.find((x) => x.id === voiceId) : pickRogerVoice(inLang, voiceSet.voice);
+    u.lang = v?.language ?? INTL_TAG[lang];
     const native = v && browserVoices.find((b) => b.voiceURI === v.id);
     if (native) u.voice = native;
     u.rate = ROGER_VOICE_RATE[voiceSet.rate];
@@ -237,7 +240,7 @@ export function RogerPanel() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     if (speaking === i) return setSpeaking(null);
-    const u = utterance(speakable(text, { locale, name: (c) => (airports?.get(c) ? airports.shortName(c) : undefined) }));
+    const u = utterance(speakable(text, { locale: textLocale(text, locale), name: (c) => (airports?.get(c) ? airports.shortName(c) : undefined) }));
     u.onend = () => setSpeaking((s) => (s === i ? null : s));
     setSpeaking(i);
     window.speechSynthesis.speak(u);

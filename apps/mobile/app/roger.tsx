@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Speech from "expo-speech";
 import Storage from "expo-sqlite/kv-store";
 import { airports } from "../src/airports";
-import { applyProposal, askRoger, buildRogerContext, describeProposal, speakable, emptyRogerSession, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
+import { applyProposal, askRoger, buildRogerContext, describeProposal, speakable, textLocale, emptyRogerSession, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { API_URL } from "../src/api";
 import { Button, Txt, tap } from "../src/components/ui";
@@ -51,8 +51,8 @@ export default function Roger() {
     if (speaking === i) return setSpeaking(null);
     const idx = airports();
     setSpeaking(i);
-    const said = speakable(text, { locale, name: (c) => (idx.get(c) ? idx.shortName(c) : undefined) });
-    void rogerSpeechOptions(locale).then((o) =>
+    const said = speakable(text, { locale: textLocale(text, locale), name: (c) => (idx.get(c) ? idx.shortName(c) : undefined) });
+    void rogerSpeechOptions(locale, said).then((o) =>
       Speech.speak(said, {
         ...o,
         onDone: () => setSpeaking((s) => (s === i ? null : s)),

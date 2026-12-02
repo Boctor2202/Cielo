@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import * as Speech from "expo-speech";
 import Storage from "expo-sqlite/kv-store";
-import { INTL_TAG, pickRogerVoice, ROGER_VOICE_RATE, rogerVoices, type Locale, type RogerVoice, type RogerVoiceRate } from "@cielo/core";
+import { INTL_TAG, pickRogerVoice, ROGER_VOICE_RATE, rogerVoices, textLocale, type Locale, type RogerVoice, type RogerVoiceRate } from "@cielo/core";
 
 /** Roger's voice: the pilot's choice of the iPhone's voices ("" = the best one of the language) and the pace, kept on the phone. */
 type VoiceSetting = { voice: string; rate: RogerVoiceRate };
@@ -53,10 +53,15 @@ export function useRogerVoices(locale: Locale, refreshKey = 0): RogerVoice[] | n
   return voices;
 }
 
-/** Options for Speech.speak: language, the chosen (or best) voice, the pace. */
-export async function rogerSpeechOptions(locale: Locale): Promise<Speech.SpeechOptions> {
+/**
+ * Options for Speech.speak: a voice of the language the text is written in (Roger answers in the pilot's language,
+ * which can differ from the app's: a French answer is never read by an English voice), the chosen one when it speaks
+ * that language, and the pace.
+ */
+export async function rogerSpeechOptions(locale: Locale, text?: string): Promise<Speech.SpeechOptions> {
   const s = read();
+  const lang = text ? textLocale(text, locale) : locale;
   const all = await deviceVoices();
-  const v = pickRogerVoice(rogerVoices(all.map((x) => ({ id: x.identifier, name: x.name, language: x.language, quality: x.quality })), locale), s.voice);
-  return { language: v?.language ?? INTL_TAG[locale], voice: v?.id, rate: ROGER_VOICE_RATE[s.rate] };
+  const v = pickRogerVoice(rogerVoices(all.map((x) => ({ id: x.identifier, name: x.name, language: x.language, quality: x.quality })), lang), s.voice);
+  return { language: v?.language ?? INTL_TAG[lang], voice: v?.id, rate: ROGER_VOICE_RATE[s.rate] };
 }
