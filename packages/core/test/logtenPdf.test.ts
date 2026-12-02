@@ -28,3 +28,21 @@ describe("LogTen EASA-FCL PDF", () => {
     expect(row!.explicit).toMatchObject({ total: 80, night: 26, pic: 80, multiPilot: 80 });
   });
 });
+
+// two spreads of a real export (simulator sessions; a takeoff count run into a name), names, registrations and remarks replaced
+describe("LogTen EASA PDF: simulator sessions and glued counts", () => {
+  const pages = JSON.parse(readFileSync(new URL("./fixtures-logten-sim.json", import.meta.url), "utf8"));
+  const r = parseLogTenEasa(pages)!;
+  it("reads the simulator sessions, dated on the right page, with their takeoffs and landings", () => {
+    const sims = r.legs.filter((l) => l.fstdMin);
+    expect(sims).toHaveLength(9);
+    expect(sims.find((l) => l.date === "2010-05-19")).toMatchObject({ date: "2010-05-19", fstdMin: 90, fstdType: "C510", takeoffsDay: 1, landingsDay: 1, registration: "FS001" });
+  });
+  it("reads a takeoff count run into the PIC name", () => {
+    const leg = r.legs.find((l) => l.date === "2017-01-22")!;
+    expect(leg).toMatchObject({ picName: "PILOTC Test", takeoffsDay: 1, landingsDay: 1 });
+  });
+  it("matches every page's totals", () => {
+    expect(r.checked.mismatches).toBe(0);
+  });
+});
