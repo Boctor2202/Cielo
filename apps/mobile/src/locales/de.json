@@ -1469,6 +1469,8 @@
   "open.type": "Muster (optional)",
   "open.allTypes": "alle",
   "open.timeHint": "Stunden als H:MM (1234:30) oder dezimal (1234,5).",
+  "open.toDay": "Starts bei Tag",
+  "open.toNight": "Starts bei Nacht",
   "open.ldgDay": "Landungen bei Tag",
   "open.ldgNight": "Landungen bei Nacht",
   "open.required": "Gesamtflugzeit und Datum sind erforderlich.",

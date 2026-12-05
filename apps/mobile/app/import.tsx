@@ -16,7 +16,7 @@ import { API_URL } from "../src/api";
 import { lookupAirport, toIcao } from "../src/airports";
 import { prepareImportedRows, savePrepared, type PreparedImport } from "../src/importer";
 import { ImportReview } from "../src/components/ImportReview";
-import { checkImport, formatDuration, hasOpening, mergePageChecks, newOpenings, totalsAfterImport, openingBalanceOf, splitOpeningRows, type ImportCheck, type LogTenOpening, type PageTotalsCheck } from "@cielo/core";
+import { checkImport, formatDuration, hasOpening, mergePageChecks, newOpenings, openingTakeoffsFill, totalsAfterImport, openingBalanceOf, splitOpeningRows, type ImportCheck, type LogTenOpening, type PageTotalsCheck } from "@cielo/core";
 import { Button, Card, Row, Screen, Segmented, Txt, tap } from "../src/components/ui";
 import { useApp } from "../src/state";
 import { useTheme } from "../src/theme";
@@ -277,6 +277,8 @@ export default function ImportScreen() {
     try {
       const r = await savePrepared(store, review.prepared);
       for (const o of newOpenings(app.balances, opening)) await app.put("opening_balances", openingBalanceOf(o) as never);
+      // carried totals imported before their takeoffs were kept get them now
+      for (const b of openingTakeoffsFill(app.balances, opening)) await app.put("opening_balances", b);
       if (r.ids.length) await saveBatches([{ id: `${Date.now()}`, at: new Date().toISOString(), ids: r.ids }, ...batches]);
       // a table imported with its columns: the layout is kept for the next pilot (column titles only)
       if (table && r.imported) void call({ kind: "learn", header: table.header, mapping: mappingToTitles(table.header, table.mapping), source: source ?? undefined }).catch(() => undefined);
@@ -346,7 +348,7 @@ export default function ImportScreen() {
           onCancel={() => setRows(null)}
           busy={busy === "save"}
           fills={review?.prepared.fills.length ?? 0}
-          openings={newOpenings(app.balances, opening).length}
+          openings={newOpenings(app.balances, opening).length + openingTakeoffsFill(app.balances, opening).length}
           after={
             review
               ? totalsAfterImport(

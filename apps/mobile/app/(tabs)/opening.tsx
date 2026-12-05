@@ -19,6 +19,8 @@ export default function Opening() {
   const [asOf, setAsOf] = useState(todayUtc());
   const [type, setType] = useState("");
   const [times, setTimes] = useState<Partial<Record<TimeKey, string>>>({});
+  const [toDay, setToDay] = useState("");
+  const [toNight, setToNight] = useState("");
   const [ldgDay, setLdgDay] = useState("");
   const [ldgNight, setLdgNight] = useState("");
   const [error, setError] = useState(false);
@@ -27,7 +29,7 @@ export default function Opening() {
   const add = async () => {
     const total = parseDuration(times.totalMin ?? "");
     if (!total || !/^\d{4}-\d{2}-\d{2}$/.test(asOf)) return setError(true);
-    const row: Partial<OpeningBalance> = { pilotId: pilot.id, asOfDate: asOf, label: label.trim() || undefined, aircraftTypeIcao: type.trim().toUpperCase() || null, landingsDay: +ldgDay || 0, landingsNight: +ldgNight || 0 };
+    const row: Partial<OpeningBalance> = { pilotId: pilot.id, asOfDate: asOf, label: label.trim() || undefined, aircraftTypeIcao: type.trim().toUpperCase() || null, landingsDay: +ldgDay || 0, landingsNight: +ldgNight || 0, takeoffsDay: +toDay || 0, takeoffsNight: +toNight || 0 };
     for (const k of TIMES) row[k] = parseDuration(times[k] ?? "") ?? 0;
     await put("opening_balances", row);
     setLabel("");
@@ -35,6 +37,8 @@ export default function Opening() {
     setTimes({});
     setLdgDay("");
     setLdgNight("");
+    setToDay("");
+    setToNight("");
     setError(false);
   };
   const del = (b: OpeningBalance) =>
@@ -87,6 +91,10 @@ export default function Opening() {
             {i === 10 ? <View style={{ flex: 1 }} /> : null}
           </Row>
         ))}
+        <Row>
+          <Field style={{ flex: 1 }} label={t("open.toDay")} value={toDay} onChangeText={setToDay} keyboardType="number-pad" monoValue />
+          <Field style={{ flex: 1 }} label={t("open.toNight")} value={toNight} onChangeText={setToNight} keyboardType="number-pad" monoValue />
+        </Row>
         <Row>
           <Field style={{ flex: 1 }} label={t("open.ldgDay")} value={ldgDay} onChangeText={setLdgDay} keyboardType="number-pad" monoValue />
           <Field style={{ flex: 1 }} label={t("open.ldgNight")} value={ldgNight} onChangeText={setLdgNight} keyboardType="number-pad" monoValue />

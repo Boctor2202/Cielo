@@ -1469,6 +1469,8 @@
   "open.type": "Tipo (opcional)",
   "open.allTypes": "todos",
   "open.timeHint": "Horas en formato H:MM (1234:30) o decimal (1234,5).",
+  "open.toDay": "Despegues diurnos",
+  "open.toNight": "Despegues nocturnos",
   "open.ldgDay": "Aterrizajes diurnos",
   "open.ldgNight": "Aterrizajes nocturnos",
   "open.required": "El tiempo total y la fecha son obligatorios.",

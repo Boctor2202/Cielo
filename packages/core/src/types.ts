@@ -273,6 +273,9 @@ export interface OpeningBalance extends SyncedRecord {
   ifrMin: number;
   landingsDay: number;
   landingsNight: number;
+  /** takeoffs by day and night (absent on rows made before they were kept) */
+  takeoffsDay?: number;
+  takeoffsNight?: number;
   fstdMin: number;
 }
 

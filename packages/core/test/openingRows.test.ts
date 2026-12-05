@@ -59,3 +59,17 @@ describe("review fixes: carried totals", () => {
     expect(d).toEqual({ totalMin: 95, multiPilotMin: 95, singlePilotSeMin: 0, singlePilotMeMin: 0 });
   });
 });
+
+describe("takeoffs in the carried totals", () => {
+  it("count in the totals, and a re-import gives them to carried totals saved without", async () => {
+    const { openingTotals, openingTakeoffsFill } = await import("../src");
+    const base = { id: "o", createdAt: "", updatedAt: "", pilotId: "p", asOfDate: "2008-09-01", totalMin: 123835, singlePilotSeMin: 0, singlePilotMeMin: 0, multiPilotMin: 0, picMin: 0, copilotMin: 0, dualMin: 0, instructorMin: 0, nightMin: 0, ifrMin: 0, landingsDay: 1900, landingsNight: 100, fstdMin: 0 };
+    expect(openingTotals([{ ...base, takeoffsDay: 1900, takeoffsNight: 100 }] as never)).toMatchObject({ takeoffsDay: 1900, takeoffsNight: 100, landingsDay: 1900 });
+    expect(openingTotals([base] as never).takeoffsDay).toBe(0);
+    const found = [{ date: "2008-09-01", totalMin: 123835, takeoffsDay: 1900, takeoffsNight: 100 }] as never;
+    expect(openingTakeoffsFill([base], found)).toEqual([{ ...base, takeoffsDay: 1900, takeoffsNight: 100 }]);
+    // already given takeoffs by the pilot, or another line: left alone
+    expect(openingTakeoffsFill([{ ...base, takeoffsDay: 5 }], found)).toEqual([]);
+    expect(openingTakeoffsFill([{ ...base, totalMin: 1 }], found)).toEqual([]);
+  });
+});

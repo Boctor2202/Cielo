@@ -75,6 +75,8 @@ export function openingTotals(balances: OpeningBalance[]): Totals {
     t.ifrMin += b.ifrMin;
     t.landingsDay += b.landingsDay;
     t.landingsNight += b.landingsNight;
+    t.takeoffsDay += b.takeoffsDay ?? 0;
+    t.takeoffsNight += b.takeoffsNight ?? 0;
     t.fstdMin += b.fstdMin;
   }
   return t;

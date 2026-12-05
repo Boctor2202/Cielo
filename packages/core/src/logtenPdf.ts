@@ -342,8 +342,27 @@ export function openingBalanceOf(o: LogTenOpening) {
     ifrMin: o.ifrMin,
     landingsDay: o.landingsDay,
     landingsNight: o.landingsNight,
+    takeoffsDay: o.takeoffsDay,
+    takeoffsNight: o.takeoffsNight,
     fstdMin: o.fstdMin,
   };
+}
+
+/**
+ * Carried totals already in the app from an import made before their takeoffs were kept (the same date and total,
+ * no takeoffs): the takeoffs the file gives, to write on them. A row the pilot gave takeoffs to is left alone.
+ */
+export function openingTakeoffsFill<B extends { asOfDate: string; totalMin: number; takeoffsDay?: number; takeoffsNight?: number; deletedAt?: string | null }>(
+  existing: B[],
+  found: LogTenOpening[],
+): B[] {
+  const out: B[] = [];
+  for (const o of found) {
+    if (!o.takeoffsDay && !o.takeoffsNight) continue;
+    const b = existing.find((x) => !x.deletedAt && x.asOfDate === o.date && x.totalMin === o.totalMin && !x.takeoffsDay && !x.takeoffsNight);
+    if (b && !out.includes(b)) out.push({ ...b, takeoffsDay: o.takeoffsDay, takeoffsNight: o.takeoffsNight });
+  }
+  return out;
 }
 
 /** Whether these opening totals are already in the app (the same date and total), so a second import adds nothing. */

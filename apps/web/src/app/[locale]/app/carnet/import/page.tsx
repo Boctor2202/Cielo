@@ -6,7 +6,7 @@ import { CalendarDays, Camera, FileSpreadsheet, Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
-  analyseTable, applyImportChoices, landingsFill, newOpenings, operationFill, totalsAfterImport, type TotalsAfterImport, checkMapping, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
+  analyseTable, applyImportChoices, landingsFill, newOpenings, openingTakeoffsFill, operationFill, totalsAfterImport, type OpeningBalance, type TotalsAfterImport, checkMapping, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
   type DateOrder, type DuplicateMatch, type ImportChoices, type ImportField, type ImportRowEdit, type ImportedRow, type LogbookLeg, type StoredMapping, ep5Legs, parseAirFranceEp5, parseLogTenEasa, hasOpening, openingBalanceOf, splitOpeningRows, type LogTenOpening } from "@cielo/core";
 import { apiFetch } from "@/lib/report";
 import { Link } from "@/i18n/navigation";
@@ -382,6 +382,8 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     // against what the logbook holds now (not what this screen last saw), and each line once
     const held = (await db().t("opening_balances").toArray()) as { asOfDate: string; totalMin: number; deletedAt?: string | null }[];
     for (const o of newOpenings(held, openingAll)) await saveOpening(openingBalanceOf(o));
+    // carried totals imported before their takeoffs were kept get them now
+    for (const b of openingTakeoffsFill(held as OpeningBalance[], openingAll)) await saveOpening(b);
     setOpening([]);
     await rememberBatch(built.map((f) => f.id));
     announceGains(built.map((f) => f.id));
@@ -473,7 +475,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       busy={busy || !airports}
       fills={review?.fills.length ?? 0}
       after={review ? withOpenings(review.after) : null}
-      openings={newOpenings(balances ?? [], openingAll).length}
+      openings={newOpenings(balances ?? [], openingAll).length + openingTakeoffsFill((balances ?? []) as OpeningBalance[], openingAll).length}
       pageCheck={pdfRows ? pageCheck : null}
       gear={gear}
     />
