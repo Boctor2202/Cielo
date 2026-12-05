@@ -10,6 +10,7 @@ import { impliedOffDay, rosterByDay, rosterCoverage } from "./rosterMonth";
 import { dashboardPeriods, groupTotals, openingTotals, sumFlights, type GroupKey, type Totals } from "./totals";
 import type { AircraftType, Airport, Flight, License, Locale, OpeningBalance, Pilot, RegulatoryFramework, RosterEvent } from "./types";
 import { INTL_TAG } from "./types";
+import { ACCENT_IDS, DARK_GROUND_IDS, LIGHT_GROUND_IDS, type AccentColor, type DarkGround, type LightGround, type Look } from "./look";
 
 /**
  * Roger, the in-app assistant: the tools it may call. The server runs the conversation with Claude; every tool
@@ -46,12 +47,13 @@ export interface RogerContext {
 
 /** The app's look: light or dark (or following the device), and on the iPhone the accent colour and dark backdrop. */
 export const ROGER_THEMES = ["dark", "light", "system"] as const;
-export const ROGER_ACCENTS = ["emerald", "azure", "violet", "gold", "coral", "lagoon", "amber", "platinum"] as const;
-export const ROGER_BACKDROPS = ["midnight", "black", "slate"] as const;
+export const ROGER_ACCENTS = ACCENT_IDS;
+/** the dark backgrounds, then the light ones (a light one puts the app in light mode) */
+export const ROGER_BACKDROPS: (DarkGround | LightGround)[] = [...DARK_GROUND_IDS, ...LIGHT_GROUND_IDS];
 export interface RogerAppearance {
   theme?: (typeof ROGER_THEMES)[number];
-  accent?: (typeof ROGER_ACCENTS)[number];
-  backdrop?: (typeof ROGER_BACKDROPS)[number];
+  accent?: AccentColor;
+  backdrop?: DarkGround | LightGround;
 }
 
 /** The tool names the app executes. */
@@ -186,8 +188,8 @@ export const ROGER_TOOLS = [
               type: "object",
               properties: {
                 theme: str("dark, light, or system (follows the device)", { enum: [...ROGER_THEMES] }),
-                accent: str("accent colour: emerald (green, the default), azure (blue), violet (purple), gold, coral (pink-red), lagoon (teal), amber (orange), platinum (grey)", { enum: [...ROGER_ACCENTS] }),
-                backdrop: str("backdrop in dark mode: midnight (deep navy, the default), black, slate (grey-blue)", { enum: [...ROGER_BACKDROPS] }),
+                accent: str("accent colour: emerald (green, the default), azure (light blue), cobalt (blue), indigo, violet (purple), rose (pink), coral (pink-red), ruby (red), amber (orange), copper, gold, sand (beige), lime (yellow-green), mint (light green), lagoon (teal), platinum (grey)", { enum: [...ROGER_ACCENTS] }),
+                backdrop: str("background. Dark ones: midnight (deep navy, the default), black, slate (grey-blue), navy (dark blue), forest (dark green), ocean (dark teal), plum (dark purple), mocha (dark brown). Light ones (they put the app in light mode): pearl (white, the default), paper (warm white), mist (cool grey), mint (pale green), sky (pale blue), blush (pale pink)", { enum: [...ROGER_BACKDROPS] }),
               },
               additionalProperties: false,
             },
@@ -479,8 +481,8 @@ export function runRogerTool(name: string, input: Record<string, unknown>, ctx: 
         appearance: ctx.appearance
           ? {
               ...ctx.appearance,
-              changeable: ctx.appearance.platform === "ios" ? ["theme", "accent", "backdrop"] : ["theme"],
-              note: ctx.appearance.platform === "web" ? "On the website only the theme can change; accent colours and backdrops are chosen in the iPhone app." : "The backdrop shows in dark mode only.",
+              changeable: ["theme", "accent", "backdrop"],
+              note: "A dark background shows in dark mode and a light one in light mode: choosing one switches the app to that mode. The look is kept on the account, the same on the iPhone and the website.",
             }
           : null,
         widgets: dashboardWidgets(p).map((w) => ({ id: w.id, size: w.size, label: widgetLabel(w.id, "en") })),
@@ -642,7 +644,7 @@ const NAMES: Record<string, Record<string, string>> = {
   homeBaseIcao: { en: "Home base", fr: "Base", es: "Base", de: "Heimatbasis" },
   theme: { en: "Theme", fr: "Thème", es: "Tema", de: "Design" },
   accent: { en: "Accent colour", fr: "Couleur d'accent", es: "Color de acento", de: "Akzentfarbe" },
-  backdrop: { en: "Dark backdrop", fr: "Fond sombre", es: "Fondo oscuro", de: "Dunkler Hintergrund" },
+  backdrop: { en: "Background", fr: "Fond", es: "Fondo", de: "Hintergrund" },
   deleteFlights: { en: "Flights to delete", fr: "Vols à supprimer", es: "Vuelos a eliminar", de: "Zu löschende Flüge" },
   deleteSample: { en: "Including", fr: "Dont", es: "Entre ellos", de: "Darunter" },
   deleteLocked: { en: "Locked, kept", fr: "Verrouillés, conservés", es: "Bloqueados, conservados", de: "Gesperrt, behalten" },
@@ -650,11 +652,17 @@ const NAMES: Record<string, Record<string, string>> = {
   widgets: { en: "Overview widgets", fr: "Widgets de la vue d'ensemble", es: "Widgets del resumen", de: "Übersichts-Widgets" },
 };
 const VALUES: Record<string, Record<string, string>> = {
-  en: { en: "English", fr: "French", es: "Spanish", de: "German", hhmm: "H:MM", decimal: "decimal", never: "never", always: "always", ask: "multi-pilot types", alternate: "alternate", dark: "dark", light: "light", system: "like the device", emerald: "emerald", azure: "azure", violet: "violet", gold: "gold", coral: "coral", lagoon: "lagoon", amber: "amber", platinum: "platinum", midnight: "midnight", black: "black", slate: "slate" },
-  fr: { en: "anglais", fr: "français", es: "espagnol", de: "allemand", hhmm: "H:MM", decimal: "décimal", never: "jamais", always: "toujours", ask: "types multipilotes", alternate: "en alternance", dark: "sombre", light: "clair", system: "comme l'appareil", emerald: "émeraude", azure: "azur", violet: "violet", gold: "or", coral: "corail", lagoon: "lagon", amber: "ambre", platinum: "platine", midnight: "minuit", black: "noir", slate: "ardoise" },
-  es: { en: "inglés", fr: "francés", es: "español", de: "alemán", hhmm: "H:MM", decimal: "decimal", never: "nunca", always: "siempre", ask: "tipos multipiloto", alternate: "alternando", dark: "oscuro", light: "claro", system: "como el dispositivo", emerald: "esmeralda", azure: "azul", violet: "violeta", gold: "oro", coral: "coral", lagoon: "laguna", amber: "ámbar", platinum: "platino", midnight: "medianoche", black: "negro", slate: "pizarra" },
-  de: { en: "Englisch", fr: "Französisch", es: "Spanisch", de: "Deutsch", hhmm: "H:MM", decimal: "dezimal", never: "nie", always: "immer", ask: "Mehrpilotenmuster", alternate: "abwechselnd", dark: "dunkel", light: "hell", system: "wie das Gerät", emerald: "Smaragd", azure: "Azur", violet: "Violett", gold: "Gold", coral: "Koralle", lagoon: "Lagune", amber: "Bernstein", platinum: "Platin", midnight: "Mitternacht", black: "Schwarz", slate: "Schiefer" },
+  en: { en: "English", fr: "French", es: "Spanish", de: "German", hhmm: "H:MM", decimal: "decimal", never: "never", always: "always", ask: "multi-pilot types", alternate: "alternate", dark: "dark", light: "light", system: "like the device", emerald: "emerald", azure: "azure", violet: "violet", gold: "gold", coral: "coral", lagoon: "lagoon", amber: "amber", platinum: "platinum", midnight: "midnight", black: "black", slate: "slate", ruby: "ruby", indigo: "indigo", cobalt: "cobalt", mint: "mint", lime: "lime", rose: "rose", copper: "copper", sand: "sand", navy: "navy", forest: "forest", ocean: "ocean", plum: "plum", mocha: "mocha", pearl: "pearl", paper: "paper", mist: "mist", sky: "sky", blush: "blush" },
+  fr: { en: "anglais", fr: "français", es: "espagnol", de: "allemand", hhmm: "H:MM", decimal: "décimal", never: "jamais", always: "toujours", ask: "types multipilotes", alternate: "en alternance", dark: "sombre", light: "clair", system: "comme l'appareil", emerald: "émeraude", azure: "azur", violet: "violet", gold: "or", coral: "corail", lagoon: "lagon", amber: "ambre", platinum: "platine", midnight: "minuit", black: "noir", slate: "ardoise", ruby: "rubis", indigo: "indigo", cobalt: "cobalt", mint: "menthe", lime: "citron vert", rose: "rose", copper: "cuivre", sand: "sable", navy: "marine", forest: "forêt", ocean: "océan", plum: "prune", mocha: "moka", pearl: "perle", paper: "papier", mist: "brume", sky: "ciel", blush: "poudre" },
+  es: { en: "inglés", fr: "francés", es: "español", de: "alemán", hhmm: "H:MM", decimal: "decimal", never: "nunca", always: "siempre", ask: "tipos multipiloto", alternate: "alternando", dark: "oscuro", light: "claro", system: "como el dispositivo", emerald: "esmeralda", azure: "azul", violet: "violeta", gold: "oro", coral: "coral", lagoon: "laguna", amber: "ámbar", platinum: "platino", midnight: "medianoche", black: "negro", slate: "pizarra", ruby: "rubí", indigo: "índigo", cobalt: "cobalto", mint: "menta", lime: "lima", rose: "rosa", copper: "cobre", sand: "arena", navy: "marino", forest: "bosque", ocean: "océano", plum: "ciruela", mocha: "moca", pearl: "perla", paper: "papel", mist: "bruma", sky: "cielo", blush: "rubor" },
+  de: { en: "Englisch", fr: "Französisch", es: "Spanisch", de: "Deutsch", hhmm: "H:MM", decimal: "dezimal", never: "nie", always: "immer", ask: "Mehrpilotenmuster", alternate: "abwechselnd", dark: "dunkel", light: "hell", system: "wie das Gerät", emerald: "Smaragd", azure: "Azur", violet: "Violett", gold: "Gold", coral: "Koralle", lagoon: "Lagune", amber: "Bernstein", platinum: "Platin", midnight: "Mitternacht", black: "Schwarz", slate: "Schiefer", ruby: "Rubin", indigo: "Indigo", cobalt: "Kobalt", mint: "Minze", lime: "Limette", rose: "Rosa", copper: "Kupfer", sand: "Sand", navy: "Marine", forest: "Wald", ocean: "Ozean", plum: "Pflaume", mocha: "Mokka", pearl: "Perle", paper: "Papier", mist: "Nebel", sky: "Himmel", blush: "Puder" },
 };
+
+/** The name of a theme, accent colour or background in the app's language ("Émeraude", "Forêt"…). */
+export function lookName(id: string, locale: Locale): string {
+  const v = VALUES[locale]?.[id] ?? id;
+  return v.charAt(0).toUpperCase() + v.slice(1);
+}
 
 /** The before/after lines of a proposal, in the app's language. */
 export function describeProposal(p: RogerProposal, pilot: Pilot, locale: Locale, look?: RogerAppearance, flights?: Flight[]): { label: string; before: string; after: string }[] {
@@ -694,6 +702,26 @@ export function describeProposal(p: RogerProposal, pilot: Pilot, locale: Locale,
 export function flightsToDelete<F extends Flight>(filter: RogerFlightFilter, flights: F[]): { remove: F[]; locked: F[] } {
   const named = filter.all ? flights.filter((f) => !f.deletedAt) : matchFlights(flights, filter);
   return { remove: named.filter((f) => !f.locked), locked: named.filter((f) => f.locked) };
+}
+
+/**
+ * The look an appearance proposal gives: its accent; its background, which is a dark or a light one and so also
+ * switches the app to that mode (unless the proposal names the theme itself).
+ */
+export function lookFromProposal(a: RogerAppearance, current: Look): Look {
+  const next: Look = { ...current };
+  if (a.accent) next.accent = a.accent;
+  if (a.backdrop) {
+    if ((LIGHT_GROUND_IDS as string[]).includes(a.backdrop)) {
+      next.light = a.backdrop as LightGround;
+      if (current.theme !== "system") next.theme = "light";
+    } else {
+      next.dark = a.backdrop as DarkGround;
+      if (current.theme !== "system") next.theme = "dark";
+    }
+  }
+  if (a.theme) next.theme = a.theme;
+  return next;
 }
 
 /** The pilot fields a proposal writes (export: none, it opens the export screen). */

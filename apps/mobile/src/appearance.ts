@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { Appearance } from "react-native";
 import Storage from "expo-sqlite/kv-store";
+import { ACCENT_COLORS, ACCENT_IDS, DARK_GROUND_IDS, LIGHT_GROUND_IDS, cleanLook, type AccentColor, type DarkGround, type LightGround, type Look } from "@cielo/core";
 
 /** The pilot's theme choice, kept on this device. Dark unless they pick otherwise. */
 export type ThemePref = "dark" | "light" | "system";
@@ -94,26 +95,20 @@ export function useScheme(): "light" | "dark" {
 }
 
 /*
- * The pilot's colours, kept on this device: the accent used across the app (buttons, active tab, bars, chips,
- * the glow of the backdrop) and, in dark mode, the backdrop (light mode is always "pearl").
+ * The pilot's colours: the accent used across the app (buttons, active tab, bars, chips, the glow of the backdrop)
+ * and a background for each mode. Kept on this device for an instant start, and on the account so they follow the
+ * pilot to the website (see useLookSync).
  */
-export type AccentId = "emerald" | "azure" | "violet" | "gold" | "coral" | "lagoon" | "amber" | "platinum";
-export type BackdropId = "midnight" | "black" | "slate";
-/** Each accent in dark mode, and a deeper shade that reads on light backgrounds. */
-export const ACCENTS: Record<AccentId, { dark: string; light: string }> = {
-  emerald: { dark: "#22C55E", light: "#15803D" },
-  azure: { dark: "#38BDF8", light: "#0369A1" },
-  violet: { dark: "#A78BFA", light: "#6D28D9" },
-  gold: { dark: "#E9C25A", light: "#A16207" },
-  coral: { dark: "#FB7185", light: "#BE123C" },
-  lagoon: { dark: "#2DD4BF", light: "#0F766E" },
-  amber: { dark: "#FB923C", light: "#C2410C" },
-  platinum: { dark: "#CBD5E1", light: "#475569" },
-};
-export const BACKDROPS: BackdropId[] = ["midnight", "black", "slate"];
+export type AccentId = AccentColor;
+export type BackdropId = DarkGround;
+export type LightBackdropId = LightGround;
+export const ACCENTS = ACCENT_COLORS;
+export const BACKDROPS: BackdropId[] = DARK_GROUND_IDS;
+export const LIGHT_BACKDROPS: LightBackdropId[] = LIGHT_GROUND_IDS;
 
 const ACCENT_KEY = "appearance.accent";
 const BACKDROP_KEY = "appearance.backdrop";
+const LIGHT_KEY = "appearance.light";
 const read = <T extends string>(key: string, ok: readonly T[], fallback: T): T => {
   try {
     const v = Storage.getItemSync(key);
@@ -123,11 +118,13 @@ const read = <T extends string>(key: string, ok: readonly T[], fallback: T): T =
   }
 };
 let look = {
-  accent: read<AccentId>(ACCENT_KEY, Object.keys(ACCENTS) as AccentId[], "emerald"),
+  accent: read<AccentId>(ACCENT_KEY, ACCENT_IDS, "emerald"),
   backdrop: read<BackdropId>(BACKDROP_KEY, BACKDROPS, "midnight"),
+  light: read<LightBackdropId>(LIGHT_KEY, LIGHT_BACKDROPS, "pearl"),
 };
 const lookListeners = new Set<() => void>();
 const saveLook = (next: typeof look, key: string, value: string) => {
+  if (next.accent === look.accent && next.backdrop === look.backdrop && next.light === look.light) return;
   look = next;
   try {
     Storage.setItemSync(key, value);
@@ -138,11 +135,34 @@ const saveLook = (next: typeof look, key: string, value: string) => {
 };
 export const setAccent = (a: AccentId) => saveLook({ ...look, accent: a }, ACCENT_KEY, a);
 export const setBackdrop = (b: BackdropId) => saveLook({ ...look, backdrop: b }, BACKDROP_KEY, b);
+export const setLightBackdrop = (b: LightBackdropId) => saveLook({ ...look, light: b }, LIGHT_KEY, b);
 
-/** The accent and backdrop the pilot chose. */
-export function useLook(): { accent: AccentId; backdrop: BackdropId } {
+/** The accent and the two backgrounds the pilot chose. */
+export function useLook(): { accent: AccentId; backdrop: BackdropId; light: LightBackdropId } {
   return useSyncExternalStore(
     (f) => (lookListeners.add(f), () => void lookListeners.delete(f)),
     () => look,
   );
+}
+
+/** The whole look as the account keeps it. */
+export const currentLook = (): Look => ({ theme: pref, accent: look.accent, dark: look.backdrop, light: look.light });
+
+/** A look from the account, applied here (nothing that is already so is written again). */
+export function applyLook(l: Look) {
+  const c = cleanLook(l);
+  if (c.accent) setAccent(c.accent);
+  if (c.dark) setBackdrop(c.dark);
+  if (c.light) setLightBackdrop(c.light);
+  if (c.theme && c.theme !== pref) setThemePref(c.theme);
+}
+
+/** Any change of the look (theme, accent, backgrounds), for saving it on the account. */
+export function onLookChange(f: () => void): () => void {
+  lookListeners.add(f);
+  prefListeners.add(f);
+  return () => {
+    lookListeners.delete(f);
+    prefListeners.delete(f);
+  };
 }

@@ -1,10 +1,11 @@
 import { type TextStyle } from "react-native";
-import { ACCENTS, useLook, useScheme, type AccentId, type BackdropId } from "./appearance";
+import { lookColors } from "@cielo/core";
+import { useLook, useScheme, type AccentId, type BackdropId, type LightBackdropId } from "./appearance";
 
 export interface Palette {
   scheme: "light" | "dark";
   /** the backdrop behind the screens */
-  look?: BackdropId | "pearl";
+  look?: BackdropId | LightBackdropId;
   bg: string;
   surface: string;
   surface2: string;
@@ -87,20 +88,15 @@ export function glass(c: Palette) {
   };
 }
 
-/** The dark backdrops: a near-black and a graphite next to the default midnight blue. */
-const DARK_LOOKS: Record<BackdropId, Partial<Palette>> = {
-  midnight: {},
-  black: { bg: "#050507", surface: "#141419", surface2: "#1F1F26", border: "#26262F", muted: "#9BA1AC", brand: "#141419", onAccent: "#050507" },
-  slate: { bg: "#12161C", surface: "#1B2129", surface2: "#262E38", border: "#2B343F", muted: "#9AA6B4", brand: "#1B2129", onAccent: "#12161C" },
-};
 const cache = new Map<string, Palette>();
-/** The palette for a scheme, an accent and a backdrop (the same object each time, so screens don't redraw). */
-export function paletteFor(scheme: "light" | "dark", accent: AccentId, backdrop: BackdropId): Palette {
-  const key = `${scheme}.${accent}.${backdrop}`;
+/** The palette for a scheme, an accent and the background of that mode (the same object each time, so screens don't redraw). */
+export function paletteFor(scheme: "light" | "dark", accent: AccentId, backdrop: BackdropId, light: LightBackdropId = "pearl"): Palette {
+  const key = `${scheme}.${accent}.${backdrop}.${light}`;
   let p = cache.get(key);
   if (!p) {
-    const a = ACCENTS[accent];
-    p = scheme === "dark" ? { ...DARK, ...DARK_LOOKS[backdrop], accent: a.dark, look: backdrop } : { ...LIGHT, accent: a.light, look: "pearl" };
+    const k = lookColors({ accent, dark: backdrop, light }, scheme);
+    const base = scheme === "dark" ? DARK : LIGHT;
+    p = { ...base, bg: k.bg, surface: k.surface, surface2: k.surface2, border: k.border, muted: k.muted, brand: scheme === "dark" ? k.surface : base.brand, accent: k.accent, onAccent: k.onAccent, look: scheme === "dark" ? backdrop : light };
     cache.set(key, p);
   }
   return p;
@@ -108,8 +104,8 @@ export function paletteFor(scheme: "light" | "dark", accent: AccentId, backdrop:
 
 export function useTheme(): Palette {
   const scheme = useScheme();
-  const { accent, backdrop } = useLook();
-  return paletteFor(scheme, accent, backdrop);
+  const { accent, backdrop, light } = useLook();
+  return paletteFor(scheme, accent, backdrop, light);
 }
 
 /** "#22C55E" + alpha → "rgba(34,197,94,0.2)". */

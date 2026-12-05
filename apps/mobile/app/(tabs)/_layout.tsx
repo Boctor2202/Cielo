@@ -1,4 +1,5 @@
 import React from "react";
+import { useLookSync } from "../../src/lookSync";
 import { StyleSheet, View, type ColorValue } from "react-native";
 import { ThreeGreensO, Wordmark } from "../../src/components/Logo";
 import { BlurView } from "expo-blur";
@@ -19,6 +20,8 @@ type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
 export default function TabsLayout() {
   const { t } = useApp();
+  // the look (theme, colours) follows the account
+  useLookSync();
   // the pilot's own flights, signed the day after when they turned automatic signature on
   useAutoSign();
   const c = useTheme();

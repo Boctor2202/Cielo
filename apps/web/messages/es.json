@@ -1763,7 +1763,13 @@
       "trialPlan": "Prueba gratuita, todas las funciones (quedan {days} días)",
       "deleteFlights": "Eliminar todos mis vuelos",
       "deleteFlightsConfirm": "Se eliminarán {count, plural, one {el # vuelo} other {los # vuelos}} de su libro, incluidos los firmados o bloqueados, en este dispositivo y en la nube. Su perfil, documentos, programación y totales arrastrados se conservan. Exporte su libro antes si quiere guardar una copia. Escriba ELIMINAR para confirmar.",
-      "deleteFlightsDone": "{count, plural, one {# vuelo eliminado} other {# vuelos eliminados}}"
+      "deleteFlightsDone": "{count, plural, one {# vuelo eliminado} other {# vuelos eliminados}}",
+      "look": "Apariencia",
+      "lookHint": "El tema, el color de acento y los fondos de las páginas de la app. Se guardan en su cuenta: los mismos en el iPhone.",
+      "lookTheme": "Tema",
+      "lookAccent": "Color de acento",
+      "lookDark": "Fondo oscuro",
+      "lookLight": "Fondo claro"
     },
     "functions": {
       "PIC": "Piloto al mando (PIC)",

@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarX, CreditCard, Download, ExternalLink, LogOut, RefreshCw, Trash2, Upload } from "lucide-react";
+import { LookCard } from "@/components/app/LookCard";
 import { AccountCard } from "@/components/app/AccountCard";
 import { useSubscriptionStatus } from "@/lib/subscriptionStatus";
 import { AirportInput } from "@/components/app/AirportInput";
@@ -155,6 +156,8 @@ export default function SettingsPage() {
         </Card>
 
         <AccountCard />
+
+        <LookCard />
 
         <Card title={t("subscription")}>
           {/* the plan actually granted now (server tier once signed in, demo or nothing otherwise) */}

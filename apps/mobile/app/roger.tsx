@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Speech from "expo-speech";
 import Storage from "expo-sqlite/kv-store";
 import { airports } from "../src/airports";
-import { applyProposal, flightsToDelete, askRoger, buildRogerContext, describeProposal, speakable, textLocale, emptyRogerSession, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
+import { applyProposal, flightsToDelete, lookFromProposal, askRoger, buildRogerContext, describeProposal, speakable, textLocale, emptyRogerSession, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { API_URL } from "../src/api";
 import { Button, Txt, tap } from "../src/components/ui";
@@ -15,7 +15,7 @@ import { useFtlSettings } from "../src/ftlSettings";
 import { postRoger, useRogerStatus } from "../src/roger";
 import { rogerSpeechOptions } from "../src/voice";
 import { markStart } from "../src/components/GettingStarted";
-import { setAccent, setBackdrop, setThemePref, useLook, useThemePref } from "../src/appearance";
+import { applyLook, currentLook, useLook, useScheme, useThemePref } from "../src/appearance";
 import { DICTATION_LANGS, initialDictationLang, saveDictationLang, useDictation, type DictationLang } from "../src/dictation";
 import { todayUtc, useApp } from "../src/state";
 import { font, glass, radius, space, useTheme } from "../src/theme";
@@ -85,7 +85,8 @@ export default function Roger() {
   // the look of the app on this iPhone, which Roger may change
   const look = useLook();
   const themePref = useThemePref();
-  const appearance = useMemo(() => ({ platform: "ios" as const, theme: themePref, accent: look.accent, backdrop: look.backdrop }), [themePref, look]);
+  const scheme = useScheme();
+  const appearance = useMemo(() => ({ platform: "ios" as const, theme: themePref, accent: look.accent, backdrop: scheme === "light" ? look.light : look.backdrop }), [themePref, look, scheme]);
   const ctx = useMemo(
     () =>
       buildRogerContext({
@@ -248,10 +249,7 @@ export default function Roger() {
                           return;
                         }
                         if (l.proposal!.kind === "appearance") {
-                          const a = l.proposal!.appearance;
-                          if (a.theme) setThemePref(a.theme);
-                          if (a.accent) setAccent(a.accent);
-                          if (a.backdrop) setBackdrop(a.backdrop);
+                          applyLook(lookFromProposal(l.proposal!.appearance, currentLook()));
                           setApplied((x) => [...x, i]);
                           return;
                         }

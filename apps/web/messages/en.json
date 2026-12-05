@@ -1763,7 +1763,13 @@
       "trialPlan": "Free trial, every feature ({days} days left)",
       "deleteFlights": "Delete all my flights",
       "deleteFlightsConfirm": "The {count, plural, one {# flight} other {# flights}} of your logbook will be deleted, signed and locked ones included, on this device and in the cloud. Your profile, documents, roster and carried totals stay. Export your logbook first if you want to keep a copy. Type DELETE to confirm.",
-      "deleteFlightsDone": "{count, plural, one {# flight deleted} other {# flights deleted}}"
+      "deleteFlightsDone": "{count, plural, one {# flight deleted} other {# flights deleted}}",
+      "look": "Appearance",
+      "lookHint": "The theme, accent colour and backgrounds of the app pages. Kept on your account: the same on the iPhone.",
+      "lookTheme": "Theme",
+      "lookAccent": "Accent colour",
+      "lookDark": "Dark background",
+      "lookLight": "Light background"
     },
     "functions": {
       "PIC": "Pilot in command (PIC)",

@@ -5,14 +5,14 @@ import { useLocale, useTranslations } from "next-intl";
 import { Flag, Lightbulb, Mic, MicOff, Play, Plane, RotateCcw, Send, Settings2, Square, Volume2, VolumeX, X } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { RogerFab, RogerIcon } from "./RogerFab";
-import { applyProposal, flightsToDelete, askRoger, buildRogerContext, describeProposal, emptyRogerSession, INTL_TAG, pickRogerVoice, ROGER_VOICE_RATE, rogerVoices, speakable, textLocale, voiceRegion, type RogerVoice, type RogerVoiceRate, toLocale, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
+import { applyProposal, DEFAULT_LOOK, flightsToDelete, lookFromProposal, type Look, askRoger, buildRogerContext, describeProposal, emptyRogerSession, INTL_TAG, pickRogerVoice, ROGER_VOICE_RATE, rogerVoices, speakable, textLocale, voiceRegion, type RogerVoice, type RogerVoiceRate, toLocale, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
 import { useAirports } from "@/lib/airports";
 import { useCloud } from "@/lib/cloud";
 import { useFlights, usePilot, useTable, useToday } from "@/lib/hooks";
 import { deleteFlights, REFERENCE_TYPES, updatePilot } from "@/lib/repo";
 import { useAccess } from "@/lib/access";
 import { apiFetch, sendReport } from "@/lib/report";
-import { applyTheme, themePref, type ThemePref } from "@/lib/theme";
+import { applyLook, onLookChange, storedLook } from "@/lib/look";
 
 type Usage = NonNullable<RogerReply["usage"]>;
 
@@ -174,11 +174,14 @@ export function RogerPanel() {
     void end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
   }, [lines, busy]);
 
-  // the theme of this browser, which Roger may change (the website has no accent colours)
-  const [look, setLook] = useState<ThemePref>("system");
+  // the look of the app (theme, accent, backgrounds), which Roger may change
+  const [look, setLook] = useState<Look>({ theme: "system" });
   useEffect(() => {
-    setLook(themePref());
+    const read = () => setLook({ ...DEFAULT_LOOK, ...storedLook() });
+    read();
+    return onLookChange(read);
   }, []);
+  const shownBackdrop = (look.theme === "light" || (look.theme === "system" && typeof window !== "undefined" && !matchMedia("(prefers-color-scheme: dark)").matches)) ? look.light : look.dark;
   const ctx = useMemo(() => {
     if (!flights || !balances || !licences || !pilot) return null;
     return buildRogerContext({
@@ -192,7 +195,7 @@ export function RogerPanel() {
       airports: airports ? (c) => airports.get(c) : undefined,
       max: access.has("ftl"),
       rosterEvents: roster ?? [],
-      appearance: { platform: "web", theme: look },
+      appearance: { platform: "web", theme: look.theme, accent: look.accent, backdrop: shownBackdrop },
       lookupFlights: async (reg, date) => {
         const r = await apiFetch(`/api/flight-lookup?reg=${encodeURIComponent(reg)}&date=${date}`);
         return r.json();
@@ -448,7 +451,7 @@ export function RogerPanel() {
                   )}
                   {l.proposal && pilot && (
                     <div className="mt-2 space-y-1 rounded-xl border border-[var(--border)] p-2 text-xs">
-                      {describeProposal(l.proposal, pilot, locale, { theme: look }, flights).map((row) =>
+                      {describeProposal(l.proposal, pilot, locale, { theme: look.theme, accent: look.accent, backdrop: shownBackdrop }, flights).map((row) =>
                         row.after === "" ? (
                           <p key={row.label} className="text-muted">
                             <span className="font-semibold">{row.label}</span> {row.before}
@@ -477,10 +480,7 @@ export function RogerPanel() {
                               return;
                             }
                             if (l.proposal!.kind === "appearance") {
-                              if (l.proposal!.appearance.theme) {
-                                applyTheme(l.proposal!.appearance.theme);
-                                setLook(l.proposal!.appearance.theme);
-                              }
+                              applyLook(lookFromProposal(l.proposal!.appearance, { ...DEFAULT_LOOK, ...storedLook() }));
                               setApplied((a) => [...a, i]);
                               return;
                             }

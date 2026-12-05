@@ -1763,7 +1763,13 @@
       "trialPlan": "Essai gratuit, toutes les fonctions ({days} j restants)",
       "deleteFlights": "Supprimer tous mes vols",
       "deleteFlightsConfirm": "Les {count, plural, one {# vol} other {# vols}} de votre carnet seront supprimés, y compris les vols signés ou verrouillés, sur cet appareil et dans le cloud. Votre profil, vos documents, votre roster et vos reports de totaux sont conservés. Exportez votre carnet avant si vous voulez en garder une copie. Tapez SUPPRIMER pour confirmer.",
-      "deleteFlightsDone": "{count, plural, one {# vol supprimé} other {# vols supprimés}}"
+      "deleteFlightsDone": "{count, plural, one {# vol supprimé} other {# vols supprimés}}",
+      "look": "Apparence",
+      "lookHint": "Le thème, la couleur d'accent et les fonds des pages de l'app. Gardés sur votre compte : les mêmes sur l'iPhone.",
+      "lookTheme": "Thème",
+      "lookAccent": "Couleur d'accent",
+      "lookDark": "Fond sombre",
+      "lookLight": "Fond clair"
     },
     "functions": {
       "PIC": "Commandant de bord (PIC)",

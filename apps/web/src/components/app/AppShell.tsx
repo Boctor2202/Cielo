@@ -1,6 +1,7 @@
 "use client";
 
 import { useAutoSign } from "./Signature";
+import { useAppLook } from "@/lib/look";
 import {
   BadgeCheck, FileSignature, BarChart3, FileDown, ScanSearch, Upload, UserRound, Hotel, Briefcase, FileUser, CalendarDays, Gauge, Map as MapIcon, NotebookPen, Plane, Plus, Settings, Timer, Globe2, Wifi, WifiOff, Radar, Lock, ShieldCheck, Bug,
 } from "lucide-react";
@@ -21,7 +22,7 @@ import { ReportDialog } from "./ReportDialog";
 import { RogerPanel } from "./RogerPanel";
 import { GainsToast } from "./GainsToast";
 import { loadAirlineDirectory } from "@/lib/airlines";
-import { backfillOperators, repairTypes } from "@/lib/repo";
+import { backfillOperators, repairTypes, updatePilot } from "@/lib/repo";
 import { syncFeedsIfStale } from "@/lib/calendarFeeds";
 import type { MaxFeature } from "@cielo/core";
 import { Logo } from "../Logo";
@@ -108,6 +109,8 @@ function Shell({ children }: { children: ReactNode }) {
   useEffect(installErrorReporter, []);
   const nav = NAV.filter((i) => (!i.flag || flags[i.flag]) && (!i.admin || isAdmin));
   const pilot = usePilot();
+  // the pilot's colours on the app pages, kept in step with the account
+  useAppLook(pilot, (look) => updatePilot({ appearance: look }));
   // once per device: old flights get their recognised operator (after the first sync has brought them)
   useEffect(() => {
     if (!pilot || !access.canWrite) return;

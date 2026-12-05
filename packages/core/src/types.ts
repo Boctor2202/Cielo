@@ -83,6 +83,8 @@ export interface Pilot extends SyncedRecord {
   /** the Overview layout: widgets shown, their order and size (shared by the website and the app) */
   /** widgets: the Overview layout; dropped: widgets offered automatically that the pilot took off (the HUD one) */
   dashboard?: { widgets: { id: string; size?: "s" | "l" }[]; dropped?: string[] } | null;
+  /** the app's look (theme, accent, backgrounds), kept on the account so it follows the pilot across devices */
+  appearance?: { theme?: "dark" | "light" | "system"; accent?: string; dark?: string; light?: string } | null;
   phone?: string;
   bio?: string;
   subscriptionTier: SubscriptionTier;
