@@ -323,7 +323,7 @@ export function OverviewWidgets({
         )}
       </section>
     );
-    const href: Href | undefined = locked(w.id) ? "/app/parametres" : b?.href;
+    const href: Href | undefined = locked(w.id) ? { pathname: "/app/parametres", query: { s: "subscription" } } : b?.href;
     return href && !editing ? (
       <Link href={href} className="group/link block h-full rounded-2xl transition duration-200 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-accent">
         {inner}

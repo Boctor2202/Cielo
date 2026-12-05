@@ -1,11 +1,12 @@
 "use client";
 
-import { CalendarX, CreditCard, Download, ExternalLink, LogOut, RefreshCw, Trash2, Upload } from "lucide-react";
+import { CalendarX, CreditCard, Download, ExternalLink, LogOut, NotebookPen, Palette, RefreshCw, ShieldCheck, Trash2, Upload, UserRound } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { LookCard } from "@/components/app/LookCard";
 import { AccountCard } from "@/components/app/AccountCard";
 import { useSubscriptionStatus } from "@/lib/subscriptionStatus";
 import { AirportInput } from "@/components/app/AirportInput";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { REGULATORS, regulatorById, PILOT_FUNCTIONS, type Pilot } from "@cielo/core";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -20,8 +21,22 @@ import { downloadBlob } from "@/lib/download";
 import { useCloud } from "@/lib/cloud";
 import { SITE } from "@/config/site";
 
+type Section = "account" | "subscription" | "entry" | "display" | "data";
+const SECTIONS: { id: Section; icon: typeof UserRound }[] = [
+  { id: "account", icon: UserRound },
+  { id: "subscription", icon: CreditCard },
+  { id: "entry", icon: NotebookPen },
+  { id: "display", icon: Palette },
+  { id: "data", icon: ShieldCheck },
+];
+const SECTION_LABEL = { account: "secAccount", subscription: "subscription", entry: "secEntry", display: "secDisplay", data: "data" } as const;
+
 export default function SettingsPage() {
   const t = useTranslations("app.settings");
+  const params = useSearchParams();
+  const asked = params.get("s") as Section | null;
+  const section: Section = asked && asked in SECTION_LABEL ? asked : "account";
+  const go = (id: Section) => window.history.replaceState(null, "", `${window.location.pathname}?s=${id}`);
   const tc = useTranslations("common");
   const tfn = useTranslations("app.functions");
   const tfw = useTranslations("app.frameworks");
@@ -39,6 +54,13 @@ export default function SettingsPage() {
   const [interval, setInterval] = useState<"monthly" | "yearly">("yearly");
   const subStatus = useSubscriptionStatus();
   const [v, setV] = useState<Pilot | null>(null);
+  // on a phone the menu scrolls sideways: keep the open section in sight
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    const on = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - nav.clientWidth / 2 + on.offsetWidth / 2;
+  }, [section, !!v]);
   const [delOpen, setDelOpen] = useState(false);
   const [delFlightsOpen, setDelFlightsOpen] = useState(false);
   const [flightsWord, setFlightsWord] = useState("");
@@ -85,7 +107,19 @@ export default function SettingsPage() {
   return (
     <>
       <PageTitle title={t("title")} />
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)]">
+        {/* the kinds of settings, each on its own page (they were all piled on one) */}
+        <nav ref={navRef} aria-label={t("title")} className="-mx-1 flex min-w-0 gap-1 overflow-x-auto px-1 pb-1 lg:sticky lg:top-4 lg:flex-col lg:self-start lg:overflow-visible">
+          {SECTIONS.map(({ id, icon: Icon }) => (
+            <button key={id} type="button" aria-current={section === id ? "page" : undefined} onClick={() => go(id)}
+              className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition ${section === id ? "bg-accent/15 font-semibold text-accent" : "text-muted hover:bg-surface-2 hover:text-[var(--text)]"}`}>
+              <Icon size={16} /> {t(SECTION_LABEL[id])}
+            </button>
+          ))}
+        </nav>
+        <div className="grid min-w-0 content-start gap-5">
+          {section === "account" && (
+            <>
         <Card title={t("profile")}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("fullName")}><input className="input" value={v.fullName} onChange={(e) => setV({ ...v, fullName: e.target.value })} onBlur={() => patch({ fullName: v.fullName })} /></Field>
@@ -103,62 +137,22 @@ export default function SettingsPage() {
           </div>
         </Card>
 
-        <Card title={t("preferences")}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("authority")} hint={regulatorById(v.authority)?.basis ?? tfw(v.regulatoryFramework)}>
-              {/* the authority sets the rule family (logbook layout, recency rules) the app applies */}
-              <select
-                className="input"
-                value={v.authority ?? v.regulatoryFramework}
-                onChange={(e) => {
-                  const r = regulatorById(e.target.value);
-                  if (r) void patch({ authority: r.id, regulatoryFramework: r.framework });
-                }}
-              >
-                {(["europe", "americas", "mena", "apac"] as const).map((g) => (
-                  <optgroup key={g} label={t(`regions.${g}`)}>
-                    {REGULATORS.filter((r) => r.region === g).map((r) => (
-                      <option key={r.id} value={r.id}>{`${r.short} · ${r.name}`}</option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </Field>
-            <Field label={t("defaultFunction")}>
-              <select className="input" value={v.defaultFunction} onChange={(e) => patch({ defaultFunction: e.target.value as Pilot["defaultFunction"] })}>
-                {PILOT_FUNCTIONS.map((f) => <option key={f} value={f}>{tfn(f)}</option>)}
-              </select>
-            </Field>
-            <Field label={t("defaultIfr")}>
-              <select className="input" value={v.defaultIfr} onChange={(e) => patch({ defaultIfr: e.target.value as Pilot["defaultIfr"] })}>
-                {(["ask", "always", "never"] as const).map((o) => <option key={o} value={o}>{t(`ifrOptions.${o}`)}</option>)}
-              </select>
-            </Field>
-            <Field label={t("pilotFlying")}>
-              <select className="input" value={v.defaultPilotFlying} onChange={(e) => patch({ defaultPilotFlying: e.target.value as Pilot["defaultPilotFlying"] })}>
-                {(["always", "alternate", "never"] as const).map((o) => <option key={o} value={o}>{t(`pfOptions.${o}`)}</option>)}
-              </select>
-            </Field>
-            <Field label={t("timeDisplay")}>
-              <Segmented value={v.timeDisplay} onChange={(x) => patch({ timeDisplay: x })} options={[{ value: "hhmm", label: t("hhmm") }, { value: "decimal", label: t("decimal") }]} />
-            </Field>
-            <Field label={t("language")}>
-              <Segmented
-                value={locale}
-                onChange={(l) => {
-                  patch({ locale: l as Pilot["locale"] });
-                  router.replace(pathname as "/app/parametres", { locale: l });
-                }}
-                options={[{ value: "fr", label: "Français" }, { value: "en", label: "English" }]}
-              />
-            </Field>
-          </div>
+        <AccountCard />
+        <Card title={t("storage")}>
+          <p className="text-sm text-muted">{cloud.session ? t("storageCloud", { email: cloud.session.user.email ?? "" }) : cloud.enabled ? t("storageSignedOut") : t("storageLocal")}</p>
+          {cloud.session && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button type="button" className="btn btn-secondary btn-sm" onClick={cloud.syncNow} disabled={cloud.syncing}><RefreshCw size={14} className={cloud.syncing ? "animate-spin" : ""} /> {t("syncNow")}</button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void cloud.signOut()}><LogOut size={14} /> {tn("signOut")}</button>
+              {cloud.lastSync && <p className="w-full text-xs text-muted">{cloud.lastSync.finishedAt.slice(0, 16).replace("T", " ")} UTC {cloud.lastSync.ok ? "✓" : `· ${cloud.lastSync.errors.length} erreur(s)`}</p>}
+            </div>
+          )}
         </Card>
 
-        <AccountCard />
-
-        <LookCard />
-
+            </>
+          )}
+          {section === "subscription" && (
+            <>
         <Card title={t("subscription")}>
           {/* the plan actually granted now (server tier once signed in, demo or nothing otherwise) */}
           <p className="text-sm">
@@ -228,18 +222,74 @@ export default function SettingsPage() {
           )}
         </Card>
 
-        <Card title={t("storage")}>
-          <p className="text-sm text-muted">{cloud.session ? t("storageCloud", { email: cloud.session.user.email ?? "" }) : cloud.enabled ? t("storageSignedOut") : t("storageLocal")}</p>
-          {cloud.session && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button type="button" className="btn btn-secondary btn-sm" onClick={cloud.syncNow} disabled={cloud.syncing}><RefreshCw size={14} className={cloud.syncing ? "animate-spin" : ""} /> {t("syncNow")}</button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void cloud.signOut()}><LogOut size={14} /> {tn("signOut")}</button>
-              {cloud.lastSync && <p className="w-full text-xs text-muted">{cloud.lastSync.finishedAt.slice(0, 16).replace("T", " ")} UTC {cloud.lastSync.ok ? "✓" : `· ${cloud.lastSync.errors.length} erreur(s)`}</p>}
-            </div>
+            </>
           )}
+          {section === "entry" && (
+            <>
+        <Card title={t("secEntry")}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t("authority")} hint={regulatorById(v.authority)?.basis ?? tfw(v.regulatoryFramework)}>
+              {/* the authority sets the rule family (logbook layout, recency rules) the app applies */}
+              <select
+                className="input"
+                value={v.authority ?? v.regulatoryFramework}
+                onChange={(e) => {
+                  const r = regulatorById(e.target.value);
+                  if (r) void patch({ authority: r.id, regulatoryFramework: r.framework });
+                }}
+              >
+                {(["europe", "americas", "mena", "apac"] as const).map((g) => (
+                  <optgroup key={g} label={t(`regions.${g}`)}>
+                    {REGULATORS.filter((r) => r.region === g).map((r) => (
+                      <option key={r.id} value={r.id}>{`${r.short} · ${r.name}`}</option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </Field>
+            <Field label={t("defaultFunction")}>
+              <select className="input" value={v.defaultFunction} onChange={(e) => patch({ defaultFunction: e.target.value as Pilot["defaultFunction"] })}>
+                {PILOT_FUNCTIONS.map((f) => <option key={f} value={f}>{tfn(f)}</option>)}
+              </select>
+            </Field>
+            <Field label={t("defaultIfr")}>
+              <select className="input" value={v.defaultIfr} onChange={(e) => patch({ defaultIfr: e.target.value as Pilot["defaultIfr"] })}>
+                {(["ask", "always", "never"] as const).map((o) => <option key={o} value={o}>{t(`ifrOptions.${o}`)}</option>)}
+              </select>
+            </Field>
+            <Field label={t("pilotFlying")}>
+              <select className="input" value={v.defaultPilotFlying} onChange={(e) => patch({ defaultPilotFlying: e.target.value as Pilot["defaultPilotFlying"] })}>
+                {(["always", "alternate", "never"] as const).map((o) => <option key={o} value={o}>{t(`pfOptions.${o}`)}</option>)}
+              </select>
+            </Field>
+            <Field label={t("timeDisplay")}>
+              <Segmented value={v.timeDisplay} onChange={(x) => patch({ timeDisplay: x })} options={[{ value: "hhmm", label: t("hhmm") }, { value: "decimal", label: t("decimal") }]} />
+            </Field>
+          </div>
         </Card>
 
-        <Card title={t("data")} className="lg:col-span-2">
+            </>
+          )}
+          {section === "display" && (
+            <>
+        <Card title={t("language")}>
+            <Field label={t("language")}>
+              <Segmented
+                value={locale}
+                onChange={(l) => {
+                  patch({ locale: l as Pilot["locale"] });
+                  router.replace(pathname as "/app/parametres", { locale: l });
+                }}
+                options={[{ value: "fr", label: "Français" }, { value: "en", label: "English" }]}
+              />
+            </Field>
+        </Card>
+        <LookCard />
+            </>
+          )}
+          {section === "data" && (
+            <>
+        <Card title={t("data")}>
           <p className="mb-3 text-sm text-muted">{t("exportEverythingHint")}</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn btn-primary" disabled={exportingAll} onClick={async () => {
@@ -272,6 +322,9 @@ export default function SettingsPage() {
             <button type="button" className="btn btn-danger" onClick={() => setDelOpen(true)}><Trash2 size={16} /> {t("deleteAll")}</button>
           </div>
         </Card>
+            </>
+          )}
+        </div>
       </div>
 
       <Modal open={delFlightsOpen} onClose={() => setDelFlightsOpen(false)} title={t("deleteFlights")}>
