@@ -82,10 +82,34 @@ export function cleanLook(raw: unknown): Look {
 
 export const sameLook = (a: Look, b: Look) => a.theme === b.theme && a.accent === b.accent && a.dark === b.dark && a.light === b.light;
 
-/** The colours of a look in a mode: its background and its accent with the text that reads on it. */
+/** The relative luminance of a colour ("#1A1410"), 0 (black) to 1 (white). */
+export function luminance(hex: string): number {
+  const h = hex.replace("#", "");
+  const n = parseInt(h.length === 3 ? h.replace(/./g, "$&$&") : h.slice(0, 6), 16);
+  const ch = (v: number) => {
+    const x = v / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * ch((n >> 16) & 255) + 0.7152 * ch((n >> 8) & 255) + 0.0722 * ch(n & 255);
+}
+export const contrast = (a: string, b: string) => {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p) as [number, number];
+  return (x + 0.05) / (y + 0.05);
+};
+
+/** The text that reads on a background: light on a deep one, dark on a pale one (whatever the theme says). */
+export const textOn = (bg: string) => (contrast("#E8EEF5", bg) >= contrast("#0A1626", bg) ? "#E8EEF5" : "#0A1626");
+
+/** The colours of a look in a mode: its background, the text that reads on it, and its accent with its own text. */
 export function lookColors(look: Look, mode: "dark" | "light") {
   const l = { ...DEFAULT_LOOK, ...cleanLook(look) };
   const ground: Ground = mode === "dark" ? DARK_GROUNDS[l.dark] : LIGHT_GROUNDS[l.light];
   const accent = ACCENT_COLORS[l.accent][mode];
-  return { ...ground, accent, onAccent: mode === "dark" ? ground.bg : "#FFFFFF" };
+  const text = textOn(ground.bg);
+  // the secondary text too follows the background (kept when it already reads well on the panels)
+  const muted = contrast(ground.muted, ground.surface) >= 4.5 ? ground.muted : text === "#0A1626" ? "#4A5D73" : "#A9B6C6";
+  // the text on the accent: the deep background (or ink) on a bright accent, white on a deep one
+  const ink = luminance(ground.bg) < 0.2 ? ground.bg : "#0A1626";
+  const onAccent = contrast(ink, accent) >= contrast("#FFFFFF", accent) ? ink : "#FFFFFF";
+  return { ...ground, muted, text, accent, onAccent };
 }

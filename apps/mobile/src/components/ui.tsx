@@ -41,7 +41,12 @@ const BASES: Record<string, { stops: [string, string, string]; second: string; s
 export function Backdrop() {
   const c = useTheme();
   const { width: w, height: h } = useWindowDimensions();
-  const base = BASES[c.look ?? (c.scheme === "dark" ? "midnight" : "pearl")] ?? BASES.midnight!;
+  // the drawn backdrops; any other background is drawn from its own colours (so the page always matches the text)
+  const base = BASES[c.look ?? ""] ?? {
+    stops: c.scheme === "dark" ? [c.surface, c.bg, c.bg] : [c.bg, c.surface, c.surface2],
+    second: "",
+    secondOpacity: c.scheme === "dark" ? 0.18 : 0.2,
+  };
   const second = base.second || c.accent;
   const light = c.scheme === "light";
   return (

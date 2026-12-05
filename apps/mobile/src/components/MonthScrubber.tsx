@@ -152,7 +152,7 @@ export function MonthScrubber({
             borderColor: c.accent,
           }}
         >
-          <Txt color={drag !== null ? "#fff" : c.text} style={{ fontSize: drag !== null ? 16 : 12, ...font.semibold }} numberOfLines={1}>
+          <Txt color={drag !== null ? c.onAccent : c.text} style={{ fontSize: drag !== null ? 16 : 12, ...font.semibold }} numberOfLines={1}>
             {months[pos]?.label}
           </Txt>
         </View>

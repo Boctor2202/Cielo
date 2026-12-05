@@ -96,7 +96,7 @@ export function paletteFor(scheme: "light" | "dark", accent: AccentId, backdrop:
   if (!p) {
     const k = lookColors({ accent, dark: backdrop, light }, scheme);
     const base = scheme === "dark" ? DARK : LIGHT;
-    p = { ...base, bg: k.bg, surface: k.surface, surface2: k.surface2, border: k.border, muted: k.muted, brand: scheme === "dark" ? k.surface : base.brand, accent: k.accent, onAccent: k.onAccent, look: scheme === "dark" ? backdrop : light };
+    p = { ...base, bg: k.bg, surface: k.surface, surface2: k.surface2, border: k.border, text: k.text, muted: k.muted, brand: scheme === "dark" ? k.surface : base.brand, accent: k.accent, onAccent: k.onAccent, look: scheme === "dark" ? backdrop : light };
     cache.set(key, p);
   }
   return p;
