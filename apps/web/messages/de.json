@@ -1619,7 +1619,7 @@
         "source": "EASA-Regeln: FCL.060(b)(1), FCL.740(a)(1) und FCL.740.A, Easy Access Rules for Aircrew, gelesen am 25. November 2026. Zur Information: Es gelten die Regeln Ihrer Behörde."
       },
       "scan": {
-        "button": "Dokument lesen",
+        "button": "Dokument fotografieren",
         "title": "Lizenz oder Tauglichkeitszeugnis lesen",
         "intro": "Fotografieren Sie Ihre Lizenz (die Karte oder die Seiten mit Ihren Berechtigungen) oder Ihr Tauglichkeitszeugnis, oder wählen Sie das PDF. Geardown liest es und füllt die Einträge aus; Sie prüfen jeden vor dem Speichern.",
         "privacyTitle": "Was mit Ihrem Dokument geschieht",

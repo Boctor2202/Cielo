@@ -42,7 +42,21 @@ export default function Documents() {
         ListEmptyComponent={<EmptyState title={t("docs.empty")} hint={t("docs.emptyHint")} />}
         ListHeaderComponent={
           <View style={{ gap: space.md }}>
-          <Button kind="secondary" title={t("dscan.button")} onPress={() => (tap(), router.push("/document-scan"))} />
+          {/* the quickest way in: a photo of the licence or the medical, read for the pilot */}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => (tap(), router.push("/document-scan"))}
+            style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 18, backgroundColor: c.accent + "1F", borderWidth: 1, borderColor: c.accent + "66", opacity: pressed ? 0.7 : 1 })}
+          >
+            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.accent, alignItems: "center", justifyContent: "center" }}>
+              <Ionicons name="camera" size={21} color={c.onAccent} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Txt style={{ fontWeight: "800" }}>{t("dscan.button")}</Txt>
+              <Txt variant="small">{t("dscan.buttonHint")}</Txt>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={c.accent} />
+          </Pressable>
           {items.length ? (
             <Appear>
               <View style={{ gap: space.md }}>

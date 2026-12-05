@@ -3,7 +3,7 @@
 import { DateInput } from "@/components/app/DateInput";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, ScanLine, ShieldCheck } from "lucide-react";
+import { Loader2, Camera, ScanLine, ShieldCheck } from "lucide-react";
 import { planScan, type License, type ScanPlanItem, type ScannedDocument } from "@cielo/core";
 import { Badge, Modal } from "@/components/app/ui";
 import { DropZone } from "@/components/app/DropZone";
@@ -157,8 +157,8 @@ export function DocumentScan({ open, onClose, licenses }: { open: boolean; onClo
 export function DocumentScanButton({ onClick }: { onClick: () => void }) {
   const t = useTranslations("app.documents.scan");
   return (
-    <button type="button" className="btn btn-secondary btn-sm" onClick={onClick}>
-      <ScanLine size={15} /> {t("button")}
+    <button type="button" className="btn btn-primary btn-sm" onClick={onClick}>
+      <Camera size={15} /> {t("button")}
     </button>
   );
 }

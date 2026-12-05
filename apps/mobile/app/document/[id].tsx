@@ -4,7 +4,8 @@ import {
   AircraftTypeField,
   ratingTitle,
 } from "../../src/components/AircraftTypeField";
-import { Alert, KeyboardAvoidingView, Platform, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import {
   DOCUMENT_KINDS,
@@ -161,6 +162,20 @@ function DocumentForm() {
         }}
       />
       <Screen backdrop>
+        {!existing ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.replace("/document-scan")}
+            style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: 16, backgroundColor: c.accent + "1F", borderWidth: 1, borderColor: c.accent + "66", opacity: pressed ? 0.7 : 1 })}
+          >
+            <Ionicons name="camera" size={20} color={c.accent} />
+            <View style={{ flex: 1 }}>
+              <Txt style={{ fontWeight: "700" }}>{t("dscan.fromPhoto")}</Txt>
+              <Txt variant="small">{t("dscan.buttonHint")}</Txt>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={c.accent} />
+          </Pressable>
+        ) : null}
         <Card>
           <Txt variant="label">{t("docs.kind")}</Txt>
           <Row style={{ flexWrap: "wrap" }}>

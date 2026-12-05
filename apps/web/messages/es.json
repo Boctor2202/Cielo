@@ -1619,7 +1619,7 @@
         "source": "Normas EASA: FCL.060(b)(1), FCL.740(a)(1) y FCL.740.A, Easy Access Rules for Aircrew, consultadas el 25 de noviembre de 2026. A título informativo: prevalecen las normas de su autoridad."
       },
       "scan": {
-        "button": "Leer un documento",
+        "button": "Fotografiar un documento",
         "title": "Leer una licencia o un certificado médico",
         "intro": "Haga una foto de su licencia (la tarjeta o las páginas con sus habilitaciones) o de su certificado médico, o elija su PDF. Geardown lo lee y rellena los datos; usted comprueba cada uno antes de guardarlo.",
         "privacyTitle": "Qué ocurre con su documento",

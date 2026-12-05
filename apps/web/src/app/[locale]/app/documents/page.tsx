@@ -93,7 +93,7 @@ export default function DocumentsPage() {
 
   return (
     <>
-      <PageTitle title={t("title")} subtitle={t("subtitle")} actions={<div className="flex flex-wrap gap-2"><DocumentScanButton onClick={() => setScan(true)} /><button type="button" className="btn btn-primary btn-sm" onClick={() => setDraft(blank())}><Plus size={15} /> {t("add")}</button></div>} />
+      <PageTitle title={t("title")} subtitle={t("subtitle")} actions={<div className="flex flex-wrap gap-2"><DocumentScanButton onClick={() => setScan(true)} /><button type="button" className="btn btn-secondary btn-sm" onClick={() => setDraft(blank())}><Plus size={15} /> {t("add")}</button></div>} />
       <DocumentScan open={scan} onClose={() => setScan(false)} licenses={licenses ?? []} />
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-5">
