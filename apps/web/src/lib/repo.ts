@@ -458,7 +458,10 @@ export async function restore<T extends TableName>(table: T, id: string) {
 /** Converts a stored flight back into form values. */
 export function flightToInput(f: Flight): FlightFormInput {
   const clock = (iso?: string | null) => (iso ? iso.slice(11, 16) : undefined);
+  // a flight logged without times (imported, from a paper page): its written flight time and night stay as they are
+  const untimed = !f.isFstd && !((f.outUtc || f.offUtc) && (f.inUtc || f.onUtc));
   return {
+    durationMin: untimed ? f.totalMin : undefined,
     date: f.date,
     flightNumber: f.flightNumber,
     operator: f.operator,
@@ -476,7 +479,7 @@ export function flightToInput(f: Flight): FlightFormInput {
     function: f.function,
     picName: f.picName,
     ifr: f.ifrMin > 0,
-    nightOverrideMin: f.nightCalc === "manual" ? f.nightMin : undefined,
+    nightOverrideMin: f.nightCalc === "manual" || (untimed && f.nightMin > 0) ? f.nightMin : undefined,
     ifrOverrideMin: f.ifrMin > 0 && f.ifrMin !== f.totalMin ? f.ifrMin : undefined,
     actualImcMin: f.actualImcMin,
     xcMin: f.xcMin,

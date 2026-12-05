@@ -2163,5 +2163,7 @@
   "more.g.help": "Ayuda y privacidad",
   "more.entry": "Registro de vuelos",
   "more.display": "Idioma y apariencia",
-  "more.roger": "Roger (asistente de voz)"
+  "more.roger": "Roger (asistente de voz)",
+  "flight.durationNoTimes": "Tiempo de vuelo (sin horas)",
+  "flight.durationNoTimesHint": "Sin horas de calzos: el tiempo de vuelo anotado en su libro, contado en sus totales."
 }

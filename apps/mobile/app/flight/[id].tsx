@@ -63,6 +63,8 @@ interface FormState {
   off: string;
   on: string;
   in: string;
+  /** h:mm: the flight time written without times (an imported line, a paper page), counted while no times are given */
+  duration: string;
   aircraftId: string | null;
   /** the registration written on the flight (an import), kept when no aircraft of the list matches it */
   registration: string;
@@ -184,6 +186,8 @@ function FlightForm() {
         off: formatClock(f.offUtc),
         on: formatClock(f.onUtc),
         in: formatClock(f.inUtc),
+        // a flight logged without times keeps its written flight time
+        duration: !f.isFstd && !((f.outUtc || f.offUtc) && (f.inUtc || f.onUtc)) && f.totalMin ? formatDuration(f.totalMin) : "",
         aircraftId: f.aircraftId ?? null,
         registration: f.registration ?? "",
         typeIcao: f.aircraftId ? "" : (f.aircraftTypeIcao ?? ""),
@@ -193,8 +197,9 @@ function FlightForm() {
         ifr: f.ifrMin > 0,
         pilotFlying: f.pilotFlying,
         autoLandings: false,
-        autoNight: f.nightCalc !== "manual",
-        nightManual: f.nightCalc === "manual" ? formatDuration(f.nightMin) : "",
+        // a flight logged without times keeps its written night (nothing to compute it from)
+        autoNight: f.nightCalc !== "manual" && !(!f.isFstd && !f.outUtc && !f.offUtc && f.nightMin > 0),
+        nightManual: f.nightCalc === "manual" || (!f.isFstd && !f.outUtc && !f.offUtc && f.nightMin > 0) ? formatDuration(f.nightMin) : "",
         // same rule as the web (flightToInput): an IFR time that differs from block time was entered by hand
         ifrManual: f.ifrMin > 0 && f.ifrMin !== f.totalMin ? formatDuration(f.ifrMin) : "",
         actualImc: f.actualImcMin ? formatDuration(f.actualImcMin) : "",
@@ -235,6 +240,7 @@ function FlightForm() {
       off: "",
       on: "",
       in: ev ? formatClock(ev.endUtc) : "",
+      duration: "",
       aircraftId: ac?.id ?? null,
       registration: ac?.registration ?? "",
       typeIcao: "",
@@ -323,6 +329,7 @@ function FlightForm() {
       off: form.off || undefined,
       on: form.on || undefined,
       in: form.in || undefined,
+      durationMin: parseDuration(normDuration(form.duration)) ?? undefined,
       aircraftId: form.aircraftId,
       registration: shownReg,
       aircraftTypeIcao: selectedType?.icao ?? (form.typeIcao || undefined),
@@ -573,6 +580,13 @@ function FlightForm() {
             {clockField("on", "flight.on")}
             {clockField("in", "flight.in")}
           </Row>
+          {/* no times (an imported line, a paper page): the flight time as written, counted in every total */}
+          {!form.isFstd && !(form.out || form.off) && !(form.in || form.on) ? (
+            <>
+              <DurationField label={t("flight.durationNoTimes")} value={form.duration} onChange={(v) => set("duration", v)} />
+              <Txt variant="small">{t("flight.durationNoTimesHint")}</Txt>
+            </>
+          ) : null}
           {/* actual times of the aircraft's flights that day, from FlightAware */}
           <FlightAwareFill
             registration={shownReg}

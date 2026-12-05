@@ -2163,5 +2163,7 @@
   "more.g.help": "Hilfe & Datenschutz",
   "more.entry": "Flugerfassung",
   "more.display": "Sprache & Darstellung",
-  "more.roger": "Roger (Sprachassistent)"
+  "more.roger": "Roger (Sprachassistent)",
+  "flight.durationNoTimes": "Flugzeit (ohne Uhrzeiten)",
+  "flight.durationNoTimesHint": "Ohne Block-Uhrzeiten: die im Flugbuch eingetragene Flugzeit, in Ihren Summen gezählt."
 }

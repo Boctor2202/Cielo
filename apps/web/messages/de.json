@@ -865,7 +865,9 @@
       "operatorRecognised": "Automatisch erkannt: zum Ändern tippen",
       "adsbTitle": "Ein Flug der letzten Tage?",
       "adsbHint": "Geben Sie das Kennzeichen ein: Geardown findet die Flugplätze und tatsächlichen Zeiten seiner Flüge der letzten 10 Tage.",
-      "registration": "Kennzeichen"
+      "registration": "Kennzeichen",
+      "durationNoTimes": "Flugzeit (ohne Uhrzeiten)",
+      "durationNoTimesHint": "Ohne Block-Uhrzeiten: die im Flugbuch eingetragene Flugzeit, in Ihren Summen gezählt."
     },
     "signature": {
       "title": "Flugsignatur",

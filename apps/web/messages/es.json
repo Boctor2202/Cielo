@@ -865,7 +865,9 @@
       "operatorRecognised": "Reconocido automáticamente: escriba para cambiarlo",
       "adsbTitle": "¿Un vuelo de los últimos días?",
       "adsbHint": "Introduzca la matrícula: Geardown encuentra los aeropuertos y las horas reales de sus vuelos de los últimos 10 días.",
-      "registration": "Matrícula"
+      "registration": "Matrícula",
+      "durationNoTimes": "Tiempo de vuelo (sin horas)",
+      "durationNoTimesHint": "Sin horas de calzos: el tiempo de vuelo anotado en su libro, contado en sus totales."
     },
     "signature": {
       "title": "Firma del vuelo",

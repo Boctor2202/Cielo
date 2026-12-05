@@ -13,6 +13,11 @@ export interface FlightFormInput {
   off?: string;
   on?: string;
   in?: string;
+  /**
+   * The flight time written without block times (an imported logbook line, a paper page): counts as the block time
+   * while no off- and on-block (or takeoff and landing) times are given.
+   */
+  durationMin?: number;
   aircraftId?: string | null;
   registration?: string;
   aircraftTypeIcao?: string;
@@ -98,7 +103,8 @@ export function deriveFlightTimes(input: FlightFormInput, ctx: DeriveContext): D
 
   const blockStart = outUtc ?? offUtc;
   const blockEnd = inUtc ?? onUtc;
-  const blockMin = input.isFstd ? 0 : Math.max(0, minutesBetween(blockStart, blockEnd));
+  const timed = !!(blockStart && blockEnd);
+  const blockMin = input.isFstd ? 0 : timed ? Math.max(0, minutesBetween(blockStart, blockEnd)) : Math.max(0, Math.round(input.durationMin ?? 0));
   // augmented crew: the pilot logs only their share of the block (1/2, 1/3, 2/3, 1/4), every time scaled alike
   const share = input.loggedShare && input.loggedShare > 0 && input.loggedShare < 1 ? input.loggedShare : 1;
   const totalMin = Math.round(blockMin * share);

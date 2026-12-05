@@ -68,7 +68,8 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
   const [v, setV] = useState<FlightFormInput>(() => (flight ? flightToInput(flight) : { ...blank(pilot), ...prefill }));
   // the HUD counts sit with the takeoffs and landings, for a pilot who flies with a head-up display
   const hudPilot = !!v.hudTakeoffs || !!v.hudLandings || (allFlights ?? []).some((f) => !f.deletedAt && ((f.hudTakeoffs ?? 0) + (f.hudLandings ?? 0) > 0));
-  const [nightManual, setNightManual] = useState(flight?.nightCalc === "manual");
+  // a flight logged without times keeps its written night (nothing to compute it from)
+  const [nightManual, setNightManual] = useState(flight?.nightCalc === "manual" || (!!flight && !flight.isFstd && !flight.outUtc && !flight.offUtc && flight.nightMin > 0));
   const [ifrManual, setIfrManual] = useState(!!flight && flight.ifrMin > 0 && flight.ifrMin !== flight.totalMin);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -325,6 +326,14 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
                   </div>
                 ))}
               </div>
+              {/* no times (an imported line, a paper page): the flight time as written, counted in every total */}
+              {!v.isFstd && !(v.out || v.off) && !(v.in || v.on) && (
+                <div className="mt-4 max-w-xs">
+                  <Field label={t("durationNoTimes")} hint={t("durationNoTimesHint")}>
+                    <DurationInput value={v.durationMin} onChange={(m) => set("durationMin", m)} />
+                  </Field>
+                </div>
+              )}
             </Card>
 
             <Card title={<SectionTitle icon={Plane}>{t("aircraftTitle")}</SectionTitle>}>

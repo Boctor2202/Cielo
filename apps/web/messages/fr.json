@@ -865,7 +865,9 @@
       "operatorRecognised": "Reconnu automatiquement : tapez pour le changer",
       "adsbTitle": "Un vol de ces derniers jours ?",
       "adsbHint": "Saisissez l'immatriculation : Geardown retrouve les aéroports et les heures réelles de ses vols des 10 derniers jours.",
-      "registration": "Immatriculation"
+      "registration": "Immatriculation",
+      "durationNoTimes": "Temps de vol (sans heures)",
+      "durationNoTimesHint": "Sans heures de départ et d'arrivée : le temps de vol inscrit dans votre carnet, compté dans vos totaux."
     },
     "signature": {
       "title": "Signature du vol",
