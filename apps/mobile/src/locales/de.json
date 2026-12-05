@@ -2165,5 +2165,7 @@
   "more.display": "Sprache & Darstellung",
   "more.roger": "Roger (Sprachassistent)",
   "flight.durationNoTimes": "Flugzeit (ohne Uhrzeiten)",
-  "flight.durationNoTimesHint": "Ohne Block-Uhrzeiten: die im Flugbuch eingetragene Flugzeit, in Ihren Summen gezählt."
+  "flight.durationNoTimesHint": "Ohne Block-Uhrzeiten: die im Flugbuch eingetragene Flugzeit, in Ihren Summen gezählt.",
+  "log.report.title": "Übertrag",
+  "log.report.hint": "Stunden aus der Zeit vor Geardown, in Ihren Summen enthalten"
 }

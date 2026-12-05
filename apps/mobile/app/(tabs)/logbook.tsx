@@ -36,7 +36,7 @@ const VIEWABILITY = { itemVisiblePercentThreshold: 10 };
 
 export default function Logbook() {
   const app = useApp();
-  const { access, t, locale, flights, pilot, remove, session, aircraft, putMany } = app;
+  const { access, t, locale, flights, pilot, remove, session, aircraft, putMany, balances } = app;
   const wide = useWide();
   const sync = useSyncStatus();
   // flights changed on this phone and not yet on the server (none to show when not signed in)
@@ -190,6 +190,19 @@ export default function Logbook() {
     ]);
   };
   const sum = useMemo(() => sumFlights(shown), [shown]);
+  // carried totals (hours from before Geardown): a "Report" line above the flights, counted in the totals,
+  // shown when only the year narrows the list (they have no route, aircraft, function or operator)
+  const reports = useMemo(
+    () =>
+      q.trim() || fType || fFn || fCond || fOp
+        ? []
+        : balances.filter((b) => !b.deletedAt && (!fYear || b.asOfDate.startsWith(fYear))).sort((a, b) => a.asOfDate.localeCompare(b.asOfDate)),
+    [balances, q, fType, fFn, fCond, fOp, fYear],
+  );
+  const carried = useMemo(
+    () => reports.reduce((x, b) => ({ total: x.total + (b.totalMin || 0) + (hideSim ? 0 : b.fstdMin || 0), night: x.night + (b.nightMin || 0), ifr: x.ifr + (b.ifrMin || 0), ldg: x.ldg + (b.landingsDay || 0) + (b.landingsNight || 0) }), { total: 0, night: 0, ifr: 0, ldg: 0 }),
+    [reports, hideSim],
+  );
   /** flights the CV cannot place: no operator typed or recognised */
   /** "Private" and "Training" are stored as such and shown in the pilot's language */
   const opLabel = (op?: string) => (op === PRIVATE_OPERATOR ? t("log.op.private") : op === TRAINING_OPERATOR ? t("log.op.training") : op);
@@ -365,11 +378,11 @@ export default function Logbook() {
               {/* what the selection adds up to */}
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                 {[
-                  { icon: "time-outline", k: t("log.sum.total"), v: fmt(sum.totalMin + sum.fstdMin), lead: true },
+                  { icon: "time-outline", k: t("log.sum.total"), v: fmt(sum.totalMin + sum.fstdMin + carried.total), lead: true },
                   { icon: "airplane-outline", k: t("log.sum.flights"), v: String(shown.length) },
-                  { icon: "moon-outline", k: t("log.sum.night"), v: fmt(sum.nightMin) },
-                  { icon: "cloud-outline", k: "IFR", v: fmt(sum.ifrMin) },
-                  { icon: "trending-down-outline", k: t("log.sum.landings"), v: String(sum.landingsDay + sum.landingsNight) },
+                  { icon: "moon-outline", k: t("log.sum.night"), v: fmt(sum.nightMin + carried.night) },
+                  { icon: "cloud-outline", k: "IFR", v: fmt(sum.ifrMin + carried.ifr) },
+                  { icon: "trending-down-outline", k: t("log.sum.landings"), v: String(sum.landingsDay + sum.landingsNight + carried.ldg) },
                   { icon: "location-outline", k: t("log.sum.airports"), v: String(airportCount) },
                 ].map((x) => (
                   <View key={x.k} style={{ minWidth: 104, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14, borderWidth: 1, borderColor: x.lead ? c.accent + "66" : glass(c).edge, backgroundColor: x.lead ? c.accent + "1a" : glass(c).strong }}>
@@ -433,6 +446,30 @@ export default function Logbook() {
                   ) : null}
                 </View>
               ) : null}
+              {view === "list"
+                ? reports.map((b) => (
+                    <Pressable
+                      key={b.id}
+                      onPress={() => (tap(), router.navigate("/opening" as never))}
+                      accessibilityRole="button"
+                      style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: c.accent + "55", backgroundColor: c.accent + "14" }}
+                    >
+                      <View style={{ width: 38, height: 38, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: c.accent + "26" }}>
+                        <Ionicons name="albums-outline" size={18} color={c.accent} />
+                      </View>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Txt style={{ fontWeight: "700" }}>
+                          {t("log.report.title")} <Txt variant="small">· {formatDate(b.asOfDate, locale)}</Txt>
+                        </Txt>
+                        <Txt variant="small" numberOfLines={1}>{b.label || t("log.report.hint")}</Txt>
+                      </View>
+                      <View style={{ alignItems: "flex-end", gap: 2 }}>
+                        <Txt mono style={{ fontSize: 17, fontWeight: "700" }} color={c.accent}>{fmt(b.totalMin + (hideSim ? 0 : b.fstdMin || 0))}</Txt>
+                        {b.nightMin > 0 ? <Txt mono variant="small">☾ {fmt(b.nightMin)}</Txt> : null}
+                      </View>
+                    </Pressable>
+                  ))
+                : null}
               {view === "calendar" ? <View style={{ marginHorizontal: -space.md }}><LogbookCalendar flights={shown} /></View> : null}
               {view === "list" && (q.trim() || filtersOn) ? (
                 <Txt variant="small" style={{ marginTop: 6, marginLeft: 4 }}>

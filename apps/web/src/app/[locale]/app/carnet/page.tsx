@@ -84,6 +84,19 @@ export default function Logbook() {
     );
   }, [flights, q, year, type, operator, ops, hideSim]);
   const totals = useMemo(() => sumFlights(filtered), [filtered]);
+  // carried totals (hours from before Geardown): a "Report" line on top of the flights, counted in the totals,
+  // shown when only the year narrows the list (they have no route, aircraft or operator to search on)
+  const reports = useMemo(
+    () =>
+      q.trim() || type || operator
+        ? []
+        : (balances ?? []).filter((b) => !b.deletedAt && (!year || b.asOfDate.startsWith(year))).sort((a, b) => a.asOfDate.localeCompare(b.asOfDate)),
+    [balances, q, type, operator, year],
+  );
+  const carried = useMemo(
+    () => reports.reduce((t, b) => ({ total: t.total + (b.totalMin || 0) + (hideSim ? 0 : b.fstdMin || 0), night: t.night + (b.nightMin || 0), ifr: t.ifr + (b.ifrMin || 0), ldg: t.ldg + (b.landingsDay || 0) + (b.landingsNight || 0) }), { total: 0, night: 0, ifr: 0, ldg: 0 }),
+    [reports, hideSim],
+  );
   const [limit, setLimit] = useState(100);
   const airports = useAirports();
   // selection, to give flights their operator in one go
@@ -230,10 +243,10 @@ export default function Logbook() {
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {[
           { icon: Plane, k: t("sum.flights"), v: String(filtered.length) },
-          { icon: Clock, k: t("sum.total"), v: d(totals.totalMin + totals.fstdMin), lead: true },
-          { icon: Moon, k: t("night"), v: d(totals.nightMin) },
-          { icon: CloudFog, k: t("ifr"), v: d(totals.ifrMin) },
-          { icon: PlaneLanding, k: t("sum.landings"), v: String(totals.landingsDay + totals.landingsNight) },
+          { icon: Clock, k: t("sum.total"), v: d(totals.totalMin + totals.fstdMin + carried.total), lead: true },
+          { icon: Moon, k: t("night"), v: d(totals.nightMin + carried.night) },
+          { icon: CloudFog, k: t("ifr"), v: d(totals.ifrMin + carried.ifr) },
+          { icon: PlaneLanding, k: t("sum.landings"), v: String(totals.landingsDay + totals.landingsNight + carried.ldg) },
           { icon: MapPin, k: t("sum.airports"), v: String(airportCount) },
         ].map(({ icon: Icon, k, v, lead }) => (
           <div key={k} className={`readout relative overflow-hidden rounded-2xl border px-4 py-3 ${lead ? "border-accent/40 bg-accent/[0.08]" : "border-border bg-surface/70"}`} style={{ "--readout": lead ? "var(--accent)" : "var(--muted)" } as React.CSSProperties}>
@@ -244,7 +257,33 @@ export default function Logbook() {
       </div>
 
       <Card pad={false}>
-        {flights && filtered.length === 0 ? (
+        {reports.length > 0 && (
+          <ul className="border-b border-border">
+            {reports.map((b) => (
+              <li key={b.id}>
+                <Link
+                  href="/app/carnet/report"
+                  className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border-b border-border/60 bg-accent/[0.04] px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-accent/[0.08] md:px-5"
+                >
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent/15 text-accent" aria-hidden><BookCopy size={18} /></span>
+                  <span className="min-w-0">
+                    <span className="block font-semibold">{t("report.title")} <span className="num font-normal text-muted">· {fd(b.asOfDate)}</span></span>
+                    <span className="block truncate text-xs text-muted">{b.label || t("report.hint")}</span>
+                  </span>
+                  <span className="text-right">
+                    <span className="num block text-lg font-bold text-accent">{d(b.totalMin + (hideSim ? 0 : b.fstdMin || 0))}</span>
+                    <span className="num mt-0.5 flex items-center justify-end gap-2 text-[11px] text-muted">
+                      {b.nightMin > 0 && <span className="inline-flex items-center gap-0.5 text-indigo-600 dark:text-indigo-300"><Moon size={10} />{d(b.nightMin, true)}</span>}
+                      {b.ifrMin > 0 && <span className="text-sky-600 dark:text-sky-300">IFR {d(b.ifrMin, true)}</span>}
+                      {b.landingsDay + b.landingsNight > 0 && <span>{b.landingsDay + b.landingsNight} ldg</span>}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {flights && filtered.length === 0 && reports.length === 0 ? (
           <Empty icon={<NotebookPen size={36} />} text={t("empty")} />
         ) : (
           <>
@@ -357,7 +396,7 @@ export default function Logbook() {
               ))}
               <li className="flex justify-between bg-surface-2/60 px-4 py-3 text-sm font-semibold">
                 <span>{t("pageTotal")}</span>
-                <span className="num">{d(totals.totalMin)}</span>
+                <span className="num">{d(totals.totalMin + carried.total)}</span>
               </li>
             </ul>
             {filtered.length > limit && (

@@ -730,7 +730,11 @@
         "training": "Formation"
       },
       "hideSim": "Masquer les séances simulateur",
-      "toTop": "Remonter en haut"
+      "toTop": "Remonter en haut",
+      "report": {
+        "title": "Report",
+        "hint": "Heures d'avant Geardown, comptées dans vos totaux"
+      }
     },
     "form": {
       "newTitle": "Nouveau vol",

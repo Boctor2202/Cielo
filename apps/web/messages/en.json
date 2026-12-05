@@ -730,7 +730,11 @@
         "training": "Training"
       },
       "hideSim": "Hide simulator sessions",
-      "toTop": "Back to the top"
+      "toTop": "Back to the top",
+      "report": {
+        "title": "Carried forward",
+        "hint": "Hours from before Geardown, counted in your totals"
+      }
     },
     "form": {
       "newTitle": "New flight",

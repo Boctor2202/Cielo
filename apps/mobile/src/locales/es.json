@@ -2165,5 +2165,7 @@
   "more.display": "Idioma y apariencia",
   "more.roger": "Roger (asistente de voz)",
   "flight.durationNoTimes": "Tiempo de vuelo (sin horas)",
-  "flight.durationNoTimesHint": "Sin horas de calzos: el tiempo de vuelo anotado en su libro, contado en sus totales."
+  "flight.durationNoTimesHint": "Sin horas de calzos: el tiempo de vuelo anotado en su libro, contado en sus totales.",
+  "log.report.title": "Horas anteriores",
+  "log.report.hint": "Horas de antes de Geardown, incluidas en sus totales"
 }

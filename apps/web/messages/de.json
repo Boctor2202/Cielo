@@ -730,7 +730,11 @@
         "training": "Schulung"
       },
       "hideSim": "Simulatorsitzungen ausblenden",
-      "toTop": "Nach oben"
+      "toTop": "Nach oben",
+      "report": {
+        "title": "Übertrag",
+        "hint": "Stunden aus der Zeit vor Geardown, in Ihren Summen enthalten"
+      }
     },
     "form": {
       "newTitle": "Neuer Flug",

@@ -730,7 +730,11 @@
         "training": "Instrucción"
       },
       "hideSim": "Ocultar las sesiones de simulador",
-      "toTop": "Volver arriba"
+      "toTop": "Volver arriba",
+      "report": {
+        "title": "Horas anteriores",
+        "hint": "Horas de antes de Geardown, incluidas en sus totales"
+      }
     },
     "form": {
       "newTitle": "Nuevo vuelo",
