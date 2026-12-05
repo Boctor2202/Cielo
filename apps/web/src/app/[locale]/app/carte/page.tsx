@@ -145,7 +145,7 @@ export default function MapPage() {
   }, [geo]);
 
   const chip = (v: string, label: string) => (
-    <button key={v} type="button" onClick={() => setPeriod(v)} aria-pressed={period === v} className={`rounded-full border px-3 py-1 text-sm font-semibold transition ${period === v ? "border-accent bg-accent text-white" : "border-border text-muted hover:border-accent hover:text-accent"}`}>
+    <button key={v} type="button" onClick={() => setPeriod(v)} aria-pressed={period === v} className={`rounded-full border px-3 py-1 text-sm font-semibold transition ${period === v ? "border-accent bg-accent text-[var(--accent-contrast)]" : "border-border text-muted hover:border-accent hover:text-accent"}`}>
       {label}
     </button>
   );

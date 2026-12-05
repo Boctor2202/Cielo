@@ -274,7 +274,7 @@ export default function Logbook() {
                             className={`logbook-row group grid w-full items-center gap-4 border-b border-border/60 px-5 py-3 text-left transition-colors hover:bg-accent/[0.05] ${selecting ? "grid-cols-[22px_64px_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_96px]" : "grid-cols-[64px_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_96px]"} ${picked.has(f.id) ? "bg-accent/[0.08]" : ""}`}
                           >
                             {selecting && (
-                              <span className={`grid h-5 w-5 place-items-center rounded-md border ${picked.has(f.id) ? "border-accent bg-accent text-white" : "border-border"}`} aria-hidden>
+                              <span className={`grid h-5 w-5 place-items-center rounded-md border ${picked.has(f.id) ? "border-accent bg-accent text-[var(--accent-contrast)]" : "border-border"}`} aria-hidden>
                                 {picked.has(f.id) && <Check size={13} strokeWidth={3} />}
                               </span>
                             )}

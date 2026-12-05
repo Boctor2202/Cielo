@@ -117,7 +117,7 @@ export function HeroCard({ all, flights, goal, timeDisplay, t, monthLabel, local
       <Svg style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} width="100%" height="100%">
         <Defs>
           <LinearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={c.scheme === "dark" ? "#13294A" : "#FFFFFF"} stopOpacity={c.scheme === "dark" ? 0.92 : 0.8} />
+            <Stop offset="0" stopColor={c.scheme === "dark" ? c.surface2 : "#FFFFFF"} stopOpacity={c.scheme === "dark" ? 0.92 : 0.8} />
             <Stop offset="1" stopColor={c.scheme === "dark" ? "#0A1626" : "#E7F5EC"} stopOpacity={c.scheme === "dark" ? 0.86 : 0.8} />
           </LinearGradient>
           <LinearGradient id="glow" x1="1" y1="0" x2="0" y2="1">

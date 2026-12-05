@@ -26,7 +26,7 @@ export function lookCss(look: Look): string {
     const k = lookColors(look, mode);
     const defaultAccent = !look.accent || look.accent === "emerald";
     const strong = defaultAccent ? (mode === "dark" ? "#4ade80" : "#166534") : k.accent;
-    return `html[data-look][data-theme="${mode}"]{--bg:${k.bg};--surface:${k.surface};--surface-2:${k.surface2};--border:${k.border};--muted:${k.muted};--accent:${k.accent};--accent-strong:${strong};--accent-contrast:${k.onAccent}}`;
+    return `html[data-look][data-theme="${mode}"]{--bg:${k.bg};--surface:${k.surface};--surface-2:${k.surface2};--border:${k.border};--text:${k.text};--muted:${k.muted};--accent:${k.accent};--accent-strong:${strong};--accent-contrast:${k.onAccent}}`;
   };
   // the light theme is the page's default (no data-theme="dark")
   return rule("dark") + rule("light").replace('html[data-look][data-theme="light"]', 'html[data-look]:not([data-theme="dark"])');

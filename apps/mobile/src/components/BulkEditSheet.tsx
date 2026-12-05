@@ -155,7 +155,7 @@ export function BulkEditSheet({ open, flights, onClose, onDone }: { open: boolea
                 onPress={() => void apply()}
                 style={{ marginTop: space.md, alignItems: "center", paddingVertical: 14, borderRadius: radius.md, backgroundColor: plan?.changed.length ? c.accent : c.accent + "55" }}
               >
-                <Text style={{ color: "#fff", fontSize: 16, ...font.semibold }}>{t("bulk.apply")}</Text>
+                <Text style={{ color: c.onAccent, fontSize: 16, ...font.semibold }}>{t("bulk.apply")}</Text>
               </Pressable>
             </>
           )}
