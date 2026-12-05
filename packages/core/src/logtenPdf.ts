@@ -223,7 +223,9 @@ export function parseLogTenEasa(pages: PdfTextItem[][]): LogTenPdf | null {
       const sim = sims.get(d);
       const [a, b, c] = (sim ?? d).s.trim().split("/").map(Number) as [number, number, number];
       const [dd, mm] = dayFirst ? [a, b] : [b, a];
-      const date = `${2000 + c}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
+      // two-digit years: a year later than next year is in the 1900s (a flight of 1998 is not one of 2098)
+      const century = c > (new Date().getUTCFullYear() % 100) + 1 ? 1900 : 2000;
+      const date = `${century + c}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
       const total = min(cells.total);
       pageMin += total;
       const fstdMin = min(rc.fstdTime);
