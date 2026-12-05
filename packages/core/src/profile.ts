@@ -45,15 +45,25 @@ const latest = <D extends Doc>(docs: D[], kind: (k: string) => boolean, today: s
 const LICENCE_RANK = ["ATPL", "MPL", "CPL", "PPL", "LAPL", "SPL", "BPL"];
 
 /** The pilot's main documents, from the Licences page: the highest licence, the medical, the language proficiency. */
-export function pilotCredentials<D extends Doc>(docs: D[], today: string): { licence?: D; medical?: D; language?: D } {
+export function pilotCredentials<D extends Doc>(docs: D[], today: string): { licence?: D; medical?: D; language?: D; languages: D[] } {
   const licences = docs.filter((d) => !d.deletedAt && d.kind === "licence");
   const rank = (d: D) => {
     const i = LICENCE_RANK.findIndex((x) => d.code.toUpperCase().startsWith(x));
     return i < 0 ? 99 : i;
   };
   const licence = [...licences].sort((a, b) => rank(a) - rank(b) || Number(valid(b, today)) - Number(valid(a, today)))[0];
-  return { licence, medical: latest(docs, (k) => k === "medical", today), language: latest(docs, (k) => k === "language", today) };
+  const languages = docs.filter((d) => !d.deletedAt && d.kind === "language");
+  // English first: the one airlines and the profile ask for (a French pilot's licence often lists French 6 too)
+  const english = latest(languages.filter((d) => /english|anglais|englisch|ingl[eé]s/i.test(d.code)), () => true, today);
+  return { licence, medical: latest(docs, (k) => k === "medical", today), language: english ?? latest(docs, (k) => k === "language", today), languages };
 }
+
+/**
+ * The type rating an ICAO designator is flown under, where the two differ (the Citation Latitude, C68A in a flight
+ * plan, is flown on the Cessna 680 type rating). Only pairs confirmed are listed; any other designator is its own.
+ */
+export const TYPE_RATING_OF: Record<string, string> = { C68A: "C680" };
+export const typeRatingOf = (icao: string) => TYPE_RATING_OF[icao.trim().toUpperCase()] ?? icao.trim().toUpperCase();
 
 /**
  * Current types the app can suggest: valid type ratings (their designator, "TR A320" → "A320") and the types
@@ -74,7 +84,7 @@ export function suggestedCurrentTypes(
   [...flights]
     .filter((f) => !f.deletedAt && !f.isFstd && f.date >= since && f.date <= today)
     .sort((a, b) => b.date.localeCompare(a.date))
-    .forEach((f) => add(f.aircraftTypeIcao));
-  for (const d of docs) if ((d.kind === "type_rating" || d.kind === "rating") && valid(d, today)) add(d.code.replace(/^(TR|TYPE RATING)\s*/i, "").split(/[\s/(]/)[0]);
+    .forEach((f) => add(f.aircraftTypeIcao ? typeRatingOf(f.aircraftTypeIcao) : undefined));
+  for (const d of docs) if ((d.kind === "type_rating" || d.kind === "rating") && valid(d, today)) add(typeRatingOf(d.code.replace(/^(TR|TYPE RATING)\s*/i, "").split(/[\s/(]/)[0] ?? ""));
   return out;
 }

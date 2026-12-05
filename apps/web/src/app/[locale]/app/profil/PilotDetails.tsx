@@ -4,6 +4,7 @@ import { Cake, Flag, Globe2, HeartPulse, IdCard, Landmark, Languages, Mail, Plan
 import { Link } from "@/i18n/navigation";
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { licenseStatus, type License, type Pilot, type Regulator } from "@cielo/core";
 import { Badge, Card, type Level } from "@/components/app/ui";
 import { useFormatDate } from "@/lib/hooks";
@@ -56,7 +57,7 @@ export function PilotDetails({
   flag: string;
   country?: string;
   regulator?: Regulator;
-  creds: { licence?: License; medical?: License; language?: License };
+  creds: { licence?: License; medical?: License; language?: License; languages?: License[] };
   types: string[];
   typesAuto: boolean;
   today: string;
@@ -68,6 +69,10 @@ export function PilotDetails({
   const validity = (l: License) =>
     l.validUntil ? <Badge level={level(l, today)}>{l.validUntil < today ? t("expired") : t("validUntil", { date: fd(l.validUntil, { day: "2-digit", month: "short", year: "numeric" }) })}</Badge> : <Badge level="ok">{t("noExpiry")}</Badge>;
   const licenceNumber = pilot.licenceNumber || creds.licence?.number;
+  // the medical and the languages are documents: added on the Documents page, not in the profile's form
+  const router = useRouter();
+  const toDocs = () => router.push("/app/documents");
+  const langs = [...(creds.languages ?? [])].sort((a, b) => Number(b === creds.language) - Number(a === creds.language));
 
   return (
     <Card title={t("details")}>
@@ -92,7 +97,7 @@ export function PilotDetails({
           <p className="font-semibold">{creds.licence?.code ?? "—"}</p>
           {licenceNumber && <p className="num truncate text-xs text-muted">{licenceNumber}</p>}
         </Item>
-        <Item icon={HeartPulse} label={t("medical")} empty={!creds.medical} onEdit={onEdit}>
+        <Item icon={HeartPulse} label={t("medical")} empty={!creds.medical} onEdit={toDocs}>
           {creds.medical && (
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-semibold">{creds.medical.code}</span>
@@ -100,13 +105,15 @@ export function PilotDetails({
             </div>
           )}
         </Item>
-        <Item icon={Languages} label={t("language")} empty={!creds.language} onEdit={onEdit}>
-          {creds.language && (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold">{creds.language.code}</span>
-              {validity(creds.language)}
-            </div>
-          )}
+        <Item icon={Languages} label={t("language")} empty={!langs.length} onEdit={toDocs}>
+          <div className="flex flex-col gap-1">
+            {langs.map((l) => (
+              <div key={l.id} className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold">{l.code}</span>
+                {validity(l)}
+              </div>
+            ))}
+          </div>
         </Item>
         <Item icon={Plane} label={t("f.currentTypes")} empty={!types.length} onEdit={onEdit} wide>
           <div className="flex flex-wrap items-center gap-2">

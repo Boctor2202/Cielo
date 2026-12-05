@@ -120,8 +120,15 @@ export default function Profile() {
         </Pressable>
         <Detail icon="business-outline" label={t("profile.authority")} value={regulatorById(pilot.authority ?? pilot.regulatoryFramework)?.short} sub={regulatorById(pilot.authority ?? pilot.regulatoryFramework)?.name} />
         <Detail icon="card-outline" label={t("profile.licence")} value={creds.licence?.code} sub={pilot.licenceNumber || creds.licence?.number} />
-        <Detail icon="pulse-outline" label={t("profile.medical")} value={creds.medical?.code} badge={creds.medical ? validity(creds.medical) : undefined} />
-        <Detail icon="language-outline" label={t("profile.language")} value={creds.language?.code} badge={creds.language ? validity(creds.language) : undefined} />
+        {/* the medical and the languages are documents: a tap opens Documents, where they are added */}
+        <Pressable onPress={() => router.push("/documents")}>
+          <Detail icon="pulse-outline" label={t("profile.medical")} value={creds.medical?.code ?? t("profile.addInDocs")} badge={creds.medical ? validity(creds.medical) : undefined} />
+        </Pressable>
+        <Pressable onPress={() => router.push("/documents")}>
+          {(creds.languages?.length ? [...creds.languages].sort((a, b) => Number(b === creds.language) - Number(a === creds.language)) : [undefined]).map((l, i) => (
+            <Detail key={l?.id ?? "none"} icon="language-outline" label={i ? "" : t("profile.language")} value={l?.code ?? t("profile.addInDocs")} badge={l ? validity(l) : undefined} />
+          ))}
+        </Pressable>
         <View style={{ gap: 6 }}>
           <Txt variant="small">{t("profile.currentTypes")}</Txt>
           {(pilot.currentTypes?.length ? pilot.currentTypes : suggested).length ? (

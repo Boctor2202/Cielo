@@ -53,6 +53,24 @@ describe("pilot details", () => {
     const c = pilotCredentials(docs, "2026-11-19");
     expect(c.licence?.code).toBe("ATPL(A)");
     expect(c.medical?.validUntil).toBe("2027-05-01");
-    expect(suggestedCurrentTypes(docs, [{ date: "2026-11-15", aircraftTypeIcao: "c68a" }, { date: "2026-01-01", aircraftTypeIcao: "PC12" }], "2026-11-19")).toEqual(["C68A"]);
+    expect(suggestedCurrentTypes(docs, [{ date: "2026-11-15", aircraftTypeIcao: "c68a" }, { date: "2026-01-01", aircraftTypeIcao: "PC12" }], "2026-11-19")).toEqual(["C680"]);
+  });
+});
+
+describe("Christophe's feedback", () => {
+  it("shows the English proficiency first, with the others kept", async () => {
+    const { pilotCredentials } = await import("../src");
+    const docs = [
+      { id: "f", kind: "language", code: "LPE French 6", validUntil: null },
+      { id: "e", kind: "language", code: "LPE English 5", validUntil: "2031-01-01" },
+    ];
+    const c = pilotCredentials(docs as never, "2026-12-05");
+    expect(c.language?.code).toBe("LPE English 5");
+    expect(c.languages).toHaveLength(2);
+  });
+  it("names the Citation Latitude's type by its type rating (C68A flown on the C680 rating)", async () => {
+    const { suggestedCurrentTypes } = await import("../src");
+    const types = suggestedCurrentTypes([{ kind: "type_rating", code: "TR C680", validUntil: "2027-06-30" }] as never, [{ date: "2026-12-01", aircraftTypeIcao: "C68A" }], "2026-12-05");
+    expect(types).toEqual(["C680"]);
   });
 });

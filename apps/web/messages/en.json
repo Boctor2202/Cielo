@@ -2107,7 +2107,7 @@
       "age": "{n} years",
       "licence": "Licence",
       "medical": "Medical",
-      "language": "English proficiency",
+      "language": "Language proficiency",
       "typesAuto": "suggested from your type ratings and recent flights",
       "suggested": "Suggested:",
       "remove": "Remove {x}"

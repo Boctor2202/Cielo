@@ -735,33 +735,45 @@ function FlightForm() {
                 form.approaches.map((x, j) => (j === i ? { ...x, ...patch } : x)),
               );
             return (
-              <Row key={i} style={{ alignItems: "flex-end" }}>
-                <View style={{ flex: 2, gap: space.xs }}>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.xs }}>
-                    {(APPROACH_TYPES.includes(a.type) ? APPROACH_TYPES : [a.type, ...APPROACH_TYPES]).map((ty) => (
-                      <Chip key={ty} label={ty} selected={a.type === ty} onPress={() => update({ type: ty })} />
-                    ))}
-                  </ScrollView>
-                </View>
-                <Field
-                  style={{ flex: 1 }}
-                  value={a.runway ?? ""}
-                  placeholder={t("flight.runway")}
-                  monoValue
-                  autoCapitalize="characters"
-                  onChangeText={(s) => update({ runway: s || undefined })}
-                />
-                <Field
-                  style={{ flex: 1 }}
-                  value={a.airport ?? ""}
-                  placeholder={t("flight.approachAirport")}
-                  monoValue
-                  autoCapitalize="characters"
-                  maxLength={4}
-                  onChangeText={(s) => update({ airport: s.toUpperCase().replace(/[^A-Z0-9]/g, "") || undefined })}
-                />
-                <Stepper label="×" value={a.count} onChange={(v) => update({ count: v })} />
-              </Row>
+              // one approach on two lines: its type across the width, then runway, airfield and how many (all in one
+              // line, the four overlapped on a phone)
+              <View key={i} style={{ gap: space.sm, paddingTop: i ? space.sm : 0, borderTopWidth: i ? 0.5 : 0, borderTopColor: c.text + "22" }}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.xs }}>
+                  {(APPROACH_TYPES.includes(a.type) ? APPROACH_TYPES : [a.type, ...APPROACH_TYPES]).map((ty) => (
+                    <Chip key={ty} label={ty} selected={a.type === ty} onPress={() => update({ type: ty })} />
+                  ))}
+                </ScrollView>
+                <Row style={{ alignItems: "flex-end", gap: space.sm }}>
+                  <Field
+                    style={{ flex: 1 }}
+                    label={t("flight.runway")}
+                    value={a.runway ?? ""}
+                    placeholder="08R"
+                    monoValue
+                    autoCapitalize="characters"
+                    onChangeText={(s) => update({ runway: s || undefined })}
+                  />
+                  <Field
+                    style={{ flex: 1 }}
+                    label={t("flight.approachAirport")}
+                    value={a.airport ?? ""}
+                    placeholder={form.arrIcao || "ICAO"}
+                    monoValue
+                    autoCapitalize="characters"
+                    maxLength={4}
+                    onChangeText={(s) => update({ airport: s.toUpperCase().replace(/[^A-Z0-9]/g, "") || undefined })}
+                  />
+                  <Stepper label="×" value={a.count} onChange={(v) => update({ count: v })} />
+                  <Pressable
+                    hitSlop={8}
+                    accessibilityLabel={t("common.delete")}
+                    onPress={() => set("approaches", form.approaches.filter((_, j) => j !== i))}
+                    style={{ paddingBottom: 10 }}
+                  >
+                    <Ionicons name="trash-outline" size={18} color={c.muted} />
+                  </Pressable>
+                </Row>
+              </View>
             );
           })}
           <Button

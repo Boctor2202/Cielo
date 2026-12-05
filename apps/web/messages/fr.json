@@ -2107,7 +2107,7 @@
       "age": "{n} ans",
       "licence": "Licence",
       "medical": "Aptitude médicale",
-      "language": "Niveau d'anglais",
+      "language": "Compétence linguistique",
       "typesAuto": "suggérés d'après vos qualifications de type et vos vols récents",
       "suggested": "Suggestions :",
       "remove": "Retirer {x}"
