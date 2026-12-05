@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { AppState, Platform } from "react-native";
-import { flightRevision, misreadOperators, operatorIndex, retypeLogbook, stamp, type Flight, type FlightRevision, type SyncedRecord } from "@cielo/core";
+import { aircraftFromFlights, flightRevision, misreadOperators, operatorIndex, retypeLogbook, stamp, type Flight, type FlightRevision, type SyncedRecord } from "@cielo/core";
 import { airlines } from "../airlines";
 import { syncFeedsIfStale } from "../calendarFeeds";
 import { useApp } from "../state";
@@ -13,7 +13,27 @@ const REPAIR = "repair:operators:v2";
  * recognises for them (call sign, aircraft, what it learned). Signatures stay valid (the operator is not signed).
  */
 export function OperatorBackfill() {
-  const { store, pilot, access, reload, session } = useApp();
+  const { store, pilot, access, reload, session, flights, aircraft, aircraftTypes } = useApp();
+  // the Aircraft list fills itself: each registration flown (typed, imported or synced) gets its record, a moment
+  // after the logbook changes
+  useEffect(() => {
+    if (!pilot || !access.canWrite || !flights.length) return;
+    const id = setTimeout(() => {
+      // quick check on what is in memory, then against every record, deleted ones included (an aircraft the pilot
+      // removed is not brought back)
+      if (!aircraftFromFlights(flights, aircraft, aircraftTypes, pilot.id).length) return;
+      void store
+        .all("aircraft")
+        .then(async (all) => {
+          const missing = aircraftFromFlights(flights, all, aircraftTypes, pilot.id);
+          if (!missing.length) return;
+          await store.bulkPut("aircraft", missing.map((a) => stamp(a)) as never);
+          await reload();
+        })
+        .catch(() => undefined);
+    }, 1500);
+    return () => clearTimeout(id);
+  }, [flights, aircraft, aircraftTypes, pilot?.id, access.canWrite]); // eslint-disable-line react-hooks/exhaustive-deps
   // the subscribed calendars, read again when older than an hour: each time the app comes back to the
   // screen, and every hour while it stays open
   useEffect(() => {
