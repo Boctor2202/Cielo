@@ -2157,5 +2157,11 @@
   "uimp.openingFound": "Totales de un libro anterior encontrados ({total}{split}): se añaden como totales iniciales (Libro › Arrastre), no como un vuelo.",
   "uimp.openingCop": "copiloto",
   "uimp.openingDual": "doble mando",
-  "uimp.openingInstr": "instructor"
+  "uimp.openingInstr": "instructor",
+  "more.g.account": "Cuenta",
+  "more.g.settings": "Ajustes",
+  "more.g.help": "Ayuda y privacidad",
+  "more.entry": "Registro de vuelos",
+  "more.display": "Idioma y apariencia",
+  "more.roger": "Roger (asistente de voz)"
 }
