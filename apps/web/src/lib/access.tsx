@@ -32,7 +32,7 @@ export function Paywall({ feature }: { feature?: MaxFeature }) {
       </span>
       <h2 className="mt-4 text-xl font-medium tracking-tight">{needsMax ? t("maxTitle") : t("readOnlyTitle")}</h2>
       <p className="mt-2 text-sm text-muted">{needsMax ? t("maxText") : t("readOnlyText")}</p>
-      <Link href="/app/parametres" className="btn btn-primary mt-6">
+      <Link href={{ pathname: "/app/parametres", query: { s: "subscription" } }} className="btn btn-primary mt-6">
         {needsMax ? t("upgrade") : t("subscribe")}
       </Link>
     </div>
@@ -56,7 +56,7 @@ export function TrialPill({ compact = false }: { compact?: boolean }) {
   const n = a.daysLeft;
   const tone = n <= 3 ? "border-[var(--warning)] text-[var(--warning)]" : n <= 7 ? "border-[var(--caution)] text-[var(--caution)]" : "border-accent/60 text-accent";
   return (
-    <Link href={a.trial ? "/app/parametres" : "/inscription"} title={t("pillLabel", { days: n })} aria-label={t("pillLabel", { days: n })} className={`num inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11.5px] font-semibold ${tone}`}>
+    <Link href={a.trial ? { pathname: "/app/parametres", query: { s: "subscription" } } : "/inscription"} title={t("pillLabel", { days: n })} aria-label={t("pillLabel", { days: n })} className={`num inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11.5px] font-semibold ${tone}`}>
       <Hourglass size={12} aria-hidden /> {compact ? t("pillShort", { days: n }) : t(a.trial ? "pill" : "pillDemo", { days: n })}
     </Link>
   );
@@ -81,7 +81,7 @@ export function AccessBanner() {
     return (
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent/12 px-4 py-2.5 text-sm">
         <span>{t("trial", { days: a.daysLeft })}</span>
-        <Link href="/app/parametres" className="btn btn-secondary btn-sm">{t("subscribe")}</Link>
+        <Link href={{ pathname: "/app/parametres", query: { s: "subscription" } }} className="btn btn-secondary btn-sm">{t("subscribe")}</Link>
       </div>
     );
   }
@@ -89,7 +89,7 @@ export function AccessBanner() {
     return (
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--caution)]/15 px-4 py-2.5 text-sm">
         <span>{t("readOnlyBanner")}</span>
-        <Link href="/app/parametres" className="btn btn-primary btn-sm">{t("subscribe")}</Link>
+        <Link href={{ pathname: "/app/parametres", query: { s: "subscription" } }} className="btn btn-primary btn-sm">{t("subscribe")}</Link>
       </div>
     );
   }

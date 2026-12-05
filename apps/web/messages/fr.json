@@ -1769,7 +1769,10 @@
       "lookTheme": "Thème",
       "lookAccent": "Couleur d'accent",
       "lookDark": "Fond sombre",
-      "lookLight": "Fond clair"
+      "lookLight": "Fond clair",
+      "secAccount": "Compte",
+      "secEntry": "Saisie des vols",
+      "secDisplay": "Langue et apparence"
     },
     "functions": {
       "PIC": "Commandant de bord (PIC)",

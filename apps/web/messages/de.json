@@ -1769,7 +1769,10 @@
       "lookTheme": "Design",
       "lookAccent": "Akzentfarbe",
       "lookDark": "Dunkler Hintergrund",
-      "lookLight": "Heller Hintergrund"
+      "lookLight": "Heller Hintergrund",
+      "secAccount": "Konto",
+      "secEntry": "Flugerfassung",
+      "secDisplay": "Sprache & Darstellung"
     },
     "functions": {
       "PIC": "Verantwortlicher Pilot (PIC)",

@@ -1769,7 +1769,10 @@
       "lookTheme": "Tema",
       "lookAccent": "Color de acento",
       "lookDark": "Fondo oscuro",
-      "lookLight": "Fondo claro"
+      "lookLight": "Fondo claro",
+      "secAccount": "Cuenta",
+      "secEntry": "Registro de vuelos",
+      "secDisplay": "Idioma y apariencia"
     },
     "functions": {
       "PIC": "Piloto al mando (PIC)",

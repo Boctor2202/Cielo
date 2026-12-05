@@ -1769,7 +1769,10 @@
       "lookTheme": "Theme",
       "lookAccent": "Accent colour",
       "lookDark": "Dark background",
-      "lookLight": "Light background"
+      "lookLight": "Light background",
+      "secAccount": "Account",
+      "secEntry": "Flight entry",
+      "secDisplay": "Language & appearance"
     },
     "functions": {
       "PIC": "Pilot in command (PIC)",
