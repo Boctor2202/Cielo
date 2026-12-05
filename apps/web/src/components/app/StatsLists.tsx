@@ -16,11 +16,11 @@ export function TopAirports({ items, airport, locale }: { items: { key: string; 
   const t = useTranslations("app.stats");
   const max = Math.max(1, ...items.map((x) => x.flights));
   return (
-    <ul className="grid gap-x-6 gap-y-1 p-3 lg:grid-cols-2 lg:grid-flow-col lg:grid-rows-5">
+    <ul className="grid grid-cols-1 gap-x-6 gap-y-1 p-3 lg:grid-cols-2 lg:grid-flow-col lg:grid-rows-5">
       {items.map((a, i) => {
         const ap = airport(a.key);
         return (
-          <li key={a.key} className="group rounded-xl px-2 py-2 transition hover:bg-[color:var(--text)]/[0.04]">
+          <li key={a.key} className="group min-w-0 rounded-xl px-2 py-2 transition hover:bg-[color:var(--text)]/[0.04]">
             <div className="flex items-center gap-3">
               <span className="num grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold" style={i < 3 ? { background: PODIUM[i], color: "#1a1206" } : undefined}>
                 {i < 3 ? i + 1 : <span className="text-muted">{i + 1}</span>}
