@@ -18,6 +18,8 @@ Deno.serve(async (req) => {
   let sent = 0;
   // trial fingerprints are kept 3 years at most (privacy policy)
   await admin.from("trial_ledger").delete().lt("created_at", new Date(today - 3 * 365 * DAY).toISOString());
+  // logbook PDFs uploaded for an import that was never run: gone after a day (an import reads its file at once)
+  const swept = await sweepImports(admin).catch((e) => (console.error("trial-reminders: imports sweep", e), 0));
   for (const daysLeft of [7, 1] as const) {
     // accounts whose trial ends in `daysLeft` days: trial started TRIAL_DAYS - daysLeft days ago
     const from = new Date(today - (TRIAL_DAYS - daysLeft) * DAY).toISOString();
@@ -42,8 +44,41 @@ Deno.serve(async (req) => {
       else await admin.from("trial_reminder_log").delete().eq("pilot_id", p.id).eq("days_left", daysLeft);
     }
   }
-  return json({ sent });
+  return json({ sent, swept });
 });
+
+/**
+ * The "imports" bucket holds, under each pilot's folder, a large logbook PDF between its upload and its reading by
+ * the import, which deletes it. A file left there (the pilot closed the screen before importing) is removed once it
+ * is a day old: a logbook is personal data, kept no longer than needed.
+ */
+async function sweepImports(admin: ReturnType<typeof adminClient>): Promise<number> {
+  const cutoff = Date.now() - DAY;
+  const bucket = admin.storage.from("imports");
+  const old: string[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const { data: folders, error } = await bucket.list("", { limit: 1000, offset });
+    if (error) throw new Error(error.message);
+    for (const folder of folders ?? []) {
+      if (folder.id) continue; // a file at the top level: none are written there
+      for (let o = 0; ; o += 1000) {
+        const { data: files, error: e } = await bucket.list(folder.name, { limit: 1000, offset: o });
+        if (e) throw new Error(e.message);
+        for (const f of files ?? []) {
+          const at = Date.parse((f.created_at as string | undefined) ?? (f.updated_at as string | undefined) ?? "");
+          if (f.id && Number.isFinite(at) && at < cutoff) old.push(`${folder.name}/${f.name}`);
+        }
+        if (!files || files.length < 1000) break;
+      }
+    }
+    if (!folders || folders.length < 1000) break;
+  }
+  for (let i = 0; i < old.length; i += 100) {
+    const { error } = await bucket.remove(old.slice(i, i + 100));
+    if (error) throw new Error(error.message);
+  }
+  return old.length;
+}
 
 async function sendEmail(to: string, locale: "fr" | "en", daysLeft: 7 | 1): Promise<boolean> {
   const apiKey = Deno.env.get("RESEND_API_KEY");

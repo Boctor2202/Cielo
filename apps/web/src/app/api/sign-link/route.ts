@@ -4,7 +4,7 @@ import { rateLimited } from "@/lib/places";
 import { canSign, contentHash, flightFromRow, snapshot } from "@/lib/server/crew";
 import { SITE_URL } from "@/lib/seo";
 import { blanksLeft, canonicalEndorsement, endorsementValidUntil } from "@cielo/core";
-import { meteredFetch } from "@/lib/server/usage";
+import { meteredFetch, overLimit } from "@/lib/server/usage";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -85,7 +85,7 @@ export async function POST(req: Request) {
       return Response.json({ ok: true });
     }
     if (!(await canSign(db, user.id))) return Response.json({ error: "plan" }, { status: 403 });
-    if (rateLimited(`sign-link-create:${user.id}`, 30, 3_600_000)) return Response.json({ error: "rate_limited" }, { status: 429 });
+    if (await overLimit(`sign-link-create:${user.id}`, 30, 3600)) return Response.json({ error: "rate_limited" }, { status: 429 });
     const ids = (Array.isArray(body.flightIds) ? body.flightIds : []).map(String).slice(0, 300);
     const endorsementId = clip(body.endorsementId, 40);
     const signerName = clip(body.signerName, 120);

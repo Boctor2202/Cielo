@@ -18,7 +18,7 @@ import {
 import { AI_MODEL, anthropic, reportAiFailure } from "@/lib/server/anthropic";
 import { adminDb, isAdminId, userFrom } from "@/lib/server/admin";
 import { rateLimited } from "@/lib/places";
-import { meterAi } from "@/lib/server/usage";
+import { meterAi, overLimit } from "@/lib/server/usage";
 import { asApi, callsignTool, classify, LANG_NAME, lastExchange, questionsIn, REFUSAL, ROGER_SYSTEM, sanitizeHistory, signHistory, toolUses, verifyHistory, weatherTool } from "@/lib/server/roger";
 
 export const dynamic = "force-dynamic";
@@ -83,7 +83,7 @@ export async function POST(req: Request) {
   const db = adminDb();
   if (!db || !process.env.ANTHROPIC_API_KEY) return reply({ error: "not_configured" }, 503);
   if (!(await enabledFor(db, user.id))) return reply({ error: "disabled" }, 403);
-  if (rateLimited(`roger:${user.id}`, 40)) return reply({ error: "busy" }, 429);
+  if (await overLimit(`roger:${user.id}`, 40, 60)) return reply({ error: "busy" }, 429);
 
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const locale = toLocale(typeof b?.locale === "string" ? b.locale : "en");

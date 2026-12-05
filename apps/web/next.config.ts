@@ -9,8 +9,23 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Permissions-Policy", value: "camera=(self), geolocation=(self), microphone=(self)" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
-  // no framing, no plugins, no <base> hijack, never plain http (scripts stay as they are: no inline-script policy yet)
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests" },
+  // No framing, no plugins, no <base> hijack, never plain http. Scripts: this site's own, Google Maps (the time-zone
+  // map) and the map's worker; nothing from any other host, no eval, no frames, forms post to this site only. Inline
+  // scripts stay allowed: Next.js writes them into every page, and refusing them would need a per-request nonce,
+  // which makes every page dynamic.
+  {
+    key: "Content-Security-Policy",
+    value: [
+      "frame-ancestors 'none'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://maps.googleapis.com https://maps.gstatic.com",
+      "worker-src 'self' blob:",
+      "frame-src 'none'",
+      "form-action 'self'",
+      "upgrade-insecure-requests",
+    ].join("; "),
+  },
 ];
 
 const config: NextConfig = {

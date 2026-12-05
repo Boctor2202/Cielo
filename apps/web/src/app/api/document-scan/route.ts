@@ -1,4 +1,5 @@
 import { accessFor, cleanScanned, noCardTrialDays } from "@cielo/core";
+import { overLimit, overDailyCap } from "@/lib/server/usage";
 import { adminDb, isAdminId, userFrom } from "@/lib/server/admin";
 import { reportAiFailure } from "@/lib/server/anthropic";
 import { readPilotDocument } from "@/lib/server/documentAi";
@@ -33,7 +34,8 @@ export async function POST(req: Request) {
   const access = accessFor(p ? { createdAt: p.trial_started_at ?? p.created_at, subscriptionTier: p.subscription_tier, subscriptionExpiresAt: p.subscription_expires_at } : undefined, { signedIn: true, noCardTrialDays: noCardTrialDays(process.env.NEXT_PUBLIC_NO_CARD_TRIAL_DAYS) });
   if (!(access.plan === "premium" && !access.demo) && !isAdminId(user.id)) return Response.json({ error: "plan" }, { status: 403 });
   if (!process.env.ANTHROPIC_API_KEY) return Response.json({ error: "unsupported" }, { status: 422 });
-  if (rateLimited(`docscan:${user.id}`, 20, 3_600_000)) return Response.json({ error: "rate_limited" }, { status: 429 });
+  // per pilot, by the hour and by the day, counted for all the server's instances; and a ceiling for the day, all pilots together
+  if ((await overLimit(`docscan:${user.id}`, 20, 3600)) || (await overLimit(`docscan-day:${user.id}`, 60, 86_400)) || (await overDailyCap("anthropic"))) return Response.json({ error: "rate_limited" }, { status: 429 });
 
   let content: Parameters<typeof readPilotDocument>[0];
   if (typeof body.pdf === "string" && body.pdf.length) {

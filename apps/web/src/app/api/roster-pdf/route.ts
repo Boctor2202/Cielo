@@ -4,7 +4,7 @@ import { accessFor, noCardTrialDays, parseLeonRoster } from "@cielo/core";
 import { pdfText } from "@/lib/server/pdf";
 import { adminDb, isAdminId, userFrom } from "@/lib/server/admin";
 import { rateLimited } from "@/lib/places";
-import { meterAi } from "@/lib/server/usage";
+import { meterAi, overLimit, overDailyCap } from "@/lib/server/usage";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -88,7 +88,7 @@ export async function POST(req: Request) {
     { signedIn: true, noCardTrialDays: noCardTrialDays(process.env.NEXT_PUBLIC_NO_CARD_TRIAL_DAYS) },
   );
   if (!(access.plan === "premium" && !access.demo) && !isAdminId(user.id)) return Response.json({ error: "plan" }, { status: 403 });
-  if (rateLimited(`rosterpdf:${user.id}`, 10)) return Response.json({ error: "rate_limited" }, { status: 429 });
+  if ((await overLimit(`rosterpdf:${user.id}`, 20, 3600)) || (await overLimit(`rosterpdf-day:${user.id}`, 60, 86_400)) || (await overDailyCap("anthropic"))) return Response.json({ error: "rate_limited" }, { status: 429 });
 
   const b = (await req.json().catch(() => null)) as { pdf?: unknown; fileName?: unknown; today?: unknown } | null;
   const pdf = typeof b?.pdf === "string" ? b.pdf.replace(/\s+/g, "") : "";

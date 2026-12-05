@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { overLimit } from "@/lib/server/usage";
 import { reportAiFailure } from "@/lib/server/anthropic";
 import { accessFor, checkPageTotals, IMPORT_FIELDS, noCardTrialDays, ep5Legs, parseAirFranceEp5, parseLogTenEasa, parseFlightReport, sheetCellText, tableSignature, type LogbookLeg, type StoredMapping } from "@cielo/core";
 import { adminDb, isAdminId, userFrom } from "@/lib/server/admin";
@@ -61,7 +62,7 @@ export async function POST(req: Request) {
 
   // a confirmed table layout: only column titles are stored
   if (kind === "learn") {
-    if (rateLimited(`importlearn:${user.id}`, 20, 3_600_000)) return Response.json({ ok: false });
+    if (await overLimit(`importlearn:${user.id}`, 20, 3600)) return Response.json({ ok: false });
     const header = Array.isArray(body.header) ? (body.header as unknown[]).map((h) => String(h).slice(0, 80)).slice(0, 80) : [];
     // only known fields, each to one of this table's own column titles
     const raw = (body.mapping && typeof body.mapping === "object" ? body.mapping : {}) as Record<string, unknown>;
@@ -79,7 +80,7 @@ export async function POST(req: Request) {
     return Response.json({ ok: true });
   }
 
-  if (rateLimited(`importany:${user.id}`, 30, 3_600_000)) {
+  if ((await overLimit(`importany:${user.id}`, 30, 3600)) || (await overLimit(`importany-day:${user.id}`, 150, 86_400))) {
     await logImport("rate_limited");
     return Response.json({ error: "rate_limited" }, { status: 429 });
   }

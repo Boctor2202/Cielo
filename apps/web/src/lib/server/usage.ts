@@ -70,7 +70,7 @@ export async function meteredFetch(service: Service, op: string, url: string, in
  * A ceiling on what a paid service may cost in a day, whoever calls: counted in api_usage (shared by every server
  * instance), read at most once a minute per instance. Past it, the routes answer "busy" until the next UTC day.
  */
-export const DAILY_CAP: Partial<Record<Service, number>> = { google: 4000, flightaware: 300 };
+export const DAILY_CAP: Partial<Record<Service, number>> = { google: 4000, flightaware: 300, anthropic: 3000 };
 const seen = new Map<Service, { at: number; calls: number }>();
 export async function overDailyCap(service: Service): Promise<boolean> {
   const cap = DAILY_CAP[service];
@@ -85,3 +85,24 @@ export async function overDailyCap(service: Service): Promise<boolean> {
   }
   return (seen.get(service)?.calls ?? 0) >= cap;
 }
+
+/**
+ * A ceiling that holds across all the server's instances (counted in the database, migration 0040): true when the
+ * key has passed `max` calls in the current window. The routes that cost money use it per pilot. If the database
+ * cannot answer, the count falls back on this instance's memory rather than letting everything through.
+ */
+export async function overLimit(key: string, max: number, windowSec: number): Promise<boolean> {
+  const db = adminDb();
+  if (db) {
+    const { data, error } = await db.rpc("rate_hit", { p_key: key, p_window: windowSec, p_max: max });
+    if (!error && typeof data === "boolean") return data;
+  }
+  const now = Date.now();
+  const h = local.get(key);
+  if (!h || h.reset < now) {
+    local.set(key, { n: 1, reset: now + windowSec * 1000 });
+    return false;
+  }
+  return ++h.n > max;
+}
+const local = new Map<string, { n: number; reset: number }>();

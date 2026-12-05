@@ -1,4 +1,5 @@
 import { adminDb, userFrom } from "@/lib/server/admin";
+import { overLimit } from "@/lib/server/usage";
 import { rateLimited } from "@/lib/places";
 import { autoSign, canSign, createRequests, flightMatches, myFlights, namesOf, norm, normLicence, savedSigner, signRequests } from "@/lib/server/crew";
 
@@ -118,7 +119,7 @@ export async function POST(req: Request) {
   switch (body.action) {
     case "link": {
       if (!(await canSign(db, me))) return Response.json({ error: "plan" }, { status: 403 });
-      if (rateLimited(`crew-link:${me}`, 20, 3_600_000)) return Response.json({ error: "rate_limited" }, { status: 429 });
+      if (await overLimit(`crew-link:${me}`, 20, 3600)) return Response.json({ error: "rate_limited" }, { status: 429 });
       const name = clip(body.name, 120);
       if (!name) return Response.json({ error: "name" }, { status: 400 });
       let target: string | undefined;
