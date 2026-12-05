@@ -2017,6 +2017,7 @@
   "roger.stopDictate": "Detener el dictado",
   "roger.openDraft": "Abrir el vuelo prerrellenado",
   "roger.apply": "Aplicar",
+  "roger.deleteApply": "Eliminar {n} vuelo(s)",
   "roger.applied": "Aplicado",
   "roger.openExport": "Abrir la exportación",
   "roger.listen": "Escuchar",

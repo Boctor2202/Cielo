@@ -3123,7 +3123,8 @@
       "voiceMore": "Natürlichere Stimmen laden Sie kostenlos unter Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen.",
       "voiceMoreWeb": "Die angebotenen Stimmen stammen von Ihrem Browser und System.",
       "voiceNone": "Keine Stimme für diese Sprache installiert: Die Standardstimme des Systems wird verwendet.",
-      "voiceDone": "Fertig"
+      "voiceDone": "Fertig",
+      "deleteApply": "{count, plural, one {# Flug} other {# Flüge}} löschen"
     },
     "bulk": {
       "title": "{count, plural, one {# Flug} other {# Flüge}} bearbeiten",

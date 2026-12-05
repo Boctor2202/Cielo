@@ -3123,7 +3123,8 @@
       "voiceMore": "D'autres voix, plus naturelles, se téléchargent gratuitement dans Réglages › Accessibilité › Contenu énoncé › Voix.",
       "voiceMoreWeb": "Les voix proposées sont celles de votre navigateur et de votre système.",
       "voiceNone": "Aucune voix installée pour cette langue : la voix par défaut du système est utilisée.",
-      "voiceDone": "OK"
+      "voiceDone": "OK",
+      "deleteApply": "Supprimer {count, plural, one {# vol} other {# vols}}"
     },
     "bulk": {
       "title": "Modifier {count, plural, one {# vol} other {# vols}}",

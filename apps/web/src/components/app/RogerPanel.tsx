@@ -5,11 +5,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { Flag, Lightbulb, Mic, MicOff, Play, Plane, RotateCcw, Send, Settings2, Square, Volume2, VolumeX, X } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { RogerFab, RogerIcon } from "./RogerFab";
-import { applyProposal, askRoger, buildRogerContext, describeProposal, emptyRogerSession, INTL_TAG, pickRogerVoice, ROGER_VOICE_RATE, rogerVoices, speakable, textLocale, voiceRegion, type RogerVoice, type RogerVoiceRate, toLocale, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
+import { applyProposal, flightsToDelete, askRoger, buildRogerContext, describeProposal, emptyRogerSession, INTL_TAG, pickRogerVoice, ROGER_VOICE_RATE, rogerVoices, speakable, textLocale, voiceRegion, type RogerVoice, type RogerVoiceRate, toLocale, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
 import { useAirports } from "@/lib/airports";
 import { useCloud } from "@/lib/cloud";
 import { useFlights, usePilot, useTable, useToday } from "@/lib/hooks";
-import { REFERENCE_TYPES, updatePilot } from "@/lib/repo";
+import { deleteFlights, REFERENCE_TYPES, updatePilot } from "@/lib/repo";
 import { useAccess } from "@/lib/access";
 import { apiFetch, sendReport } from "@/lib/report";
 import { applyTheme, themePref, type ThemePref } from "@/lib/theme";
@@ -448,11 +448,17 @@ export function RogerPanel() {
                   )}
                   {l.proposal && pilot && (
                     <div className="mt-2 space-y-1 rounded-xl border border-[var(--border)] p-2 text-xs">
-                      {describeProposal(l.proposal, pilot, locale, { theme: look }).map((row) => (
-                        <p key={row.label}>
-                          <span className="font-semibold">{row.label}</span>: <span className="text-muted line-through">{row.before}</span> → <span className="text-accent">{row.after}</span>
-                        </p>
-                      ))}
+                      {describeProposal(l.proposal, pilot, locale, { theme: look }, flights).map((row) =>
+                        row.after === "" ? (
+                          <p key={row.label} className="text-muted">
+                            <span className="font-semibold">{row.label}</span> {row.before}
+                          </p>
+                        ) : (
+                          <p key={row.label}>
+                            <span className="font-semibold">{row.label}</span>: <span className="text-muted line-through">{row.before}</span> → <span className="text-accent">{row.after}</span>
+                          </p>
+                        ),
+                      )}
                       {l.proposal.kind === "export" ? (
                         <button type="button" className="btn btn-primary btn-sm" onClick={() => (setOpen(false), router.push("/app/carnet/export"))}>
                           {t("openExport")}
@@ -462,8 +468,14 @@ export function RogerPanel() {
                       ) : (
                         <button
                           type="button"
-                          className="btn btn-primary btn-sm"
+                          className={`btn btn-sm ${l.proposal.kind === "deleteFlights" ? "btn-danger" : "btn-primary"}`}
                           onClick={() => {
+                            if (l.proposal!.kind === "deleteFlights") {
+                              // worked out again here, on the logbook as it is now; locked flights stay
+                              const { remove } = flightsToDelete(l.proposal!.deleteFlights, flights ?? []);
+                              void deleteFlights(remove.map((f) => f.id)).then(() => setApplied((a) => [...a, i]));
+                              return;
+                            }
                             if (l.proposal!.kind === "appearance") {
                               if (l.proposal!.appearance.theme) {
                                 applyTheme(l.proposal!.appearance.theme);
@@ -476,7 +488,7 @@ export function RogerPanel() {
                             if (patch) void updatePilot(patch).then(() => setApplied((a) => [...a, i]));
                           }}
                         >
-                          {t("apply")}
+                          {l.proposal.kind === "deleteFlights" ? t("deleteApply", { count: flightsToDelete(l.proposal.deleteFlights, flights ?? []).remove.length }) : t("apply")}
                         </button>
                       )}
                     </div>

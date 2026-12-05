@@ -98,6 +98,7 @@ export const ROGER_TOOLS = [
       aircraftType: str("ICAO type designator"),
       registration: str("aircraft registration"),
       flightNumber: str("flight number or callsign, e.g. SKY6323"),
+      simulatorOnly: { type: "boolean", description: "simulator sessions only" },
       nightOnly: { type: "boolean", description: "only flights with night time" },
       limit: { type: "integer", description: "at most 15" },
     }),
@@ -163,9 +164,24 @@ export const ROGER_TOOLS = [
         proposal: {
           type: "object",
           description:
-            "when the pilot asked to change a setting, the app's look (theme, colours), the Overview widgets, or to export: the change to show as before/after with an Apply button (nothing changes until they tap it). kind settings: only the keys to change. kind appearance: only the keys to change, among those settings_and_widgets says this device can change. kind widgets: the full new list in order. kind export: the format.",
+            "when the pilot asked to change a setting, the app's look (theme, colours), the Overview widgets, to export, or to delete flights: the change to show with a button (nothing changes until they tap it). kind settings: only the keys to change. kind appearance: only the keys to change, among those settings_and_widgets says this device can change. kind widgets: the full new list in order. kind export: the format. kind deleteFlights: the criteria of the flights to delete (check them first with find_flights, which takes the same criteria); all: true only when the pilot asked to delete every flight of the logbook.",
           properties: {
-            kind: str("settings, appearance, widgets or export", { enum: ["settings", "appearance", "widgets", "export"] }),
+            kind: str("settings, appearance, widgets, export or deleteFlights", { enum: ["settings", "appearance", "widgets", "export", "deleteFlights"] }),
+            deleteFlights: {
+              type: "object",
+              description: "the flights to delete, by the same criteria as find_flights",
+              properties: {
+                from: str(`first day, ${DATE}`),
+                to: str(`last day, ${DATE}`),
+                airport: str("ICAO code of departure or arrival"),
+                aircraftType: str("ICAO type designator"),
+                registration: str("aircraft registration"),
+                flightNumber: str("flight number or callsign"),
+                simulatorOnly: { type: "boolean", description: "simulator sessions only" },
+                all: { type: "boolean", description: "every flight of the logbook, only when the pilot asked for all of them" },
+              },
+              additionalProperties: false,
+            },
             appearance: {
               type: "object",
               properties: {
@@ -249,6 +265,43 @@ const live = (ctx: RogerContext) => ctx.flights.filter((f) => !f.deletedAt);
 const up = (v: unknown) => (typeof v === "string" ? v.trim().toUpperCase() : "");
 const day = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
 
+/** Criteria for flights of the logbook, as Roger writes them (find_flights, and a proposal to delete flights). */
+export interface RogerFlightFilter {
+  from?: string;
+  to?: string;
+  airport?: string;
+  aircraftType?: string;
+  registration?: string;
+  flightNumber?: string;
+  nightOnly?: boolean;
+  /** simulator sessions only */
+  simulatorOnly?: boolean;
+  /** every flight of the logbook (a proposal to delete them all) */
+  all?: boolean;
+}
+
+/** The live flights a filter names (the same rules for finding them and for deleting them). */
+export function matchFlights<F extends Flight>(flights: F[], filter: RogerFlightFilter): F[] {
+  const from = day(filter.from);
+  const to = day(filter.to);
+  const ap = up(filter.airport);
+  const type = up(filter.aircraftType);
+  const reg = up(filter.registration).replace(/-/g, "");
+  const fn = up(filter.flightNumber).replace(/\s/g, "");
+  return flights.filter(
+    (f) =>
+      !f.deletedAt &&
+      (!from || f.date >= from) &&
+      (!to || f.date <= to) &&
+      (!ap || f.depIcao === ap || f.arrIcao === ap) &&
+      (!type || up(f.aircraftTypeIcao) === type || up(f.fstdType).includes(type)) &&
+      (!reg || up(f.registration).replace(/-/g, "") === reg) &&
+      (!fn || up(f.flightNumber).replace(/\s/g, "").includes(fn)) &&
+      (!filter.nightOnly || f.nightMin > 0) &&
+      (!filter.simulatorOnly || f.isFstd),
+  );
+}
+
 const HELP: Record<string, string> = {
   add_flight: "Logbook › + (New flight). Type the registration: Geardown fills the aircraft, airports and times it finds (ADS-B). 'I'm flying now' stamps off-block, take-off, landing and on-block. Night time is computed from the route (civil twilight).",
   import: "Logbook › Import: airline statements (Air France EP4/EP5), LogTen, Leon and other apps, CSV, Excel, photos of paper pages. Every flight is shown for review before saving; an import can be undone.",
@@ -307,24 +360,8 @@ export function runRogerTool(name: string, input: Record<string, unknown>, ctx: 
       return out(groupTotals(flights, key).slice(0, limit).map((g) => ({ key: g.key, block: hm(g.minutes), flights: g.flights })));
     }
     case "find_flights": {
-      const from = day(input.from);
-      const to = day(input.to);
-      const ap = up(input.airport);
-      const type = up(input.aircraftType);
-      const reg = up(input.registration).replace(/-/g, "");
-      const fn = up(input.flightNumber).replace(/\s/g, "");
       const limit = Math.min(15, Math.max(1, Number(input.limit) || 10));
-      const sel = flights
-        .filter(
-          (f) =>
-            (!from || f.date >= from) &&
-            (!to || f.date <= to) &&
-            (!ap || f.depIcao === ap || f.arrIcao === ap) &&
-            (!type || up(f.aircraftTypeIcao) === type) &&
-            (!reg || up(f.registration).replace(/-/g, "") === reg) &&
-            (!fn || up(f.flightNumber).replace(/\s/g, "").includes(fn)) &&
-            (!input.nightOnly || f.nightMin > 0),
-        )
+      const sel = matchFlights(flights, input as RogerFlightFilter)
         .sort((a, b) => (b.outUtc ?? b.date).localeCompare(a.outUtc ?? a.date));
       return out({
         matching: sel.length,
@@ -528,6 +565,7 @@ export function cleanFlightDraft(raw: unknown): RogerFlightDraft | undefined {
 export type RogerProposal =
   | { kind: "settings"; settings: Partial<Pick<Pilot, "locale" | "timeDisplay" | "defaultFunction" | "defaultIfr" | "defaultPilotFlying" | "homeBaseIcao">> }
   | { kind: "appearance"; appearance: RogerAppearance }
+  | { kind: "deleteFlights"; deleteFlights: RogerFlightFilter }
   | { kind: "widgets"; widgets: WidgetPlacement[] }
   | { kind: "export"; exportFormat: "pdf" | "csv" | "xlsx" };
 
@@ -551,6 +589,23 @@ export function cleanProposal(raw: unknown): RogerProposal | undefined {
       else if (k === "homeBaseIcao" && /^[A-Z0-9]{4}$/.test(v.trim().toUpperCase())) out[k] = v.trim().toUpperCase();
     }
     return Object.keys(out).length ? { kind: "settings", settings: out as never } : undefined;
+  }
+  if (r.kind === "deleteFlights" && r.deleteFlights && typeof r.deleteFlights === "object") {
+    const a = r.deleteFlights as Record<string, unknown>;
+    const f: RogerFlightFilter = {};
+    const d = day(a.from);
+    if (d) f.from = d;
+    const t = day(a.to);
+    if (t) f.to = t;
+    for (const k of ["airport", "aircraftType", "registration", "flightNumber"] as const) {
+      const v = up(a[k]);
+      if (v && /^[A-Z0-9 -]{2,12}$/.test(v)) f[k] = v;
+    }
+    if (a.simulatorOnly === true) f.simulatorOnly = true;
+    // "all" only on its own: a criterion with it means the pilot named some flights, not every one
+    const named = Object.keys(f).length > 0;
+    if (a.all === true && !named) f.all = true;
+    return named || f.all ? { kind: "deleteFlights", deleteFlights: f } : undefined;
   }
   if (r.kind === "appearance" && r.appearance && typeof r.appearance === "object") {
     const a = r.appearance as Record<string, unknown>;
@@ -588,6 +643,10 @@ const NAMES: Record<string, Record<string, string>> = {
   theme: { en: "Theme", fr: "Thème", es: "Tema", de: "Design" },
   accent: { en: "Accent colour", fr: "Couleur d'accent", es: "Color de acento", de: "Akzentfarbe" },
   backdrop: { en: "Dark backdrop", fr: "Fond sombre", es: "Fondo oscuro", de: "Dunkler Hintergrund" },
+  deleteFlights: { en: "Flights to delete", fr: "Vols à supprimer", es: "Vuelos a eliminar", de: "Zu löschende Flüge" },
+  deleteSample: { en: "Including", fr: "Dont", es: "Entre ellos", de: "Darunter" },
+  deleteLocked: { en: "Locked, kept", fr: "Verrouillés, conservés", es: "Bloqueados, conservados", de: "Gesperrt, behalten" },
+  deleteSigned: { en: "Signed among them", fr: "Dont signés", es: "Firmados entre ellos", de: "Davon unterschrieben" },
   widgets: { en: "Overview widgets", fr: "Widgets de la vue d'ensemble", es: "Widgets del resumen", de: "Übersichts-Widgets" },
 };
 const VALUES: Record<string, Record<string, string>> = {
@@ -598,8 +657,25 @@ const VALUES: Record<string, Record<string, string>> = {
 };
 
 /** The before/after lines of a proposal, in the app's language. */
-export function describeProposal(p: RogerProposal, pilot: Pilot, locale: Locale, look?: RogerAppearance): { label: string; before: string; after: string }[] {
+export function describeProposal(p: RogerProposal, pilot: Pilot, locale: Locale, look?: RogerAppearance, flights?: Flight[]): { label: string; before: string; after: string }[] {
   const v = (x: unknown) => (x === undefined || x === null || x === "" ? "—" : (VALUES[locale]?.[String(x)] ?? String(x)));
+  if (p.kind === "deleteFlights") {
+    const { remove, locked } = flightsToDelete(p.deleteFlights, flights ?? []);
+    const signed = remove.filter((f) => f.signatureId).length;
+    const sample = remove
+      .slice()
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(0, 3)
+      .map((f) => `${f.date} ${f.isFstd ? "FSTD" : `${f.depIcao}-${f.arrIcao}`}${f.registration ? ` ${f.registration}` : ""}`)
+      .join(" · ");
+    return [
+      { label: NAMES.deleteFlights![locale]!, before: String(remove.length), after: "0" },
+      // a plain line (no "after"): which flights, the first few
+      ...(sample ? [{ label: NAMES.deleteSample![locale]!, before: sample + (remove.length > 3 ? " …" : ""), after: "" }] : []),
+      ...(signed ? [{ label: NAMES.deleteSigned![locale]!, before: String(signed), after: "0" }] : []),
+      ...(locked.length ? [{ label: NAMES.deleteLocked![locale]!, before: String(locked.length), after: String(locked.length) }] : []),
+    ];
+  }
   if (p.kind === "appearance")
     return Object.entries(p.appearance).map(([k, after]) => ({ label: NAMES[k]?.[locale] ?? k, before: v(look?.[k as keyof RogerAppearance]), after: v(after) }));
   if (p.kind === "settings")
@@ -609,6 +685,15 @@ export function describeProposal(p: RogerProposal, pilot: Pilot, locale: Locale,
     return [{ label: NAMES.widgets![locale] ?? "Widgets", before: list(dashboardWidgets(pilot)), after: list(p.widgets) }];
   }
   return [];
+}
+
+/**
+ * The flights a delete proposal removes, worked out on the device from its criteria (never from a list the model
+ * wrote): every live flight they name, except the locked ones, which stay.
+ */
+export function flightsToDelete<F extends Flight>(filter: RogerFlightFilter, flights: F[]): { remove: F[]; locked: F[] } {
+  const named = filter.all ? flights.filter((f) => !f.deletedAt) : matchFlights(flights, filter);
+  return { remove: named.filter((f) => !f.locked), locked: named.filter((f) => f.locked) };
 }
 
 /** The pilot fields a proposal writes (export: none, it opens the export screen). */

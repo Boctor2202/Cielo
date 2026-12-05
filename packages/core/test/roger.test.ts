@@ -224,3 +224,26 @@ describe("Roger changes the app's look", () => {
     ]);
   });
 });
+
+describe("Roger deletes flights", () => {
+  const fl = (id: string, o: Record<string, unknown> = {}) => ({ id, date: "2016-05-02", depIcao: "LFPB", arrIcao: "LFPB", registration: "EU-A0055", aircraftTypeIcao: "C525", isFstd: false, locked: false, nightMin: 0, totalMin: 120, ...o }) as never;
+  it("keeps only criteria it understands, and 'all' only alone", async () => {
+    const { cleanProposal } = await import("../src/roger");
+    expect(cleanProposal({ kind: "deleteFlights", deleteFlights: { registration: "eu-a0055", from: "2016-04-28", bogus: 1 } })).toEqual({ kind: "deleteFlights", deleteFlights: { registration: "EU-A0055", from: "2016-04-28" } });
+    expect(cleanProposal({ kind: "deleteFlights", deleteFlights: { all: true } })).toEqual({ kind: "deleteFlights", deleteFlights: { all: true } });
+    expect(cleanProposal({ kind: "deleteFlights", deleteFlights: { all: true, registration: "F-HGDN" } })).toEqual({ kind: "deleteFlights", deleteFlights: { registration: "F-HGDN" } });
+    expect(cleanProposal({ kind: "deleteFlights", deleteFlights: {} })).toBeUndefined();
+    expect(cleanProposal({ kind: "deleteFlights", deleteFlights: { ids: ["x"] } })).toBeUndefined();
+  });
+  it("works the flights out on the device, keeping locked ones, and says so", async () => {
+    const { flightsToDelete, describeProposal } = await import("../src/roger");
+    const flights = [fl("a"), fl("b", { locked: true }), fl("c", { registration: "F-HBTV" }), fl("d", { deletedAt: "2026-01-01" })];
+    const r = flightsToDelete({ registration: "EUA0055" }, flights);
+    expect(r.remove.map((f: { id: string }) => f.id)).toEqual(["a"]);
+    expect(r.locked).toHaveLength(1);
+    expect(flightsToDelete({ all: true }, flights).remove).toHaveLength(2);
+    const rows = describeProposal({ kind: "deleteFlights", deleteFlights: { registration: "EU-A0055" } }, {} as never, "fr", undefined, flights);
+    expect(rows[0]).toEqual({ label: "Vols à supprimer", before: "1", after: "0" });
+    expect(rows.find((x) => x.label === "Verrouillés, conservés")?.before).toBe("1");
+  });
+});

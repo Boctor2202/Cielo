@@ -3123,7 +3123,8 @@
       "voiceMore": "More natural voices can be downloaded free in iOS Settings › Accessibility › Spoken Content › Voices.",
       "voiceMoreWeb": "The voices offered are those of your browser and system.",
       "voiceNone": "No voice installed for this language: the system's default one is used.",
-      "voiceDone": "Done"
+      "voiceDone": "Done",
+      "deleteApply": "Delete {count, plural, one {# flight} other {# flights}}"
     },
     "bulk": {
       "title": "Edit {count, plural, one {# flight} other {# flights}}",

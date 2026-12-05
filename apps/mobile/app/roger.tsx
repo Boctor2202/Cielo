@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Speech from "expo-speech";
 import Storage from "expo-sqlite/kv-store";
 import { airports } from "../src/airports";
-import { applyProposal, askRoger, buildRogerContext, describeProposal, speakable, textLocale, emptyRogerSession, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
+import { applyProposal, flightsToDelete, askRoger, buildRogerContext, describeProposal, speakable, textLocale, emptyRogerSession, type RogerFlightDraft, type RogerProposal, type RogerReply, type RogerSession } from "@cielo/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { API_URL } from "../src/api";
 import { Button, Txt, tap } from "../src/components/ui";
@@ -28,7 +28,7 @@ type Line = { who: "me" | "roger"; text: string; sources?: string[]; idea?: stri
  * the phone; the logbook tools run here, with the app's own calculations. The keyboard's microphone dictates.
  */
 export default function Roger() {
-  const { t, session, savePilot, pilot, flights, balances, licenses, aircraftTypes, rosterEvents, access, locale } = useApp();
+  const { t, session, savePilot, putMany, pilot, flights, balances, licenses, aircraftTypes, rosterEvents, access, locale } = useApp();
   const c = useTheme();
   const { settings: ftlSettings } = useFtlSettings();
   const token = session?.access_token;
@@ -229,8 +229,8 @@ export default function Roger() {
               {l.sources?.length ? <Txt variant="small">{`${t("roger.sources")}: ${l.sources.join(" · ")}`}</Txt> : null}
               {l.proposal ? (
                 <View style={{ gap: 4, borderWidth: 1, borderColor: glass(c).edge, borderRadius: radius.md, padding: 8 }}>
-                  {describeProposal(l.proposal, pilot, locale, appearance).map((row) => (
-                    <Txt key={row.label} variant="small">{`${row.label}: ${row.before} → ${row.after}`}</Txt>
+                  {describeProposal(l.proposal, pilot, locale, appearance, flights).map((row) => (
+                    <Txt key={row.label} variant="small">{row.after === "" ? `${row.label} ${row.before}` : `${row.label}: ${row.before} → ${row.after}`}</Txt>
                   ))}
                   {l.proposal.kind === "export" ? (
                     <Button title={t("roger.openExport")} onPress={() => router.push("/more" as never)} />
@@ -238,8 +238,15 @@ export default function Roger() {
                     <Txt variant="small" color={c.success}>{`✓ ${t("roger.applied")}`}</Txt>
                   ) : (
                     <Button
-                      title={t("roger.apply")}
+                      title={l.proposal.kind === "deleteFlights" ? t("roger.deleteApply", { n: flightsToDelete(l.proposal.deleteFlights, flights).remove.length }) : t("roger.apply")}
                       onPress={() => {
+                        if (l.proposal!.kind === "deleteFlights") {
+                          // worked out again here, on the logbook as it is now; locked flights stay
+                          const { remove } = flightsToDelete(l.proposal!.deleteFlights, flights);
+                          const at = new Date().toISOString();
+                          void putMany("flights", remove.map((f) => ({ ...f, deletedAt: at }))).then(() => setApplied((x) => [...x, i]));
+                          return;
+                        }
                         if (l.proposal!.kind === "appearance") {
                           const a = l.proposal!.appearance;
                           if (a.theme) setThemePref(a.theme);
