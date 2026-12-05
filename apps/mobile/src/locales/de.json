@@ -2157,5 +2157,11 @@
   "uimp.openingFound": "Übertrag aus einem früheren Flugbuch gefunden ({total}{split}): als Anfangssummen übernommen (Flugbuch › Übertrag), nicht als Flug.",
   "uimp.openingCop": "Copilot",
   "uimp.openingDual": "Doppelsteuer",
-  "uimp.openingInstr": "Lehrer"
+  "uimp.openingInstr": "Lehrer",
+  "more.g.account": "Konto",
+  "more.g.settings": "Einstellungen",
+  "more.g.help": "Hilfe & Datenschutz",
+  "more.entry": "Flugerfassung",
+  "more.display": "Sprache & Darstellung",
+  "more.roger": "Roger (Sprachassistent)"
 }
