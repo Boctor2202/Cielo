@@ -6,7 +6,7 @@ import { LookCard } from "@/components/app/LookCard";
 import { AccountCard } from "@/components/app/AccountCard";
 import { useSubscriptionStatus } from "@/lib/subscriptionStatus";
 import { AirportInput } from "@/components/app/AirportInput";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { REGULATORS, regulatorById, PILOT_FUNCTIONS, type Pilot } from "@cielo/core";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -31,7 +31,16 @@ const SECTIONS: { id: Section; icon: typeof UserRound }[] = [
 ];
 const SECTION_LABEL = { account: "secAccount", subscription: "subscription", entry: "secEntry", display: "secDisplay", data: "data" } as const;
 
-export default function SettingsPage() {
+/** The page reads its section from the address (?s=), which Next.js asks to wrap in a Suspense boundary. */
+export default function SettingsRoute() {
+  return (
+    <Suspense fallback={<p className="text-muted">…</p>}>
+      <SettingsPage />
+    </Suspense>
+  );
+}
+
+function SettingsPage() {
   const t = useTranslations("app.settings");
   const params = useSearchParams();
   const asked = params.get("s") as Section | null;
