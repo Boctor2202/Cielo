@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Alert, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
-import type { AircraftType, OperationMode } from "@cielo/core";
+import { normRegistration, type AircraftType, type OperationMode } from "@cielo/core";
 import { Button, Card, Field, Row, Screen, Segmented, ToggleRow, Txt } from "../../src/components/ui";
 import { AircraftTypeField } from "../../src/components/AircraftTypeField";
 import { CustomTypeForm, customTypeSeed } from "../../src/components/CustomTypeForm";
@@ -32,8 +32,10 @@ export default function AircraftEdit() {
 
   const save = async () => {
     if (!reg.trim() || !type) return setError(true);
+    // a registration already on the list (filled from the flights) is completed, not added a second time
+    const same = existing ?? aircraft.find((a) => !a.deletedAt && normRegistration(a.registration) === normRegistration(reg));
     await put("aircraft", {
-      ...(existing ?? {}),
+      ...(same ?? {}),
       pilotId: pilot.id,
       registration: reg.trim().toUpperCase(),
       aircraftTypeId: type.id,

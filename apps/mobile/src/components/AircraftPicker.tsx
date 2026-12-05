@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { FlatList, Modal, Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import type { Aircraft, AircraftType, OperationMode } from "@cielo/core";
+import { normRegistration, type Aircraft, type AircraftType, type OperationMode } from "@cielo/core";
 import { useApp } from "../state";
 import { space, useTheme } from "../theme";
 import { CustomTypeForm, customTypeSeed } from "./CustomTypeForm";
@@ -46,7 +46,10 @@ export function AircraftPicker({
 
   const add = async () => {
     if (!reg.trim() || !type) return setErr(true);
+    // a registration already on the list is completed, not added a second time
+    const same = aircraft.find((x) => !x.deletedAt && normRegistration(x.registration) === normRegistration(reg));
     const a = await put("aircraft", {
+      ...(same ?? {}),
       pilotId: pilot.id,
       registration: reg.trim().toUpperCase(),
       aircraftTypeId: type.id,

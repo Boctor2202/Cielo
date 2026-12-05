@@ -1,6 +1,6 @@
 "use client";
 
-import { canonicalEndorsement, endorsementValidUntil, type Endorsement, misreadOperators, retypeLogbook, typeFromText,
+import { aircraftFromFlights, canonicalEndorsement, endorsementValidUntil, type Endorsement, misreadOperators, retypeLogbook, typeFromText,
   markPilotFields, planBulkEdit, type BulkEdit, type BulkEditPlan,
   operatorIndex,
   canonicalFlightContent, ownSignature, type SignedInfo, deriveFlightTimes, extraFlightFields, flightRevision, newId, stamp, SYNC_TABLES, type Aircraft, type AircraftType, type Flight,
@@ -148,7 +148,11 @@ export function findType(types: AircraftType[], idOrIcao?: string | null): Aircr
 export async function saveAircraft(a: Partial<Aircraft> & { registration: string; aircraftTypeId: string }): Promise<Aircraft> {
   guard();
   const pilot = await ensurePilot();
-  const existing = a.id ? await db().t("aircraft").get(a.id) : undefined;
+  // a registration already on the list (filled from the flights) is completed, not added a second time
+  const norm = a.registration.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const existing = a.id
+    ? await db().t("aircraft").get(a.id)
+    : (await db().t("aircraft").toArray()).find((x) => !x.deletedAt && x.registration.toUpperCase().replace(/[^A-Z0-9]/g, "") === norm);
   const rec = stamp({
     defaultOperation: "single_pilot",
     ...existing,
@@ -158,6 +162,19 @@ export async function saveAircraft(a: Partial<Aircraft> & { registration: string
   } as Aircraft);
   await db().t("aircraft").put(rec);
   return rec;
+}
+
+/**
+ * The Aircraft list fills itself: each registration flown (typed, imported or synced) gets its record, with the type
+ * of its latest flight. The same id on every device, and an aircraft the pilot deleted is not brought back.
+ */
+export async function fillAircraftFromFlights(): Promise<number> {
+  if (!writeAllowed()) return 0;
+  const pilot = await ensurePilot();
+  const [flights, aircraft, types] = await Promise.all([db().t("flights").toArray(), db().t("aircraft").toArray(), allTypes()]);
+  const missing = aircraftFromFlights(flights, aircraft, types, pilot.id);
+  if (missing.length) await db().t("aircraft").bulkPut(missing.map((a) => stamp(a as Aircraft)));
+  return missing.length;
 }
 
 export async function saveCustomType(t: Omit<AircraftType, "id" | "createdAt" | "updatedAt"> & { id?: string }): Promise<AircraftType> {

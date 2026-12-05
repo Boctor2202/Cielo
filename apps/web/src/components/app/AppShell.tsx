@@ -11,7 +11,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import type { StaticPathname as AppPathname } from "@/i18n/routing";
 import { AirportsProvider } from "@/lib/airports";
 import { CloudProvider, useCloud } from "@/lib/cloud";
-import { usePilot } from "@/lib/hooks";
+import { useFlights, usePilot } from "@/lib/hooks";
 import { isDemoAccount } from "@cielo/core";
 import { DEMO_META, localStore } from "@/lib/db";
 import { useTrackAutoFetch } from "@/lib/tracks";
@@ -22,7 +22,7 @@ import { ReportDialog } from "./ReportDialog";
 import { RogerPanel } from "./RogerPanel";
 import { GainsToast } from "./GainsToast";
 import { loadAirlineDirectory } from "@/lib/airlines";
-import { backfillOperators, repairTypes, updatePilot } from "@/lib/repo";
+import { backfillOperators, fillAircraftFromFlights, repairTypes, updatePilot } from "@/lib/repo";
 import { syncFeedsIfStale } from "@/lib/calendarFeeds";
 import type { MaxFeature } from "@cielo/core";
 import { Logo } from "../Logo";
@@ -111,6 +111,13 @@ function Shell({ children }: { children: ReactNode }) {
   const pilot = usePilot();
   // the pilot's colours on the app pages, kept in step with the account
   useAppLook(pilot, (look) => updatePilot({ appearance: look }));
+  // the Aircraft list fills itself from the flights, a moment after the logbook changes
+  const allFlights = useFlights();
+  useEffect(() => {
+    if (!pilot || !access.canWrite || !allFlights?.length) return;
+    const id = setTimeout(() => void fillAircraftFromFlights().catch(() => undefined), 1500);
+    return () => clearTimeout(id);
+  }, [allFlights, pilot?.id, access.canWrite]); // eslint-disable-line react-hooks/exhaustive-deps
   // once per device: old flights get their recognised operator (after the first sync has brought them)
   useEffect(() => {
     if (!pilot || !access.canWrite) return;
