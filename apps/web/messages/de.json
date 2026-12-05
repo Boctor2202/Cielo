@@ -1132,7 +1132,9 @@
         "afterAll": "Gesamtzeit nach dem Import",
         "afterFlight": "Danach ohne Simulator",
         "afterNow": "jetzt {v} · {d}",
-        "nothingNew": "Alle Flüge dieser Datei sind schon im Flugbuch: nichts Neues zu importieren."
+        "nothingNew": "Alle Flüge dieser Datei sind schon im Flugbuch: nichts Neues zu importieren.",
+        "confirmFills": "{count, plural, one {# bereits erfassten Flug} other {# bereits erfasste Flüge}} mit den Daten der Datei aktualisieren",
+        "confirmOpening": "Übertrag des früheren Flugbuchs hinzufügen"
       },
       "leaveConfirm": "Diesen Import abbrechen? Die gelesenen Flüge werden nicht in Ihr Flugbuch übernommen.",
       "openingFound": "Übertrag aus einem früheren Flugbuch gefunden ({total}{split}): als Anfangssummen übernommen (Flugbuch › Übertrag), nicht als Flug.",

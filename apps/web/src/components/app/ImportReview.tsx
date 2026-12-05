@@ -33,6 +33,7 @@ export function ImportReview({
   busy,
   fills = 0,
   after = null,
+  openings = 0,
   pageCheck = null,
   gear,
 }: {
@@ -50,6 +51,8 @@ export function ImportReview({
   fills?: number;
   /** the logbook's totals once the import is saved */
   after?: TotalsAfterImport | null;
+  /** carried totals of a previous logbook the import adds */
+  openings?: number;
   /** a paper logbook: the flights read against the totals printed at the foot of its pages */
   pageCheck?: PageTotalsCheck | null;
   /** the import's validation button state */
@@ -229,15 +232,15 @@ export function ImportReview({
         })}
       </ul>
 
-      {check && check.kept === 0 && !fills && <p className="mt-4 rounded-lg bg-surface-2/60 px-3 py-2 text-sm">{t("nothingNew")}</p>}
+      {check && check.kept === 0 && !fills && !openings && <p className="mt-4 rounded-lg bg-surface-2/60 px-3 py-2 text-sm">{t("nothingNew")}</p>}
       <div className="mt-5 flex flex-wrap justify-end gap-2">
         <button type="button" className="btn btn-ghost" onClick={onCancel}>{t("cancel")}</button>
         <GearButton
           phase={gear?.phase ?? (busy ? "busy" : "idle")}
           message={gear?.message}
-          label={check && check.kept === 0 && fills ? t("confirmFills", { count: fills }) : t("confirm", { count: check?.kept ?? 0 })}
+          label={check && check.kept === 0 && fills ? t("confirmFills", { count: fills }) : check && check.kept === 0 && openings ? t("confirmOpening") : t("confirm", { count: check?.kept ?? 0 })}
           doneLabel={tg("imported")}
-          disabled={busy || !check || (check.kept === 0 && !fills)}
+          disabled={busy || !check || (check.kept === 0 && !fills && !openings)}
           onClick={onConfirm}
         />
       </div>

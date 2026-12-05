@@ -711,12 +711,14 @@ export function applyExplicitOperation(
   const total = d.totalMin;
   const se = ex.singleEngine ?? 0;
   const me = ex.multiEngine ?? 0;
-  const mp = (ex.multiPilot ?? 0) > 0 || (ex.multiPilot === undefined && !se && !me && d.multiPilotMin > 0);
-  if (mp) {
+  if ((ex.multiPilot ?? 0) > 0) {
     Object.assign(d, { multiPilotMin: total, singlePilotSeMin: 0, singlePilotMeMin: 0 });
     return;
   }
-  const multiEngine = me > 0 ? me >= se : se > 0 ? false : d.singlePilotMeMin > 0;
+  // a multi-pilot column left at 0:00 with nothing in the single-pilot columns says nothing (many exports write 0
+  // in every empty cell): the split worked out from the aircraft stays
+  if (!se && !me) return;
+  const multiEngine = me >= se && me > 0;
   Object.assign(d, { multiPilotMin: 0, singlePilotSeMin: multiEngine ? 0 : total, singlePilotMeMin: multiEngine ? total : 0 });
 }
 

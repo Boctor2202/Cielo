@@ -43,6 +43,7 @@ export function ImportReview({
   source,
   fills = 0,
   after = null,
+  openings = 0,
   pageCheck = null,
   gear,
 }: {
@@ -61,6 +62,8 @@ export function ImportReview({
   fills?: number;
   /** the logbook's totals once the import is saved */
   after?: TotalsAfterImport | null;
+  /** carried totals of a previous logbook the import adds */
+  openings?: number;
   /** a paper logbook: the flights read against the totals printed at the foot of its pages */
   pageCheck?: PageTotalsCheck | null;
   /** the import's validation button state */
@@ -228,13 +231,13 @@ export function ImportReview({
         );
       })}
 
-      {check && check.kept === 0 && !fills ? <Card><Txt>{t("irv.nothingNew")}</Txt></Card> : null}
+      {check && check.kept === 0 && !fills && !openings ? <Card><Txt>{t("irv.nothingNew")}</Txt></Card> : null}
       <GearButton
         phase={gear?.phase ?? (busy ? "busy" : "idle")}
         message={gear?.message}
-        label={check && check.kept === 0 && fills ? t("irv.confirmFills", { n: fills }) : t("irv.confirm", { n: check?.kept ?? 0 })}
+        label={check && check.kept === 0 && fills ? t("irv.confirmFills", { n: fills }) : check && check.kept === 0 && openings ? t("irv.confirmOpening") : t("irv.confirm", { n: check?.kept ?? 0 })}
         doneLabel={t("gear.imported")}
-        disabled={busy || !check || (check.kept === 0 && !fills)}
+        disabled={busy || !check || (check.kept === 0 && !fills && !openings)}
         onPress={onConfirm}
       />
       <Button kind="secondary" title={t("irv.cancel")} onPress={onCancel} />

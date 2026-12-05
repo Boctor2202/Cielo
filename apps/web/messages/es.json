@@ -1132,7 +1132,9 @@
         "afterAll": "Total general tras la importación",
         "afterFlight": "Total después, sin simulador",
         "afterNow": "hoy {v} · {d}",
-        "nothingNew": "Todos los vuelos de este archivo ya están en su libro: nada nuevo que importar."
+        "nothingNew": "Todos los vuelos de este archivo ya están en su libro: nada nuevo que importar.",
+        "confirmFills": "Actualizar {count, plural, one {# vuelo ya registrado} other {# vuelos ya registrados}} con los datos del archivo",
+        "confirmOpening": "Añadir los totales del libro anterior"
       },
       "leaveConfirm": "¿Abandonar esta importación? Los vuelos leídos no se añadirán a su libro de vuelo.",
       "openingFound": "Totales de un libro anterior encontrados ({total}{split}): se añaden como totales iniciales (Libro › Arrastre), no como un vuelo.",

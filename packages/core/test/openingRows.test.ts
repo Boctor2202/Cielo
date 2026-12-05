@@ -29,3 +29,33 @@ describe("totals after an import", () => {
     expect(r).toEqual({ flightNow: 1060, flight: 1680, fstdNow: 100, fstd: 130 });
   });
 });
+
+describe("review fixes: carried totals", () => {
+  it("keeps a real flight whose remark mentions the paper logbook or a deferred defect", async () => {
+    const { isOpeningLine, newOpenings } = await import("../src");
+    expect(isOpeningLine({ registration: "F-HGDN", remarks: "ADD carried forward", dep: "LFPG", arr: "LFMN" })).toBe(false);
+    expect(isOpeningLine({ registration: "F-HGDN", remarks: "signed in paper logbook", dep: "LFPG", arr: "LFMN" })).toBe(false);
+    expect(isOpeningLine({ registration: "N/A", remarks: "", dep: "LFPG", arr: "LFMN" })).toBe(false);
+    // the same words on a line that is not a flight between two airports, or a sure sign
+    expect(isOpeningLine({ remarks: "previous logbook", dep: "", arr: "" })).toBe(true);
+    expect(isOpeningLine({ registration: "FICTIF", dep: "LFPN", arr: "LFPN" })).toBe(true);
+    expect(isOpeningLine({ remarks: "Entrée fictive, vols avant passage carnet Jeppesen.", dep: "LFPN", arr: "LFPN" })).toBe(true);
+    expect(isOpeningLine({ remarks: "vol fictif", dep: "LFPN", arr: "LFPN" })).toBe(true);
+    // the same line twice, or already in the app, is added once
+    const o = { date: "2008-09-01", totalMin: 123835 } as never;
+    expect(newOpenings([], [o, o])).toHaveLength(1);
+    expect(newOpenings([{ asOfDate: "2008-09-01", totalMin: 123835 }], [o])).toHaveLength(0);
+  });
+  it("leaves a line without a readable date among the lines to correct", async () => {
+    const { splitOpeningRows } = await import("../src");
+    const r = splitOpeningRows([{ input: { date: "", registration: "" }, explicit: { total: 91230 } }]);
+    expect(r.opening).toHaveLength(0);
+    expect(r.rows).toHaveLength(1);
+  });
+  it("does not turn a multi-pilot flight single-pilot on a multi-pilot cell left at 0:00", async () => {
+    const { applyExplicitOperation } = await import("../src");
+    const d = { totalMin: 95, multiPilotMin: 95, singlePilotSeMin: 0, singlePilotMeMin: 0 };
+    applyExplicitOperation(d, { multiPilot: 0 });
+    expect(d).toEqual({ totalMin: 95, multiPilotMin: 95, singlePilotSeMin: 0, singlePilotMeMin: 0 });
+  });
+});

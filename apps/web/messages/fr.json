@@ -1132,7 +1132,9 @@
         "afterAll": "Total général après l'import",
         "afterFlight": "Total après, hors simulateur",
         "afterNow": "aujourd'hui {v} · {d}",
-        "nothingNew": "Tous les vols de ce fichier sont déjà dans votre carnet : rien de nouveau à importer."
+        "nothingNew": "Tous les vols de ce fichier sont déjà dans votre carnet : rien de nouveau à importer.",
+        "confirmFills": "Mettre à jour {count, plural, one {# vol déjà enregistré} other {# vols déjà enregistrés}} avec les données du fichier",
+        "confirmOpening": "Ajouter le report de l'ancien carnet"
       },
       "leaveConfirm": "Abandonner cet import ? Les vols lus ne seront pas ajoutés à votre carnet.",
       "openingFound": "Report d'un carnet précédent trouvé ({total}{split}) : ajouté en report de totaux (Carnet › Report), pas comme un vol.",

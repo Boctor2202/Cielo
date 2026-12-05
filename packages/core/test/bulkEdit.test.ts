@@ -74,3 +74,23 @@ describe("a simulator session logged as a flight", () => {
     expect(findDuplicate({ ...sim, id: "new", registration: "F-HBTV" }, [s])).toBeNull();
   });
 });
+
+describe("review fixes: bulk edit", () => {
+  it("keeps night landings when night cannot be worked out", () => {
+    const f = flight({ depIcao: "ZZZZ", arrIcao: "ZZZZ", outUtc: null, offUtc: null, onUtc: null, inUtc: null, takeoffsDay: 0, takeoffsNight: 1, landingsDay: 0, landingsNight: 1 });
+    const g = applyBulkEdit(f, { kind: "pilotFlying", value: true }, ctx);
+    expect([g.takeoffsNight, g.landingsNight, g.landingsDay]).toEqual([1, 1, 0]);
+  });
+  it("leaves a flight alone when the share asked is the one it has, and keeps split functions", () => {
+    const whole = flight({ totalMin: 70 });
+    expect(applyBulkEdit(whole, { kind: "loggedShare", value: undefined }, ctx)).toBe(whole);
+    const split = flight({ totalMin: 85, picMin: 30, copilotMin: 55 });
+    const half = applyBulkEdit(split, { kind: "loggedShare", value: 0.5 }, ctx);
+    expect(half.picMin).toBeGreaterThan(0);
+    expect(half.copilotMin).toBeGreaterThan(half.picMin);
+  });
+  it("drops the link to the old aircraft when the registration changes", () => {
+    const g = applyBulkEdit(flight({ aircraftId: "a1" }), { kind: "aircraft", registration: "F-HGDX" }, ctx);
+    expect([g.registration, g.aircraftId]).toEqual(["F-HGDX", null]);
+  });
+});

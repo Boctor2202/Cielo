@@ -54,22 +54,32 @@ export function MonthScrubber({
   const track = useRef<React.ComponentRef<typeof View>>(null);
   const trackTop = useRef(0);
   const measure = () => track.current?.measureInWindow((_x: number, y: number) => (trackTop.current = y));
-  const latest = useRef({ move, height });
-  latest.current = { move, height };
+  const moved = useRef(false);
+  const show = (y: number) => setDrag(at(y));
+  const latest = useRef({ move, show, height });
+  latest.current = { move, show, height };
   const pan = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
       onPanResponderTerminationRequest: () => false,
+      // a finger laid on the track shows the month there; the list moves once the finger slides (or on a tap let go
+      // without sliding), so a touch that merely lands on the edge of the screen does not send the list elsewhere
       onPanResponderGrant: (e) => {
         const pageY = e.nativeEvent.pageY;
+        moved.current = false;
         track.current?.measureInWindow((_x: number, y: number) => {
           trackTop.current = y;
-          latest.current.move(pageY - y);
+          latest.current.show(pageY - y);
         });
       },
-      onPanResponderMove: (_e, g) => latest.current.move(g.moveY - trackTop.current),
-      onPanResponderRelease: () => {
+      onPanResponderMove: (_e, g) => {
+        if (!moved.current && Math.abs(g.dy) < 4) return;
+        moved.current = true;
+        latest.current.move(g.moveY - trackTop.current);
+      },
+      onPanResponderRelease: (_e, g) => {
+        if (!moved.current) latest.current.move(g.moveY ? g.moveY - trackTop.current : g.y0 - trackTop.current);
         last.current = null;
         setDrag(null);
       },
@@ -81,7 +91,7 @@ export function MonthScrubber({
   ).current;
 
   if (n < 4) return null;
-  const pos = drag ?? current;
+  const pos = Math.max(0, Math.min(n - 1, drag ?? current));
   const y = (i: number) => ((i + 0.5) / n) * height;
   // a tick at each new year, at most a dozen labels
   const years = months
@@ -94,6 +104,7 @@ export function MonthScrubber({
       pointerEvents="box-none"
       style={{ position: "absolute", right: 0, top, bottom, width: 46, opacity: fade }}
     >
+      {/* the grab zone: the last 22 points of the screen only, so the right end of a flight row still opens it */}
       <View
         {...pan.panHandlers}
         ref={track}
@@ -101,12 +112,14 @@ export function MonthScrubber({
           setHeight(e.nativeEvent.layout.height);
           measure();
         }}
-        style={{ flex: 1, alignItems: "flex-end", paddingRight: 6 }}
+        style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 22 }}
         accessibilityRole="adjustable"
         accessibilityLabel={months[pos]?.label}
         accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
         onAccessibilityAction={(e) => onPick(Math.max(0, Math.min(n - 1, pos + (e.nativeEvent.actionName === "increment" ? 1 : -1))))}
-      >
+      />
+      {/* the drawing (track, ticks, years, thumb): touches go through it */}
+      <View pointerEvents="none" style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 46 }}>
         <View pointerEvents="none" style={{ position: "absolute", right: 9, top: 0, bottom: 0, width: 3, borderRadius: 2, backgroundColor: c.muted + "40" }} />
         {/* a tick for each month (when they are not packed too tight), a longer one and the year at each new year */}
         {height && height / n >= 3

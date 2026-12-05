@@ -42,11 +42,20 @@ export interface LogTenOpening {
   fstdMin: number;
 }
 
-/** A line standing for a previous logbook: a fictitious aircraft, or a remark that says so. */
-const FICTITIOUS_AIRCRAFT = /^(fictif|fictive|fictitious|dummy|previous|total|totals|report|carry|forward|n\/a)$/i;
-const FICTITIOUS_REMARK = /(entr[ée]e|vol|ligne|saisie) fictive?\b|fictitious (entry|flight|line|record)|dummy (entry|flight)|carnet (papier|pr[ée]c[ée]dent)|ancien carnet|previous log ?book|paper log ?book|brought forward|carried forward|report des totaux|totaux ant[ée]rieurs/i;
-export const isOpeningLine = (l: { registration?: string; aircraftType?: string; remarks?: string }) =>
-  FICTITIOUS_AIRCRAFT.test((l.registration ?? "").trim()) || FICTITIOUS_AIRCRAFT.test((l.aircraftType ?? "").trim()) || FICTITIOUS_REMARK.test(l.remarks ?? "");
+/**
+ * A line standing for a previous logbook. Sure signs: a fictitious aircraft, or a remark that says the entry is
+ * fictitious or carries totals. Weaker words ("paper logbook", "carried forward"…) also appear in the remarks of real
+ * flights (a deferred defect carried forward, a signature in the paper logbook): they count only on a line that is
+ * not a flight between two airports.
+ */
+const FICTITIOUS_AIRCRAFT = /^(fictif|fictive|fictitious|dummy)$/i;
+const SURE_REMARK = /(entr[ée]es?|vols?|lignes?|saisies?) fictifs?\b|(entr[ée]es?|vols?|lignes?|saisies?) fictives?\b|fictitious (entry|entries|flights?|lines?|records?)|dummy (entry|entries|flights?)|report des totaux|totaux ant[ée]rieurs|totals? (brought|carried) forward|previous (experience|totals)/i;
+const WEAK_REMARK = /carnet (papier|pr[ée]c[ée]dent)|ancien carnet|previous log ?book|paper log ?book|brought forward|carried forward/i;
+export const isOpeningLine = (l: { registration?: string; aircraftType?: string; remarks?: string; dep?: string; arr?: string }) => {
+  if (FICTITIOUS_AIRCRAFT.test((l.registration ?? "").trim()) || FICTITIOUS_AIRCRAFT.test((l.aircraftType ?? "").trim()) || SURE_REMARK.test(l.remarks ?? "")) return true;
+  const airport = (c?: string) => !!c && c !== "ZZZZ" && c !== "FSTD";
+  return WEAK_REMARK.test(l.remarks ?? "") && !(airport(l.dep) && airport(l.arr));
+};
 
 const HM = /^(\d{1,5}):(\d{2})$/;
 const min = (s?: string) => {
@@ -177,15 +186,17 @@ export function parseLogTenEasa(pages: PdfTextItem[][]): LogTenPdf | null {
         const c = column(it.x, lh);
         // a long total runs into the PIC name and both come as one piece of text ("2063:55 WARNKE-DHERINES C")
         const glued = /^(\d{1,5}:\d{2})\s+(\D.*)$/.exec(it.s.trim());
-        // and a takeoff count runs into the end of a name ("AUBRY-CASTILLON Wilson1")
-        const count = c === "pic" ? /^(.*\p{L}\.?)\s*(\d{1,2})$/u.exec(it.s.trim()) : null;
         if (glued && (c === "total" || c === "pic")) {
           put("total", glued[1]!);
           put("pic", glued[2]!);
-        } else if (count) {
-          put("pic", count[1]!);
-          put("toD", count[2]!);
         } else put(c, it.s.trim());
+      }
+      // a takeoff count runs into the end of a name ("AUBRY-CASTILLON Wilson1"): digits glued to a name of two words
+      // or more, on a line whose day-takeoff cell is empty (a name such as "CREW 2" or "AF12" is left alone)
+      const count = !cells.toD && cells.pic ? /^(\S.*\s\S*\p{L})(\d{1,2})$/u.exec(cells.pic) : null;
+      if (count) {
+        cells.pic = count[1]!;
+        cells.toD = count[2]!;
       }
       if (sims.has(d)) cells.reg = d.s.trim();
       const rc: Partial<Record<RightCol, string>> = {};
@@ -337,6 +348,13 @@ export function openingBalanceOf(o: LogTenOpening) {
 export const hasOpening = (existing: { asOfDate: string; totalMin: number; deletedAt?: string | null }[], o: LogTenOpening) =>
   existing.some((b) => !b.deletedAt && b.asOfDate === o.date && b.totalMin === o.totalMin);
 
+/** The carried totals an import brings that the app does not have yet, each once (the same date and total is the same line). */
+export function newOpenings(existing: { asOfDate: string; totalMin: number; deletedAt?: string | null }[], found: LogTenOpening[]): LogTenOpening[] {
+  const out: LogTenOpening[] = [];
+  for (const o of found) if (!hasOpening(existing, o) && !out.some((x) => x.date === o.date && x.totalMin === o.totalMin)) out.push(o);
+  return out;
+}
+
 /** A "flight" longer than this cannot be one: it is the totals of a previous logbook (minutes). */
 const OPENING_MIN_TOTAL = 36 * 60;
 
@@ -345,7 +363,7 @@ const OPENING_MIN_TOTAL = 36 * 60;
  * logbook (a fictitious aircraft, a remark that says so, or a total no single flight can reach) are taken out of
  * the flights and kept as opening totals, with their split by function.
  */
-export function splitOpeningRows<R extends { input?: { date?: string; registration?: string; aircraftTypeIcao?: string; aircraftModel?: string; remarks?: string; takeoffsDay?: number; takeoffsNight?: number; landingsDay?: number; landingsNight?: number }; explicit: { total?: number; night?: number; ifr?: number; pic?: number; picus?: number; copilot?: number; dual?: number; instructor?: number; multiPilot?: number } }>(
+export function splitOpeningRows<R extends { input?: { date?: string; depIcao?: string; arrIcao?: string; registration?: string; aircraftTypeIcao?: string; aircraftModel?: string; remarks?: string; takeoffsDay?: number; takeoffsNight?: number; landingsDay?: number; landingsNight?: number }; explicit: { total?: number; night?: number; ifr?: number; pic?: number; picus?: number; copilot?: number; dual?: number; instructor?: number; multiPilot?: number } }>(
   rows: R[],
 ): { rows: R[]; opening: LogTenOpening[] } {
   const keep: R[] = [];
@@ -354,8 +372,10 @@ export function splitOpeningRows<R extends { input?: { date?: string; registrati
     const i = r.input;
     const e = r.explicit;
     const total = e.total ?? 0;
-    const fictitious = !!i && isOpeningLine({ registration: i.registration, aircraftType: i.aircraftTypeIcao ?? i.aircraftModel, remarks: i.remarks });
-    if (!i || (!fictitious && total < OPENING_MIN_TOTAL)) {
+    const fictitious = !!i && isOpeningLine({ registration: i.registration, aircraftType: i.aircraftTypeIcao ?? i.aircraftModel, remarks: i.remarks, dep: i.depIcao, arr: i.arrIcao });
+    // a line without a readable date stays a line to correct: carried totals need the day they stand at
+    const dated = !!i?.date && /^\d{4}-\d{2}-\d{2}$/.test(i.date);
+    if (!i || !dated || (!fictitious && total < OPENING_MIN_TOTAL)) {
       keep.push(r);
       continue;
     }

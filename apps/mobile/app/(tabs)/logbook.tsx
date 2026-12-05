@@ -36,7 +36,7 @@ const VIEWABILITY = { itemVisiblePercentThreshold: 10 };
 
 export default function Logbook() {
   const app = useApp();
-  const { access, t, locale, flights, pilot, remove, session, aircraft, put } = app;
+  const { access, t, locale, flights, pilot, remove, session, aircraft, putMany } = app;
   const wide = useWide();
   const sync = useSyncStatus();
   // flights changed on this phone and not yet on the server (none to show when not signed in)
@@ -122,7 +122,9 @@ export default function Logbook() {
   const assign = async (to = assignTo) => {
     const op = to.trim() || undefined;
     const n = picked.size;
-    for (const f of flights) if (picked.has(f.id) && (f.operator ?? undefined) !== op) await put("flights", { ...f, operator: op });
+    // one write for the whole selection (one at a time reloaded the logbook after each flight)
+    const changed = flights.filter((f) => picked.has(f.id) && (f.operator ?? undefined) !== op).map((f) => ({ ...f, operator: op }));
+    if (changed.length) await putMany("flights", changed);
     Alert.alert(t("log.assign.title"), op ? t("log.assign.done", { n, op: opLabel(op)! }) : t("log.assign.cleared", { n }));
     stopSelecting();
   };
@@ -151,7 +153,8 @@ export default function Logbook() {
         text: t("bulk.delete"),
         style: "destructive",
         onPress: async () => {
-          for (const f of list) await remove("flights", f.id);
+          const at = new Date().toISOString();
+          await putMany("flights", list.map((f) => ({ ...f, deletedAt: at })));
           Alert.alert(t("bulk.delete"), t("bulk.deleted", { n: list.length }));
           stopSelecting();
         },
@@ -248,19 +251,25 @@ export default function Logbook() {
   const [scrolling, setScrolling] = useState(false);
   const [monthAt, setMonthAt] = useState(0);
   const monthIndex = useMemo(() => new Map(sections.map((s, i) => [s.key, i])), [sections]);
+  const pickedAt = useRef(0);
   const onViewable = useRef(({ viewableItems }: { viewableItems: { section?: { key?: string } }[] }) => {
+    // just after a jump the list is still settling: the month picked stays shown
+    if (Date.now() - pickedAt.current < 700) return;
     const k = viewableItems[0]?.section?.key;
     if (k !== undefined) setMonthAt(monthIndexRef.current.get(k) ?? 0);
   }).current;
   const monthIndexRef = useRef(monthIndex);
   monthIndexRef.current = monthIndex;
+  const sectionCount = useRef(sections.length);
+  sectionCount.current = sections.length;
   const pendingMonth = useRef(0);
   const tries = useRef(0);
   const toMonth = (i: number) => {
     setMonthAt(i);
     pendingMonth.current = i;
+    pickedAt.current = Date.now();
     tries.current = 0;
-    listRef.current?.scrollToLocation({ sectionIndex: i, itemIndex: 0, viewOffset: 40, animated: false });
+    listRef.current?.scrollToLocation({ sectionIndex: i, itemIndex: 0, viewOffset: 0, animated: false });
   };
 
   return (
@@ -286,7 +295,7 @@ export default function Logbook() {
           responder()?.scrollTo?.({ y: info.averageItemLength * info.index, animated: false });
           const i = pendingMonth.current;
           setTimeout(() => {
-            if (pendingMonth.current === i && sections[i]) listRef.current?.scrollToLocation({ sectionIndex: i, itemIndex: 0, viewOffset: 40, animated: false });
+            if (pendingMonth.current === i && i < sectionCount.current) listRef.current?.scrollToLocation({ sectionIndex: i, itemIndex: 0, viewOffset: 0, animated: false });
           }, 60);
         }}
         scrollEventThrottle={64}

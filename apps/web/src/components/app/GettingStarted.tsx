@@ -70,8 +70,16 @@ export function GettingStarted({ className = "" }: { className?: string }) {
   );
 
   if (!ready || !pilot || !flights || flag("gd-start-hidden")) return null;
-  const done = steps.filter((s) => s.done).length;
-  if (done === steps.length) return null;
+  // an account without Roger (Basic plan, Roger switched off) cannot do that step
+  let noRoger = false;
+  try {
+    noRoger = sessionStorage.getItem("gd-roger") === "0";
+  } catch {
+    /* the step stays */
+  }
+  const shown = steps.filter((s) => s.id !== "roger" || s.done || !noRoger);
+  const done = shown.filter((s) => s.done).length;
+  if (done === shown.length) return null;
 
   return (
     <section className={`rounded-2xl border border-accent/30 bg-accent/5 p-4 ${className}`} aria-labelledby="start-title">
@@ -86,12 +94,12 @@ export function GettingStarted({ className = "" }: { className?: string }) {
       </div>
       <div className="mt-3 flex items-center gap-3">
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
-          <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${(done / steps.length) * 100}%` }} />
+          <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${(done / shown.length) * 100}%` }} />
         </div>
-        <span className="num text-xs text-muted">{t("progress", { done, total: steps.length })}</span>
+        <span className="num text-xs text-muted">{t("progress", { done, total: shown.length })}</span>
       </div>
       <ol className="mt-3 divide-y divide-border">
-        {steps.map((s) => {
+        {shown.map((s) => {
           const body = (
             <>
               <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${s.done ? "border-accent bg-accent text-[var(--accent-contrast)]" : "border-border"}`}>

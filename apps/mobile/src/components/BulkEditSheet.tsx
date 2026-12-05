@@ -13,7 +13,7 @@ import type { I18nKey } from "../i18n";
  * preview of what changes (signatures it breaks, locked flights left), and the change on every flight.
  */
 export function BulkEditSheet({ open, flights, onClose, onDone }: { open: boolean; flights: Flight[]; onClose: () => void; onDone: (changed: number) => void }) {
-  const { t, put, aircraftTypes } = useApp();
+  const { t, putMany, aircraftTypes } = useApp();
   const c = useTheme();
   const [kind, setKind] = useState<BulkEditKind | null>(null);
   const [fn, setFn] = useState<PilotFunction>("PIC");
@@ -65,7 +65,8 @@ export function BulkEditSheet({ open, flights, onClose, onDone }: { open: boolea
     if (!plan) return;
     setBusy(true);
     try {
-      for (const f of plan.changed) await put("flights", f);
+      // one write for the whole selection
+      await putMany("flights", plan.changed);
       onDone(plan.changed.length);
     } catch {
       Alert.alert(t("bulk.title", { n: flights.length }), t("common.error" as I18nKey));

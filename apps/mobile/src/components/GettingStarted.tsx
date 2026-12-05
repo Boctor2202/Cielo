@@ -6,6 +6,7 @@ import Storage from "expo-sqlite/kv-store";
 import { gettingStarted, type StartStep } from "@cielo/core";
 import { feedRosters } from "../calendarFeeds";
 import { useApp } from "../state";
+import { useRogerStatus } from "../roger";
 import { useTheme } from "../theme";
 import { Card, Txt, tap } from "./ui";
 import type { I18nKey } from "../i18n";
@@ -46,7 +47,9 @@ const ROUTE: Record<StartStep, string> = {
  * once done; it goes away when every step is done, or when the pilot hides it.
  */
 export function GettingStarted() {
-  const { t, pilot, flights, balances, licenses, store } = useApp();
+  const { t, pilot, flights, balances, licenses, store, session } = useApp();
+  // an account without Roger (Basic plan, Roger switched off) cannot do that step
+  const [roger] = useRogerStatus(session?.access_token);
   const c = useTheme();
   useFlags();
   const [rosterLink, setRosterLink] = useState(false);
@@ -73,8 +76,9 @@ export function GettingStarted() {
     [pilot, flights, balances, licenses, rosterLink, version],
   );
   if (read("gd-start-hidden")) return null;
-  const done = steps.filter((s) => s.done).length;
-  if (done === steps.length) return null;
+  const shown = steps.filter((s) => s.id !== "roger" || s.done || roger?.enabled !== false);
+  const done = shown.filter((s) => s.done).length;
+  if (done === shown.length) return null;
 
   return (
     <Card style={{ borderWidth: 1, borderColor: c.accent + "55", gap: 10 }}>
@@ -89,11 +93,11 @@ export function GettingStarted() {
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: c.text + "14", overflow: "hidden" }}>
-          <View style={{ width: `${(done / steps.length) * 100}%`, height: "100%", backgroundColor: c.accent }} />
+          <View style={{ width: `${(done / shown.length) * 100}%`, height: "100%", backgroundColor: c.accent }} />
         </View>
-        <Txt variant="small" mono>{t("start.progress" as I18nKey, { done, total: steps.length })}</Txt>
+        <Txt variant="small" mono>{t("start.progress" as I18nKey, { done, total: shown.length })}</Txt>
       </View>
-      {steps.map((s) => (
+      {shown.map((s) => (
         <Pressable
           key={s.id}
           disabled={s.done}

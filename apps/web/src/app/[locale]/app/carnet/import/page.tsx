@@ -6,7 +6,7 @@ import { CalendarDays, Camera, FileSpreadsheet, Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
-  analyseTable, applyImportChoices, landingsFill, operationFill, totalsAfterImport, type TotalsAfterImport, checkMapping, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
+  analyseTable, applyImportChoices, landingsFill, newOpenings, operationFill, totalsAfterImport, type TotalsAfterImport, checkMapping, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
   type DateOrder, type DuplicateMatch, type ImportChoices, type ImportField, type ImportRowEdit, type ImportedRow, type LogbookLeg, type StoredMapping, ep5Legs, parseAirFranceEp5, parseLogTenEasa, hasOpening, openingBalanceOf, splitOpeningRows, type LogTenOpening } from "@cielo/core";
 import { apiFetch } from "@/lib/report";
 import { Link } from "@/i18n/navigation";
@@ -158,6 +158,8 @@ function FileImport({ photos = false }: { photos?: boolean }) {
   const ok = useMemo(() => parsed.filter((r) => r.errors.length === 0 && r.input && !("excluded" in r && r.excluded)), [parsed]);
   /** A new document or file: the corrections and choices made for the previous one are dropped. */
   const fresh = () => {
+    // the carried totals of the file read before are not this file's
+    setOpening([]);
     setEdits({});
     setChoices({ rules: "doc", function: "doc", xc: "doc" });
     setReview(null);
@@ -259,7 +261,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       if (!all.length) return setPdfState("none");
       const first = all[0]!;
       const sameReader = all.every((d) => d.reader === first.reader);
-      showLegs({ ...first, reader: sameReader ? first.reader : undefined, role: all.find((d) => d.role)?.role ?? null, legs: all.flatMap((d) => d.legs ?? []), pageCheck: mergePageChecks(all.map((d) => d.pageCheck)) });
+      showLegs({ ...first, reader: sameReader ? first.reader : undefined, role: all.find((d) => d.role)?.role ?? null, legs: all.flatMap((d) => d.legs ?? []), opening: all.flatMap((d) => d.opening ?? []), pageCheck: mergePageChecks(all.map((d) => d.pageCheck)) });
     } catch (e) {
       setPdfState((e as Error).message || "error");
     }
@@ -352,7 +354,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
         const fill = pdfRows && app === "Air France · EP4 / EP5" && logged ? landingsFill(built[i]!, logged, undefined, !!r.input?.autoLandings) : null;
         // a file that writes the single-/multi-engine and multi-pilot split: kept over the one an earlier import worked out
         const ex = r.explicit;
-        const split = logged && (ex.multiPilot !== undefined || ex.singleEngine !== undefined || ex.multiEngine !== undefined) ? operationFill(built[i]!, fill ?? logged) : null;
+        const split = logged && ((ex.multiPilot ?? 0) > 0 || (ex.singleEngine ?? 0) > 0 || (ex.multiEngine ?? 0) > 0) ? operationFill(built[i]!, fill ?? logged) : null;
         if (split ?? fill) fills.push((split ?? fill)!);
       } else pairs.push({ rowIndex: r.rowIndex, flight: built[i]! });
     });
@@ -364,7 +366,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
 
   // the carried totals the file brings (those not in the logbook yet), added to the totals after the import
   const withOpenings = (a: TotalsAfterImport): TotalsAfterImport => {
-    const fresh = openingAll.filter((o) => !hasOpening(balances ?? [], o));
+    const fresh = newOpenings(balances ?? [], openingAll);
     return { ...a, flight: a.flight + fresh.reduce((t, o) => t + (o.totalMin || 0), 0), fstd: a.fstd + fresh.reduce((t, o) => t + (o.fstdMin || 0), 0) };
   };
 
@@ -377,7 +379,10 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     await db().t("flights").bulkPut(built);
     if (review.fills.length) await db().t("flights").bulkPut(review.fills);
     await logImported(built);
-    for (const o of openingAll) if (!hasOpening(balances ?? [], o)) await saveOpening(openingBalanceOf(o));
+    // against what the logbook holds now (not what this screen last saw), and each line once
+    const held = (await db().t("opening_balances").toArray()) as { asOfDate: string; totalMin: number; deletedAt?: string | null }[];
+    for (const o of newOpenings(held, openingAll)) await saveOpening(openingBalanceOf(o));
+    setOpening([]);
     await rememberBatch(built.map((f) => f.id));
     announceGains(built.map((f) => f.id));
     // a table imported with its columns: the layout is kept for the next pilot (column titles only)
@@ -468,6 +473,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       busy={busy || !airports}
       fills={review?.fills.length ?? 0}
       after={review ? withOpenings(review.after) : null}
+      openings={newOpenings(balances ?? [], openingAll).length}
       pageCheck={pdfRows ? pageCheck : null}
       gear={gear}
     />

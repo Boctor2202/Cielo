@@ -238,3 +238,18 @@ describe("helicopter offers", () => {
     expect(isHelicopterJob("Pilot", "Dash 8 water bomber, base shared with helicopters", true)).toBe(false);
   });
 });
+
+describe("helicopter filter: review fixes", () => {
+  it("keeps aeroplane offers whose text merely looks like a helicopter type", async () => {
+    const { isHelicopterJob } = await import("../src/extract");
+    const keep: [string, string][] = [
+      ["Captain Learjet 45", "Must qualify as 135 PIC"], ["First Officer – Boeing 737", "as 350 hours"], ["PC-12 Pilot", "Operate as 135 single pilot IFR"],
+      ["First Officer E175", "serve as 175 First Officer"], ["Pilot", "24 h 120 km"], ["Captain Saab 340", "The company also operates helicopters"],
+      ["First Officer", "Based at Sikorsky Memorial Airport, Hawker 800"], ["Fixed Wing / Rotary Wing Flight Instructor", ""], ["Fixed-Wing Air Ambulance Captain (HEMS)", ""],
+      ["Captain – Dauphin, MB base", "King Air 200"],
+    ];
+    for (const [t, x] of keep) expect(isHelicopterJob(t, x), t).toBe(false);
+    for (const t of ["Helikopter-Pilot", "Rotary Captain", "B412 HEMS Co-pilot, Ibiza", "AS355/G2 Flight Instructor/Multirole Pilot – Spain", "Contract Helicopter Pilot – CASA IFR & NVIS"])
+      expect(isHelicopterJob(t), t).toBe(true);
+  });
+});

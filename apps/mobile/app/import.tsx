@@ -1,7 +1,7 @@
 import { useGear } from "../src/components/GearButton";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, Switch, View } from "react-native";
-import { router, useNavigation } from "expo-router";
+import { router, useNavigation, usePreventRemove } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import * as Clipboard from "expo-clipboard";
@@ -16,7 +16,7 @@ import { API_URL } from "../src/api";
 import { lookupAirport, toIcao } from "../src/airports";
 import { prepareImportedRows, savePrepared, type PreparedImport } from "../src/importer";
 import { ImportReview } from "../src/components/ImportReview";
-import { checkImport, formatDuration, hasOpening, mergePageChecks, totalsAfterImport, openingBalanceOf, splitOpeningRows, type ImportCheck, type LogTenOpening, type PageTotalsCheck } from "@cielo/core";
+import { checkImport, formatDuration, hasOpening, mergePageChecks, newOpenings, totalsAfterImport, openingBalanceOf, splitOpeningRows, type ImportCheck, type LogTenOpening, type PageTotalsCheck } from "@cielo/core";
 import { Button, Card, Row, Screen, Segmented, Txt, tap } from "../src/components/ui";
 import { useApp } from "../src/state";
 import { useTheme } from "../src/theme";
@@ -253,35 +253,30 @@ export default function ImportScreen() {
     addListener: (ev: "beforeRemove", cb: (e: { preventDefault: () => void; data: { action: unknown } }) => void) => () => void;
     dispatch: (action: unknown) => void;
   };
-  const reviewing = useRef(false);
-  reviewing.current = !!rows;
-  useEffect(
-    () =>
-      navigation.addListener("beforeRemove", (e) => {
-        if (!reviewing.current) return;
-        e.preventDefault();
-        Alert.alert(t("uimp.leaveTitle"), t("uimp.leaveText"), [
-          { text: t("uimp.leaveStay"), style: "cancel" },
-          {
-            text: t("uimp.leaveGo"),
-            style: "destructive",
-            onPress: () => {
-              reviewing.current = false;
-              navigation.dispatch(e.data.action);
-            },
-          },
-        ]);
-      }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [navigation],
-  );
+  // leaving the check of the flights read asks first. usePreventRemove also holds the sheet against the swipe down
+  // (a plain beforeRemove listener let iOS dismiss it before asking).
+  const [leaving, setLeaving] = useState(false);
+  usePreventRemove(!!rows && !leaving, ({ data }) => {
+    Alert.alert(t("uimp.leaveTitle"), t("uimp.leaveText"), [
+      { text: t("uimp.leaveStay"), style: "cancel" },
+      {
+        text: t("uimp.leaveGo"),
+        style: "destructive",
+        onPress: () => {
+          setLeaving(true);
+          // once the guard is off (next render), the action that was held goes through
+          setTimeout(() => navigation.dispatch(data.action), 0);
+        },
+      },
+    ]);
+  });
   const save = async () => {
     if (!review) return;
     setBusy("save");
     gear.busy();
     try {
       const r = await savePrepared(store, review.prepared);
-      for (const o of opening) if (!hasOpening(app.balances, o)) await app.put("opening_balances", openingBalanceOf(o) as never);
+      for (const o of newOpenings(app.balances, opening)) await app.put("opening_balances", openingBalanceOf(o) as never);
       if (r.ids.length) await saveBatches([{ id: `${Date.now()}`, at: new Date().toISOString(), ids: r.ids }, ...batches]);
       // a table imported with its columns: the layout is kept for the next pilot (column titles only)
       if (table && r.imported) void call({ kind: "learn", header: table.header, mapping: mappingToTitles(table.header, table.mapping), source: source ?? undefined }).catch(() => undefined);
@@ -289,8 +284,9 @@ export default function ImportScreen() {
       await gear.done();
       Alert.alert(t("uimp.title"), t("more.importDone", { n: r.imported, d: r.duplicates, s: rows!.length - ok.length + r.skipped }));
       setRows(null);
-      reviewing.current = false;
-      router.back();
+      setLeaving(true);
+      // once the guard is off (next render): nothing left to abandon
+      setTimeout(() => router.back(), 0);
     } catch (e) {
       gear.fail(t("common.error"));
       Alert.alert(t("common.error"), e instanceof Error ? e.message : String(e));
@@ -350,13 +346,14 @@ export default function ImportScreen() {
           onCancel={() => setRows(null)}
           busy={busy === "save"}
           fills={review?.prepared.fills.length ?? 0}
+          openings={newOpenings(app.balances, opening).length}
           after={
             review
               ? totalsAfterImport(
                   flights,
                   app.balances,
                   review.prepared.pairs.map((p) => p.flight),
-                  opening.filter((o) => !hasOpening(app.balances, o)),
+                  newOpenings(app.balances, opening),
                   review.prepared.fills.map((x) => x.next),
                 )
               : null

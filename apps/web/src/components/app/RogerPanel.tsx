@@ -40,6 +40,16 @@ export function RogerPanel() {
   const [applied, setApplied] = useState<number[]>([]);
   const [speaking, setSpeaking] = useState<number | null>(null);
   const [autoRead, setAutoRead] = useState(false);
+  // whether this account has Roger, for the « Getting started » steps (they leave the Roger step out when it has not)
+  useEffect(() => {
+    if (!status) return;
+    try {
+      sessionStorage.setItem("gd-roger", status.enabled ? "1" : "0");
+      window.dispatchEvent(new Event("gd-start"));
+    } catch {
+      /* the step stays */
+    }
+  }, [status]);
   // opened from elsewhere (the « Getting started » steps)
   useEffect(() => {
     const show = () => setOpen(true);

@@ -26,19 +26,32 @@ export function detectPosition(title: string, text = ""): Position {
   return "OTHER";
 }
 
-const HELI = /\b(helicopters?|h[ée]licopt[eè]res?|hubschrauber|helic[óo]pteros?|elicotter[oi]|rotary[- ]wing|rotor[- ]?wing|rotorcraft|HAA|NVIS|voilure tournante|HEMS|HHO|(?:CPL|ATPL|IR|PPL|FI|TRI|TRE|LAPL)\s?\(H\)|(?:AS|EC|SA)\s?(?:316|318|319|330|332|341|342|350|355|365|120|130|135|145|155|175|225)|H\s?1(?:20|25|30|35|40|45|55|60|75)|H2(?:15|25)|AW\s?1(?:09|19|39|49|69|89)|A1(?:09|19)|S-?(?:61|76|92)|B(?:206|212|407|412|429|505)|Bell\s?(?:206|212|222|230|407|412|427|429|430|505|525)|BK\s?117|Bo\s?105|MD\s?(?:500|520|530|600|900|902)|NH\s?90|Mi-?(?:8|17|171)|R(?:22|44|66)|Robinson|Guimbal|Cabri|[ÉE]cureuil|Squirrel|Dauphin|(?:Super )?Puma|Alouette|Gazelle|Jet ?Ranger|Long ?Ranger|Airbus Helicopters|Leonardo Helicopters|Sikorsky)(?!\w)/i;
-const FIXED_WING = /\b(aeroplanes?|airplanes?|fixed[- ]wing|voilure fixe|avion|(?:CPL|ATPL|IR|MEP|SEP)\s?\(A\)|A3[0-9]{2}|B7[0-9]{2}|ATR|Dash ?8|Q400|King ?Air|Citation|Falcon|Gulfstream|Challenger|Embraer|Pilatus|CL-?415|DHC)\b/i;
+/** Words that say helicopter, in any case. */
+const HELI_WORDS = /\b(helicopters?|helikopter\w*|h[ée]licopt[eè]res?|hubschrauber\w*|helic[óo]pteros?|elicotter[oi]|rotary(?:[- ]wing)?|rotor[- ]?wing|rotorcraft|voilure tournante|HEMS|HHO|airbus helicopters|leonardo helicopters)\b/i;
+/** A helicopter licence or rating: CPL(H), ATPL(H), IR(H)… */
+const HELI_LICENCE = /\b(?:CPL|ATPL|IR|PPL|FI|TRI|TRE|LAPL)\s?\(H\)/i;
+/**
+ * Helicopter types, as written in a title. Case matters and the code is in one piece: "as 135 PIC", "as 350 hours"
+ * or "24 h 120 km" in a sentence are not an AS350 or an H120.
+ */
+const HELI_MODELS = /(?<![A-Za-z0-9])(?:(?:AS|EC|SA) ?(?:316|318|319|330|332|341|342|350|355|365|120|130|135|145|155|175|225)|H1(?:20|25|30|35|40|45|55|60|75)|H2(?:15|25)|AW ?1(?:09|19|39|49|69|89)|A1(?:09|19)|S-?(?:61|76|92)|B(?:206|212|407|412|429|505)|Bell ?(?:206|212|222|230|407|412|427|429|430|505|525)|BK ?117|Bo ?105|MD ?(?:500|520|530|600|900|902)|NH ?90|Mi-?(?:8|17|171)|R(?:22|44|66)|Robinson|Guimbal|Cabri G2|[ÉE]cureuil|Super Puma|Alouette|Jet ?Ranger|Long ?Ranger)(?![A-Za-z0-9])/;
+/** Signs of an aeroplane post. */
+const FIXED_WING = /\b(aeroplanes?|airplanes?|fixed[- ]wing|voilure fixe|avions?|flugzeuge?|avi[oó]n(?:es)?|(?:CPL|ATPL|IR|MEP|SEP)\s?\(A\)|airline|airliner|jet|turboprop|boeing|airbus(?! helicopters)|embraer|bombardier|learjet|hawker|cessna|beech(?:craft)?|piper|cirrus|diamond|dornier|saab|pilatus|PC-?(?:12|24)|king ?air|caravan|citation|falcon|gulfstream|challenger|global ?[5-8]\d{3}|phenom|praetor|legacy|twin otter|DHC-?\d?|CL-?415|ATR ?(?:42|72)?|dash ?8|Q400|CRJ ?\d{0,4}|E-?(?:170|175|190|195)|E-?jets?|A2[0-9]{2}|A3[0-9]{2}|B?7[0-8]7(?:-\d+)?|B7[0-9]{2})\b/i;
 
 /**
- * A helicopter pilot's post (Geardown's jobs are for aeroplane pilots): the words or helicopter types of the offer
- * say so, or the employer only flies helicopters and the offer names nothing with wings.
+ * A helicopter pilot's post (Geardown's jobs are for aeroplane pilots).
+ *  - Title: a helicopter licence (CPL(H)…) or a helicopter type always says so; the word helicopter too, unless the
+ *    title also names fixed-wing flying ("Fixed Wing / Rotary Wing Instructor" is kept).
+ *  - Text: the word helicopter with nothing that has wings anywhere in the offer (type codes are not looked for in
+ *    the text: "must qualify as 135 PIC" is not an AS135).
+ *  - An employer that only flies helicopters: every post, unless the offer names something with wings.
  */
 export function isHelicopterJob(title: string, text = "", helicopterEmployer = false): boolean {
-  // CPL(H), a helicopter or a helicopter type in the title: always left out
-  if (HELI.test(title)) return true;
+  if (HELI_LICENCE.test(title) || HELI_MODELS.test(title)) return true;
+  if (HELI_WORDS.test(title)) return !FIXED_WING.test(title);
   const fixed = FIXED_WING.test(`${title} ${text}`);
   if (helicopterEmployer) return !fixed;
-  return HELI.test(text) && !fixed;
+  return (HELI_WORDS.test(text) || HELI_LICENCE.test(text)) && !fixed;
 }
 
 export function isPilotJob(title: string): boolean {

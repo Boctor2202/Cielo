@@ -196,7 +196,7 @@ export async function prepareImportedRows(store: SqliteStore, pilot: Pilot, type
       // only an Air France EP4/EP5: its SAB code says who took off and landed
       const landed = opts.fillLandings && prev ? landingsFill(f, prev, now, !!input.autoLandings) : null;
       // a file that writes the single-/multi-engine and multi-pilot split: kept over the one an earlier import worked out
-      const hasSplit = ex.multiPilot !== undefined || ex.singleEngine !== undefined || ex.multiEngine !== undefined;
+      const hasSplit = (ex.multiPilot ?? 0) > 0 || (ex.singleEngine ?? 0) > 0 || (ex.multiEngine ?? 0) > 0;
       const next = (prev && hasSplit ? operationFill(f, landed ?? prev, now) : null) ?? landed;
       if (prev && next) fills.push({ prev, next });
       continue;

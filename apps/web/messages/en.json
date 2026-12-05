@@ -1132,7 +1132,9 @@
         "afterAll": "All time after the import",
         "afterFlight": "Flight time after (without simulator)",
         "afterNow": "now {v} · {d}",
-        "nothingNew": "Every flight of this file is already in your logbook: nothing new to import."
+        "nothingNew": "Every flight of this file is already in your logbook: nothing new to import.",
+        "confirmFills": "Update {count, plural, one {# flight} other {# flights}} already logged with the file's data",
+        "confirmOpening": "Add the previous logbook's totals"
       },
       "leaveConfirm": "Abandon this import? The flights read will not be added to your logbook.",
       "openingFound": "Previous logbook found ({total}{split}): added as opening totals (Logbook › Carry over), not as a flight.",
