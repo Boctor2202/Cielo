@@ -75,6 +75,31 @@ export default function More() {
     ]);
   };
 
+  // every flight of the logbook, signed and locked ones included; the profile, documents, roster and carried totals
+  // stay. Two steps, the second naming how many flights go.
+  const liveFlights = app.flights.filter((f) => !f.deletedAt);
+  const confirmDeleteFlights = () =>
+    Alert.alert(t("more.deleteFlightsTitle"), t("more.deleteFlightsBody"), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("common.continue"),
+        onPress: () =>
+          Alert.alert(t("more.deleteFlightsTitle"), t("more.deleteFlightsLast", { n: liveFlights.length }), [
+            { text: t("common.cancel"), style: "cancel" },
+            {
+              text: t("common.delete"),
+              style: "destructive",
+              onPress: () =>
+                void run("flights", async () => {
+                  const at = new Date().toISOString();
+                  await app.putMany("flights", liveFlights.map((f) => ({ ...f, deletedAt: at })));
+                  Alert.alert(t("more.deleteFlightsTitle"), t("more.deleteFlightsDone", { n: liveFlights.length }));
+                }),
+            },
+          ]),
+      },
+    ]);
+
   const confirmWipe = () =>
     Alert.alert(t("more.deleteAllTitle"), t("more.deleteAllBody"), [
       { text: t("common.cancel"), style: "cancel" },
@@ -290,6 +315,7 @@ export default function More() {
       <Card>
         <Txt variant="h2">{t("more.privacy")}</Txt>
         <Button kind="secondary" title={t("more.exportJson")} loading={busy === "json"} onPress={() => run("json", () => exportAllDataJson(store))} />
+        {liveFlights.length ? <Button kind="danger" title={t("more.deleteFlights")} loading={busy === "flights"} onPress={confirmDeleteFlights} /> : null}
         <Button kind="danger" title={t("more.deleteAll")} loading={busy === "wipe"} onPress={confirmWipe} />
       </Card>
 

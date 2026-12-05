@@ -1760,7 +1760,10 @@
       "cancelledHint": "Vous changez d'avis ? Réactivez-le avec le bouton « Gérer ou résilier mon abonnement » ci-dessous (« Renouveler l'abonnement » dans Stripe).",
       "exportEverything": "Exporter tout mon carnet",
       "exportEverythingHint": "PDF au format de votre autorité, CSV de tous vos vols et toutes vos données (JSON). Possible à tout moment, avec ou sans abonnement, même après la fin de l'essai ou une résiliation.",
-      "trialPlan": "Essai gratuit, toutes les fonctions ({days} j restants)"
+      "trialPlan": "Essai gratuit, toutes les fonctions ({days} j restants)",
+      "deleteFlights": "Supprimer tous mes vols",
+      "deleteFlightsConfirm": "Les {count, plural, one {# vol} other {# vols}} de votre carnet seront supprimés, y compris les vols signés ou verrouillés, sur cet appareil et dans le cloud. Votre profil, vos documents, votre roster et vos reports de totaux sont conservés. Exportez votre carnet avant si vous voulez en garder une copie. Tapez SUPPRIMER pour confirmer.",
+      "deleteFlightsDone": "{count, plural, one {# vol supprimé} other {# vols supprimés}}"
     },
     "functions": {
       "PIC": "Commandant de bord (PIC)",

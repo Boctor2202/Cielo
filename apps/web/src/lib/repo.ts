@@ -416,6 +416,19 @@ export async function softDelete<T extends TableName>(table: T, id: string) {
   if (table === "flights") await logRevision(rec as Flight, next as Flight);
 }
 
+/**
+ * Every flight of the logbook deleted at once, signed and locked ones included (the pilot typed the word to confirm):
+ * marked deleted so the deletion reaches the account and the other devices. The profile, documents, roster and
+ * carried totals stay. Returns how many flights went.
+ */
+export async function deleteAllFlights(): Promise<number> {
+  guard();
+  const at = now();
+  const live = (await db().t("flights").toArray()).filter((f) => !f.deletedAt);
+  await db().t("flights").bulkPut(live.map((f) => ({ ...f, deletedAt: at, updatedAt: at })));
+  return live.length;
+}
+
 export async function restore<T extends TableName>(table: T, id: string) {
   guard();
   const rec = await db().t(table).get(id);

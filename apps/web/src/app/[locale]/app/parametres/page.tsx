@@ -14,7 +14,7 @@ import { exportEverything } from "@/lib/exportEverything";
 import { useAccess } from "@/lib/access";
 import { Link } from "@/i18n/navigation";
 import { useAirports } from "@/lib/airports";
-import { deleteAllLocal, exportAll, importAll, updatePilot } from "@/lib/repo";
+import { deleteAllFlights, deleteAllLocal, exportAll, importAll, updatePilot } from "@/lib/repo";
 import { downloadBlob } from "@/lib/download";
 import { useCloud } from "@/lib/cloud";
 import { SITE } from "@/config/site";
@@ -39,6 +39,9 @@ export default function SettingsPage() {
   const subStatus = useSubscriptionStatus();
   const [v, setV] = useState<Pilot | null>(null);
   const [delOpen, setDelOpen] = useState(false);
+  const [delFlightsOpen, setDelFlightsOpen] = useState(false);
+  const [flightsWord, setFlightsWord] = useState("");
+  const [deletingFlights, setDeletingFlights] = useState(false);
   const [word, setWord] = useState("");
   const [exportingAll, setExportingAll] = useState(false);
   const allFlights = useFlights();
@@ -262,11 +265,37 @@ export default function SettingsPage() {
                 }
               }} />
             </label>
+            <button type="button" className="btn btn-secondary !text-red-300 border-red-400/40" disabled={!(allFlights ?? []).some((f) => !f.deletedAt)} onClick={() => (setFlightsWord(""), setDelFlightsOpen(true))}><Trash2 size={16} /> {t("deleteFlights")}</button>
             <button type="button" className="btn btn-danger" onClick={() => setDelOpen(true)}><Trash2 size={16} /> {t("deleteAll")}</button>
           </div>
         </Card>
       </div>
 
+      <Modal open={delFlightsOpen} onClose={() => setDelFlightsOpen(false)} title={t("deleteFlights")}>
+        <p className="text-sm">{t("deleteFlightsConfirm", { count: (allFlights ?? []).filter((f) => !f.deletedAt).length })}</p>
+        <input className="input mt-4" value={flightsWord} onChange={(e) => setFlightsWord(e.target.value)} placeholder={t("deleteWord")} aria-label={t("deleteWord")} />
+        <div className="mt-4 flex justify-end gap-2">
+          <button type="button" className="btn btn-secondary" onClick={() => setDelFlightsOpen(false)}>{tc("cancel")}</button>
+          <button
+            type="button"
+            className="btn btn-danger"
+            disabled={flightsWord.trim().toUpperCase() !== t("deleteWord") || deletingFlights}
+            onClick={async () => {
+              setDeletingFlights(true);
+              try {
+                const n = await deleteAllFlights();
+                setDelFlightsOpen(false);
+                toast(t("deleteFlightsDone", { count: n }));
+                if (cloud.session) void cloud.syncNow();
+              } finally {
+                setDeletingFlights(false);
+              }
+            }}
+          >
+            {tc("delete")}
+          </button>
+        </div>
+      </Modal>
       <Modal open={delOpen} onClose={() => setDelOpen(false)} title={t("deleteAll")}>
         <p className="text-sm">{t("deleteConfirm")}</p>
         <input className="input mt-4" value={word} onChange={(e) => setWord(e.target.value)} placeholder={t("deleteWord")} />

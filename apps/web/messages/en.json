@@ -1760,7 +1760,10 @@
       "cancelledHint": "Changed your mind? Renew it with the button below (“Renew subscription” in Stripe).",
       "exportEverything": "Export my whole logbook",
       "exportEverythingHint": "PDF in your authority's format, CSV of all your flights and all your data (JSON). Possible at any time, with or without a subscription, even after the trial or a cancellation.",
-      "trialPlan": "Free trial, every feature ({days} days left)"
+      "trialPlan": "Free trial, every feature ({days} days left)",
+      "deleteFlights": "Delete all my flights",
+      "deleteFlightsConfirm": "The {count, plural, one {# flight} other {# flights}} of your logbook will be deleted, signed and locked ones included, on this device and in the cloud. Your profile, documents, roster and carried totals stay. Export your logbook first if you want to keep a copy. Type DELETE to confirm.",
+      "deleteFlightsDone": "{count, plural, one {# flight deleted} other {# flights deleted}}"
     },
     "functions": {
       "PIC": "Pilot in command (PIC)",
