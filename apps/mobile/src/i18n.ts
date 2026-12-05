@@ -4390,11 +4390,21 @@ export function translator(locale: Locale): TFunction {
 }
 
 /** Localised date (UTC calendar day), e.g. "10 nov. 2026". */
+// one formatter per language and format: building one is slow on the phone, and a logbook shows thousands of dates
+const FORMATS = new Map<string, Intl.DateTimeFormat>();
+function formatter(locale: Locale, kind: "date" | "month"): Intl.DateTimeFormat {
+  const key = `${locale}|${kind}`;
+  let f = FORMATS.get(key);
+  if (!f) {
+    const opts: Intl.DateTimeFormatOptions = kind === "date" ? { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" } : { month: "long", year: "numeric", timeZone: "UTC" };
+    FORMATS.set(key, (f = new Intl.DateTimeFormat(INTL_TAG[locale] ?? "en-GB", opts)));
+  }
+  return f;
+}
+
 export function formatDate(date: string, locale: Locale): string {
   try {
-    return new Intl.DateTimeFormat(INTL_TAG[locale] ?? "en-GB", {
-      day: "2-digit", month: "short", year: "numeric", timeZone: "UTC",
-    }).format(new Date(`${date.slice(0, 10)}T00:00:00Z`));
+    return formatter(locale, "date").format(new Date(`${date.slice(0, 10)}T00:00:00Z`));
   } catch {
     return date.slice(0, 10);
   }
@@ -4402,9 +4412,7 @@ export function formatDate(date: string, locale: Locale): string {
 
 export function formatMonth(yyyymm: string, locale: Locale): string {
   try {
-    const s = new Intl.DateTimeFormat(INTL_TAG[locale] ?? "en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(
-      new Date(`${yyyymm}-01T00:00:00Z`),
-    );
+    const s = formatter(locale, "month").format(new Date(`${yyyymm}-01T00:00:00Z`));
     return s.charAt(0).toUpperCase() + s.slice(1);
   } catch {
     return yyyymm;

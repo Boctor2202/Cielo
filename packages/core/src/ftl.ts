@@ -184,10 +184,12 @@ export function maxDailyFdp(localStartMinuteOfDay: number, sectors: number): num
   return Math.max(9 * 60, base - reduction);
 }
 
+// one formatter per time zone: building an Intl formatter costs far more than using it
+const MINUTE_FORMATS = new Map<string, Intl.DateTimeFormat>();
 export function localMinuteOfDay(iso: string, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(
-    new Date(iso),
-  );
+  let fmt = MINUTE_FORMATS.get(timeZone);
+  if (!fmt) MINUTE_FORMATS.set(timeZone, (fmt = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })));
+  const parts = fmt.formatToParts(new Date(iso));
   const h = Number(parts.find((p) => p.type === "hour")?.value ?? 0);
   const mm = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
   return h * 60 + mm;
@@ -434,25 +436,50 @@ export function analyseFtl(duties: DutyPeriod[], nowUtc: string, settings: FtlSe
 
   // Cumulative limits, evaluated at the end of each duty and at "now".
   const checkpoints = [...sorted.map((d) => d.releaseUtc), nowUtc];
+  // the times parsed once, and the duties of a window found by binary search: a long logbook (thousands of duties)
+  // made this quadratic, re-reading every duty at every checkpoint
+  const rs = sorted.map((d) => Date.parse(d.reportUtc));
+  const re = sorted.map((d) => Date.parse(d.releaseUtc));
+  const longest = sorted.reduce((m, _d, i) => Math.max(m, re[i]! - rs[i]!), 0);
+  // times written in another form (an offset instead of Z) could sort differently as text: then read them all
+  const ordered = rs.every((t, i) => i === 0 || t >= rs[i - 1]!);
+  /** the first index whose report time is at or after t */
+  const firstFrom = (t: number) => {
+    let lo = 0;
+    let hi = rs.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (rs[mid]! < t) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  };
   const windowSum = (endIso: string, days: number, pick: (d: DutyPeriod) => number, clip: boolean) => {
     const end = Date.parse(endIso);
     const start = end - days * 86_400_000;
     let s = 0;
-    for (const d of sorted) {
-      const ds = Date.parse(d.reportUtc);
-      const de = Date.parse(d.releaseUtc);
+    // a duty reaching into the window began at most `longest` before it
+    for (let i = ordered ? firstFrom(start - longest) : 0; i < rs.length && (!ordered || rs[i]! < end); i++) {
+      const ds = rs[i]!;
+      const de = re[i]!;
       if (de <= start || ds >= end) continue;
       if (clip) s += Math.round((Math.min(de, end) - Math.max(ds, start)) / 60000);
-      else if (ds >= start) s += pick(d);
+      else if (ds >= start) s += pick(sorted[i]!);
     }
     return s;
   };
   const dutyMinutes = (d: DutyPeriod) => minutesBetween(d.reportUtc, d.releaseUtc);
   const flightMinutes = (d: DutyPeriod) => d.flightMin;
 
+  // flight time of the calendar year up to a moment: running sums over the duties in time order
+  const runFlight: number[] = [0];
+  sorted.forEach((d, i) => runFlight.push(runFlight[i]! + d.flightMin));
   const yearSum = (endIso: string) => {
     const y = endIso.slice(0, 4);
-    return sorted.filter((d) => d.reportUtc.slice(0, 4) === y && d.reportUtc <= endIso).reduce((s, d) => s + d.flightMin, 0);
+    if (!ordered) return sorted.filter((d) => d.reportUtc.slice(0, 4) === y && d.reportUtc <= endIso).reduce((s, d) => s + d.flightMin, 0);
+    const from = firstFrom(Date.parse(`${y}-01-01T00:00:00Z`));
+    const to = firstFrom(Date.parse(endIso) + 1);
+    return to > from ? runFlight[to]! - runFlight[from]! : 0;
   };
 
   const reported = new Set<string>();
