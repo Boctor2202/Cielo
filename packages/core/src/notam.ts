@@ -371,20 +371,35 @@ export function notamImportance(n: Pick<Notam, "q" | "text"> & Partial<Pick<Nota
   return "normal";
 }
 
+/**
+ * Height above ground and elevation of an obstacle, in feet, from the text when the position parser found none:
+ * "HEIGHT: 113FT", "178FT AGL", "MAX ELEVATION AGL 52.4/172FT", "ALT AU SOMMET : 279FT", "MAX ELEV AMSL 33.2M/108.9FT".
+ */
+export function obstacleHeightsFromText(text: string): { heightFt?: number; elevationFt?: number } {
+  const t = text.toUpperCase().replace(/(\d),(\d)/g, "$1.$2");
+  const num = (m: RegExpMatchArray | null) => (m ? Math.round(Number(m[1])) : undefined);
+  const heightFt =
+    num(t.match(/AGL\s*:?\s*[\d.]+\s*M?\s*\/\s*([\d.]+)\s*FT/)) ??
+    num(t.match(/([\d.]+)\s*FT\s*AGL/)) ??
+    num(t.match(/\b(?:HEIGHT|HAUTEUR|HGT|HAUT)\s*:?\s*([\d.]+)\s*FT/)) ??
+    (() => {
+      const m = t.match(/([\d.]+)\s*M\s*AGL/);
+      return m ? Math.round(Number(m[1]) * 3.281) : undefined;
+    })();
+  const elevationFt =
+    num(t.match(/AMSL\s*:?\s*[\d.]+\s*M?\s*\/\s*([\d.]+)\s*FT/)) ??
+    num(t.match(/([\d.]+)\s*FT\s*AMSL/)) ??
+    num(t.match(/\b(?:ALTITUDE AU SOMMET|ALT AU SOMMET|ALTITUDE|ELEVATION|ELEV)\s*:?\s*([\d.]+)\s*FT/));
+  return { heightFt, elevationFt };
+}
+
 /** Height (ft AGL) and distance from the aerodrome (NM) of an obstacle NOTAM, as written in it. */
 function obstacleFacts(n: Pick<Notam, "q" | "text"> & Partial<Pick<Notam, "coordinates" | "radiusNm" | "section">>): { heightFt?: number; distNm?: number } {
   const t = n.text.toUpperCase();
   let heightFt: number | undefined;
   const g = notamGeometry({ ...(n as Notam), section: n.section ?? "AD" } as Notam);
   for (const s of g.shapes) if (s.kind === "point" && s.point.heightFt !== undefined) heightFt = Math.max(heightFt ?? 0, s.point.heightFt);
-  if (heightFt === undefined) {
-    const m = t.match(/(\d{2,4})\s*FT\s*AGL/) ?? t.match(/(?:HEIGHT|HAUTEUR|HGT|HAUT)\s*:?\s*(\d{2,4})\s*FT/);
-    if (m) heightFt = Number(m[1]);
-    else {
-      const mm = t.match(/(\d{1,3}(?:[.,]\d)?)\s*M\s*AGL/);
-      if (mm) heightFt = Math.round(Number(mm[1]!.replace(",", ".")) * 3.281);
-    }
-  }
+  heightFt ??= obstacleHeightsFromText(t).heightFt;
   let distNm: number | undefined;
   const rdl = t.match(/RDL\s*\d{3}\s*\/\s*(\d+(?:[.,]\d+)?)\s*NM/);
   const fm = t.match(/(\d{2,5})\s*M\s+(?:FM|FROM)\s+(?:ARP|THR|RWY)/) ?? t.match(/BRG\s*\d{3}\s*DEG\s*(\d{2,5})\s*M\s+FM/);

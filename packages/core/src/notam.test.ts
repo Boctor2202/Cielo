@@ -220,3 +220,23 @@ describe("SIA bulletin", () => {
     expect(first).toMatchObject({ ref: "A6416/26", type: "R", replaces: "A6381/26", end: null, estimated: true, text: "SID RWY25 MODIFIED", textFr: "SID PISTE 25 MODIFIEE" });
   });
 });
+
+describe("summary", () => {
+  const q = (code23: string, code45: string) => ({ ...base.q, code23, code45 });
+  it("writes a short title in the pilot's language", async () => {
+    const { notamSummary, notamTopic } = await import("./notamSummary");
+    expect(notamSummary(n({ q: q("MR", "LC"), text: "RWY 07/25 CLOSED. RWY AVBL 3 HOURS PN." }), "fr")).toBe("Piste 07/25 fermée");
+    expect(notamSummary(n({ q: q("MR", "LC"), text: "RWY 07/25 CLOSED." }), "en")).toBe("Runway 07/25 closed");
+    expect(notamSummary(n({ q: q("ID", "AS"), text: "DME 'IFSW' ASSOCIATED WITH ILS RWY 34L UNSERVICEABLE" }), "fr")).toBe("DME de l'ILS RWY 34L hors service");
+    expect(notamSummary(n({ q: q("PD", "AU"), text: "SUSPENSION DES PROCEDURES ARRIVEE : QFU 25 : ILS" }), "fr")).toBe("Arrivée (STAR) RWY 25 non disponible");
+    expect(notamSummary(n({ q: q("MD", "CH"), text: "DISTANCES DECLAREES PISTE 21: TODA 2130M" }), "fr")).toBe("Distances déclarées RWY 21 modifiées");
+    expect(notamSummary(n({ q: q("SF", "AH"), text: "AFIS HOURS OF SERVICE CHANGED" }), "fr")).toBe("AFIS : horaires modifiés");
+    expect(notamSummary(n({ q: q("FA", "HX"), text: "CONCENTRATION OF BIRDS" }), "en")).toBe("Bird concentration");
+    expect(notamSummary(n({ q: q("OB", "CE"), coordinates: undefined, text: "NEW OBSTACLE CRANE ERECTED PSN 414733.8N 0121536.8E MAX ELEVATION AGL 52.4/172FT MAX ELEVATION AMSL 53.9M/177FT" }), "fr")).toBe("Grue · 172 ft sol · 177 ft alt.");
+    // vague condition: the text says it better
+    expect(notamSummary(n({ q: q("MR", "LT"), text: "RWY EXIT X3 CLSD ON RWY 08/26" }), "en")).toBe("RWY EXIT X3 CLSD ON RWY 08/26");
+    expect(notamSummary(n({ q: q("FA", "XX"), text: "OPERATIONAL TRIAL: CRITERIA FOR RUNWAY SELECTION. REF AIP AD 2" }), "en")).toBe("OPERATIONAL TRIAL: CRITERIA FOR RUNWAY SELECTION");
+    expect(notamTopic(n({ q: q("OB", "CE") }))).toBe("obstacle");
+    expect(notamTopic(n({ q: q("IL", "AS") }))).toBe("approach");
+  });
+});
