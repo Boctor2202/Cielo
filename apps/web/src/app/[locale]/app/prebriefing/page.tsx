@@ -1,11 +1,10 @@
 "use client";
 
-import { AlertTriangle, ChevronDown, ChevronUp, Loader2, MapPin, Moon, Plus, RefreshCw, X } from "lucide-react";
+import { AlertTriangle, Loader2, MapPin, Moon, Plus, RefreshCw, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   computeRecency,
-  DEFAULT_FTL_SETTINGS,
   formatDuration,
   legNight,
   legNotams,
@@ -14,14 +13,19 @@ import {
   notamLevels,
   notamScheduleText,
   notamSpan,
+  notamSummary,
   notamTiming,
+  notamTopic,
+  notamWindow,
+  sortNotams,
   suggestAlternates,
   upcomingRotations,
   type AlternateSite,
-  type FtlSettings,
+  type LegNotams,
   type Notam,
   type NotamBulletin,
   type NotamRole,
+  type NotamTopic,
   type PrebriefLeg,
   type PrebriefRotation,
 } from "@cielo/core";
@@ -33,7 +37,7 @@ import { IMPORTANCE_COLOR, NotamMap, type MapAirport, type MapNotam } from "@/co
 /** Radius shown around an airport when the map zooms on it (NM). */
 const AIRPORT_ZOOM_NM = 12;
 import { useAirports } from "@/lib/airports";
-import { useFlights, usePilot, useTable } from "@/lib/hooks";
+import { useFlights, useTable } from "@/lib/hooks";
 import { useFtlSettings } from "@/lib/ftlSettings";
 import { Link } from "@/i18n/navigation";
 
@@ -186,152 +190,26 @@ function ManualLeg({ value, onChange, hasRoster }: { value: PrebriefLeg | null; 
   );
 }
 
-function Rotation({ rotation }: { rotation: PrebriefRotation }) {
-  const t = useTranslations("app.prebrief");
-  const locale = useLocale();
-  const airports = useAirports();
-  const [legIdx, setLegIdx] = useState(0);
-  const [focus, setFocus] = useState<string | null>(null);
-  // the map zoomed on one airport (ICAO), or the whole rotation (null)
-  const [zoomOn, setZoomOn] = useState<string | null>(null);
-  const [mapData, setMapData] = useState<{ notams: MapNotam[]; alts: MapAirport[] }>({ notams: [], alts: [] });
-  const a = rotation.analysis;
-  const depTz = airports?.get(rotation.legs[0]!.dep)?.timezone;
-  const plannedFdp = a?.fdpMin;
-  const margin = a && a.maxFdpMin ? a.maxFdpMin - a.fdpMin : undefined;
-  const leg = rotation.legs[Math.min(legIdx, rotation.legs.length - 1)]!;
-  const zoom = useMemo(() => {
-    const a = zoomOn ? airports?.get(zoomOn) : undefined;
-    return a ? { lat: a.lat, lon: a.lon, radiusNm: AIRPORT_ZOOM_NM } : null;
-  }, [zoomOn, airports]);
+// ------------------------------------------------------------------ data of a leg
 
-  const pos = (icao: string) => {
-    const x = airports?.get(icao);
-    return x ? { lat: x.lat, lon: x.lon } : undefined;
-  };
-  const mapLegs = useMemo(
-    () =>
-      rotation.legs
-        .map((l) => {
-          const d = airports?.get(l.dep);
-          const r = airports?.get(l.arr);
-          return d && r ? ([{ icao: l.dep, lat: d.lat, lon: d.lon, role: "dep" }, { icao: l.arr, lat: r.lat, lon: r.lon, role: "dest" }] as [MapAirport, MapAirport]) : null;
-        })
-        .filter((x): x is [MapAirport, MapAirport] => !!x),
-    [rotation, airports],
-  );
-  const mapAirports = useMemo(() => {
-    const seen = new Map<string, MapAirport>();
-    for (const [d, r] of mapLegs) {
-      if (!seen.has(d.icao)) seen.set(d.icao, d);
-      if (!seen.has(r.icao) || seen.get(r.icao)!.role === "dep") seen.set(r.icao, r);
-    }
-    for (const x of mapData.alts) if (!seen.has(x.icao)) seen.set(x.icao, x);
-    return [...seen.values()];
-  }, [mapLegs, mapData.alts]);
-
-  return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Tile label={t("report")} value={z(rotation.reportUtc)} sub={`${local(rotation.reportUtc, depTz, locale)} ${t("localTime")}${rotation.reportKnown ? "" : ` · ${t("estimated")}`}`} />
-        <Tile label={t("maxFdp")} value={a?.maxFdpMin ? formatDuration(a.maxFdpMin) : "—"} sub={plannedFdp != null ? t("planned", { v: formatDuration(plannedFdp) }) : undefined} />
-        <Tile label={t("release")} value={z(rotation.releaseUtc)} sub={rotation.releaseKnown ? undefined : t("estimated")} />
-        <Tile label={t("margin")} value={margin != null ? formatDuration(Math.abs(margin)) : "—"} sub={margin != null && margin < 0 ? t("over") : undefined} level={margin == null ? undefined : margin < 0 ? "error" : margin < 30 ? "caution" : "ok"} />
-      </div>
-
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="min-w-0 space-y-4">
-          {rotation.legs.map((l, i) => (
-            <LegCard
-              key={l.id + i}
-              leg={l}
-              index={i}
-              selected={i === legIdx}
-              onSelect={() => (setLegIdx(i), setZoomOn(null))}
-              onZoom={(icao) => {
-                setLegIdx(i);
-                setFocus(null);
-                setZoomOn(icao);
-              }}
-              night={legNight(l, pos)}
-              onMap={(notams, alts) => i === legIdx && setMapData({ notams, alts })}
-              onFocus={(id) => {
-                setLegIdx(i);
-                setZoomOn(null);
-                setFocus(id);
-              }}
-              focus={i === legIdx ? focus : null}
-            />
-          ))}
-          <You rotation={rotation} />
-        </div>
-        <div className="min-w-0">
-          <div className="space-y-2 lg:sticky lg:top-4">
-            <p className="text-sm font-semibold text-ink">{t("mapTitle", { leg: `${leg.dep} → ${leg.arr}` })}</p>
-            <div className="flex flex-wrap gap-1.5">
-              <button type="button" onClick={() => (setZoomOn(null), setFocus(null))} className={`rounded-lg border px-2 py-1 text-xs font-semibold ${zoomOn === null ? "border-accent bg-accent/10 text-accent" : "border-border text-muted hover:text-ink"}`}>{t("mapAll")}</button>
-              {[leg.dep, leg.arr, ...mapData.alts.map((x) => x.icao)].filter((x, i, a) => a.indexOf(x) === i).map((icao) => (
-                <button key={icao} type="button" onClick={() => (setZoomOn(icao), setFocus(null))} className={`rounded-lg border px-2 py-1 text-xs font-semibold ${zoomOn === icao ? "border-accent bg-accent/10 text-accent" : "border-border text-muted hover:text-ink"}`}>
-                  {icao}
-                </button>
-              ))}
-            </div>
-            <NotamMap legs={mapLegs} airports={mapAirports} notams={mapData.notams} focus={focus} onSelect={(id) => setFocus((f) => (f === id ? null : id))} zoom={zoom} />
-            <div className="flex flex-wrap gap-3 text-xs text-muted">
-              {(["critical", "high", "normal"] as const).map((k) => (
-                <span key={k} className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: IMPORTANCE_COLOR[k] }} />{t(`imp.${k}`)}</span>
-              ))}
-              <span>▲ {t("obstacle")}</span>
-            </div>
-            <p className="text-xs text-muted">{t("mapNote")}</p>
-          </div>
-        </div>
-      </div>
-      <p className="text-xs text-muted">{t("disclaimer")}</p>
-    </div>
-  );
+interface LegData {
+  alts: string[];
+  suggested: { icao: string; distanceNm: number }[] | null;
+  wxCat: Record<string, string>;
+  bulletin: Bulletin | null | undefined;
+  split: Record<NotamRole, LegNotams> | null;
+  setAlts: (list: string[]) => void;
+  refresh: () => void;
 }
 
-function Tile({ label, value, sub, level }: { label: string; value: string; sub?: string; level?: "ok" | "caution" | "error" }) {
-  const cls = level === "error" ? "border-warning/40 bg-warning/10" : level === "caution" ? "border-caution/40 bg-caution/10" : level === "ok" ? "border-success/40 bg-success/10" : "border-border bg-surface";
-  return (
-    <div className={`rounded-xl border px-3 py-2 ${cls}`}>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</p>
-      <p className="num text-xl font-bold text-ink">{value}</p>
-      {sub && <p className="text-xs text-muted">{sub}</p>}
-    </div>
-  );
-}
+const ROLES: NotamRole[] = ["dep", "dest", "alt", "enroute"];
+const RANK = { critical: 0, high: 1, normal: 2, low: 3 } as const;
 
-// ------------------------------------------------------------------ leg
-
-function LegCard({
-  leg,
-  index,
-  selected,
-  onSelect,
-  night,
-  onMap,
-  onFocus,
-  onZoom,
-  focus,
-}: {
-  leg: PrebriefLeg;
-  index: number;
-  selected: boolean;
-  onSelect: () => void;
-  night: { takeoff: boolean; landing: boolean };
-  onMap: (n: MapNotam[], alts: MapAirport[]) => void;
-  onFocus: (id: string) => void;
-  onZoom: (icao: string) => void;
-  focus: string | null;
-}) {
-  const t = useTranslations("app.prebrief");
-  const locale = useLocale();
+/** Loads what a leg needs (alternates, NOTAMs) and hands it to the page; draws nothing. */
+function LegLoader({ leg, onData }: { leg: PrebriefLeg; onData: (d: LegData) => void }) {
   const airports = useAirports();
   const [chosen, setChosen] = useChosenAlternates(leg.arr);
   const [suggested, setSuggested] = useState<{ icao: string; distanceNm: number }[] | null>(null);
-  const [adding, setAdding] = useState("");
   const [bulletin, setBulletin] = useState<Bulletin | null | undefined>(undefined);
   const [tick, setTick] = useState(0);
   const [wxCat, setWxCat] = useState<Record<string, string>>({});
@@ -354,12 +232,11 @@ function LegCard({
     };
   }, [airports, leg.arr]);
 
-  const alts = chosen ?? (suggested ?? []).slice(0, 2).map((s) => s.icao);
+  const alts = useMemo(() => chosen ?? (suggested ?? []).slice(0, 2).map((s) => s.icao), [chosen, suggested]);
   // NOTAMs wait for the suggestions only when the pilot has not chosen alternates yet
   const ready = chosen !== null || suggested !== null;
   const altKey = alts.join(",");
 
-  // weather category of the alternates, for the chips
   useEffect(() => {
     const ids = [...new Set([...(suggested ?? []).map((s) => s.icao), ...alts])];
     if (!ids.length) return;
@@ -382,170 +259,436 @@ function LegCard({
   }, [leg.dep, leg.arr, leg.stdUtc, altKey, tick, ready]);
 
   const split = useMemo(() => (bulletin ? legNotams(bulletin.notams, leg) : null), [bulletin, leg]);
-
-  // what the map shows for this leg: relevant NOTAMs that have a place
   useEffect(() => {
-    if (!selected) return;
-    const list = split ? (["dep", "dest", "alt", "enroute", "other"] as NotamRole[]).flatMap((r) => split[r].relevant) : [];
-    const notams: MapNotam[] = list
-      .map((n) => ({ id: n.id, ref: n.ref, title: `${n.location} · ${n.text.slice(0, 90)}`, importance: notamImportance(n), geometry: notamGeometry(n) }))
-      .filter((n) => n.geometry.shapes.length);
-    const altPts: MapAirport[] = alts.map((icao) => airports?.get(icao)).filter((x): x is NonNullable<typeof x> => !!x).map((x) => ({ icao: x.icao, lat: x.lat, lon: x.lon, role: "alt" }));
-    onMap(notams, altPts);
+    onData({ alts, suggested, wxCat, bulletin, split, setAlts: (l) => setChosen(l.slice(0, 4)), refresh: () => setTick((x) => x + 1) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, split, altKey, airports]);
-
-  const toggleAlt = (icao: string) => setChosen(alts.includes(icao) ? alts.filter((x) => x !== icao) : [...alts, icao].slice(0, 4));
-  const block = Math.round((Date.parse(leg.staUtc) - Date.parse(leg.stdUtc)) / 60_000);
-
-  return (
-    <Card className={selected ? "ring-2 ring-accent/40" : ""}>
-      <button type="button" onClick={onSelect} className="flex w-full flex-wrap items-baseline justify-between gap-2 text-left">
-        <span className="text-lg font-bold text-ink">{leg.dep} → {leg.arr}</span>
-        <span className="num text-sm text-muted">
-          {leg.flightNumber ? `${leg.flightNumber} · ` : ""}{z(leg.stdUtc)} → {z(leg.staUtc)} · {formatDuration(block)}
-          {leg.deadhead ? ` · ${t("deadhead")}` : ""}
-        </span>
-      </button>
-      {(night.takeoff || night.landing) && (
-        <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-chart-2"><Moon size={12} /> {night.takeoff && night.landing ? t("nightBoth") : night.takeoff ? t("nightTakeoff") : t("nightLanding")}</p>
-      )}
-
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <div className="min-w-0 rounded-lg border border-border p-2.5">
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{t("depWx", { icao: leg.dep })}</p>
-          <WeatherBody icao={leg.dep} compact />
-        </div>
-        <div className="min-w-0 rounded-lg border border-border p-2.5">
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{t("arrWx", { icao: leg.arr, at: z(leg.staUtc) })}</p>
-          <WeatherBody icao={leg.arr} compact />
-        </div>
-      </div>
-
-      <div className="mt-3">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t("alternates")}</p>
-        <div className="mt-1 flex flex-wrap items-center gap-1.5">
-          {[...new Set([...alts, ...(suggested ?? []).map((s) => s.icao)])].map((icao) => {
-            const on = alts.includes(icao);
-            const s = suggested?.find((x) => x.icao === icao);
-            const cat = wxCat[icao];
-            return (
-              <button key={icao} type="button" onClick={() => toggleAlt(icao)} title={airports?.shortName(icao)} className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-semibold ${on ? "border-violet-500/50 bg-violet-500/10 text-ink" : "border-border text-muted hover:text-ink"}`}>
-                {cat && <span className="h-2 w-2 rounded-full" style={{ background: CATEGORY_COLOR[cat as keyof typeof CATEGORY_COLOR] ?? "#94a3b8" }} />}
-                {icao}
-                {s && <span className="font-normal text-muted">{s.distanceNm} NM</span>}
-                {on && <X size={11} />}
-              </button>
-            );
-          })}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const v = adding.trim().toUpperCase();
-              if (/^[A-Z]{4}$/.test(v) && !alts.includes(v)) setChosen([...alts, v].slice(0, 4));
-              setAdding("");
-            }}
-            className="inline-flex"
-          >
-            <input value={adding} onChange={(e) => setAdding(e.target.value.toUpperCase())} maxLength={4} placeholder={t("addAlt")} className="w-24 rounded-lg border border-border bg-transparent px-2 py-1 text-xs" />
-          </form>
-        </div>
-        <p className="mt-1 text-xs text-muted">{t("altNote")}</p>
-      </div>
-
-      <div className="mt-4">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-bold text-ink">NOTAM</p>
-          <button type="button" onClick={() => setTick((x) => x + 1)} className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink">
-            <RefreshCw size={12} className={bulletin === undefined ? "animate-spin" : ""} /> {t("refresh")}
-          </button>
-        </div>
-        {bulletin === undefined ? (
-          <p className="mt-2 flex items-center gap-2 text-sm text-muted"><Loader2 size={14} className="animate-spin" /> {t("notamLoading")}</p>
-        ) : bulletin === null || !split ? (
-          <p className="mt-2 text-sm text-muted">{t("notamUnavailable")}</p>
-        ) : (
-          <>
-            {(["dep", "dest", "alt", "enroute", "other"] as NotamRole[]).map((r) =>
-              split[r].relevant.length || split[r].other.length ? (
-                <NotamGroup key={r} role={r} leg={leg} items={split[r]} bulletin={bulletin} focus={focus} onFocus={onFocus} onZoom={onZoom} />
-              ) : null,
-            )}
-            <p className="mt-3 text-[11px] text-muted">
-              {t("source", {
-                source: bulletin.source,
-                id: bulletin.pibUid ?? "—",
-                at: bulletin.issued ? shortDate(bulletin.issued, locale) : shortDate(bulletin.fetchedAt, locale),
-              })}
-            </p>
-          </>
-        )}
-      </div>
-      <span className="sr-only">{index}</span>
-    </Card>
-  );
+  }, [altKey, suggested, wxCat, bulletin, split]);
+  return null;
 }
 
-function NotamGroup({ role, leg, items, bulletin, focus, onFocus, onZoom }: { role: NotamRole; leg: PrebriefLeg; items: { relevant: Notam[]; other: Notam[] }; bulletin: Bulletin; focus: string | null; onFocus: (id: string) => void; onZoom: (icao: string) => void }) {
+/** When a NOTAM bites, for this leg: all along the window, or only part of it. */
+function whenFor(n: Notam, leg: PrebriefLeg, t: ReturnType<typeof useTranslations>, locale: string): { label: string; strong: boolean } {
+  const [from, to] = notamWindow(n.role, leg);
+  const s = Date.parse(n.start);
+  const e = n.end ? Date.parse(n.end) : Infinity;
+  if (s <= Date.parse(from) && e >= Date.parse(to)) {
+    if (e === Infinity) return { label: t("when.perm"), strong: false };
+    return { label: t("when.until", { d: new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(e)) }), strong: false };
+  }
+  const at = n.role === "dep" ? t("when.dep") : n.role === "dest" ? t("when.dest") : n.role === "alt" ? t("when.alt") : t("when.enroute");
+  return { label: `${at} · ${z(n.start)} → ${e === Infinity ? "…" : z(new Date(e).toISOString())}`, strong: true };
+}
+
+// ------------------------------------------------------------------ rotation
+
+function Rotation({ rotation }: { rotation: PrebriefRotation }) {
   const t = useTranslations("app.prebrief");
-  const [open, setOpen] = useState(false);
-  const [showOther, setShowOther] = useState(false);
-  const important = items.relevant.filter((n) => {
-    const i = notamImportance(n);
-    return i === "critical" || i === "high";
-  });
-  const placeList = role === "dep" ? [leg.dep] : role === "dest" ? [leg.arr] : role === "alt" ? bulletin.aerodromes.filter((a) => a.role === "alt").map((a) => a.icao) : [];
-  const places = placeList.join(", ");
-  // the important ones are open from the start; the rest behind a click
-  const shown = open ? items.relevant : important.slice(0, 4);
+  const locale = useLocale();
+  const lang = (["fr", "en", "es", "de"].includes(locale) ? locale : "en") as Lang;
+  const airports = useAirports();
+  const [legIdx, setLegIdx] = useState(0);
+  const [data, setData] = useState<Record<number, LegData>>({});
+  const [focus, setFocus] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [tab, setTab] = useState<NotamRole>("dep");
+  // the map zoomed on one airport (ICAO), or the whole leg (null)
+  const [zoomOn, setZoomOn] = useState<string | null>(null);
+  const a = rotation.analysis;
+  const depTz = airports?.get(rotation.legs[0]!.dep)?.timezone;
+  const margin = a && a.maxFdpMin ? a.maxFdpMin - a.fdpMin : undefined;
+  const leg = rotation.legs[Math.min(legIdx, rotation.legs.length - 1)]!;
+  const d = data[legIdx];
+  const zoom = useMemo(() => {
+    const x = zoomOn ? airports?.get(zoomOn) : undefined;
+    return x ? { lat: x.lat, lon: x.lon, radiusNm: AIRPORT_ZOOM_NM } : null;
+  }, [zoomOn, airports]);
+  const pos = (icao: string) => {
+    const x = airports?.get(icao);
+    return x ? { lat: x.lat, lon: x.lon } : undefined;
+  };
+  const night = legNight(leg, pos);
+
+  const counts = (x?: LegData) => {
+    const rel = x?.split ? ROLES.flatMap((r) => x.split![r].relevant) : [];
+    const imp = rel.map((n) => notamImportance(n));
+    return { critical: imp.filter((i) => i === "critical").length, high: imp.filter((i) => i === "high").length };
+  };
+
+  // the map: the leg, its alternates and the NOTAMs in force that have a place
+  const mapLegs = useMemo(() => {
+    const dd = airports?.get(leg.dep);
+    const r = airports?.get(leg.arr);
+    return dd && r ? [[{ icao: leg.dep, lat: dd.lat, lon: dd.lon, role: "dep" }, { icao: leg.arr, lat: r.lat, lon: r.lon, role: "dest" }] as [MapAirport, MapAirport]] : [];
+  }, [leg, airports]);
+  const mapAirports = useMemo(() => {
+    const list: MapAirport[] = mapLegs.flat();
+    for (const icao of d?.alts ?? []) {
+      const x = airports?.get(icao);
+      if (x && !list.some((y) => y.icao === icao)) list.push({ icao, lat: x.lat, lon: x.lon, role: "alt" });
+    }
+    return list;
+  }, [mapLegs, d?.alts, airports]);
+  const mapNotams = useMemo<MapNotam[]>(
+    () =>
+      (d?.split ? ROLES.flatMap((r) => d.split![r].relevant) : [])
+        .map((n) => ({ id: n.id, ref: n.ref, title: `${n.location} · ${notamSummary(n, lang)}`, importance: notamImportance(n), geometry: notamGeometry(n) }))
+        .filter((n) => n.geometry.shapes.length),
+    [d?.split, lang],
+  );
+
+  // the most important NOTAMs in force during the leg, all places together
+  const must = useMemo(() => {
+    if (!d?.split) return [];
+    return ROLES.flatMap((r) => d.split![r].relevant)
+      .map((n) => ({ n, imp: notamImportance(n) }))
+      .filter((x) => x.imp === "critical" || (x.imp === "high" && x.n.role !== "enroute"))
+      .sort((x, y) => RANK[x.imp] - RANK[y.imp] || ROLES.indexOf(x.n.role) - ROLES.indexOf(y.n.role))
+      .slice(0, 3);
+  }, [d?.split]);
+
+  /** show a NOTAM in the list: its tab, open, scrolled to */
+  const reveal = (n: Notam) => {
+    setTab(n.role === "other" ? "enroute" : n.role);
+    setOpen(n.id);
+    setTimeout(() => document.getElementById(`notam-${n.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+  };
+  const byId = (id: string) => (d?.split ? ROLES.flatMap((r) => [...d.split![r].relevant, ...d.split![r].other]).find((n) => n.id === id) : undefined);
+
   return (
-    <div className="mt-3 border-t border-border pt-2">
-      <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between gap-2 text-left">
-        <span className="text-sm font-semibold text-ink">
-          {t(`role.${role}`)} {places && <span className="text-muted">{places}</span>}
-        </span>
-        <span className="inline-flex items-center gap-1 text-xs text-muted">
-          {t("count", { important: important.length, total: items.relevant.length })} {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-        </span>
-      </button>
-      {placeList.length > 0 && (
-        <div className="mt-1 flex flex-wrap gap-2">
-          {placeList.map((icao) => (
-            <button key={icao} type="button" onClick={() => onZoom(icao)} className="inline-flex items-center gap-0.5 text-xs font-semibold text-accent">
-              <MapPin size={12} /> {t("mapAirport", { icao })}
+    <div className="space-y-4">
+      {rotation.legs.map((l, i) => (
+        <LegLoader key={l.id + i} leg={l} onData={(x) => setData((m) => ({ ...m, [i]: x }))} />
+      ))}
+
+      {/* the legs as a strip */}
+      <div className="flex overflow-x-auto rounded-2xl border border-border bg-surface">
+        {rotation.legs.map((l, i) => {
+          const c = counts(data[i]);
+          const on = i === legIdx;
+          return (
+            <button
+              key={l.id + i}
+              type="button"
+              onClick={() => (setLegIdx(i), setZoomOn(null), setFocus(null), setOpen(null))}
+              className={`relative min-w-[200px] flex-1 border-r border-border px-4 py-3 text-left last:border-r-0 ${on ? "bg-accent/10 shadow-[inset_0_-3px_0_var(--accent)]" : "hover:bg-surface-2"}`}
+            >
+              <span className="block text-[17px] font-bold tracking-tight text-ink">
+                {l.dep} <span className="font-normal text-muted">→</span> {l.arr}
+              </span>
+              <span className="num block text-xs text-muted">
+                {l.flightNumber ? `${l.flightNumber} · ` : ""}{z(l.stdUtc)} → {z(l.staUtc)} · {formatDuration(Math.round((Date.parse(l.staUtc) - Date.parse(l.stdUtc)) / 60_000))}
+                {l.deadhead ? ` · ${t("deadhead")}` : ""}
+              </span>
+              <span className="absolute right-3 top-3 flex gap-1">
+                {data[i]?.bulletin === undefined ? (
+                  <Loader2 size={12} className="animate-spin text-muted" />
+                ) : (
+                  <>
+                    {c.critical > 0 && <span className="rounded-full bg-warning/15 px-1.5 text-[11px] font-bold text-warning" title={t("imp.critical")}>{c.critical}</span>}
+                    {c.high > 0 && <span className="rounded-full bg-caution/15 px-1.5 text-[11px] font-bold text-caution" title={t("imp.high")}>{c.high}</span>}
+                  </>
+                )}
+              </span>
             </button>
-          ))}
-        </div>
-      )}
-      <div className="mt-1 space-y-2">
-        {shown.map((n) => (
-          <NotamItem key={n.id} n={n} focused={focus === n.id} onFocus={onFocus} />
-        ))}
-        {!open && items.relevant.length > shown.length && (
-          <button type="button" onClick={() => setOpen(true)} className="text-xs font-semibold text-accent">{t("seeAll", { n: items.relevant.length })}</button>
-        )}
-        {open && items.other.length > 0 && (
-          <>
-            <button type="button" onClick={() => setShowOther((v) => !v)} className="text-xs font-semibold text-muted hover:text-ink">{t("otherTimes", { n: items.other.length })}</button>
-            {showOther && items.other.map((n) => <NotamItem key={n.id} n={n} focused={focus === n.id} onFocus={onFocus} muted />)}
-          </>
-        )}
+          );
+        })}
       </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Tile label={t("report")} value={z(rotation.reportUtc)} sub={`${local(rotation.reportUtc, depTz, locale)} ${t("localTime")}${rotation.reportKnown ? "" : ` · ${t("estimated")}`}`} />
+        <Tile label={t("maxFdp")} value={a?.maxFdpMin ? formatDuration(a.maxFdpMin) : "—"} sub={a?.fdpMin != null ? t("planned", { v: formatDuration(a.fdpMin) }) : undefined} />
+        <Tile label={t("release")} value={z(rotation.releaseUtc)} sub={rotation.releaseKnown ? undefined : t("estimated")} />
+        <Tile label={t("margin")} value={margin != null ? formatDuration(Math.abs(margin)) : "—"} sub={margin != null && margin < 0 ? t("over") : undefined} level={margin == null ? undefined : margin < 0 ? "error" : margin < 30 ? "caution" : "ok"} />
+      </div>
+
+      {/* to remember */}
+      <Card
+        title={
+          <span>
+            {t("mustTitle", { leg: `${leg.dep} → ${leg.arr}` })} <span className="font-normal text-muted">· {t("mustSub")}</span>
+          </span>
+        }
+        action={
+          <button type="button" onClick={() => d?.refresh()} className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink">
+            <RefreshCw size={12} className={d?.bulletin === undefined ? "animate-spin" : ""} /> {t("refresh")}
+          </button>
+        }
+      >
+        {!d || d.bulletin === undefined ? (
+          <p className="flex items-center gap-2 text-sm text-muted"><Loader2 size={14} className="animate-spin" /> {t("notamLoading")}</p>
+        ) : d.bulletin === null ? (
+          <p className="text-sm text-muted">{t("notamUnavailable")}</p>
+        ) : must.length === 0 ? (
+          <p className="text-sm text-muted">{t("mustNone")}</p>
+        ) : (
+          <div className="grid gap-2.5 md:grid-cols-3">
+            {must.map(({ n, imp }) => {
+              const w = whenFor(n, leg, t, locale);
+              return (
+                <button key={n.id} type="button" onClick={() => (reveal(n), notamGeometry(n).shapes.length && setFocus(n.id))} className={`rounded-xl border p-3 text-left transition hover:shadow-md ${imp === "critical" ? "border-warning/30 bg-warning/5" : "border-caution/30 bg-caution/5"}`}>
+                  <span className={`flex justify-between gap-2 text-[11px] font-bold uppercase tracking-wide ${imp === "critical" ? "text-warning" : "text-caution"}`}>
+                    <span>{t(`imp.${imp}`)} · {n.location.slice(0, 4)} {t(`roleShort.${n.role}`)}</span>
+                    <span className="num normal-case">{n.ref}</span>
+                  </span>
+                  <span className="mt-1 block text-[15px] font-semibold leading-snug text-ink">{notamSummary(n, lang)}</span>
+                  <span className="mt-1.5 inline-flex rounded-md px-1.5 py-0.5 text-[11px] font-bold" style={w.strong ? { background: "var(--text)", color: "var(--surface)" } : undefined}>
+                    <span className={w.strong ? "" : "rounded-md bg-surface-2 px-1.5 text-muted"}>{w.label}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </Card>
+
+      {/* weather and alternates, compact */}
+      <Card>
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)]">
+          <div className="min-w-0">
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{t("depWx", { icao: leg.dep })}</p>
+            <WeatherBody icao={leg.dep} compact />
+          </div>
+          <div className="min-w-0">
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{t("arrWx", { icao: leg.arr, at: z(leg.staUtc) })}</p>
+            <WeatherBody icao={leg.arr} compact />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t("alternates")}</p>
+            {d && <Alternates data={d} />}
+            {(night.takeoff || night.landing) && (
+              <p className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-chart-2"><Moon size={12} /> {night.takeoff && night.landing ? t("nightBoth") : night.takeoff ? t("nightTakeoff") : t("nightLanding")}</p>
+            )}
+          </div>
+        </div>
+      </Card>
+
+      {/* NOTAM list and map */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)]">
+        <div className="min-w-0">
+          {d?.split && d.bulletin ? (
+            <NotamPanel
+              leg={leg}
+              split={d.split}
+              bulletin={d.bulletin}
+              tab={tab}
+              onTab={setTab}
+              open={open}
+              onOpen={setOpen}
+              focus={focus}
+              onFocus={(id) => (setZoomOn(null), setFocus(id))}
+            />
+          ) : (
+            <Card>
+              <p className="flex items-center gap-2 text-sm text-muted">
+                {d?.bulletin === null ? t("notamUnavailable") : <><Loader2 size={14} className="animate-spin" /> {t("notamLoading")}</>}
+              </p>
+            </Card>
+          )}
+        </div>
+        <div className="min-w-0">
+          <div className="card space-y-0 overflow-hidden lg:sticky lg:top-4">
+            <div className="flex flex-wrap gap-1.5 border-b border-border px-3 py-2.5">
+              <button type="button" onClick={() => (setZoomOn(null), setFocus(null))} className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${zoomOn === null ? "border-accent bg-accent text-white" : "border-border text-muted hover:text-ink"}`}>{t("mapAll")}</button>
+              {[leg.dep, leg.arr, ...(d?.alts ?? [])].filter((x, i, arr) => arr.indexOf(x) === i).map((icao) => (
+                <button key={icao} type="button" onClick={() => (setZoomOn(icao), setFocus(null))} className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${zoomOn === icao ? "border-accent bg-accent text-white" : "border-border text-muted hover:text-ink"}`}>
+                  {icao}
+                </button>
+              ))}
+            </div>
+            <NotamMap
+              legs={mapLegs}
+              airports={mapAirports}
+              notams={mapNotams}
+              focus={focus}
+              onSelect={(id) => {
+                setFocus((f) => (f === id ? null : id));
+                const n = byId(id);
+                if (n && focus !== id) reveal(n);
+              }}
+              zoom={zoom}
+            />
+            <div className="flex flex-wrap gap-3 px-3 py-2.5 text-xs text-muted">
+              {(["critical", "high", "normal"] as const).map((k) => (
+                <span key={k} className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: IMPORTANCE_COLOR[k] }} />{t(`imp.${k}`)}</span>
+              ))}
+              <span>▲ {t("obstacle")}</span>
+              <span>{t("mapSelected")}</span>
+            </div>
+            <p className="px-3 pb-3 text-[11px] text-muted">{t("mapNote")}</p>
+          </div>
+        </div>
+      </div>
+
+      <You rotation={rotation} />
+      <p className="text-xs text-muted">{t("disclaimer")}</p>
     </div>
   );
 }
 
-function NotamItem({ n, focused, onFocus, muted }: { n: Notam; focused: boolean; onFocus: (id: string) => void; muted?: boolean }) {
+function Tile({ label, value, sub, level }: { label: string; value: string; sub?: string; level?: "ok" | "caution" | "error" }) {
+  const cls = level === "error" ? "border-warning/40 bg-warning/10" : level === "caution" ? "border-caution/40 bg-caution/10" : level === "ok" ? "border-success/40 bg-success/10" : "border-border bg-surface";
+  return (
+    <div className={`rounded-xl border px-3 py-2 ${cls}`}>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</p>
+      <p className="num text-xl font-bold text-ink">{value}</p>
+      {sub && <p className="text-xs text-muted">{sub}</p>}
+    </div>
+  );
+}
+
+function Alternates({ data }: { data: LegData }) {
+  const t = useTranslations("app.prebrief");
+  const airports = useAirports();
+  const [adding, setAdding] = useState("");
+  const { alts, suggested, wxCat } = data;
+  const toggle = (icao: string) => data.setAlts(alts.includes(icao) ? alts.filter((x) => x !== icao) : [...alts, icao]);
+  return (
+    <>
+      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+        {[...new Set([...alts, ...(suggested ?? []).map((s) => s.icao)])].map((icao) => {
+          const on = alts.includes(icao);
+          const s = suggested?.find((x) => x.icao === icao);
+          const cat = wxCat[icao];
+          return (
+            <button key={icao} type="button" onClick={() => toggle(icao)} title={airports?.shortName(icao)} className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-semibold ${on ? "border-violet-500/50 bg-violet-500/10 text-ink" : "border-border text-muted hover:text-ink"}`}>
+              {cat && <span className="h-2 w-2 rounded-full" style={{ background: CATEGORY_COLOR[cat as keyof typeof CATEGORY_COLOR] ?? "#94a3b8" }} />}
+              {icao}
+              {s && <span className="font-normal text-muted">{s.distanceNm} NM</span>}
+              {on && <X size={11} />}
+            </button>
+          );
+        })}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const v = adding.trim().toUpperCase();
+            if (/^[A-Z]{4}$/.test(v) && !alts.includes(v)) data.setAlts([...alts, v]);
+            setAdding("");
+          }}
+          className="inline-flex"
+        >
+          <input value={adding} onChange={(e) => setAdding(e.target.value.toUpperCase())} maxLength={4} placeholder={t("addAlt")} className="w-24 rounded-lg border border-border bg-transparent px-2 py-1 text-xs" />
+        </form>
+      </div>
+      <p className="mt-1 text-[11px] leading-snug text-muted">{t("altNote")}</p>
+    </>
+  );
+}
+
+// ------------------------------------------------------------------ NOTAM list
+
+const TOPICS: NotamTopic[] = ["runway", "approach", "procedure", "movement", "obstacle", "airspace", "other"];
+
+function NotamPanel({
+  leg,
+  split,
+  bulletin,
+  tab,
+  onTab,
+  open,
+  onOpen,
+  focus,
+  onFocus,
+}: {
+  leg: PrebriefLeg;
+  split: Record<NotamRole, LegNotams>;
+  bulletin: Bulletin;
+  tab: NotamRole;
+  onTab: (r: NotamRole) => void;
+  open: string | null;
+  onOpen: (id: string | null) => void;
+  focus: string | null;
+  onFocus: (id: string) => void;
+}) {
+  const t = useTranslations("app.prebrief");
+  const locale = useLocale();
+  const lang = (["fr", "en", "es", "de"].includes(locale) ? locale : "en") as Lang;
+  const [scope, setScope] = useState<"leg" | "all">("leg");
+  const [topic, setTopic] = useState<NotamTopic | null>(null);
+  const [q, setQ] = useState("");
+  const [more, setMore] = useState(false);
+  useEffect(() => setMore(false), [tab, scope, topic]);
+
+  const roleList = (r: NotamRole) => (r === "enroute" ? [...split.enroute.relevant, ...split.other.relevant] : split[r].relevant);
+  const roleOther = (r: NotamRole) => (r === "enroute" ? [...split.enroute.other, ...split.other.other] : split[r].other);
+  const base = scope === "leg" ? roleList(tab) : [...roleList(tab), ...roleOther(tab)];
+  const needle = q.trim().toUpperCase();
+  const list = sortNotams(
+    base.filter((n) => (!topic || notamTopic(n) === topic) && (!needle || `${n.ref} ${n.text} ${n.textFr ?? ""} ${notamSummary(n, lang)}`.toUpperCase().includes(needle))),
+  );
+  const outside = new Set(roleOther(tab).map((n) => n.id));
+  const groups = (["critical", "high", "normal", "low"] as const).map((imp) => ({ imp, items: list.filter((n) => notamImportance(n) === imp) }));
+  const hidden = groups.filter((g) => g.imp === "normal" || g.imp === "low").reduce((s, g) => s + g.items.length, 0);
+  const topicsHere = TOPICS.filter((tp) => base.some((n) => notamTopic(n) === tp));
+  const places = (r: NotamRole) => (r === "dep" ? leg.dep : r === "dest" ? leg.arr : r === "alt" ? bulletin.aerodromes.filter((a) => a.role === "alt").map((a) => a.icao).join(" ") : "");
+
+  return (
+    <section className="card overflow-hidden">
+      <div className="flex gap-1 overflow-x-auto border-b border-border px-2 pt-2">
+        {ROLES.map((r) => (
+          <button key={r} type="button" onClick={() => onTab(r)} className={`flex shrink-0 items-center gap-1.5 rounded-t-lg px-3 py-2 text-sm font-semibold ${tab === r ? "text-ink shadow-[inset_0_-2px_0_var(--accent)]" : "text-muted hover:text-ink"}`}>
+            {t(`role.${r}`)} {places(r) && <span className="font-normal">{places(r)}</span>}
+            <span className="rounded-full bg-surface-2 px-1.5 text-[11px] text-ink">{roleList(r).length}</span>
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-3 py-2.5">
+        {(["leg", "all"] as const).map((s) => (
+          <button key={s} type="button" onClick={() => setScope(s)} className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${scope === s ? "border-accent bg-accent text-white" : "border-border text-muted hover:text-ink"}`}>{t(`scope.${s}`)}</button>
+        ))}
+        <span className="mx-1 h-4 w-px bg-border" />
+        {topicsHere.map((tp) => (
+          <button key={tp} type="button" onClick={() => setTopic(topic === tp ? null : tp)} className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${topic === tp ? "border-accent bg-accent/10 text-accent" : "border-border text-muted hover:text-ink"}`}>{t(`topic.${tp}`)}</button>
+        ))}
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="ml-auto w-44 rounded-lg border border-border bg-transparent px-2.5 py-1 text-xs" />
+      </div>
+
+      {list.length === 0 ? (
+        <p className="px-4 py-6 text-sm text-muted">{needle || topic ? t("noMatch") : t("noneHere")}</p>
+      ) : (
+        groups.map(({ imp, items }) =>
+          items.length === 0 || ((imp === "normal" || imp === "low") && !more) ? null : (
+            <div key={imp}>
+              <p className="flex justify-between px-4 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wide text-muted">
+                <span>{t(`imp.${imp}`)}</span>
+                <span>{items.length}</span>
+              </p>
+              {items.map((n) => (
+                <NotamRow key={n.id} n={n} leg={leg} open={open === n.id} onToggle={() => onOpen(open === n.id ? null : n.id)} focused={focus === n.id} onFocus={onFocus} outside={outside.has(n.id)} />
+              ))}
+            </div>
+          ),
+        )
+      )}
+      {hidden > 0 && (
+        <button type="button" onClick={() => setMore((v) => !v)} className="block w-full border-t border-border px-4 py-2.5 text-left text-xs font-semibold text-accent">
+          {more ? t("lessNotams") : t("moreNotams", { normal: groups[2]!.items.length, low: groups[3]!.items.length })}
+        </button>
+      )}
+      {scope === "leg" && roleOther(tab).length > 0 && (
+        <button type="button" onClick={() => setScope("all")} className="block w-full border-t border-border px-4 py-2.5 text-left text-xs font-semibold text-muted hover:text-ink">
+          {t("otherTimes", { n: roleOther(tab).length })}
+        </button>
+      )}
+      <p className="border-t border-border px-4 py-2.5 text-[11px] text-muted">
+        {t("source", { source: bulletin.source, id: bulletin.pibUid ?? "—", at: bulletin.issued ? shortDate(bulletin.issued, locale) : shortDate(bulletin.fetchedAt, locale) })}
+      </p>
+    </section>
+  );
+}
+
+function NotamRow({ n, leg, open, onToggle, focused, onFocus, outside }: { n: Notam; leg: PrebriefLeg; open: boolean; onToggle: () => void; focused: boolean; onFocus: (id: string) => void; outside: boolean }) {
   const t = useTranslations("app.prebrief");
   const locale = useLocale();
   const lang = (["fr", "en", "es", "de"].includes(locale) ? locale : "en") as Lang;
   const [original, setOriginal] = useState(false);
+  const [copied, setCopied] = useState(false);
   const imp = notamImportance(n);
   const timing = notamTiming(n);
   const geo = useMemo(() => notamGeometry(n), [n]);
   const levels = notamLevels(n);
+  const w = whenFor(n, leg, t, locale);
   const french = lang === "fr" && n.textFr && !original;
-  const obstacles = geo.shapes.flatMap((s) => (s.kind === "point" && (s.point.heightFt || s.point.elevationFt) ? [s.point] : []));
   const state =
     timing.status === "upcoming"
       ? t("startsIn", { v: notamSpan(timing.startsInMin ?? 0, lang) })
@@ -554,37 +697,72 @@ function NotamItem({ n, focused, onFocus, muted }: { n: Notam; focused: boolean;
         : timing.permanent
           ? t("permanent")
           : t("endsIn", { v: notamSpan(timing.endsInMin ?? 0, lang) });
+  const onMap = geo.shapes.length > 0;
   return (
-    <div id={`notam-${n.id}`} className={`rounded-lg border-l-4 bg-surface-2/60 px-2.5 py-2 ${focused ? "ring-2 ring-accent/50" : ""} ${muted ? "opacity-70" : ""}`} style={{ borderLeftColor: IMPORTANCE_COLOR[imp] }}>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-        <span className="font-bold" style={{ color: IMPORTANCE_COLOR[imp] }}>{t(`imp.${imp}`)}</span>
-        <span className="num font-semibold text-ink">{n.ref}</span>
-        <span className="text-muted">{n.location}</span>
-        {n.category && <span className="text-muted">· {t.has(`cat.${n.category}`) ? t(`cat.${n.category}` as "cat.obstacles") : n.category}</span>}
-        {n.replaces && <span className="text-muted">· {t("replaces", { ref: n.replaces })}</span>}
-        {geo.shapes.length > 0 && (
-          <button type="button" onClick={() => onFocus(n.id)} className="ml-auto inline-flex items-center gap-0.5 font-semibold text-accent">
-            <MapPin size={12} /> {geo.source === "qline" ? t("mapApprox") : t("map")}
-          </button>
+    <div id={`notam-${n.id}`} className={`grid grid-cols-[4px_minmax(0,1fr)] gap-3 border-t border-border/60 pr-4 ${open || focused ? "bg-accent/5" : ""} ${outside ? "opacity-70" : ""}`}>
+      <span className="my-2 rounded-r" style={{ background: IMPORTANCE_COLOR[imp] }} />
+      <div className="min-w-0 py-2.5">
+        <button type="button" onClick={() => (onToggle(), !open && onMap && onFocus(n.id))} className="block w-full text-left">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
+            <span className="num font-bold text-ink">{n.ref}</span>
+            <span className="rounded-md bg-surface-2 px-1.5 py-px text-[10.5px] font-bold text-muted">{t(`topic.${notamTopic(n)}`)}</span>
+            <span>{n.location}</span>
+            <span className="ml-auto flex items-center gap-2">
+              {onMap && <span className="inline-flex items-center gap-0.5 font-semibold text-accent"><MapPin size={11} /> {geo.source === "qline" ? t("mapApprox") : t("map")}</span>}
+              <span className={`rounded-md px-1.5 py-px text-[11px] font-bold ${w.strong ? "bg-accent text-white" : "bg-surface-2 text-muted"}`}>{w.label}</span>
+            </span>
+          </span>
+          <span className="mt-0.5 block text-[14.5px] font-semibold leading-snug text-ink">{notamSummary(n, lang)}</span>
+          <span className="mt-0.5 block text-xs text-muted">
+            <span className={timing.status === "active" ? "font-semibold text-ink" : ""}>{state}</span>
+            {levels ? ` · ${levels}` : ""}
+            {n.schedule ? ` · ${notamScheduleText(n.schedule, lang)}` : ""}
+          </span>
+        </button>
+        {open && (
+          <div className="mt-2 rounded-xl border border-border bg-surface-2/60 p-3">
+            <Timeline n={n} leg={leg} />
+            <p className="num mt-2 text-xs text-muted">
+              {t("from")} {shortDate(n.start, locale)} {t("to")} {n.end ? `${shortDate(n.end, locale)}${n.estimated ? ` (${t("est")})` : ""}` : t("perm")}
+              {n.replaces ? ` · ${t("replaces", { ref: n.replaces })}` : ""}
+            </p>
+            <pre className="mt-2 whitespace-pre-wrap break-words font-mono text-[11.5px] leading-snug text-ink">{french ? n.textFr : n.text}</pre>
+            <div className="mt-2 flex flex-wrap gap-3 text-xs font-semibold">
+              {onMap && <button type="button" onClick={() => onFocus(n.id)} className="text-accent">{t("showOnMap")}</button>}
+              {lang === "fr" && n.textFr && <button type="button" onClick={() => setOriginal((v) => !v)} className="text-accent">{original ? t("showFrench") : t("showOriginal")}</button>}
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(`${n.ref} ${n.location}\n${n.text}`).then(() => (setCopied(true), setTimeout(() => setCopied(false), 1500)));
+                }}
+                className="text-accent"
+              >
+                {copied ? t("copied") : t("copy")}
+              </button>
+              <button type="button" onClick={onToggle} className="text-muted hover:text-ink">{t("hide")}</button>
+            </div>
+          </div>
         )}
       </div>
-      <p className="mt-1 text-xs">
-        <span className={`font-semibold ${timing.status === "active" ? "text-ink" : "text-muted"}`}>{state}</span>
-        <span className="num text-muted"> · {t("from")} {shortDate(n.start, locale)} {t("to")} {n.end ? `${shortDate(n.end, locale)}${n.estimated ? ` (${t("est")})` : ""}` : t("perm")}</span>
-      </p>
-      {n.schedule && <p className="text-xs text-muted">{t("schedule")} : <span className="text-ink">{notamScheduleText(n.schedule, lang)}</span></p>}
-      {levels && <p className="num text-xs text-muted">{t("levels")} : <span className="text-ink">{levels}</span></p>}
-      {obstacles.length > 0 && (
-        <p className="text-xs text-muted">
-          {obstacles.map((o, i) => (
-            <span key={i} className="mr-2 inline-block">▲ {[o.heightFt ? t("agl", { v: o.heightFt }) : null, o.elevationFt ? t("amsl", { v: o.elevationFt }) : null].filter(Boolean).join(" · ")}</span>
-          ))}
-        </p>
-      )}
-      <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-[11.5px] leading-snug text-ink">{french ? n.textFr : n.text}</pre>
-      {lang === "fr" && n.textFr && (
-        <button type="button" onClick={() => setOriginal((v) => !v)} className="mt-0.5 text-[11px] font-semibold text-muted hover:text-ink">{original ? t("showFrench") : t("showOriginal")}</button>
-      )}
+    </div>
+  );
+}
+
+/** The NOTAM's validity against the leg: 12 hours either side of the leg's window. */
+function Timeline({ n, leg }: { n: Notam; leg: PrebriefLeg }) {
+  const t = useTranslations("app.prebrief");
+  const [from, to] = notamWindow(n.role, leg);
+  const a = Date.parse(from) - 12 * 3600_000;
+  const b = Date.parse(to) + 12 * 3600_000;
+  const pct = (ms: number) => `${Math.max(0, Math.min(100, ((ms - a) / (b - a)) * 100))}%`;
+  const s = Date.parse(n.start);
+  const e = n.end ? Date.parse(n.end) : b;
+  const label = n.role === "dep" ? t("when.dep") : n.role === "dest" ? t("when.dest") : n.role === "alt" ? t("when.alt") : t("when.enroute");
+  return (
+    <div className="relative h-6 overflow-hidden rounded-md bg-surface">
+      {e > a && s < b && <span className="absolute inset-y-0 bg-caution/35" style={{ left: pct(s), width: `calc(${pct(e)} - ${pct(s)})` }} />}
+      <span className="absolute inset-y-0 rounded-md border-2 border-accent" style={{ left: pct(Date.parse(from)), width: `calc(${pct(Date.parse(to))} - ${pct(Date.parse(from))})` }} />
+      <span className="absolute top-1 whitespace-nowrap text-[10px] font-bold text-ink" style={{ left: `calc(${pct(Date.parse(from))} + 4px)` }}>{label}</span>
     </div>
   );
 }

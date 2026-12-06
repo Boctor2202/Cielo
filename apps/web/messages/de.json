@@ -3357,7 +3357,48 @@
         "docExpires": "{name}: läuft in {n} Tagen ab"
       },
       "mapAll": "Ganze Rotation",
-      "mapAirport": "Karte {icao}"
+      "mapAirport": "Karte {icao}",
+      "mustTitle": "Das Wichtigste für {leg}",
+      "mustSub": "während des Abschnitts gültig, Wichtigstes zuerst",
+      "mustNone": "Kein kritischer oder wichtiger NOTAM während des Abschnitts gültig.",
+      "roleShort": {
+        "dep": "Abflug",
+        "dest": "Ankunft",
+        "alt": "Ausweich",
+        "enroute": "Strecke",
+        "other": ""
+      },
+      "when": {
+        "perm": "permanent",
+        "until": "bis {d}",
+        "dep": "bei Ihrem Abflug",
+        "dest": "bei Ihrer Ankunft",
+        "alt": "am Ausweichflugplatz",
+        "enroute": "während des Flugs"
+      },
+      "scope": {
+        "leg": "Während des Abschnitts",
+        "all": "Alle"
+      },
+      "topic": {
+        "runway": "Pisten",
+        "approach": "Anflüge & Navigationshilfen",
+        "procedure": "Verfahren",
+        "movement": "Rollen",
+        "obstacle": "Hindernisse",
+        "airspace": "Luftraum",
+        "other": "Sonstiges"
+      },
+      "search": "Suchen (ILS, RWY…)",
+      "noMatch": "Kein NOTAM passt.",
+      "noneHere": "Hier kein NOTAM während des Abschnitts.",
+      "moreNotams": "Auch {normal} zu beachtende und {low} nebensächliche zeigen",
+      "lessNotams": "Nur kritische und wichtige zeigen",
+      "showOnMap": "Auf der Karte zeigen",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "hide": "Ausblenden",
+      "mapSelected": "dicker Rand = Auswahl"
     },
     "sleep": {
       "title": "Schlaf & Ermüdung",

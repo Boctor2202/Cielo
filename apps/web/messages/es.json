@@ -3357,7 +3357,48 @@
         "docExpires": "{name}: caduca en {n} días"
       },
       "mapAll": "Toda la rotación",
-      "mapAirport": "Mapa de {icao}"
+      "mapAirport": "Mapa de {icao}",
+      "mustTitle": "Lo esencial para {leg}",
+      "mustSub": "en vigor durante el tramo, lo más importante primero",
+      "mustNone": "Ningún NOTAM crítico o importante en vigor durante el tramo.",
+      "roleShort": {
+        "dep": "salida",
+        "dest": "llegada",
+        "alt": "alternativo",
+        "enroute": "en ruta",
+        "other": ""
+      },
+      "when": {
+        "perm": "permanente",
+        "until": "hasta el {d}",
+        "dep": "a su salida",
+        "dest": "a su llegada",
+        "alt": "en el alternativo",
+        "enroute": "durante el vuelo"
+      },
+      "scope": {
+        "leg": "Durante el tramo",
+        "all": "Todos"
+      },
+      "topic": {
+        "runway": "Pistas",
+        "approach": "Aproximaciones y ayudas",
+        "procedure": "Procedimientos",
+        "movement": "Rodaje",
+        "obstacle": "Obstáculos",
+        "airspace": "Espacio aéreo",
+        "other": "Otros"
+      },
+      "search": "Buscar (ILS, RWY…)",
+      "noMatch": "Ningún NOTAM coincide.",
+      "noneHere": "Ningún NOTAM aquí durante el tramo.",
+      "moreNotams": "Ver también {normal} a tener en cuenta y {low} secundarios",
+      "lessNotams": "Mostrar solo críticos e importantes",
+      "showOnMap": "Ver en el mapa",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "hide": "Ocultar",
+      "mapSelected": "contorno grueso = selección"
     },
     "sleep": {
       "title": "Sueño y fatiga",

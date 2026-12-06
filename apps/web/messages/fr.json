@@ -3357,7 +3357,48 @@
         "docExpires": "{name} : expire dans {n} jours"
       },
       "mapAll": "Toute la rotation",
-      "mapAirport": "Carte de {icao}"
+      "mapAirport": "Carte de {icao}",
+      "mustTitle": "À retenir pour {leg}",
+      "mustSub": "en vigueur pendant l'étape, les plus importants d'abord",
+      "mustNone": "Aucun NOTAM critique ou important en vigueur pendant l'étape.",
+      "roleShort": {
+        "dep": "départ",
+        "dest": "arrivée",
+        "alt": "dégagement",
+        "enroute": "en route",
+        "other": ""
+      },
+      "when": {
+        "perm": "permanent",
+        "until": "jusqu'au {d}",
+        "dep": "à votre départ",
+        "dest": "à votre arrivée",
+        "alt": "au dégagement",
+        "enroute": "pendant le vol"
+      },
+      "scope": {
+        "leg": "Pendant l'étape",
+        "all": "Tous"
+      },
+      "topic": {
+        "runway": "Pistes",
+        "approach": "Approches et aides",
+        "procedure": "Procédures",
+        "movement": "Roulage",
+        "obstacle": "Obstacles",
+        "airspace": "Espace aérien",
+        "other": "Autres"
+      },
+      "search": "Rechercher (ILS, RWY…)",
+      "noMatch": "Aucun NOTAM ne correspond.",
+      "noneHere": "Aucun NOTAM ici pendant l'étape.",
+      "moreNotams": "Voir aussi {normal} à noter et {low} secondaires",
+      "lessNotams": "Ne garder que les critiques et importants",
+      "showOnMap": "Voir sur la carte",
+      "copy": "Copier",
+      "copied": "Copié",
+      "hide": "Masquer",
+      "mapSelected": "contour épais = sélection"
     },
     "sleep": {
       "title": "Sommeil et fatigue",

@@ -127,7 +127,7 @@ export default function SleepPage() {
         <Card title={t("chartTitle")} action={<span className="text-xs text-muted">{t("chartScale")}</span>}>
           <WeekChart week={week} locale={locale} />
           <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted">
-            <Legend swatch="bg-ink" text={t("legendDuty")} />
+            <Legend swatch="bg-accent" text={t("legendDuty")} />
             <Legend swatch="bg-caution" text={t("legendEarly")} />
             <Legend swatch="bg-warning" text={t("legendWocl")} />
             <Legend hatch text={t("legendWoclBand")} />
@@ -406,7 +406,7 @@ function WeekChart({ week, locale }: { week: ReturnType<typeof fatigueWeek>; loc
           <div className="relative h-40 w-full overflow-hidden rounded-lg bg-surface-2">
             <span className="absolute inset-x-0" style={{ top: pct(WOCL_FROM_MIN), height: pct(WOCL_TO_MIN - WOCL_FROM_MIN), background: "repeating-linear-gradient(135deg,rgba(220,38,38,.18) 0 3px,transparent 3px 7px)" }} />
             {d.duties.map((x, i) => (
-              <span key={i} className={`absolute inset-x-1 rounded-md ${x.earlyStart ? "bg-caution" : x.inWocl ? "bg-warning" : "bg-ink"}`} style={{ top: pct(x.fromMin), height: pct(Math.max(x.toMin - x.fromMin, 20)) }} />
+              <span key={i} className={`absolute inset-x-1 rounded-md ${x.earlyStart ? "bg-caution" : x.inWocl ? "bg-warning" : "bg-accent"}`} style={{ top: pct(x.fromMin), height: pct(Math.max(x.toMin - x.fromMin, 20)) }} />
             ))}
           </div>
           <span className="text-[11px] font-semibold capitalize text-muted">{new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(new Date(`${d.date}T12:00:00Z`))}</span>

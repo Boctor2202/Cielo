@@ -3357,7 +3357,48 @@
         "docExpires": "{name}: expires in {n} days"
       },
       "mapAll": "Whole rotation",
-      "mapAirport": "Map of {icao}"
+      "mapAirport": "Map of {icao}",
+      "mustTitle": "Key points for {leg}",
+      "mustSub": "in force during the leg, most important first",
+      "mustNone": "No critical or important NOTAM in force during the leg.",
+      "roleShort": {
+        "dep": "departure",
+        "dest": "arrival",
+        "alt": "alternate",
+        "enroute": "en route",
+        "other": ""
+      },
+      "when": {
+        "perm": "permanent",
+        "until": "until {d}",
+        "dep": "at your departure",
+        "dest": "at your arrival",
+        "alt": "at the alternate",
+        "enroute": "during the flight"
+      },
+      "scope": {
+        "leg": "During the leg",
+        "all": "All"
+      },
+      "topic": {
+        "runway": "Runways",
+        "approach": "Approaches & aids",
+        "procedure": "Procedures",
+        "movement": "Taxiing",
+        "obstacle": "Obstacles",
+        "airspace": "Airspace",
+        "other": "Other"
+      },
+      "search": "Search (ILS, RWY…)",
+      "noMatch": "No NOTAM matches.",
+      "noneHere": "No NOTAM here during the leg.",
+      "moreNotams": "Also show {normal} to note and {low} minor",
+      "lessNotams": "Keep only critical and important",
+      "showOnMap": "Show on map",
+      "copy": "Copy",
+      "copied": "Copied",
+      "hide": "Hide",
+      "mapSelected": "thick outline = selected"
     },
     "sleep": {
       "title": "Sleep & fatigue",
