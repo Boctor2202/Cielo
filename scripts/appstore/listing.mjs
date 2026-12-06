@@ -1,6 +1,6 @@
 // Geardown's App Store page through Apple's API: the description (French and English) with the links to the terms
 // and the privacy policy that subscriptions require, the privacy policy URL, and the support URL.
-// Safe to run again. Same App Store Connect key as subscriptions.mjs (ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY).
+// Texts: apps/mobile/store/appstore/listing.md (copied below) and review-notes.md (read as is). Safe to run again. Same App Store Connect key as subscriptions.mjs (ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY).
 // Run: node scripts/appstore/listing.mjs            (or --check to only show what is there)
 import { createHash, createPrivateKey, sign } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
@@ -11,13 +11,9 @@ const BUNDLE_ID = "app.geardown.logbook";
 const CHECK = process.argv.includes("--check");
 const SHOTS = process.argv.includes("--screenshots");
 const COPYRIGHT = "2026 Geardown";
-const REVIEW_NOTES = `Geardown is an electronic logbook for professional pilots.
-
-Demo account: the sign-in e-mail and password are in the fields above. It belongs to a fictional A320 first officer (Thomas Mercier) with one year of flights, licences and a medical already filled in. All data is fictional.
-
-Subscriptions: the account has no subscription, so the logbook is read-only and the Max features are locked. To review the purchase, open More > Subscription and start the 7-day free trial of Basic or Max (sandbox). Everything unlocks at once.
-
-Sign-in is by e-mail and password (no third-party login). Account deletion: More > Account > Delete my account (also in the web app settings).`;
+/** the notes for App Review: the text kept in apps/mobile/store/appstore/review-notes.md (4,000 characters at most) */
+const REVIEW_NOTES = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../apps/mobile/store/appstore/review-notes.md"), "utf8").trim();
+if (REVIEW_NOTES.length > 4000) throw new Error(`review-notes.md is ${REVIEW_NOTES.length} characters: App Review takes 4,000 at most`);
 const SHOT_DIR = join(dirname(fileURLToPath(import.meta.url)), "shots/final");
 const SHOT_LOCALE = { "fr-FR": "fr", "en-US": "en" };
 
