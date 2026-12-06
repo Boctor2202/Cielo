@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#07111F;font-family:Manrope,sans-serif;color:#E8EEF5}
+.bg{position:absolute;inset:0;background:radial-gradient(900px 700px at 50% 32%,rgba(34,197,94,.14),transparent 60%),radial-gradient(800px 900px at 50% 110%,rgba(46,94,140,.35),transparent 60%),#07111F}
+.scene{position:absolute;inset:0;opacity:0;perspective:1600px}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dots{position:relative;width:420px;height:400px}
+.dot{position:absolute;width:150px;height:150px;border-radius:50%;background:#0f2a1a;border:4px solid #1d3b2a;transition:none}
+.big{font-size:120px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.cap{position:absolute;left:0;right:0;top:130px;text-align:center}
+.cap .k{font-size:30px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#22C55E}
+.cap .t{font-size:70px;font-weight:800;margin-top:14px;letter-spacing:-.01em}
+.phone{position:absolute;left:50%;top:380px;width:700px;margin-left:-350px;border-radius:64px;overflow:hidden;border:4px solid rgba(34,197,94,.55);box-shadow:0 40px 120px rgba(0,0,0,.55),0 0 40px rgba(34,197,94,.35)}
+.phone img{display:block;width:100%}
+.wm{display:inline-flex;align-items:center;letter-spacing:.18em;line-height:1;color:#E8EEF5}.wm b{font-weight:700}.wm i{font-style:normal;font-weight:400}.wm svg{width:1.3em;height:1.3em;margin-right:.18em}
+.soon{font-size:46px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:#22C55E;margin-top:90px}
+.date{font-size:230px;font-weight:800;letter-spacing:.01em;line-height:1;margin-top:20px}
+.follow{font-size:96px;font-weight:800;line-height:1.1;margin-top:30px}
+.sub{font-size:48px;font-weight:600;color:#B9C8D8;margin-top:40px}
+.url{font-size:40px;color:#93A6BC;font-weight:600;margin-top:70px}
+.wmbar{position:absolute;left:0;right:0;bottom:80px;text-align:center}
+</style></head><body>
+<div class="bg"></div>
+<canvas id="fx" width="1080" height="1920" style="position:absolute;inset:0"></canvas>
+<template id="wmt"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="17.3" stroke="#E8EEF5" stroke-width="3.4"/><circle cx="20" cy="13.4" r="4.6" fill="#22C55E"/><circle cx="14" cy="23.8" r="4.6" fill="#22C55E"/><circle cx="26" cy="23.8" r="4.6" fill="#22C55E"/></svg></template>
+
+<div class="scene" id="s0"><div class="center">
+  <div class="dots"><div class="dot" id="d0" style="left:135px;top:0"></div><div class="dot" id="d1" style="left:20px;top:220px"></div><div class="dot" id="d2" style="left:250px;top:220px"></div></div>
+  <div class="big" id="t0" style="margin-top:110px;opacity:0">Gear down.</div>
+  <div class="big" id="t1" style="opacity:0;color:#22C55E">Three greens.</div>
+</div></div>
+<div class="scene" id="s1"><div class="cap"><div class="k">Your hours</div><div class="t">Always right</div></div><div class="phone"><img src="../../apps/web/public/immersive/screens/phone-dashboard-en.webp"></div></div>
+<div class="scene" id="s2"><div class="cap"><div class="k">Your logbook</div><div class="t">Checked, flight by flight</div></div><div class="phone"><img src="../../apps/web/public/immersive/screens/phone-logbook-en.webp"></div></div>
+<div class="scene" id="s3"><div class="cap"><div class="k">Your career</div><div class="t">In one place</div></div><div class="phone"><img src="../../apps/web/public/immersive/screens/phone-stats-en.webp"></div></div>
+<div class="scene" id="s4"><div class="cap"><div class="k">Your flights</div><div class="t">Live on the radar</div></div><div class="phone"><img src="../../apps/web/public/immersive/phones/radar.webp"></div></div>
+<div class="scene" id="s5"><div class="center">
+  <span class="wm" style="font-size:80px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
+  <div class="soon">Coming soon</div>
+  <div class="follow">Follow to see<br>it first.</div>
+  <div class="sub">The pilot logbook · iPhone &amp; web</div>
+</div></div>
+<div class="wmbar" id="wmbar"><span class="wm" style="font-size:40px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span></div>
+<script>
+document.querySelectorAll('.logo').forEach(e=>e.replaceWith(document.getElementById('wmt').content.cloneNode(true)));
+const plan=[["s0",0,4.6],["s1",4.6,7.6],["s2",7.6,10.6],["s3",10.6,13.6],["s4",13.6,16.6],["s5",16.6,21.0]];
+const FADE=.4;
+window.ready=Promise.all([...document.images].map(i=>i.decode()));
+window.setT=(t)=>{
+  for(const [id,a,b] of plan){const el=document.getElementById(id);let o=0;
+    if(t>=a&&t<b)o=Math.min(1,id==="s0"?1:(t-a)/FADE,id==="s5"?1:(b-t)/FADE);
+    el.style.opacity=o;
+    const ph=el.querySelector('.phone');
+    if(ph&&o>0){const l=t-a,e=Math.min(1,l/1.0),ease=1-Math.pow(1-e,3),dir=(id==="s2"||id==="s4")?1:-1;
+      ph.style.transform=`translateY(${50*(1-ease)+6*Math.sin(t*2.2)}px) rotateY(${dir*16*(1-ease)+1.5*Math.sin(t*1.3)}deg) scale(${.93+.07*ease+.02*l/(b-a)})`;}
+  }
+  // the three greens light up one after the other, like the gear coming down
+  [0.6,1.3,2.0].forEach((on,k)=>{const d=document.getElementById('d'+k);const e=Math.max(0,Math.min(1,(t-on)/.2));
+    d.style.background=e>0?`rgba(34,197,94,${.25+.75*e})`:'#0f2a1a';d.style.borderColor=e>0?'#4ADE80':'#1d3b2a';
+    const g=e*(1+.15*Math.sin(t*6));d.style.boxShadow=`0 0 ${70*g}px rgba(34,197,94,${.7*e}),0 0 ${160*g}px rgba(34,197,94,${.35*e})`;});
+  document.getElementById('t0').style.opacity=Math.max(0,Math.min(1,(t-2.6)/.4));
+  document.getElementById('t1').style.opacity=Math.max(0,Math.min(1,(t-3.3)/.4));
+  if(t>4.2){const s=document.getElementById('s0');s.style.opacity=Math.max(0,(4.6-t)/.4);}
+  const cv=document.getElementById('fx'),cx=cv.getContext('2d');cx.clearRect(0,0,1080,1920);
+  for(let k=0;k<6;k++){const y=((k*331+t*260*(.6+(k%3)*.3))%2400)-240;const g=cx.createLinearGradient(0,y,1080,y-500);
+    g.addColorStop(0,"rgba(34,197,94,0)");g.addColorStop(.5,`rgba(34,197,94,${.08+.04*(k%2)})`);g.addColorStop(1,"rgba(34,197,94,0)");
+    cx.strokeStyle=g;cx.lineWidth=2+(k%3)*2;cx.beginPath();cx.moveTo(-100,y+300);cx.lineTo(1180,y-300);cx.stroke();}
+  for(let k=0;k<60;k++){const sx=(k*197.3)%1080,sy=1920-((k*263.7+t*(30+(k%5)*12))%1920);
+    cx.fillStyle=`rgba(74,222,128,${.12+.3*(.5+.5*Math.sin(t*3+k))})`;cx.beginPath();cx.arc(sx,sy,1.5+(k%4),0,7);cx.fill();}
+  document.getElementById('wmbar').style.opacity=0;
+};
+</script></body></html>
