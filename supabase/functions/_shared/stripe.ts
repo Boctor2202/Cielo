@@ -8,14 +8,22 @@ export type Plan = "basic" | "premium";
 export type Interval = "monthly" | "yearly";
 
 /**
- * Prices for new subscribers (Stripe price ids are not secrets: they show in every checkout page). They win over
- * the STRIPE_PRICE_<PLAN>_<INTERVAL> secrets, which keep the earlier prices: those stay recognised, so a subscriber
- * who signed up at the old price keeps the right plan at every renewal.
+ * Prices for new subscribers (Stripe price ids are not secrets: they show in every checkout page), by mode: the
+ * live ones with a live secret key, the test ones otherwise. They win over the STRIPE_PRICE_<PLAN>_<INTERVAL>
+ * secrets, which keep the earlier prices: those stay recognised, so a subscriber who signed up at an earlier price
+ * keeps the right plan at every renewal. All prices include VAT (tax_behavior inclusive).
  */
-const CURRENT_PRICES: Partial<Record<`${Plan}_${Interval}`, string>> = {
+const LIVE_PRICES: Partial<Record<`${Plan}_${Interval}`, string>> = {
+  basic_monthly: "price_1UjoNUCeThANvNanz8iTX3Z8", // 3,99 € / mois
+  basic_yearly: "price_1UjoNUCeThANvNanluG0qpHE", // 39,99 € / an
+  premium_monthly: "price_1UjoNUCeThANvNanvAg7xJ5U", // 8,99 € / mois
+  premium_yearly: "price_1UjoNVCeThANvNandhVr2guj", // 89,99 € / an
+};
+const TEST_PRICES: Partial<Record<`${Plan}_${Interval}`, string>> = {
   basic_yearly: "price_1Udb75CeThANvNanODCcsPcu", // 39,99 € / an
   basic_monthly: "price_1UdtkXCeThANvNanTcURhdfG", // 3,99 € / mois
 };
+const currentPrices = () => (stripeLive() ? LIVE_PRICES : TEST_PRICES);
 
 /** True when the secret key is a live one (sk_live_ / rk_live_): test-mode Stripe rows are then left aside. */
 export function stripeLive(): boolean {
@@ -33,13 +41,13 @@ export function sameModeFilter(): string {
 
 /** Price id for a plan + interval: the current price above, else the env secret. */
 export function priceIdFor(plan: Plan, interval: Interval): string {
-  return CURRENT_PRICES[`${plan}_${interval}`] ?? requireEnv(`STRIPE_PRICE_${plan.toUpperCase()}_${interval.toUpperCase()}`);
+  return currentPrices()[`${plan}_${interval}`] ?? requireEnv(`STRIPE_PRICE_${plan.toUpperCase()}_${interval.toUpperCase()}`);
 }
 
 /** Maps a Stripe price id back to a Geardown tier (null when unknown): current and earlier prices. */
 export function tierForPrice(priceId: string | null | undefined): Tier | null {
   if (!priceId) return null;
-  for (const [key, id] of Object.entries(CURRENT_PRICES)) if (id === priceId) return key.startsWith("premium") ? "premium" : "basic";
+  for (const [key, id] of [...Object.entries(LIVE_PRICES), ...Object.entries(TEST_PRICES)]) if (id === priceId) return key.startsWith("premium") ? "premium" : "basic";
   for (const plan of ["basic", "premium"] as const) {
     for (const interval of ["monthly", "yearly"] as const) {
       const name = `STRIPE_PRICE_${plan.toUpperCase()}_${interval.toUpperCase()}`;
