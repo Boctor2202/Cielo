@@ -3248,44 +3248,6 @@
           "go": "Explore"
         }
       }
-    },
-    "radio": {
-      "title": "Radio {icao}",
-      "loading": "Loading frequencies…",
-      "none": "No known frequency for {icao}.",
-      "listen": "Listen on LiveATC",
-      "more": "+ {n} more frequencies",
-      "note": "Frequencies for reference (OurAirports): only the current chart or AIP is authoritative. Listening happens on LiveATC, subject to their coverage and terms.",
-      "types": {
-        "ATIS": "ATIS",
-        "AWOS": "Automated weather",
-        "ASOS": "Automated weather",
-        "CLD": "Clearance",
-        "DEL": "Clearance",
-        "PTD": "Pre-taxi",
-        "PFLT": "Pre-flight",
-        "GND": "Ground",
-        "TWR": "Tower",
-        "AFIS": "AFIS",
-        "A_D": "Aerodrome",
-        "CTAF": "CTAF",
-        "UNIC": "Unicom",
-        "A_G": "Air-ground",
-        "INFO": "Information",
-        "RADIO": "Radio",
-        "RDO": "Radio",
-        "ATF": "Traffic frequency",
-        "APP": "Approach",
-        "ARR": "Arrival",
-        "DIR": "Director",
-        "RDR": "Radar",
-        "DEP": "Departure",
-        "CNTR": "Centre",
-        "ACC": "Centre",
-        "FSS": "Flight service",
-        "MISC": "Other",
-        "OPS": "Operations"
-      }
     }
   },
   "why": {

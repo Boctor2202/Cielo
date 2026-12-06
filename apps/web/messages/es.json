@@ -3248,44 +3248,6 @@
           "go": "Explorar"
         }
       }
-    },
-    "radio": {
-      "title": "Radio {icao}",
-      "loading": "Cargando frecuencias…",
-      "none": "No hay frecuencias conocidas para {icao}.",
-      "listen": "Escuchar en LiveATC",
-      "more": "+ {n} frecuencias más",
-      "note": "Frecuencias orientativas (OurAirports): solo la carta o el AIP vigente son válidos. La escucha se hace en LiveATC, según su cobertura y sus condiciones.",
-      "types": {
-        "ATIS": "ATIS",
-        "AWOS": "Meteo automática",
-        "ASOS": "Meteo automática",
-        "CLD": "Autorización",
-        "DEL": "Autorización",
-        "PTD": "Prevuelo",
-        "PFLT": "Prevuelo",
-        "GND": "Rodadura",
-        "TWR": "Torre",
-        "AFIS": "AFIS",
-        "A_D": "Aeródromo",
-        "CTAF": "Autoinformación",
-        "UNIC": "Unicom",
-        "A_G": "Aire-tierra",
-        "INFO": "Información",
-        "RADIO": "Radio",
-        "RDO": "Radio",
-        "ATF": "Autoinformación",
-        "APP": "Aproximación",
-        "ARR": "Llegadas",
-        "DIR": "Director",
-        "RDR": "Radar",
-        "DEP": "Salidas",
-        "CNTR": "Control en ruta",
-        "ACC": "Control en ruta",
-        "FSS": "Información de vuelo",
-        "MISC": "Otros",
-        "OPS": "Operaciones"
-      }
     }
   },
   "why": {

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { AirportWeather } from "../../src/components/Weather";
-import { AirportRadio } from "../../src/components/Radio";
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
@@ -135,11 +134,6 @@ function LayoverScreen() {
         <Card>
           <Txt variant="h2">{t("wx.title", { icao: l.airportIcao })}</Txt>
           <AirportWeather icao={l.airportIcao} />
-        </Card>
-
-        <Card>
-          <Txt variant="h2">{t("radio.title", { icao: l.airportIcao })}</Txt>
-          <AirportRadio icao={l.airportIcao} />
         </Card>
 
         <Card>

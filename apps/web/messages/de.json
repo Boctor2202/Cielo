@@ -3248,44 +3248,6 @@
           "go": "Entdecken"
         }
       }
-    },
-    "radio": {
-      "title": "Funk {icao}",
-      "loading": "Frequenzen werden geladen…",
-      "none": "Keine bekannte Frequenz für {icao}.",
-      "listen": "Auf LiveATC hören",
-      "more": "+ {n} weitere Frequenzen",
-      "note": "Frequenzen zur Orientierung (OurAirports): verbindlich ist nur die gültige Karte bzw. das AIP. Gehört wird auf LiveATC, je nach deren Abdeckung und Bedingungen.",
-      "types": {
-        "ATIS": "ATIS",
-        "AWOS": "Automatisches Wetter",
-        "ASOS": "Automatisches Wetter",
-        "CLD": "Freigabe",
-        "DEL": "Freigabe",
-        "PTD": "Vor dem Rollen",
-        "PFLT": "Vorflug",
-        "GND": "Rollkontrolle",
-        "TWR": "Turm",
-        "AFIS": "AFIS",
-        "A_D": "Flugplatz",
-        "CTAF": "Blindsendung",
-        "UNIC": "Unicom",
-        "A_G": "Boden-Bord",
-        "INFO": "Information",
-        "RADIO": "Radio",
-        "RDO": "Radio",
-        "ATF": "Blindsendung",
-        "APP": "Anflug",
-        "ARR": "Anflug",
-        "DIR": "Director",
-        "RDR": "Radar",
-        "DEP": "Abflug",
-        "CNTR": "Strecke",
-        "ACC": "Strecke",
-        "FSS": "Fluginformation",
-        "MISC": "Sonstiges",
-        "OPS": "Betrieb"
-      }
     }
   },
   "why": {
