@@ -290,7 +290,7 @@ function Rotation({ rotation }: { rotation: PrebriefRotation }) {
                 </button>
               ))}
             </div>
-            <NotamMap legs={mapLegs} airports={mapAirports} notams={mapData.notams} focus={focus} onSelect={setFocus} zoom={zoom} />
+            <NotamMap legs={mapLegs} airports={mapAirports} notams={mapData.notams} focus={focus} onSelect={(id) => setFocus((f) => (f === id ? null : id))} zoom={zoom} />
             <div className="flex flex-wrap gap-3 text-xs text-muted">
               {(["critical", "high", "normal"] as const).map((k) => (
                 <span key={k} className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: IMPORTANCE_COLOR[k] }} />{t(`imp.${k}`)}</span>

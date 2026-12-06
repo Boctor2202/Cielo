@@ -159,7 +159,7 @@ function Rotation({ rotation }: { rotation: PrebriefRotation }) {
         <Tile label={t("pb.release")} value={z(rotation.releaseUtc)} sub={rotation.releaseKnown ? undefined : t("pb.estimated")} />
         <Tile label={t("pb.margin")} value={margin != null ? formatDuration(Math.abs(margin)) : "—"} color={margin == null ? undefined : margin < 0 ? c.warning : margin < 30 ? c.caution : c.success} />
       </View>
-      <NotamMapCard legs={rotation.legs} legIdx={legIdx} notams={mapNotams} alts={mapAlts} focus={focus} onSelect={setFocus} zoomOn={zoomOn} onZoom={(icao) => (setZoomOn(icao), setFocus(null))} />
+      <NotamMapCard legs={rotation.legs} legIdx={legIdx} notams={mapNotams} alts={mapAlts} focus={focus} onSelect={(id) => setFocus((f) => (f === id ? null : id))} zoomOn={zoomOn} onZoom={(icao) => (setZoomOn(icao), setFocus(null))} />
       {rotation.legs.map((l, i) => (
         <LegCard
           key={l.id + i}
@@ -207,6 +207,11 @@ function NotamMapCard({ legs, legIdx, notams, alts, focus, onSelect, zoomOn, onZ
   const { t } = useApp();
   const c = useTheme();
   const map = React.useRef<MapView>(null);
+  /** obstacle pins, to close their bubble when the NOTAM is tapped a second time */
+  const pins = React.useRef<Record<string, { hideCallout: () => void } | null>>({});
+  React.useEffect(() => {
+    for (const [k, r] of Object.entries(pins.current)) if (!focus || !k.startsWith(`${focus}-`)) r?.hideCallout();
+  }, [focus]);
   const shapes = useMemo(() => notams.map((n) => ({ n, g: notamGeometry(n), imp: notamImportance(n) })).filter((x) => x.g.shapes.length), [notams]);
   const leg = legs[legIdx]!;
   const pts = useMemo(() => {
@@ -238,7 +243,7 @@ function NotamMapCard({ legs, legIdx, notams, alts, focus, onSelect, zoomOn, onZ
   return (
     <Card style={{ padding: 0, overflow: "hidden" }}>
       <View style={{ height: 300 }}>
-        <MapView ref={map} style={StyleSheet.absoluteFill} initialRegion={region} userInterfaceStyle={c.scheme}>
+        <MapView ref={map} style={StyleSheet.absoluteFill} initialRegion={region} userInterfaceStyle={c.scheme} onPress={(e) => e.nativeEvent.action !== "marker-press" && focus && onSelect(focus)}>
           {legs.map((l, i) => {
             const d = lookupAirport(l.dep);
             const r = lookupAirport(l.arr);
@@ -257,7 +262,7 @@ function NotamMapCard({ legs, legIdx, notams, alts, focus, onSelect, zoomOn, onZ
               if (s.kind === "polygon")
                 return <Polygon key={key} coordinates={s.points.map((p) => ({ latitude: p.lat, longitude: p.lon }))} strokeColor={col} strokeWidth={on ? 3 : 2} fillColor={col + (on ? "55" : "26")} tappable onPress={() => onSelect(n.id)} />;
               return (
-                <Marker key={key} coordinate={{ latitude: s.point.lat, longitude: s.point.lon }} title={n.ref} description={s.point.heightFt ? t("pb.agl", { v: s.point.heightFt }) : n.location} onPress={() => onSelect(n.id)} anchor={{ x: 0.5, y: 0.5 }}>
+                <Marker key={key} ref={(r) => { pins.current[key] = r; }} coordinate={{ latitude: s.point.lat, longitude: s.point.lon }} title={n.ref} description={s.point.heightFt ? t("pb.agl", { v: s.point.heightFt }) : n.location} onPress={() => onSelect(n.id)} anchor={{ x: 0.5, y: 0.5 }}>
                   <Ionicons name="triangle" size={on ? 18 : 12} color={col} />
                 </Marker>
               );

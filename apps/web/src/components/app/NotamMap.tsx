@@ -54,6 +54,8 @@ export function NotamMap({ legs, airports, notams, focus, onSelect, zoom }: { le
   const g = useRef<any>(null);
   const drawn = useRef<any[]>([]);
   const info = useRef<any>(null);
+  /** the NOTAM whose detail is open on the map (a second click on it closes it) */
+  const openId = useRef<string | null>(null);
   const [ready, setReady] = useState(false);
   const select = useRef(onSelect);
   select.current = onSelect;
@@ -78,6 +80,12 @@ export function NotamMap({ legs, airports, notams, focus, onSelect, zoom }: { le
           backgroundColor: dark ? "#0a1626" : "#e9eef3",
         });
         info.current = new google.maps.InfoWindow();
+        info.current.addListener("closeclick", () => (openId.current = null));
+        // a click elsewhere on the map closes the detail
+        map.current.addListener("click", () => {
+          info.current.close();
+          openId.current = null;
+        });
         setReady(true);
       })
       .catch(() => alive && setFailed(true));
@@ -112,12 +120,25 @@ export function NotamMap({ legs, airports, notams, focus, onSelect, zoom }: { le
         }),
       );
     }
+    info.current.close();
+    openId.current = null;
     const open = (n: MapNotam, at: { lat: number; lng: number }) => {
+      if (openId.current === n.id) {
+        info.current.close();
+        openId.current = null;
+        select.current(n.id);
+        return;
+      }
+      openId.current = n.id;
+      const head = document.createElement("b");
+      head.style.cssText = "font:600 13px system-ui;color:#0e2a47";
+      head.textContent = n.ref;
       const div = document.createElement("div");
       div.style.cssText = "font:12px system-ui;max-width:240px;color:#0e2a47";
-      const b = document.createElement("b");
-      b.textContent = n.ref;
-      div.append(b, document.createElement("br"), document.createTextNode(n.title));
+      div.textContent = n.title;
+      // the reference sits in the header, next to the close button
+      if (typeof info.current.setHeaderContent === "function") info.current.setHeaderContent(head);
+      else div.prepend(head, document.createElement("br"));
       info.current.setContent(div);
       info.current.setPosition(at);
       info.current.open({ map: m });
