@@ -6,7 +6,7 @@
 // Secrets: STRIPE_SECRET_KEY, STRIPE_PRICE_*, APP_URL (e.g. https://geardown.app).
 import { errorResponse, json, preflight, readJson, requireEnv } from "../_shared/http.ts";
 import { adminClient, getUser } from "../_shared/supabase.ts";
-import { type Interval, type Plan, priceIdFor, stripeRequest } from "../_shared/stripe.ts";
+import { type Interval, type Plan, priceIdFor, sameModeFilter, stripeRequest } from "../_shared/stripe.ts";
 
 /** Same as TRIAL_DAYS in packages/core/src/access.ts (functions cannot import the workspace packages). */
 const TRIAL_DAYS = 30;
@@ -42,6 +42,7 @@ Deno.serve(async (req) => {
       .select("id", { count: "exact", head: true })
       .eq("pilot_id", user.id)
       .eq("source", "stripe")
+      .or(sameModeFilter())
       .in("status", ["trialing", "active", "past_due"]);
     if (running) return json({ error: "already_subscribed" }, 409);
 
@@ -51,6 +52,7 @@ Deno.serve(async (req) => {
       .select("customer_id")
       .eq("pilot_id", user.id)
       .eq("source", "stripe")
+      .or(sameModeFilter())
       .not("customer_id", "is", null)
       .order("updated_at", { ascending: false })
       .limit(1)
@@ -59,7 +61,8 @@ Deno.serve(async (req) => {
     const { count: pastSubscriptions } = await adminClient()
       .from("subscriptions")
       .select("id", { count: "exact", head: true })
-      .eq("pilot_id", user.id);
+      .eq("pilot_id", user.id)
+      .or(`source.neq.stripe,${sameModeFilter()}`);
     // what is left of the account's 30-day trial (Stripe needs a trial end at least 48 h ahead)
     const { data: pilotRow } = await adminClient().from("pilots").select("created_at, trial_started_at").eq("id", user.id).maybeSingle();
     // the trial started with the address's first account (trial_ledger), else with this profile

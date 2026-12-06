@@ -17,6 +17,20 @@ const CURRENT_PRICES: Partial<Record<`${Plan}_${Interval}`, string>> = {
   basic_monthly: "price_1UdtkXCeThANvNanTcURhdfG", // 3,99 € / mois
 };
 
+/** True when the secret key is a live one (sk_live_ / rk_live_): test-mode Stripe rows are then left aside. */
+export function stripeLive(): boolean {
+  return /^(sk|rk)_live_/.test(Deno.env.get("STRIPE_SECRET_KEY") ?? "");
+}
+
+/**
+ * Filter for the Stripe rows of the subscriptions table that belong to the key's mode (raw is the Stripe
+ * subscription, which carries livemode). In live mode the subscriptions and customers made in test mode do not
+ * exist: they must not block a checkout, be reused as the customer, or open the portal.
+ */
+export function sameModeFilter(): string {
+  return stripeLive() ? "raw->>livemode.eq.true" : "raw->>livemode.neq.true";
+}
+
 /** Price id for a plan + interval: the current price above, else the env secret. */
 export function priceIdFor(plan: Plan, interval: Interval): string {
   return CURRENT_PRICES[`${plan}_${interval}`] ?? requireEnv(`STRIPE_PRICE_${plan.toUpperCase()}_${interval.toUpperCase()}`);
