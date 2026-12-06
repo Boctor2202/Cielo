@@ -307,35 +307,115 @@ export type NotamImportance = "critical" | "high" | "normal" | "low";
 const CLOSED = new Set(["LC", "AS", "AU", "LB"]);
 
 /**
- * How much a NOTAM matters to a crew, from its Q-code (ICAO Doc 8126):
- * runway, aerodrome or ILS closed or unserviceable first, then obstacles,
- * movement area, lighting, procedures and airspace; information last.
+ * How much a NOTAM matters to a crew, from its Q-code (ICAO Doc 8126) and where it applies.
+ *
+ * At the departure, destination and alternates: runway, aerodrome or ILS closed or unserviceable is critical;
+ * declared distances, approaches, procedures, movement area and navaids are important; an obstacle is important
+ * only close to the aerodrome (2.5 NM) or very tall (500 ft), its lighting out of service is to note.
+ * En route, what happens at other aerodromes (their runways, cranes, lights) matters little: GNSS outages and
+ * navaids come first, then airspace (restricted areas, warnings), and obstacles only when 1,000 ft or more.
+ * Information and trigger NOTAMs come last.
  */
-export function notamImportance(n: Pick<Notam, "q" | "text">): NotamImportance {
+export function notamImportance(n: Pick<Notam, "q" | "text"> & Partial<Pick<Notam, "role" | "coordinates" | "radiusNm" | "section">>): NotamImportance {
   const c = n.q.code23.toUpperCase();
   const k = n.q.code45.toUpperCase();
   const first = c[0] ?? "";
+  const text = n.text.toUpperCase();
   // A trigger NOTAM only announces an AIP change published elsewhere (code TT).
-  if (c === "XX" || k === "TT" || /^\s*(TRIGGER NOTAM|NOTAM TRIGGER)\b/.test(n.text.toUpperCase())) return "low";
-  if ((c === "MR" || c === "FA" || c === "MD") && CLOSED.has(k)) return "critical";
-  if (first === "I" && CLOSED.has(k)) return "critical";
-  if (c === "FA" && k === "AH") return "high";
-  if (first === "O" && (c === "OB" || c === "OL")) return "high";
-  if (first === "M" || first === "I") return "high";
-  if (first === "L" && CLOSED.has(k)) return "high";
-  if (first === "N" && CLOSED.has(k)) return "high";
-  if (first === "P" && (c === "PI" || c === "PD" || c === "PA" || c === "PU" || c === "PH" || c === "PO")) return "high";
+  if (c === "XX" || k === "TT" || /^\s*(TRIGGER NOTAM|NOTAM TRIGGER)\b/.test(text)) return "low";
+  const atOwn = n.role === undefined || n.role === "dep" || n.role === "dest" || n.role === "alt";
+  const closed = CLOSED.has(k);
+
+  // obstacles and their lighting
+  if (c === "OB" || c === "OL") {
+    const { heightFt, distNm } = obstacleFacts(n);
+    if (!atOwn) return heightFt !== undefined && heightFt >= 1000 ? "normal" : "low";
+    if (c === "OL") return "normal";
+    if ((heightFt ?? 0) >= 500) return "high";
+    if (distNm !== undefined) return distNm <= 2.5 && (heightFt === undefined || heightFt >= 50) ? "high" : "normal";
+    return heightFt === undefined || heightFt >= 150 ? "high" : "normal";
+  }
+  // GNSS unreliable or unavailable
+  if (c[0] === "G") return "high";
+
+  if (!atOwn) {
+    // en route: airspace and navaids matter, another aerodrome's ground does not
+    if (first === "N") return closed ? "normal" : "low";
+    if (first === "R" || first === "W" || first === "A") return "normal";
+    if (first === "S") return c === "SA" || c === "SC" || c === "SE" || c === "SF" || c === "SP" || c === "SS" ? "normal" : "low";
+    return "low";
+  }
+
+  // runway, aerodrome or the ILS itself (localizer, glide path) closed or out of service
+  if ((c === "MR" || c === "FA" || c === "MD") && closed) return "critical";
+  if (["IC", "IL", "IG", "IS"].includes(c) && closed) return "critical";
+  if (c === "MD" || c === "MR") return "high";
+  // the aerodrome: hours, birds, limits matter; other remarks are to note
+  if (c === "FA") return ["AH", "HX", "LT", "LB", "HW"].includes(k) ? "high" : "normal";
+  if (first === "I") return "high";
+  // an approach or arrival suspended at departure or destination
+  if (["PI", "PD", "PA", "PU"].includes(c) && closed && n.role !== "alt") return "critical";
+  if (first === "P" && ["PI", "PD", "PA", "PU", "PH", "PO", "PT"].includes(c)) return "high";
+  // facilities out of service (RVR, de-icing…)
+  if (first === "F" && closed) return "high";
+  // a taxiway or apron closed is to note; works or limits on the runway side matter more
+  if (first === "M") return c !== "MX" && c !== "MA" && c !== "MP" && (closed || k === "LT" || k === "HW") ? "high" : "normal";
+  if (first === "L" && closed) return "high";
+  // a navaid out of service: important at departure and destination, to note at an alternate
+  if (first === "N" && closed) return n.role === "alt" ? "normal" : "high";
+  if (first === "S" && (closed || k === "AH")) return "high";
+  // minimum sector or minimum altitudes changed around the aerodrome
+  if (c === "AA") return "high";
   if (first === "R" || first === "W") return "normal";
   if (k === "XX" && first === "F") return "low";
   return "normal";
 }
 
+/** Height (ft AGL) and distance from the aerodrome (NM) of an obstacle NOTAM, as written in it. */
+function obstacleFacts(n: Pick<Notam, "q" | "text"> & Partial<Pick<Notam, "coordinates" | "radiusNm" | "section">>): { heightFt?: number; distNm?: number } {
+  const t = n.text.toUpperCase();
+  let heightFt: number | undefined;
+  const g = notamGeometry({ ...(n as Notam), section: n.section ?? "AD" } as Notam);
+  for (const s of g.shapes) if (s.kind === "point" && s.point.heightFt !== undefined) heightFt = Math.max(heightFt ?? 0, s.point.heightFt);
+  if (heightFt === undefined) {
+    const m = t.match(/(\d{2,4})\s*FT\s*AGL/) ?? t.match(/(?:HEIGHT|HAUTEUR|HGT|HAUT)\s*:?\s*(\d{2,4})\s*FT/);
+    if (m) heightFt = Number(m[1]);
+    else {
+      const mm = t.match(/(\d{1,3}(?:[.,]\d)?)\s*M\s*AGL/);
+      if (mm) heightFt = Math.round(Number(mm[1]!.replace(",", ".")) * 3.281);
+    }
+  }
+  let distNm: number | undefined;
+  const rdl = t.match(/RDL\s*\d{3}\s*\/\s*(\d+(?:[.,]\d+)?)\s*NM/);
+  const fm = t.match(/(\d{2,5})\s*M\s+(?:FM|FROM)\s+(?:ARP|THR|RWY)/) ?? t.match(/BRG\s*\d{3}\s*DEG\s*(\d{2,5})\s*M\s+FM/);
+  const km = t.match(/(\d+(?:[.,]\d+)?)\s*KM\s+(?:[A-Z-]+\s+)?OF\s+(?:RWY|THR|ARP|AD)/);
+  if (rdl) distNm = Number(rdl[1]!.replace(",", "."));
+  else if (fm) distNm = Number(fm[1]) / 1852;
+  else if (km) distNm = Number(km[1]!.replace(",", ".")) / 1.852;
+  else if (/\b(?:FROM|FM)\s+RWY\s+EDGE|\bON\s+TWY\b|\bWI\s+AD\b|\bON\s+AD\b/.test(t)) distNm = 0.2;
+  return { heightFt, distNm };
+}
+
+/** What a NOTAM is about, to order NOTAMs of the same importance: runways first, then approaches, procedures… */
+function topicRank(n: Pick<Notam, "q">): number {
+  const c = n.q.code23.toUpperCase();
+  if (c === "FA" || c === "MR" || c === "MD") return 0;
+  if (c[0] === "I" || c[0] === "G" || c === "PI" || c === "PU" || c === "PA") return 1;
+  if (c[0] === "P") return 2;
+  if (c[0] === "M") return 3;
+  if (c[0] === "L" || c[0] === "N" || c[0] === "S") return 4;
+  if (c[0] === "R" || c[0] === "W" || c[0] === "A") return 5;
+  if (c[0] === "O") return 6;
+  return 7;
+}
+
 const RANK: Record<NotamImportance, number> = { critical: 0, high: 1, normal: 2, low: 3 };
 
-/** Most important first, then the soonest to start. */
+/** Most important first; for the same importance, by subject (runways, approaches, procedures…), then the most recent. */
 export function sortNotams<T extends Notam>(list: T[]): T[] {
+  const imp = new Map(list.map((n) => [n, RANK[notamImportance(n)]]));
   return [...list].sort(
-    (a, b) => RANK[notamImportance(a)] - RANK[notamImportance(b)] || Date.parse(a.start) - Date.parse(b.start) || a.ref.localeCompare(b.ref),
+    (a, b) => imp.get(a)! - imp.get(b)! || topicRank(a) - topicRank(b) || Date.parse(b.start) - Date.parse(a.start) || a.ref.localeCompare(b.ref),
   );
 }
 

@@ -142,6 +142,26 @@ describe("importance", () => {
     expect(notamImportance(n({ q: { ...base.q, code23: "PI", code45: "TT" }, text: "TRIGGER NOTAM - AIP SUP 088/25" }))).toBe("low");
     expect(sortNotams([info, area, crane, rwy, ils]).map((x) => x.ref)).toEqual(["A1", "A2", "A3", "A5", "A4"]);
   });
+
+  it("weighs a NOTAM by where it applies", () => {
+    const q = (code23: string, code45: string) => ({ ...base.q, code23, code45 });
+    const near = "GRUE A TOUR ERIGEE PROCHE AERODROME - RDL 027/1.13NM ARP LFPB : - PSN : 485910N 0022716E - HAUTEUR : 113FT";
+    const far = "GRUE A TOUR SOUS ITINERAIRE HELICOPTERE - RDL 164/4.06NM ARP LFPB : - PSN : 485910N 0022716E - HAUTEUR : 178FT";
+    // obstacles: close to the aerodrome, far from it, en route
+    expect(notamImportance(n({ role: "dep", q: q("OB", "CE"), text: near }))).toBe("high");
+    expect(notamImportance(n({ role: "dep", q: q("OB", "CE"), text: far }))).toBe("normal");
+    expect(notamImportance(n({ role: "enroute", q: q("OB", "CE"), text: near }))).toBe("low");
+    expect(notamImportance(n({ role: "enroute", q: q("OL", "AS"), text: "OBST LGT U/S" }))).toBe("low");
+    // another aerodrome's runway closed en route matters little, a GNSS outage a lot
+    expect(notamImportance(n({ role: "enroute", q: q("MR", "LC"), text: "RWY 07/25 CLSD" }))).toBe("low");
+    expect(notamImportance(n({ role: "enroute", q: q("GW", "XX"), text: "GNSS JAMMING REPORTED" }))).toBe("high");
+    // the ILS itself out is critical, its DME or marker important, a taxiway closed to note
+    expect(notamImportance(n({ role: "dest", q: q("IL", "AS"), text: "LOC RWY 34L U/S" }))).toBe("critical");
+    expect(notamImportance(n({ role: "dest", q: q("ID", "AS"), text: "DME ILS RWY 34L U/S" }))).toBe("high");
+    expect(notamImportance(n({ role: "alt", q: q("MX", "LC"), text: "TWY ZS CLSD" }))).toBe("normal");
+    expect(notamImportance(n({ role: "dep", q: q("PD", "AU"), text: "SUSPENSION DES PROCEDURES ARRIVEE QFU 25" }))).toBe("critical");
+    expect(notamImportance(n({ role: "alt", q: q("NT", "AS"), text: "VORTAC PNZ U/S" }))).toBe("normal");
+  });
 });
 
 describe("SIA bulletin", () => {
