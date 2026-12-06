@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { classifyRunwayUse, RunwayUseTracker, runwayUseLabel, type RunwayThreshold, type RunwayUseSummary } from "@cielo/core";
 import type { LiveAircraft, Track } from "@/lib/adsb";
 import { DAY, NIGHT, loadGoogle } from "./GoogleRoutesMap";
+import { RadioBody } from "./AirportRadio";
 import { WeatherBody, fetchWeather } from "./AirportWeather";
 
 /** Plane silhouette in a 24×24 box, nose up (rotated by the track). */
@@ -459,6 +460,9 @@ export function RadarMap({ apiKey, lang, dark, myRegs, fallback, onError }: { ap
           <TrafficRunways summary={trafficOf(airport.icao)} key={useTick} />
           <WeatherBody icao={airport.icao} compact />
           <p className="mt-2 text-[10px] text-muted">aviationweather.gov (NOAA)</p>
+          <div className="mt-4 border-t border-border pt-3">
+            <RadioBody icao={airport.icao} compact />
+          </div>
         </div>
       )}
       {selected && (

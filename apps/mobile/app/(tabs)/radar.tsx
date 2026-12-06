@@ -7,6 +7,7 @@ import { api, ApiError, type LiveAircraft, type Track } from "../../src/api";
 import * as Location from "expo-location";
 import { airports, lookupAirport } from "../../src/airports";
 import { AirportWeather, fetchRunways } from "../../src/components/Weather";
+import { AirportRadio } from "../../src/components/Radio";
 import { classifyRunwayUse, RunwayUseTracker, runwayUseLabel, type Airport, type RunwayThreshold, type RunwayUseSummary } from "@cielo/core";
 import { API_URL } from "../../src/api";
 import { useApp } from "../../src/state";
@@ -331,6 +332,7 @@ function RadarScreen() {
               </Row>
               <TrafficRunways summary={tracker.current.summary(apt.icao)} />
               <AirportWeather icao={apt.icao} compact />
+              <AirportRadio icao={apt.icao} compact />
             </View>
           </Glass>
         </View>
