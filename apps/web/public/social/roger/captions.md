@@ -12,7 +12,7 @@ Ask your logbook anything:
 
 Roger answers from your own logbook and prefills your flights for you to check. Included with Geardown Max.
 
-15.12
+Coming soon.
 
 #pilotlife #avgeek #pilotlogbook #aviation #pilotsofinstagram #airlinepilot #corporatepilot #flighttraining
 
