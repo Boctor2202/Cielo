@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Switch, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
 import MapView, { Circle, Marker, Polygon, Polyline } from "react-native-maps";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Storage from "expo-sqlite/kv-store";
@@ -12,6 +12,10 @@ import {
   notamGeometry,
   notamImportance,
   notamLevels,
+  notamSummary,
+  notamTopic,
+  notamWindow,
+  sortNotams,
   notamScheduleText,
   notamSpan,
   notamTiming,
@@ -20,7 +24,9 @@ import {
   type AlternateSite,
   type Notam,
   type NotamBulletin,
+  type LegNotams,
   type NotamImportance,
+  type NotamTopic,
   type NotamRole,
   type PrebriefLeg,
   type PrebriefRotation,
@@ -34,7 +40,7 @@ import { useApp } from "../../src/state";
 import { useFtlSettings } from "../../src/ftlSettings";
 import { ensureNotificationPermission } from "../../src/notifications";
 import { prebriefRemindersOn, schedulePrebriefReminders, setPrebriefRemindersOn } from "../../src/prebriefReminders";
-import type { I18nKey } from "../../src/i18n";
+import type { I18nKey, TFunction } from "../../src/i18n";
 import { glass, mono, space, useTheme } from "../../src/theme";
 
 type Bulletin = NotamBulletin & { source: string; fetchedAt: string };
@@ -132,17 +138,57 @@ function Reminders() {
   );
 }
 
-function Rotation({ rotation }: { rotation: PrebriefRotation }) {
-  const { t } = useApp();
+const ROLES: NotamRole[] = ["dep", "dest", "alt", "enroute", "other"];
+const RANK: Record<NotamImportance, number> = { critical: 0, high: 1, normal: 2, low: 3 };
+const TOPICS: NotamTopic[] = ["runway", "approach", "procedure", "movement", "obstacle", "airspace", "other"];
+const langOf = (locale: string) => (["fr", "en", "es", "de"].includes(locale) ? locale : "en") as Lang;
+
+type LegData = {
+  bulletin: Bulletin | null | undefined;
+  split: Record<NotamRole, LegNotams> | null;
+  alts: string[];
+  suggested: { icao: string; distanceNm: number }[] | null;
+  setChosen: (v: string[]) => void;
+  refresh: () => void;
+};
+
+/** When a NOTAM bites: the whole leg (until a date), or only part of it. */
+function whenFor(n: Notam, leg: PrebriefLeg, t: TFunction, locale: string): { label: string; strong: boolean } {
+  const [from, to] = notamWindow(n.role, leg);
+  const s = Date.parse(n.start);
+  const e = n.end ? Date.parse(n.end) : Infinity;
+  if (s <= Date.parse(from) && e >= Date.parse(to)) {
+    if (e === Infinity) return { label: t("pb.when.perm"), strong: false };
+    return { label: t("pb.when.until", { d: new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(e)) }), strong: false };
+  }
+  const at = t(`pb.when.${n.role === "other" ? "enroute" : n.role}` as I18nKey);
+  return { label: `${at} · ${z(n.start)} → ${e === Infinity ? "…" : z(new Date(e).toISOString())}`, strong: true };
+}
+
+function WhenChip({ w }: { w: { label: string; strong: boolean } }) {
   const c = useTheme();
+  return (
+    <View style={[styles.when, { backgroundColor: w.strong ? c.text : glass(c).input }]}>
+      <Txt variant="small" style={{ fontSize: 11, fontWeight: "700" }} color={w.strong ? c.bg : c.muted}>{w.label}</Txt>
+    </View>
+  );
+}
+
+function Rotation({ rotation }: { rotation: PrebriefRotation }) {
+  const { t, locale } = useApp();
+  const c = useTheme();
+  const lang = langOf(locale);
   const [legIdx, setLegIdx] = useState(0);
+  const [data, setData] = useState<Record<number, LegData>>({});
   const [focus, setFocus] = useState<string | null>(null);
-  // the map zoomed on one airport (ICAO), or the whole rotation (null)
+  // the map zoomed on one airport (ICAO), or the whole leg (null)
   const [zoomOn, setZoomOn] = useState<string | null>(null);
-  const [mapNotams, setMapNotams] = useState<Notam[]>([]);
-  const [mapAlts, setMapAlts] = useState<string[]>([]);
+  const [tab, setTab] = useState<NotamRole>("dep");
+  const [open, setOpen] = useState<string | null>(null);
   const a = rotation.analysis;
   const margin = a && a.maxFdpMin ? a.maxFdpMin - a.fdpMin : undefined;
+  const leg = rotation.legs[Math.min(legIdx, rotation.legs.length - 1)]!;
+  const d = data[legIdx];
   const depTz = lookupAirport(rotation.legs[0]!.dep)?.timezone;
   const localTime = (iso: string) => {
     try {
@@ -151,42 +197,145 @@ function Rotation({ rotation }: { rotation: PrebriefRotation }) {
       return z(iso);
     }
   };
+  const rel = useMemo(() => (d?.split ? ROLES.flatMap((r) => d.split![r].relevant) : []), [d?.split]);
+  const must = useMemo(
+    () =>
+      rel
+        .map((n) => ({ n, imp: notamImportance(n) }))
+        .filter((x) => x.imp === "critical" || (x.imp === "high" && x.n.role !== "enroute"))
+        .sort((x, y) => RANK[x.imp] - RANK[y.imp] || ROLES.indexOf(x.n.role) - ROLES.indexOf(y.n.role))
+        .slice(0, 3),
+    [rel],
+  );
+  const counts = (x?: LegData) => {
+    const imp = (x?.split ? ROLES.flatMap((r) => x.split![r].relevant) : []).map((n) => notamImportance(n));
+    return { critical: imp.filter((i) => i === "critical").length, high: imp.filter((i) => i === "high").length };
+  };
+  const reveal = (n: Notam) => {
+    setTab(n.role);
+    setOpen(n.id);
+  };
+  const pickLeg = (i: number) => {
+    setLegIdx(i);
+    setZoomOn(null);
+    setFocus(null);
+    setOpen(null);
+    setTab("dep");
+  };
+
   return (
     <>
+      {rotation.legs.map((l, i) => (
+        <LegLoader key={l.id + i} leg={l} onData={(x) => setData((p) => ({ ...p, [i]: x }))} />
+      ))}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        {rotation.legs.map((l, i) => {
+          const k = counts(data[i]);
+          const on = i === legIdx;
+          return (
+            <Pressable key={l.id + i} onPress={() => pickLeg(i)} style={[styles.legPill, { backgroundColor: on ? c.accent + "1f" : glass(c).strong, borderColor: on ? c.accent : glass(c).edge }]}>
+              <Row gap={6}>
+                <Txt style={{ fontSize: 16, fontWeight: "700" }}>{l.dep} → {l.arr}</Txt>
+                {k.critical ? <Badge n={k.critical} color={IMP_COLOR.critical} /> : null}
+                {k.high ? <Badge n={k.high} color={IMP_COLOR.high} /> : null}
+              </Row>
+              <Txt variant="small" mono style={{ fontSize: 11.5 }}>
+                {l.flightNumber ? `${l.flightNumber} · ` : ""}{z(l.stdUtc)} → {z(l.staUtc)}
+              </Txt>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
       <View style={styles.tiles}>
         <Tile label={t("pb.report")} value={z(rotation.reportUtc)} sub={`${localTime(rotation.reportUtc)} ${t("pb.local")}`} />
         <Tile label={t("pb.maxFdp")} value={a?.maxFdpMin ? formatDuration(a.maxFdpMin) : "—"} sub={a ? t("pb.planned", { v: formatDuration(a.fdpMin) }) : undefined} />
         <Tile label={t("pb.release")} value={z(rotation.releaseUtc)} sub={rotation.releaseKnown ? undefined : t("pb.estimated")} />
         <Tile label={t("pb.margin")} value={margin != null ? formatDuration(Math.abs(margin)) : "—"} color={margin == null ? undefined : margin < 0 ? c.warning : margin < 30 ? c.caution : c.success} />
       </View>
-      <NotamMapCard legs={rotation.legs} legIdx={legIdx} notams={mapNotams} alts={mapAlts} focus={focus} onSelect={(id) => setFocus((f) => (f === id ? null : id))} zoomOn={zoomOn} onZoom={(icao) => (setZoomOn(icao), setFocus(null))} />
-      {rotation.legs.map((l, i) => (
-        <LegCard
-          key={l.id + i}
-          leg={l}
-          selected={i === legIdx}
-          onSelect={() => (setLegIdx(i), setZoomOn(null))}
-          onZoom={(icao) => {
-            setLegIdx(i);
-            setFocus(null);
-            setZoomOn(icao);
-          }}
+
+      <Card>
+        <Row style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+          <View style={{ flex: 1 }}>
+            <Txt variant="h2">{t("pb.mustTitle", { leg: `${leg.dep} → ${leg.arr}` })}</Txt>
+            <Txt variant="small">{t("pb.mustSub")}</Txt>
+          </View>
+          <Pressable onPress={() => d?.refresh()} hitSlop={10}>
+            <Ionicons name="refresh" size={17} color={c.muted} />
+          </Pressable>
+        </Row>
+        {!d || d.bulletin === undefined ? (
+          <Row>
+            <ActivityIndicator color={c.accent} />
+            <Txt variant="small">{t("pb.notamLoading")}</Txt>
+          </Row>
+        ) : d.bulletin === null ? (
+          <Txt variant="small">{t("pb.notamUnavailable")}</Txt>
+        ) : must.length === 0 ? (
+          <Txt variant="small">{t("pb.mustNone")}</Txt>
+        ) : (
+          must.map(({ n, imp }) => (
+            <Pressable
+              key={n.id}
+              onPress={() => {
+                reveal(n);
+                if (notamGeometry(n).shapes.length) setFocus(n.id);
+              }}
+              style={[styles.must, { borderColor: IMP_COLOR[imp] + "55", backgroundColor: IMP_COLOR[imp] + "12" }]}
+            >
+              <Row style={{ justifyContent: "space-between" }}>
+                <Txt variant="small" color={IMP_COLOR[imp]} style={{ fontSize: 11, fontWeight: "800", textTransform: "uppercase", flexShrink: 1 }}>
+                  {t(`pb.imp.${imp}` as I18nKey)} · {n.location.slice(0, 4)} {t(`pb.roleShort.${n.role}` as I18nKey)}
+                </Txt>
+                <Txt variant="small" mono color={IMP_COLOR[imp]} style={{ fontSize: 11, fontWeight: "700" }}>{n.ref}</Txt>
+              </Row>
+              <Txt style={{ fontSize: 16, fontWeight: "600" }}>{notamSummary(n, lang)}</Txt>
+              <WhenChip w={whenFor(n, leg, t, locale)} />
+            </Pressable>
+          ))
+        )}
+      </Card>
+
+      <LegCard leg={leg} d={d} />
+
+      <NotamMapCard
+        legs={rotation.legs}
+        legIdx={legIdx}
+        notams={rel}
+        alts={d?.alts ?? []}
+        focus={focus}
+        onSelect={(id) => {
+          setFocus((f) => (f === id ? null : id));
+          const n = rel.find((x) => x.id === id);
+          if (n) reveal(n);
+        }}
+        zoomOn={zoomOn}
+        onZoom={(icao) => (setZoomOn(icao), setFocus(null))}
+      />
+
+      <Card>
+        <NotamPanel
+          leg={leg}
+          d={d}
+          tab={tab}
+          onTab={(r) => (setTab(r), setOpen(null))}
+          open={open}
+          onOpen={(id) => setOpen((o) => (o === id ? null : id))}
           focus={focus}
-          onFocus={(id) => {
-            setLegIdx(i);
-            setZoomOn(null);
-            setFocus(id);
-          }}
-          onMap={(n, alts) => {
-            if (i !== legIdx) return;
-            setMapNotams(n);
-            setMapAlts(alts);
-          }}
+          onFocus={(id) => (setZoomOn(null), setFocus(id))}
+          onZoom={(icao) => (setFocus(null), setZoomOn(icao))}
         />
-      ))}
+      </Card>
       <You rotation={rotation} />
       <Txt variant="small">{t("pb.disclaimer")}</Txt>
     </>
+  );
+}
+
+function Badge({ n, color }: { n: number; color: string }) {
+  return (
+    <View style={[styles.badge, { backgroundColor: color + "22" }]}>
+      <Txt variant="small" color={color} style={{ fontSize: 11, fontWeight: "800" }}>{n}</Txt>
+    </View>
   );
 }
 
@@ -316,15 +465,12 @@ function useChosenAlternates(dest: string) {
   return [v, save] as const;
 }
 
-function LegCard({ leg, selected, onSelect, onZoom, focus, onFocus, onMap }: { leg: PrebriefLeg; selected: boolean; onSelect: () => void; onZoom: (icao: string) => void; focus: string | null; onFocus: (id: string) => void; onMap: (n: Notam[], alts: string[]) => void }) {
-  const { t, locale } = useApp();
-  const c = useTheme();
+/** Loads one leg's alternates and NOTAM bulletin, and hands them up. */
+function LegLoader({ leg, onData }: { leg: PrebriefLeg; onData: (d: LegData) => void }) {
   const [chosen, setChosen] = useChosenAlternates(leg.arr);
   const [suggested, setSuggested] = useState<{ icao: string; distanceNm: number }[] | null>(null);
-  const [adding, setAdding] = useState("");
   const [bulletin, setBulletin] = useState<Bulletin | null | undefined>(undefined);
   const [tick, setTick] = useState(0);
-  const night = useMemo(() => legNight(leg, (icao) => lookupAirport(icao)), [leg]);
 
   useEffect(() => {
     let alive = true;
@@ -358,25 +504,32 @@ function LegCard({ leg, selected, onSelect, onZoom, focus, onFocus, onMap }: { l
 
   const split = useMemo(() => (bulletin ? legNotams(bulletin.notams, leg) : null), [bulletin, leg]);
   useEffect(() => {
-    if (!selected) return;
-    onMap(split ? (["dep", "dest", "alt", "enroute", "other"] as NotamRole[]).flatMap((r) => split[r].relevant) : [], alts);
+    onData({ bulletin, split, alts, suggested, setChosen, refresh: () => setTick((x) => x + 1) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, split, altKey]);
+  }, [bulletin, split, altKey, suggested]);
+  return null;
+}
 
+/** The selected leg: times, weather and alternates. */
+function LegCard({ leg, d }: { leg: PrebriefLeg; d?: LegData }) {
+  const { t } = useApp();
+  const c = useTheme();
+  const [adding, setAdding] = useState("");
+  const night = useMemo(() => legNight(leg, (icao) => lookupAirport(icao)), [leg]);
   const block = Math.round((Date.parse(leg.staUtc) - Date.parse(leg.stdUtc)) / 60_000);
-  const toggle = (icao: string) => setChosen(alts.includes(icao) ? alts.filter((x) => x !== icao) : [...alts, icao].slice(0, 4));
+  const alts = d?.alts ?? [];
+  const suggested = d?.suggested ?? [];
+  const toggle = (icao: string) => d?.setChosen(alts.includes(icao) ? alts.filter((x) => x !== icao) : [...alts, icao].slice(0, 4));
 
   return (
-    <Card style={selected ? { borderWidth: 2, borderColor: c.accent } : undefined}>
-      <Pressable onPress={onSelect}>
-        <Txt style={{ fontSize: 20, fontWeight: "700" }}>{leg.dep} → {leg.arr}</Txt>
-        <Txt variant="small" mono>
-          {leg.flightNumber ? `${leg.flightNumber} · ` : ""}{z(leg.stdUtc)} → {z(leg.staUtc)} · {formatDuration(block)}{leg.deadhead ? ` · ${t("pb.deadhead")}` : ""}
-        </Txt>
-        {night.takeoff || night.landing ? (
-          <Txt variant="small" color="#5856D6">🌙 {night.takeoff && night.landing ? t("pb.nightBoth") : night.takeoff ? t("pb.nightTakeoff") : t("pb.nightLanding")}</Txt>
-        ) : null}
-      </Pressable>
+    <Card>
+      <Txt style={{ fontSize: 20, fontWeight: "700" }}>{leg.dep} → {leg.arr}</Txt>
+      <Txt variant="small" mono>
+        {leg.flightNumber ? `${leg.flightNumber} · ` : ""}{z(leg.stdUtc)} → {z(leg.staUtc)} · {formatDuration(block)}{leg.deadhead ? ` · ${t("pb.deadhead")}` : ""}
+      </Txt>
+      {night.takeoff || night.landing ? (
+        <Txt variant="small" color="#5856D6">🌙 {night.takeoff && night.landing ? t("pb.nightBoth") : night.takeoff ? t("pb.nightTakeoff") : t("pb.nightLanding")}</Txt>
+      ) : null}
 
       <Txt variant="label">{t("pb.depWx", { icao: leg.dep })}</Txt>
       <AirportWeather icao={leg.dep} compact />
@@ -385,8 +538,8 @@ function LegCard({ leg, selected, onSelect, onZoom, focus, onFocus, onMap }: { l
 
       <Txt variant="label">{t("pb.alternates")}</Txt>
       <Row style={{ flexWrap: "wrap" }}>
-        {[...new Set([...alts, ...(suggested ?? []).map((s) => s.icao)])].map((icao) => {
-          const s = suggested?.find((x) => x.icao === icao);
+        {[...new Set([...alts, ...suggested.map((s) => s.icao)])].map((icao) => {
+          const s = suggested.find((x) => x.icao === icao);
           return <Chip key={icao} label={`${icao}${s ? ` · ${s.distanceNm} NM` : ""}`} selected={alts.includes(icao)} onPress={() => toggle(icao)} />;
         })}
         <TextInput
@@ -399,59 +552,60 @@ function LegCard({ leg, selected, onSelect, onZoom, focus, onFocus, onMap }: { l
           placeholderTextColor={c.muted}
           onSubmitEditing={() => {
             const v = adding.trim();
-            if (/^[A-Z]{4}$/.test(v) && !alts.includes(v)) setChosen([...alts, v].slice(0, 4));
+            if (d && /^[A-Z]{4}$/.test(v) && !alts.includes(v)) d.setChosen([...alts, v].slice(0, 4));
             setAdding("");
           }}
           style={[styles.addAlt, { color: c.text, borderColor: glass(c).edge }]}
         />
       </Row>
       <Txt variant="small" style={{ fontSize: 12 }}>{t("pb.altNote")}</Txt>
-
-      <Row style={{ justifyContent: "space-between", marginTop: space.sm }}>
-        <Txt variant="h2">NOTAM</Txt>
-        <Pressable onPress={() => setTick((x) => x + 1)} hitSlop={10}>
-          <Ionicons name="refresh" size={17} color={c.muted} />
-        </Pressable>
-      </Row>
-      {bulletin === undefined ? (
-        <Row>
-          <ActivityIndicator color={c.accent} />
-          <Txt variant="small">{t("pb.notamLoading")}</Txt>
-        </Row>
-      ) : !bulletin || !split ? (
-        <Txt variant="small">{t("pb.notamUnavailable")}</Txt>
-      ) : (
-        <>
-          {(["dep", "dest", "alt", "enroute", "other"] as NotamRole[]).map((r) =>
-            split[r].relevant.length ? (
-              <NotamGroup key={r} role={r} leg={leg} list={split[r].relevant} alts={bulletin.aerodromes.filter((x) => x.role === "alt").map((x) => x.icao)} focus={focus} onFocus={onFocus} onZoom={onZoom} />
-            ) : null,
-          )}
-          <Txt variant="small" style={{ fontSize: 11 }}>
-            {t("pb.source", { source: bulletin.source, id: bulletin.pibUid ?? "—", at: short(bulletin.issued ?? bulletin.fetchedAt, locale) })}
-          </Txt>
-        </>
-      )}
     </Card>
   );
 }
 
-function NotamGroup({ role, leg, list, alts, focus, onFocus, onZoom }: { role: NotamRole; leg: PrebriefLeg; list: Notam[]; alts: string[]; focus: string | null; onFocus: (id: string) => void; onZoom: (icao: string) => void }) {
-  const { t } = useApp();
+/** The NOTAMs of the leg: one tab per place, grouped by importance. */
+function NotamPanel({ leg, d, tab, onTab, open, onOpen, focus, onFocus, onZoom }: { leg: PrebriefLeg; d?: LegData; tab: NotamRole; onTab: (r: NotamRole) => void; open: string | null; onOpen: (id: string) => void; focus: string | null; onFocus: (id: string) => void; onZoom: (icao: string) => void }) {
+  const { t, locale } = useApp();
   const c = useTheme();
-  const [open, setOpen] = useState(false);
-  const important = list.filter((n) => ["critical", "high"].includes(notamImportance(n)));
-  const shown = open ? list : important.slice(0, 3);
-  const places = role === "dep" ? [leg.dep] : role === "dest" ? [leg.arr] : role === "alt" ? alts : [];
-  const place = places.join(", ");
+  const lang = langOf(locale);
+  const [topic, setTopic] = useState<NotamTopic | null>(null);
+  const [q, setQ] = useState("");
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    setTopic(null);
+    setMore(false);
+  }, [tab, leg.id]);
+
+  if (!d || d.bulletin === undefined)
+    return (
+      <Row>
+        <ActivityIndicator color={c.accent} />
+        <Txt variant="small">{t("pb.notamLoading")}</Txt>
+      </Row>
+    );
+  if (!d.bulletin || !d.split) return <Txt variant="small">{t("pb.notamUnavailable")}</Txt>;
+
+  const split = d.split;
+  const bulletin = d.bulletin;
+  const roles = ROLES.filter((r) => r !== "other" || split[r].relevant.length);
+  const list = split[tab].relevant;
+  const altIcaos = bulletin.aerodromes.filter((x) => x.role === "alt").map((x) => x.icao);
+  const places = tab === "dep" ? [leg.dep] : tab === "dest" ? [leg.arr] : tab === "alt" ? altIcaos : [];
+  const topics = TOPICS.filter((x) => list.some((n) => notamTopic(n) === x));
+  const needle = q.trim().toUpperCase();
+  const shown = sortNotams(list.filter((n) => (!topic || notamTopic(n) === topic) && (!needle || `${n.ref} ${n.text} ${n.textFr ?? ""} ${notamSummary(n, lang)}`.toUpperCase().includes(needle))));
+  const by = (imp: NotamImportance) => shown.filter((n) => notamImportance(n) === imp);
+  const groups: NotamImportance[] = more || needle || topic ? ["critical", "high", "normal", "low"] : ["critical", "high"];
+  const hidden = { normal: by("normal").length, low: by("low").length };
+
   return (
-    <View style={{ gap: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: glass(c).edge, paddingTop: 6 }}>
-      <Pressable onPress={() => setOpen((v) => !v)}>
-        <Row style={{ justifyContent: "space-between" }}>
-          <Txt style={{ fontWeight: "600" }}>{t(`pb.role.${role}` as I18nKey)} <Txt variant="small">{place}</Txt></Txt>
-          <Txt variant="small">{t("pb.count", { important: important.length, total: list.length })} {open ? "▴" : "▾"}</Txt>
-        </Row>
-      </Pressable>
+    <View style={{ gap: space.sm }}>
+      <Txt variant="h2">NOTAM</Txt>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+        {roles.map((r) => (
+          <Chip key={r} label={`${t(`pb.role.${r}` as I18nKey)} · ${split[r].relevant.length}`} selected={tab === r} onPress={() => onTab(r)} />
+        ))}
+      </ScrollView>
       {places.length ? (
         <Row style={{ flexWrap: "wrap" }} gap={space.md}>
           {places.map((icao) => (
@@ -461,29 +615,70 @@ function NotamGroup({ role, leg, list, alts, focus, onFocus, onZoom }: { role: N
           ))}
         </Row>
       ) : null}
-      {shown.map((n) => (
-        <NotamRow key={n.id} n={n} focused={focus === n.id} onFocus={onFocus} />
-      ))}
-      {!open && list.length > shown.length ? (
-        <Pressable onPress={() => setOpen(true)}>
-          <Txt variant="small" color={c.accent}>{t("pb.seeAll", { n: list.length })}</Txt>
+      {topics.length > 1 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+          <Chip label={t("pb.topic.all")} selected={topic === null} onPress={() => setTopic(null)} />
+          {topics.map((x) => (
+            <Chip key={x} label={t(`pb.topic.${x}` as I18nKey)} selected={topic === x} onPress={() => setTopic(topic === x ? null : x)} />
+          ))}
+        </ScrollView>
+      ) : null}
+      {list.length > 4 ? (
+        <TextInput
+          value={q}
+          onChangeText={setQ}
+          placeholder={t("pb.search")}
+          placeholderTextColor={c.muted}
+          autoCorrect={false}
+          autoCapitalize="characters"
+          clearButtonMode="while-editing"
+          style={[styles.search, { color: c.text, borderColor: glass(c).edge, backgroundColor: glass(c).input }]}
+        />
+      ) : null}
+
+      {list.length === 0 ? (
+        <Txt variant="small">{t("pb.noneHere")}</Txt>
+      ) : shown.length === 0 ? (
+        <Txt variant="small">{t("pb.noMatch")}</Txt>
+      ) : (
+        groups.map((imp) =>
+          by(imp).length ? (
+            <View key={imp} style={{ gap: 6 }}>
+              <Row style={{ justifyContent: "space-between", marginTop: 4 }}>
+                <Txt variant="label" color={IMP_COLOR[imp]} style={{ fontSize: 11, textTransform: "uppercase", fontWeight: "800" }}>{t(`pb.imp.${imp}` as I18nKey)}</Txt>
+                <Txt variant="small" style={{ fontSize: 11 }}>{by(imp).length}</Txt>
+              </Row>
+              {by(imp).map((n) => (
+                <NotamRow key={n.id} n={n} leg={leg} imp={imp} open={open === n.id} onToggle={() => onOpen(n.id)} focused={focus === n.id} onFocus={onFocus} />
+              ))}
+            </View>
+          ) : null,
+        )
+      )}
+      {!needle && !topic && hidden.normal + hidden.low > 0 ? (
+        <Pressable onPress={() => setMore((v) => !v)} hitSlop={6}>
+          <Txt variant="small" color={c.accent} style={{ fontWeight: "600" }}>
+            {more ? t("pb.lessNotams") : t("pb.moreNotams", { normal: hidden.normal, low: hidden.low })}
+          </Txt>
         </Pressable>
       ) : null}
+      <Txt variant="small" style={{ fontSize: 11 }}>
+        {t("pb.source", { source: bulletin.source, id: bulletin.pibUid ?? "—", at: short(bulletin.issued ?? bulletin.fetchedAt, locale) })}
+      </Txt>
     </View>
   );
 }
 
-function NotamRow({ n, focused, onFocus }: { n: Notam; focused: boolean; onFocus: (id: string) => void }) {
+function NotamRow({ n, leg, imp, open, onToggle, focused, onFocus }: { n: Notam; leg: PrebriefLeg; imp: NotamImportance; open: boolean; onToggle: () => void; focused: boolean; onFocus: (id: string) => void }) {
   const { t, locale } = useApp();
   const c = useTheme();
-  const lang = (["fr", "en", "es", "de"].includes(locale) ? locale : "en") as Lang;
+  const lang = langOf(locale);
   const [original, setOriginal] = useState(false);
-  const imp = notamImportance(n);
   const timing = notamTiming(n);
   const geo = useMemo(() => notamGeometry(n), [n]);
   const levels = notamLevels(n);
   const french = lang === "fr" && n.textFr && !original;
-  const obstacles = geo.shapes.flatMap((s) => (s.kind === "point" && (s.point.heightFt || s.point.elevationFt) ? [s.point] : []));
+  const w = whenFor(n, leg, t, locale);
   const state =
     timing.status === "upcoming"
       ? t("pb.startsIn", { v: notamSpan(timing.startsInMin ?? 0, lang) })
@@ -491,32 +686,43 @@ function NotamRow({ n, focused, onFocus }: { n: Notam; focused: boolean; onFocus
         ? t("pb.permanent")
         : t("pb.endsIn", { v: notamSpan(timing.endsInMin ?? 0, lang) });
   return (
-    <View style={[styles.notam, { borderLeftColor: IMP_COLOR[imp], backgroundColor: glass(c).input }, focused && { borderWidth: 1.5, borderColor: c.accent }]}>
-      <Row style={{ flexWrap: "wrap" }} gap={6}>
-        <Txt variant="small" color={IMP_COLOR[imp]} style={{ fontWeight: "700" }}>{t(`pb.imp.${imp}` as I18nKey)}</Txt>
-        <Txt variant="small" mono color={c.text}>{n.ref}</Txt>
-        <Txt variant="small">{n.location}</Txt>
-        {geo.shapes.length ? (
-          <Pressable onPress={() => onFocus(n.id)} hitSlop={8} style={{ marginLeft: "auto" }}>
-            <Txt variant="small" color={c.accent}>📍 {geo.source === "qline" ? t("pb.mapApprox") : t("pb.map")}</Txt>
-          </Pressable>
-        ) : null}
-      </Row>
-      <Txt variant="small" color={c.text} style={{ fontSize: 12.5 }}>
-        {state} · {t("pb.from")} {short(n.start, locale)} {t("pb.to")} {n.end ? `${short(n.end, locale)}${n.estimated ? ` (${t("pb.est")})` : ""}` : t("pb.perm")}
-      </Txt>
-      {n.schedule ? <Txt variant="small" style={{ fontSize: 12.5 }}>{t("pb.schedule")} : {notamScheduleText(n.schedule, lang)}</Txt> : null}
-      {levels ? <Txt variant="small" style={{ fontSize: 12.5 }}>{t("pb.levels")} : {levels}</Txt> : null}
-      {obstacles.length ? (
-        <Txt variant="small" style={{ fontSize: 12.5 }}>
-          {obstacles.map((o) => `▲ ${[o.heightFt ? t("pb.agl", { v: o.heightFt }) : null, o.elevationFt ? t("pb.amsl", { v: o.elevationFt }) : null].filter(Boolean).join(" · ")}`).join("   ")}
-        </Txt>
-      ) : null}
-      <Txt style={[mono, { fontSize: 11.5, lineHeight: 15 }]}>{french ? n.textFr : n.text}</Txt>
-      {lang === "fr" && n.textFr ? (
-        <Pressable onPress={() => setOriginal((v) => !v)}>
-          <Txt variant="small" style={{ fontSize: 11.5 }}>{original ? t("pb.showFrench") : t("pb.showOriginal")}</Txt>
-        </Pressable>
+    <View style={[styles.notam, { borderLeftColor: IMP_COLOR[imp], backgroundColor: open ? glass(c).strong : glass(c).input }, focused && { borderWidth: 1.5, borderColor: c.accent }]}>
+      <Pressable onPress={onToggle} style={{ gap: 3 }}>
+        <Row style={{ flexWrap: "wrap" }} gap={6}>
+          <Txt variant="small" mono color={c.text} style={{ fontWeight: "700", fontSize: 12 }}>{n.ref}</Txt>
+          <View style={[styles.tag, { backgroundColor: glass(c).strong }]}>
+            <Txt variant="small" style={{ fontSize: 10.5 }}>{t(`pb.topic.${notamTopic(n)}` as I18nKey)}</Txt>
+          </View>
+          <Txt variant="small" style={{ fontSize: 11.5 }}>{n.location}</Txt>
+          {geo.shapes.length ? <Ionicons name="location" size={12} color={c.accent} /> : null}
+        </Row>
+        <Txt style={{ fontSize: 15, fontWeight: "600" }}>{notamSummary(n, lang)}</Txt>
+        <Row style={{ justifyContent: "space-between" }}>
+          <WhenChip w={w} />
+          <Ionicons name={open ? "chevron-up" : "chevron-down"} size={14} color={c.muted} />
+        </Row>
+      </Pressable>
+      {open ? (
+        <View style={{ gap: 4, marginTop: 4 }}>
+          <Txt variant="small" color={c.text} style={{ fontSize: 12.5 }}>
+            {state} · {t("pb.from")} {short(n.start, locale)} {t("pb.to")} {n.end ? `${short(n.end, locale)}${n.estimated ? ` (${t("pb.est")})` : ""}` : t("pb.perm")}
+          </Txt>
+          {n.schedule ? <Txt variant="small" style={{ fontSize: 12.5 }}>{t("pb.schedule")} : {notamScheduleText(n.schedule, lang)}</Txt> : null}
+          {levels ? <Txt variant="small" style={{ fontSize: 12.5 }}>{t("pb.levels")} : {levels}</Txt> : null}
+          <Txt style={[mono, { fontSize: 11.5, lineHeight: 15 }]}>{french ? n.textFr : n.text}</Txt>
+          <Row gap={space.md} style={{ flexWrap: "wrap" }}>
+            {geo.shapes.length ? (
+              <Pressable onPress={() => onFocus(n.id)} hitSlop={8}>
+                <Txt variant="small" color={c.accent} style={{ fontWeight: "600" }}>📍 {t("pb.showOnMap")}{geo.source === "qline" ? ` (${t("pb.mapApprox")})` : ""}</Txt>
+              </Pressable>
+            ) : null}
+            {lang === "fr" && n.textFr ? (
+              <Pressable onPress={() => setOriginal((v) => !v)} hitSlop={8}>
+                <Txt variant="small">{original ? t("pb.showFrench") : t("pb.showOriginal")}</Txt>
+              </Pressable>
+            ) : null}
+          </Row>
+        </View>
       ) : null}
     </View>
   );
@@ -559,5 +765,11 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tile: { flexBasis: "47%", flexGrow: 1, borderRadius: 14, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 8 },
   addAlt: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, minWidth: 90, fontSize: 13 },
-  notam: { borderLeftWidth: 4, borderRadius: 10, padding: 8, gap: 3 },
+  notam: { borderLeftWidth: 4, borderRadius: 10, padding: 9, gap: 3 },
+  legPill: { borderWidth: 1.5, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8, gap: 2 },
+  badge: { borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 },
+  must: { borderWidth: 1, borderRadius: 12, padding: 10, gap: 4 },
+  when: { alignSelf: "flex-start", borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  tag: { borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1 },
+  search: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7, fontSize: 13 },
 });
