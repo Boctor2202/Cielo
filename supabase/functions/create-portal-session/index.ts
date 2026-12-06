@@ -5,7 +5,7 @@
 // Secrets: STRIPE_SECRET_KEY, APP_URL (e.g. https://geardown.app).
 import { errorResponse, json, preflight, readJson, requireEnv } from "../_shared/http.ts";
 import { adminClient, getUser } from "../_shared/supabase.ts";
-import { stripeRequest } from "../_shared/stripe.ts";
+import { sameModeFilter, stripeRequest } from "../_shared/stripe.ts";
 
 Deno.serve(async (req) => {
   const pre = preflight(req);
@@ -27,6 +27,7 @@ Deno.serve(async (req) => {
     .select("customer_id")
     .eq("pilot_id", user.id)
     .eq("source", "stripe")
+    .or(sameModeFilter())
     .not("customer_id", "is", null)
     .order("updated_at", { ascending: false })
     .limit(1)

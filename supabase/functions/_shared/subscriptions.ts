@@ -47,8 +47,25 @@ export async function upsertSubscription(admin: SupabaseClient, s: SubscriptionU
   await refreshPilotSubscription(admin, s.pilotId);
 }
 
+/**
+ * An offer granted from the admin page: a paid tier with no store behind it (source null), still running.
+ * The store rows know nothing about it, so a recompute must not take it away.
+ */
+export function isAdminGrant(p: { subscription_tier?: string | null; subscription_source?: string | null; subscription_expires_at?: string | null } | null | undefined, now = new Date()): boolean {
+  if (!p || p.subscription_source || !p.subscription_tier || p.subscription_tier === "free") return false;
+  return !p.subscription_expires_at || Date.parse(p.subscription_expires_at) > now.getTime();
+}
+
 /** Recomputes pilots.subscription_tier/source/expires_at from the subscriptions table. */
 export async function refreshPilotSubscription(admin: SupabaseClient, pilotId: string, now = new Date()): Promise<void> {
+  // an offer granted from the admin page wins over any store subscription of the same or a lower tier
+  const { data: current } = await admin
+    .from("pilots")
+    .select("subscription_tier, subscription_source, subscription_expires_at")
+    .eq("id", pilotId)
+    .maybeSingle();
+  const grant = isAdminGrant(current, now) ? (current!.subscription_tier as Tier) : null;
+
   const { data, error } = await admin
     .from("subscriptions")
     .select("source, tier, status, current_period_end")
@@ -65,6 +82,8 @@ export async function refreshPilotSubscription(admin: SupabaseClient, pilotId: s
       (TIER_RANK[tier] === TIER_RANK[best.tier] && end && best.expiresAt && Date.parse(end) > Date.parse(best.expiresAt));
     if (better) best = { tier, source: row.source as Source, expiresAt: end };
   }
+
+  if (grant && TIER_RANK[grant] >= TIER_RANK[best.tier]) return;
 
   // updated_at = now() so that clients pull the change (and the LWW guard accepts it).
   const { error: upErr } = await admin
