@@ -669,11 +669,11 @@
   "more.exportJson": "Alle meine Daten exportieren (JSON)",
   "more.deleteAll": "Alle lokalen Daten löschen",
   "common.continue": "Weiter",
-  "more.deleteFlights": "Alle meine Flüge löschen",
-  "more.deleteFlightsTitle": "Alle meine Flüge löschen?",
-  "more.deleteFlightsBody": "Alle Flüge Ihres Flugbuchs werden gelöscht, auch unterschriebene oder gesperrte, auf diesem iPhone und in Ihrem Konto. Profil, Dokumente, Dienstplan und Überträge bleiben. Exportieren Sie Ihr Flugbuch vorher, wenn Sie eine Kopie möchten.",
-  "more.deleteFlightsLast": "{n} Flug/Flüge werden gelöscht. Das ist endgültig.",
-  "more.deleteFlightsDone": "{n} Flug/Flüge gelöscht.",
+  "more.deleteFlights": "Flugbuch zurücksetzen",
+  "more.deleteFlightsTitle": "Flugbuch zurücksetzen?",
+  "more.deleteFlightsBody": "Beginnen Sie mit einem leeren Flugbuch, ohne Ihr Konto zu löschen. Speichern Sie zuerst das Archiv: das Flugbuch als PDF im Format Ihrer Behörde, dann eine CSV-Datei, die Geardown wieder importieren kann (Flugbuch › Importieren). Danach werden alle Flüge gelöscht, auch unterschriebene oder gesperrte, auf diesem iPhone und in Ihrem Konto. Profil, Lizenzen und Tauglichkeit, Dokumente, Dienstplan, Überträge und Abonnement bleiben.",
+  "more.deleteFlightsLast": "Ist das Archiv gespeichert? {n} Flug/Flüge werden gelöscht. Das ist endgültig.",
+  "more.deleteFlightsDone": "Flugbuch zurückgesetzt: {n} Flug/Flüge gelöscht.",
   "more.deleteAllTitle": "Alles auf diesem Gerät löschen?",
   "more.deleteAllBody": "Auf diesem Gerät gespeicherte Flüge, Luftfahrzeuge, Dokumente und Einstellungen werden gelöscht. Dies kann nicht rückgängig gemacht werden.",
   "more.version": "Version {v}",
@@ -2328,5 +2328,7 @@
   "sleep.notifNapBody": "Nickerchen {from} → {to} (Ortszeit), höchstens 90 Minuten.",
   "sleep.day1": "{n} Tag",
   "sleep.dayN": "{n} Tage",
-  "sleep.nav": "Schlaf & Ermüdung"
+  "sleep.nav": "Schlaf & Ermüdung",
+  "more.resetArchive": "Archiv speichern",
+  "more.resetAction": "Zurücksetzen"
 }

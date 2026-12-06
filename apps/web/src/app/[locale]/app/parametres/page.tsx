@@ -74,6 +74,9 @@ function SettingsPage() {
   const [delFlightsOpen, setDelFlightsOpen] = useState(false);
   const [flightsWord, setFlightsWord] = useState("");
   const [deletingFlights, setDeletingFlights] = useState(false);
+  // the reset is offered only once the archive (PDF, CSV and JSON of the whole logbook) has been downloaded
+  const [archived, setArchived] = useState(false);
+  const [archiving, setArchiving] = useState(false);
   const [word, setWord] = useState("");
   const [exportingAll, setExportingAll] = useState(false);
   const allFlights = useFlights();
@@ -327,7 +330,7 @@ function SettingsPage() {
                 }
               }} />
             </label>
-            <button type="button" className="btn btn-secondary !text-red-300 border-red-400/40" disabled={!(allFlights ?? []).some((f) => !f.deletedAt)} onClick={() => (setFlightsWord(""), setDelFlightsOpen(true))}><Trash2 size={16} /> {t("deleteFlights")}</button>
+            <button type="button" className="btn btn-secondary !text-red-300 border-red-400/40" disabled={!(allFlights ?? []).some((f) => !f.deletedAt)} onClick={() => (setFlightsWord(""), setArchived(false), setDelFlightsOpen(true))}><RefreshCw size={16} /> {t("deleteFlights")}</button>
             <button type="button" className="btn btn-danger" onClick={() => setDelOpen(true)}><Trash2 size={16} /> {t("deleteAll")}</button>
           </div>
         </Card>
@@ -338,13 +341,34 @@ function SettingsPage() {
 
       <Modal open={delFlightsOpen} onClose={() => setDelFlightsOpen(false)} title={t("deleteFlights")}>
         <p className="text-sm">{t("deleteFlightsConfirm", { count: (allFlights ?? []).filter((f) => !f.deletedAt).length })}</p>
-        <input className="input mt-4" value={flightsWord} onChange={(e) => setFlightsWord(e.target.value)} placeholder={t("deleteWord")} aria-label={t("deleteWord")} />
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            className={archived ? "btn btn-secondary" : "btn btn-primary"}
+            disabled={archiving}
+            onClick={async () => {
+              setArchiving(true);
+              try {
+                await exportEverything(allFlights ?? [], allBalances ?? [], pilot);
+                setArchived(true);
+              } catch (err) {
+                toast(String((err as Error).message));
+              } finally {
+                setArchiving(false);
+              }
+            }}
+          >
+            <Download size={16} /> {t(archived ? "resetArchiveAgain" : "resetArchive")}
+          </button>
+          {archived ? <span className="text-sm text-accent">✓ {t("resetArchived")}</span> : null}
+        </div>
+        <input className="input mt-4" value={flightsWord} onChange={(e) => setFlightsWord(e.target.value)} placeholder={t("deleteWord")} aria-label={t("deleteWord")} disabled={!archived} />
         <div className="mt-4 flex justify-end gap-2">
           <button type="button" className="btn btn-secondary" onClick={() => setDelFlightsOpen(false)}>{tc("cancel")}</button>
           <button
             type="button"
             className="btn btn-danger"
-            disabled={flightsWord.trim().toUpperCase() !== t("deleteWord") || deletingFlights}
+            disabled={!archived || flightsWord.trim().toUpperCase() !== t("deleteWord") || deletingFlights}
             onClick={async () => {
               setDeletingFlights(true);
               try {
@@ -357,7 +381,7 @@ function SettingsPage() {
               }
             }}
           >
-            {tc("delete")}
+            {t("resetAction")}
           </button>
         </div>
       </Modal>

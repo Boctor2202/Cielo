@@ -1790,9 +1790,9 @@
       "exportEverything": "Mein gesamtes Flugbuch exportieren",
       "exportEverythingHint": "PDF im Format Ihrer Behörde, CSV aller Ihrer Flüge und alle Ihre Daten (JSON). Jederzeit möglich, mit oder ohne Abonnement, auch nach dem Testzeitraum oder einer Kündigung.",
       "trialPlan": "Kostenloser Test, alle Funktionen (noch {days} Tage)",
-      "deleteFlights": "Alle meine Flüge löschen",
-      "deleteFlightsConfirm": "{count, plural, one {Der # Flug} other {Die # Flüge}} Ihres Flugbuchs werden gelöscht, auch unterschriebene oder gesperrte, auf diesem Gerät und in der Cloud. Profil, Dokumente, Dienstplan und Überträge bleiben. Exportieren Sie Ihr Flugbuch vorher, wenn Sie eine Kopie behalten möchten. Geben Sie LÖSCHEN ein, um zu bestätigen.",
-      "deleteFlightsDone": "{count, plural, one {# Flug gelöscht} other {# Flüge gelöscht}}",
+      "deleteFlights": "Flugbuch zurücksetzen",
+      "deleteFlightsConfirm": "Beginnen Sie mit einem leeren Flugbuch, ohne Ihr Konto zu löschen. Laden Sie zuerst das Archiv {count, plural, one {Ihres # Flugs} other {Ihrer # Flüge}} herunter: das Flugbuch als PDF im Format Ihrer Behörde, eine CSV-Datei, die Geardown wieder importieren kann (Flugbuch › Importieren), und die vollständige Sicherung. Danach werden die Flüge gelöscht, auch unterschriebene oder gesperrte, auf diesem Gerät und in der Cloud. Profil, Lizenzen und Tauglichkeit, Dokumente, Dienstplan, Überträge und Abonnement bleiben. Geben Sie LÖSCHEN ein, um zu bestätigen.",
+      "deleteFlightsDone": "{count, plural, one {Flugbuch zurückgesetzt: # Flug gelöscht} other {Flugbuch zurückgesetzt: # Flüge gelöscht}}",
       "look": "Darstellung",
       "lookHint": "Design, Akzentfarbe und Hintergründe der App-Seiten. Im Konto gespeichert: dieselben auf dem iPhone.",
       "lookTheme": "Design",
@@ -1801,7 +1801,11 @@
       "lookLight": "Heller Hintergrund",
       "secAccount": "Konto",
       "secEntry": "Flugerfassung",
-      "secDisplay": "Sprache & Darstellung"
+      "secDisplay": "Sprache & Darstellung",
+      "resetArchive": "Archiv herunterladen",
+      "resetArchiveAgain": "Erneut herunterladen",
+      "resetArchived": "Archiv heruntergeladen: bewahren Sie diese Dateien auf",
+      "resetAction": "Zurücksetzen"
     },
     "functions": {
       "PIC": "Verantwortlicher Pilot (PIC)",

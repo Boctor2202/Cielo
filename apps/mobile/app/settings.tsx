@@ -64,28 +64,42 @@ export default function SettingsScreen() {
     ]);
   };
 
-  // every flight of the logbook, signed and locked ones included; the profile, documents, roster and carried totals
-  // stay. Two steps, the second naming how many flights go.
+  // reset the logbook: the archive first (the PDF in the authority's layout and a CSV Geardown imports again, each
+  // through the share sheet), then every flight erased, signed and locked ones included; the profile, licences,
+  // documents, roster, carried totals and subscription stay.
   const liveFlights = app.flights.filter((f) => !f.deletedAt);
+  const erase = () =>
+    Alert.alert(t("more.deleteFlightsTitle"), t("more.deleteFlightsLast", { n: liveFlights.length }), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("more.resetAction"),
+        style: "destructive",
+        onPress: () =>
+          void run("flights", async () => {
+            const at = new Date().toISOString();
+            await app.putMany("flights", liveFlights.map((f) => ({ ...f, deletedAt: at })));
+            Alert.alert(t("more.deleteFlightsTitle"), t("more.deleteFlightsDone", { n: liveFlights.length }));
+          }),
+      },
+    ]);
   const confirmDeleteFlights = () =>
     Alert.alert(t("more.deleteFlightsTitle"), t("more.deleteFlightsBody"), [
       { text: t("common.cancel"), style: "cancel" },
       {
-        text: t("common.continue"),
-        onPress: () =>
-          Alert.alert(t("more.deleteFlightsTitle"), t("more.deleteFlightsLast", { n: liveFlights.length }), [
-            { text: t("common.cancel"), style: "cancel" },
-            {
-              text: t("common.delete"),
-              style: "destructive",
-              onPress: () =>
-                void run("flights", async () => {
-                  const at = new Date().toISOString();
-                  await app.putMany("flights", liveFlights.map((f) => ({ ...f, deletedAt: at })));
-                  Alert.alert(t("more.deleteFlightsTitle"), t("more.deleteFlightsDone", { n: liveFlights.length }));
-                }),
-            },
-          ]),
+        text: t("more.resetArchive"),
+        onPress: async () => {
+          setBusy("flights");
+          try {
+            const signatures = await signaturesFor(app.store, liveFlights);
+            await exportLogbookPdf(liveFlights, balances, pilot, { signatures });
+            await exportLogbookCsv(liveFlights, pilot, { signatures });
+          } catch (e) {
+            setBusy(null);
+            return Alert.alert(t("common.error"), e instanceof Error ? e.message : String(e));
+          }
+          setBusy(null);
+          erase();
+        },
       },
     ]);
 
