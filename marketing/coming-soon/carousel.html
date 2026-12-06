@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+html,body{margin:0;width:1080px;height:1350px;overflow:hidden;font-family:Manrope,sans-serif;color:#E8EEF5;background:#07111F}
+.bg{position:absolute;inset:0;background:radial-gradient(800px 600px at 50% 100%,rgba(34,197,94,.2),transparent 60%),radial-gradient(900px 700px at 50% 0%,rgba(46,94,140,.35),transparent 60%),#07111F}
+.slide{position:absolute;inset:0;display:none}
+.wm{display:inline-flex;align-items:center;letter-spacing:.18em;line-height:1}.wm b{font-weight:700}.wm i{font-style:normal;font-weight:400}.wm svg{width:1.3em;height:1.3em;margin-right:.18em}
+.corner{position:absolute;top:64px;left:72px;font-size:30px}
+.num{position:absolute;top:64px;right:72px;font-size:26px;font-weight:700;color:#93A6BC;letter-spacing:.1em}
+.k{font-size:30px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#22C55E}
+.h{font-size:84px;font-weight:800;letter-spacing:-.015em;line-height:1.05;margin-top:18px}
+.txt{position:absolute;left:72px;top:180px;width:560px}
+.list{margin-top:44px;font-size:36px;font-weight:600;color:#C9D6E3;line-height:1.35}
+.list div{display:flex;gap:18px;margin-bottom:22px}.list div:before{content:"";flex:none;width:18px;height:18px;border-radius:50%;background:#22C55E;margin-top:12px;box-shadow:0 0 14px rgba(34,197,94,.7)}
+.ph{position:absolute;right:-40px;top:250px;width:440px;border-radius:52px;overflow:hidden;border:4px solid rgba(34,197,94,.55);box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 34px rgba(34,197,94,.3);transform:rotate(-4deg)}
+.ph img{display:block;width:100%}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dots{position:relative;width:300px;height:285px;margin-bottom:80px}.dot{position:absolute;width:106px;height:106px;border-radius:50%;background:#22C55E;border:3px solid #4ADE80;box-shadow:0 0 50px rgba(34,197,94,.7),0 0 120px rgba(34,197,94,.35)}
+.swipe{position:absolute;bottom:80px;left:0;right:0;text-align:center;font-size:30px;font-weight:700;color:#93A6BC;letter-spacing:.12em}
+.sub{font-size:40px;font-weight:600;color:#B9C8D8;margin-top:30px}
+</style></head><body><div class="bg"></div>
+<template id="logo"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="17.3" stroke="#E8EEF5" stroke-width="3.4"/><circle cx="20" cy="13.4" r="4.6" fill="#22C55E"/><circle cx="14" cy="23.8" r="4.6" fill="#22C55E"/><circle cx="26" cy="23.8" r="4.6" fill="#22C55E"/></svg></template>
+
+<section class="slide" id="s1"><div class="center">
+  <div class="dots"><div class="dot" style="left:97px;top:0"></div><div class="dot" style="left:15px;top:160px"></div><div class="dot" style="left:179px;top:160px"></div></div>
+  <div class="k">Coming soon</div>
+  <div class="h" style="font-size:100px">Your logbook,<br>checked.</div>
+  <div class="sub">A new pilot logbook is on its way.</div></div>
+  <div class="swipe">SWIPE →</div></section>
+
+<section class="slide" id="s2"><span class="wm corner"><b>GEAR</b><i>D</i><span class="L"></span><i>WN</i></span><div class="num">2 / 5</div>
+  <div class="txt"><div class="k">Your hours</div><div class="h">Always right.</div>
+  <div class="list"><div>Night time worked out from the sun along your route</div><div>PIC, PICUS and SIC kept apart</div><div>Recency and licence expiry, followed for you</div></div></div>
+  <div class="ph"><img src="../../apps/web/public/immersive/screens/phone-dashboard-en.webp"></div></section>
+
+<section class="slide" id="s3"><span class="wm corner"><b>GEAR</b><i>D</i><span class="L"></span><i>WN</i></span><div class="num">3 / 5</div>
+  <div class="txt"><div class="k">Your logbook</div><div class="h">Checked, flight by flight.</div>
+  <div class="list"><div>Type the registration: aircraft, airports and times fill in</div><div>Overlaps, duplicates and odd times flagged, with the reason</div><div>Import your old logbook, even from photos</div></div></div>
+  <div class="ph"><img src="../../apps/web/public/immersive/screens/phone-logbook-en.webp"></div></section>
+
+<section class="slide" id="s4"><span class="wm corner"><b>GEAR</b><i>D</i><span class="L"></span><i>WN</i></span><div class="num">4 / 5</div>
+  <div class="txt"><div class="k">On the line</div><div class="h">Built for crews too.</div>
+  <div class="list"><div>Your roster and flight time limits</div><div>Pre-briefing: NOTAMs ranked, weather, alternates</div><div>Sleep and fatigue on layovers</div><div>Your flights live on the radar</div></div></div>
+  <div class="ph"><img src="../../apps/web/public/immersive/phones/radar.webp"></div></section>
+
+<section class="slide" id="s5"><div class="center">
+  <span class="wm" style="font-size:72px"><b>GEAR</b><i>D</i><span class="L"></span><i>WN</i></span>
+  <div class="k" style="margin-top:70px">Coming soon</div>
+  <div class="h">Follow to see it first.</div>
+  <div class="sub">The pilot logbook · iPhone &amp; web</div>
+  <div class="sub" style="font-size:34px;color:#93A6BC;margin-top:60px">🔔 Turn on notifications</div></div></section>
+<script>
+document.querySelectorAll('.L').forEach(e=>e.replaceWith(document.getElementById('logo').content.cloneNode(true)));
+window.show=(n)=>document.querySelectorAll('.slide').forEach((s,i)=>s.style.display=i+1===n?'block':'none');
+window.ready=Promise.all([...document.images].map(i=>i.decode()));
+</script></body></html>
