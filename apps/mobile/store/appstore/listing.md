@@ -34,6 +34,8 @@ EXPORTS AND FAA TOOLS
 FOR AIRLINE AND BUSINESS PILOTS (MAX PLAN)
 • Roster from your calendar link (iCloud, Google, Outlook, crew portals) or an .ics / PDF file
 • Indicative rest and flight time limitations (EASA ORO.FTL, EU-OPS Subpart Q): an aid, not a replacement for your operator's tools
+• Pre-briefing for each trip: NOTAMs ranked by importance with a plain-language title, weather, alternates and a NOTAM map
+• Sleep and fatigue on layovers: when to sleep, naps before night duties, days to readjust, from your base (reminders off by default)
 • Layovers: METAR and TAF, local time, hotel, contacts and the best places around
 • Live radar and the ADS-B track of your flights
 • Pilot job offers matched against your logbook, and a CV built from your hours
@@ -82,6 +84,8 @@ EXPORTS ET OUTILS FAA
 POUR LES PILOTES DE LIGNE ET D'AFFAIRES (FORMULE MAX)
 • Roster depuis votre lien de calendrier (iCloud, Google, Outlook, portails équipage) ou un fichier .ics / PDF
 • Repos et limitations FTL indicatifs (EASA ORO.FTL, EU-OPS sous-partie Q) : une aide, qui ne remplace pas les outils de votre exploitant
+• Prébriefing de chaque rotation : NOTAM classés par importance avec un titre en clair, météo, dégagements et carte des NOTAM
+• Sommeil et fatigue en escale : quand dormir, sieste avant un service de nuit, jours de recalage, d'après votre base (rappels désactivés par défaut)
 • Escales : METAR et TAF, heure locale, hôtel, contacts et les meilleurs endroits autour
 • Radar en direct et trace ADS-B de vos vols
 • Offres d'emploi pilote comparées à votre carnet, et un CV construit à partir de vos heures
