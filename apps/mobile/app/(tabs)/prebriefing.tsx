@@ -50,8 +50,10 @@ type Lang = "fr" | "en" | "es" | "de";
 const IMP_COLOR: Record<NotamImportance, string> = { critical: "#dc2626", high: "#ea580c", normal: "#2563eb", low: "#64748b" };
 const ROLE_COLOR = { dep: "#16a34a", dest: "#0e2a47", alt: "#7c3aed" } as const;
 const z = (iso: string) => `${iso.slice(11, 16)}Z`;
+const thisYear = (ms: number) => new Date(ms).getUTCFullYear() === new Date().getUTCFullYear();
+/** "09 avr. 16:22Z", with the year when it is not this year (a NOTAM can run from one year to the next) */
 const short = (iso: string, locale: string) =>
-  new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC", hourCycle: "h23" }).format(new Date(iso)) + "Z";
+  new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", ...(thisYear(Date.parse(iso)) ? {} : { year: "numeric" }), hour: "2-digit", minute: "2-digit", timeZone: "UTC", hourCycle: "h23" }).format(new Date(iso)) + "Z";
 
 const notamCache = new Map<string, Promise<Bulletin | null>>();
 function fetchNotams(leg: PrebriefLeg, alts: string[], fresh = false) {
@@ -160,7 +162,7 @@ function whenFor(n: Notam, leg: PrebriefLeg, t: TFunction, locale: string): { la
   const e = n.end ? Date.parse(n.end) : Infinity;
   if (s <= Date.parse(from) && e >= Date.parse(to)) {
     if (e === Infinity) return { label: t("pb.when.perm"), strong: false };
-    return { label: t("pb.when.until", { d: new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(e)) }), strong: false };
+    return { label: t("pb.when.until", { d: new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", ...(thisYear(e) ? {} : { year: "numeric" }), timeZone: "UTC" }).format(new Date(e)) }), strong: false };
   }
   const at = t(`pb.when.${n.role === "other" ? "enroute" : n.role}` as I18nKey);
   return { label: `${at} · ${z(n.start)} → ${e === Infinity ? "…" : z(new Date(e).toISOString())}`, strong: true };

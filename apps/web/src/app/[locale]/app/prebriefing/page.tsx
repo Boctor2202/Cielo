@@ -79,7 +79,12 @@ function local(iso: string, tz: string | undefined, locale: string) {
   }
 }
 const dayLabel = (iso: string, locale: string) => new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(iso));
-const shortDate = (iso: string, locale: string) => new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC", hourCycle: "h23" }).format(new Date(iso)) + "Z";
+/** "09 avr. 16:22Z", with the year when it is not this year (a NOTAM can run from one year to the next) */
+const shortDate = (iso: string, locale: string) =>
+  new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", ...(iso.slice(0, 4) !== new Date().toISOString().slice(0, 4) ? { year: "numeric" } : {}), hour: "2-digit", minute: "2-digit", timeZone: "UTC", hourCycle: "h23" }).format(new Date(iso)) + "Z";
+/** "8 avr.", with the year when it is not this year */
+const untilLabel = (ms: number, locale: string) =>
+  new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", ...(new Date(ms).getUTCFullYear() !== new Date().getUTCFullYear() ? { year: "numeric" } : {}), timeZone: "UTC" }).format(new Date(ms));
 
 /** Alternates the pilot chose for a destination, remembered in this browser. */
 function useChosenAlternates(dest: string) {
@@ -276,7 +281,7 @@ function whenFor(n: Notam, leg: PrebriefLeg, t: ReturnType<typeof useTranslation
   const e = n.end ? Date.parse(n.end) : Infinity;
   if (s <= Date.parse(from) && e >= Date.parse(to)) {
     if (e === Infinity) return { label: t("when.perm"), strong: false };
-    return { label: t("when.until", { d: new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(e)) }), strong: false };
+    return { label: t("when.until", { d: untilLabel(e, locale) }), strong: false };
   }
   const at = n.role === "dep" ? t("when.dep") : n.role === "dest" ? t("when.dest") : n.role === "alt" ? t("when.alt") : t("when.enroute");
   return { label: `${at} · ${z(n.start)} → ${e === Infinity ? "…" : z(new Date(e).toISOString())}`, strong: true };
@@ -780,20 +785,36 @@ function NotamRow({ n, leg, open, onToggle, focused, onFocus, outside }: { n: No
 }
 
 /** The NOTAM's validity against the leg: 12 hours either side of the leg's window. */
+/**
+ * Where the NOTAM starts or ends against the leg, when it covers only part of it (a NOTAM in force over the
+ * whole leg needs no picture: its chip says until when).
+ */
 function Timeline({ n, leg }: { n: Notam; leg: PrebriefLeg }) {
   const t = useTranslations("app.prebrief");
   const [from, to] = notamWindow(n.role, leg);
-  const a = Date.parse(from) - 12 * 3600_000;
-  const b = Date.parse(to) + 12 * 3600_000;
-  const pct = (ms: number) => `${Math.max(0, Math.min(100, ((ms - a) / (b - a)) * 100))}%`;
+  const f = Date.parse(from);
+  const g = Date.parse(to);
   const s = Date.parse(n.start);
-  const e = n.end ? Date.parse(n.end) : b;
+  const e = n.end ? Date.parse(n.end) : Infinity;
+  if (s <= f && e >= g) return null;
+  const a = Math.min(f, s) - 3 * 3600_000;
+  const b = Math.max(g, Number.isFinite(e) ? e : g) + 3 * 3600_000;
+  const span = b - a;
+  // too long to read on one bar: no picture, the dates say it
+  if (span > 4 * 86_400_000) return null;
+  const pct = (ms: number) => `${Math.max(0, Math.min(100, ((ms - a) / span) * 100))}%`;
+  const hm = (ms: number) => `${new Date(ms).toISOString().slice(11, 16)}Z`;
   const label = n.role === "dep" ? t("when.dep") : n.role === "dest" ? t("when.dest") : n.role === "alt" ? t("when.alt") : t("when.enroute");
   return (
-    <div className="relative h-6 overflow-hidden rounded-md bg-surface">
-      {e > a && s < b && <span className="absolute inset-y-0 bg-caution/35" style={{ left: pct(s), width: `calc(${pct(e)} - ${pct(s)})` }} />}
-      <span className="absolute inset-y-0 rounded-md border-2 border-accent" style={{ left: pct(Date.parse(from)), width: `calc(${pct(Date.parse(to))} - ${pct(Date.parse(from))})` }} />
-      <span className="absolute top-1 whitespace-nowrap text-[10px] font-bold text-ink" style={{ left: `calc(${pct(Date.parse(from))} + 4px)` }}>{label}</span>
+    <div>
+      <div className="relative h-4 overflow-hidden rounded-md bg-surface">
+        <span className="absolute inset-y-0 bg-caution/45" style={{ left: pct(s), width: `calc(${pct(Math.min(e, b))} - ${pct(s)})` }} />
+        <span className="absolute inset-y-0 rounded-sm border-2 border-accent" style={{ left: pct(f), width: `max(6px, calc(${pct(g)} - ${pct(f)}))` }} />
+      </div>
+      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[11px] text-muted">
+        <span className="inline-flex items-center gap-1.5"><i className="inline-block h-2.5 w-2.5 rounded-[3px] bg-caution/60" /> NOTAM {hm(s)} → {Number.isFinite(e) ? hm(e) : "…"}</span>
+        <span className="inline-flex items-center gap-1.5"><i className="inline-block h-2.5 w-2.5 rounded-[3px] border-2 border-accent" /> {label} {hm(f)} → {hm(g)}</span>
+      </div>
     </div>
   );
 }

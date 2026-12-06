@@ -12,6 +12,7 @@ import {
   sortNotams,
   type Notam,
 } from "./notam";
+import { notamSummary } from "./notamSummary";
 
 const base: Notam = {
   id: "1",
@@ -238,5 +239,11 @@ describe("summary", () => {
     expect(notamSummary(n({ q: q("FA", "XX"), text: "OPERATIONAL TRIAL: CRITERIA FOR RUNWAY SELECTION. REF AIP AD 2" }), "en")).toBe("OPERATIONAL TRIAL: CRITERIA FOR RUNWAY SELECTION");
     expect(notamTopic(n({ q: q("OB", "CE") }))).toBe("obstacle");
     expect(notamTopic(n({ q: q("IL", "AS") }))).toBe("approach");
+  });
+  it("names the kind of an instrument approach from the text", () => {
+    const n = { q: { code23: "PI", code45: "XX" }, text: "'RNP RWY 25' APCH PROC SUSPENDED." } as unknown as Notam;
+    const u = { ...n, q: { ...n.q, code45: "AU" } } as Notam;
+    expect(notamSummary(u, "en")).toBe("RNP approach RWY 25 not available");
+    expect(notamSummary(u, "fr")).toMatch(/^Approche RNP RWY 25 /);
   });
 });

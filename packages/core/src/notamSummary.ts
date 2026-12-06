@@ -156,7 +156,10 @@ export function notamSummary(n: Pick<Notam, "q" | "text" | "textFr"> & Partial<N
   const cond = k === "LT" || k === "AL" ? undefined : CONDITION[k];
   if (subject && cond) {
     const id = ident(sc, text);
-    const name = `${subject[lang]}${id ? ` ${id}` : ""}`;
+    // an instrument approach names its kind when the text does ("RNP RWY 25 APCH" → "RNP approach RWY 25")
+    const kind = sc === "PI" ? text.match(/\b(RNP|RNAV|ILS|LOC|VOR|NDB|GLS|LPV|GNSS)\b/)?.[1] : undefined;
+    const label = kind ? { fr: `Approche ${kind}`, en: `${kind} approach`, es: `Aproximación ${kind}`, de: `${kind}-Anflug` }[lang] : subject[lang];
+    const name = `${label}${id ? ` ${id}` : ""}`;
     const fem = (lang === "es" ? (subject.gEs ?? subject.g) : subject.g) === "f";
     const state = lang === "fr" ? cond.fr[fem ? 1 : 0] : lang === "es" ? cond.es[fem ? 1 : 0] : cond[lang];
     // plural subjects agree in French and Spanish ("Distances déclarées modifiées"), single-word states only
