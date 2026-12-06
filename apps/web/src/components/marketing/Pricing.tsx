@@ -26,6 +26,8 @@ const MATRIX: { row: string; basic: Cell; premium: Cell }[] = [
   { row: "roger", basic: false, premium: "rogerQuota" },
   { row: "roster", basic: false, premium: true },
   { row: "ftl", basic: false, premium: true },
+  { row: "prebrief", basic: false, premium: true },
+  { row: "sleep", basic: false, premium: true },
   { row: "layovers", basic: false, premium: true },
   { row: "radar", basic: false, premium: true },
   { row: "audit", basic: false, premium: true },

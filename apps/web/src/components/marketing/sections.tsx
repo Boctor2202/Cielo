@@ -2,7 +2,7 @@ import { intlTag } from "@cielo/core";
 import { LayoverShowcase } from "./LayoverShowcase";
 import { DemoClip, type ClipName } from "./DemoClip";
 import { useLocale, useMessages, useTranslations } from "next-intl";
-import { ArrowRight, BadgeCheck, Bot, FileSignature, Briefcase, CalendarClock, CalendarRange, Check, Hotel, CloudOff, FileDown, FileUser, Lock, Map, PenLine, ScanSearch, ShieldCheck, Upload } from "lucide-react";
+import { ArrowRight, BadgeCheck, Bot, ClipboardList, Moon, FileSignature, Briefcase, CalendarClock, CalendarRange, Check, Hotel, CloudOff, FileDown, FileUser, Lock, Map, PenLine, ScanSearch, ShieldCheck, Upload } from "lucide-react";
 import { RogerIcon } from "@/components/app/RogerFab";
 import { Link } from "@/i18n/navigation";
 import { SITE } from "@/config/site";
@@ -13,8 +13,8 @@ import { Reveal } from "./Reveal";
 /** features shown by a clip filmed on the real app rather than a still */
 const CLIPS: Partial<Record<(typeof FEATURE_KEYS)[number], ClipName>> = { import: "import", audit: "audit", signature: "sign", licenses: "licences", ftl: "ftl", cv: "cv", jobs: "jobs" };
 
-export const FEATURE_KEYS = ["logbook", "import", "audit", "roger", "licenses", "ftl", "roster", "stats", "layovers", "signature", "faa", "offline", "jobs", "cv"] as const;
-const ICONS = { roger: Bot, faa: FileSignature, roster: CalendarRange, layovers: Hotel, logbook: FileDown, import: Upload, audit: ScanSearch, licenses: BadgeCheck, ftl: CalendarClock, stats: Map, signature: PenLine, offline: CloudOff, jobs: Briefcase, cv: FileUser };
+export const FEATURE_KEYS = ["logbook", "import", "audit", "roger", "licenses", "ftl", "roster", "prebrief", "sleep", "stats", "layovers", "signature", "faa", "offline", "jobs", "cv"] as const;
+const ICONS = { prebrief: ClipboardList, sleep: Moon, roger: Bot, faa: FileSignature, roster: CalendarRange, layovers: Hotel, logbook: FileDown, import: Upload, audit: ScanSearch, licenses: BadgeCheck, ftl: CalendarClock, stats: Map, signature: PenLine, offline: CloudOff, jobs: Briefcase, cv: FileUser };
 
 export function Hero() {
   const t = useTranslations("hero");

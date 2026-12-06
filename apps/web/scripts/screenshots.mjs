@@ -23,7 +23,12 @@ const ONLY = process.argv[4]?.split(",");
 const want = (...names) => !ONLY || names.some((n) => ONLY.includes(n));
 const OUT = path.resolve("public/screens");
 /** the demo notice above each page is for visitors trying the demo, not for marketing screenshots */
-const hideDemo = (page) => page.evaluate(() => document.querySelectorAll('main p[class*="border-accent/40"]').forEach((e) => e.remove()));
+const hideDemo = (page) =>
+  page.evaluate(() => {
+    document.querySelectorAll('main p[class*="border-accent/40"]').forEach((e) => e.remove());
+    // the Next.js dev badge, when shot against a local server
+    document.querySelectorAll("nextjs-portal").forEach((e) => e.remove());
+  });
 
 const L = {
   fr: {
@@ -38,6 +43,8 @@ const L = {
     ftl: "/fr/app/ftl",
     stats: "/fr/app/statistiques",
     roster: "/fr/app/roster",
+    prebrief: "/fr/app/prebriefing",
+    sleep: "/fr/app/sommeil",
     newFlight: "/fr/app/carnet/nouveau",
     jobs: "/fr/app/emplois",
     cv: "/fr/app/cv",
@@ -66,6 +73,8 @@ const L = {
     ftl: "/en/app/ftl",
     stats: "/en/app/statistics",
     roster: "/en/app/roster",
+    prebrief: "/en/app/prebriefing",
+    sleep: "/en/app/sleep",
     newFlight: "/en/app/logbook/new",
     jobs: "/en/app/jobs",
     cv: "/en/app/cv",
@@ -167,6 +176,14 @@ async function shoot(locale, theme) {
   }
 
   // Signature: open the latest flight and draw
+  if (want("prebrief", "sleep")) {
+    // the NOTAMs come from SOFIA-Briefing: give them time (the top of the page: legs, times, key points)
+    await go(l.prebrief, 20000);
+    await snap("prebrief");
+    await go(l.sleep, 2500);
+    await snap("sleep");
+  }
+
   if (want("signature")) {
   await go(l.logbook);
   // first flight of the list (rows link to /app/carnet/<id>, /en/app/logbook/<id>)

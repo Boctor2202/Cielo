@@ -175,6 +175,24 @@
         ],
         "demoQ": "Add yesterday's flight",
         "demoA": "Ready: Paris Charles de Gaulle → Nice on F-HGDN, 07:12–08:41 UTC from ADS-B. Check it, then save."
+      },
+      "prebrief": {
+        "title": "Pre-briefing: NOTAMs and weather for your trip",
+        "text": "For each trip in your roster: report time, maximum FDP, weather at departure and arrival, suggested alternates, and the NOTAMs in force during the leg, ranked by importance with a plain-language title. NOTAMs with a position show on the map.",
+        "points": [
+          "Official NOTAMs (French SIA, SOFIA-Briefing), ranked: critical, important, to note",
+          "“Key points”: the three that matter for the leg",
+          "A reminder the evening before and 2 hours before report, if you turn it on"
+        ]
+      },
+      "sleep": {
+        "title": "Sleep and fatigue on layovers",
+        "text": "Geardown follows your body clock from your base and your trips: when to sleep on a layover, whether to stay on base time, when to nap before a night duty, and how many days to readjust once home. Guidance only, not medical advice.",
+        "points": [
+          "Body clock set on your base, readjusting about 1 h a day eastward and 1 h 30 westward",
+          "Duties in the circadian low (02:00–06:00) and very early starts over the week",
+          "“Time to sleep” and nap reminders on iPhone, off by default"
+        ]
       }
     },
     "layShow": {
@@ -203,7 +221,7 @@
       },
       "premium": {
         "name": "Max",
-        "desc": "For airline and business pilots: Roger, roster, FTL, job offers, CV, layovers, radar and ADS-B tracks."
+        "desc": "For airline and business pilots: Roger, roster, FTL, NOTAM pre-briefing, sleep on layovers, job offers, CV, layovers, radar and ADS-B tracks."
       }
     },
     "highlights": {
@@ -221,6 +239,7 @@
         "Roger, the built-in assistant, typed or spoken: questions on your logbook, rules, METAR / TAF, and flights added in one sentence (50 questions a month)",
         "Pilot job offers ranked for your profile, and a pilot CV",
         "Airline roster import and ORO.FTL limits",
+        "Pre-briefing for each trip (ranked NOTAMs, weather) and sleep advice on layovers",
         "Logbook audit (17 checks)",
         "Layovers: the best places around the crew hotel",
         "Live radar and the ADS-B track of your flights where coverage allows",
@@ -248,7 +267,9 @@
       "audit": "Automatic logbook audit (17 checks)",
       "signature": "Digital signature",
       "scan": "Paper logbook photo scan (beta)",
-      "roger": "Roger assistant (text, voice, Siri)"
+      "roger": "Roger assistant (text, voice, Siri)",
+      "prebrief": "Pre-briefing: ranked NOTAMs and weather per leg",
+      "sleep": "Sleep and fatigue on layovers"
     },
     "values": {
       "fifty": "50",
@@ -2246,7 +2267,7 @@
       "readOnlyTitle": "Subscription required",
       "readOnlyText": "Without an active subscription, your logbook stays readable and exportable, but entry is off. Basic €39.99/year or €3.99/month, Max €89.99/year or €8.99/month.",
       "maxTitle": "Max feature",
-      "maxText": "Roster, FTL, job offers, pilot CV, layovers, radar, ADS-B tracks, audit and scan are included in Max (€89.99/year or €8.99/month).",
+      "maxText": "Roster, FTL, NOTAM pre-briefing, sleep on layovers, job offers, pilot CV, layovers, radar, ADS-B tracks, audit and scan are included in Max (€89.99/year or €8.99/month).",
       "haveAccount": "Already subscribed? Sign in",
       "demoAccount": "Demo account: fictional pilot and data (Thomas Mercier, Skyline Airways).",
       "demoLocal": "Demo — fictional data — local changes, in this browser only. Creating an account erases them: your logbook starts empty (or with your own data).",
@@ -3591,7 +3612,7 @@
     },
     "features": {
       "title": "Electronic pilot logbook features",
-      "description": "Every AMC1 FCL.050 column, roster import, logbook audit, licence and medical tracking, FTL limits, statistics, signatures, offline mode, pilot jobs and pilot CV."
+      "description": "Every AMC1 FCL.050 column, roster import, logbook audit, licence and medical tracking, FTL limits, NOTAM pre-briefing, sleep on layovers, statistics, signatures, offline mode, pilot jobs and pilot CV."
     },
     "pricing": {
       "title": "Pricing — electronic pilot logbook from €3.99/month",

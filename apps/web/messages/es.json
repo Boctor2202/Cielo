@@ -175,6 +175,24 @@
         ],
         "demoQ": "Añade mi vuelo de ayer",
         "demoA": "Listo: París Charles de Gaulle → Niza en F-HGDN, 07:12–08:41 UTC según ADS-B. Revíselo y guárdelo."
+      },
+      "prebrief": {
+        "title": "Prebriefing: NOTAM y meteorología de su rotación",
+        "text": "Para cada rotación de su programación: presentación, FDP máximo, meteorología en la salida y la llegada, alternativos sugeridos y los NOTAM en vigor durante el tramo, ordenados por importancia con un título claro. Los NOTAM que tienen posición aparecen en el mapa.",
+        "points": [
+          "NOTAM oficiales (SIA francés, SOFIA-Briefing), ordenados: críticos, importantes, a tener en cuenta",
+          "«Lo esencial»: los tres puntos que cuentan para el tramo",
+          "Aviso la víspera y 2 h antes de la presentación, si lo activa"
+        ]
+      },
+      "sleep": {
+        "title": "Sueño y fatiga en escala",
+        "text": "Geardown sigue la hora de su cuerpo según su base y sus rotaciones: cuándo dormir en escala, si conviene quedarse en la hora de la base, cuándo hacer una siesta antes de un servicio nocturno y cuántos días necesita para reajustarse al volver. Consejos orientativos, no un consejo médico.",
+        "points": [
+          "Reloj del cuerpo según su base, reajuste de 1 h al día hacia el este y 1 h 30 hacia el oeste",
+          "Servicios en el mínimo circadiano (02:00–06:00) y presentaciones muy tempranas de la semana",
+          "Recordatorios de sueño y siesta en iPhone, desactivados por defecto"
+        ]
       }
     },
     "layShow": {
@@ -203,7 +221,7 @@
       },
       "premium": {
         "name": "Max",
-        "desc": "Para pilotos de aerolínea y de aviación de negocios: Roger, programación, FTL, ofertas de empleo, CV, escalas, radar y trazas ADS-B."
+        "desc": "Para pilotos de aerolínea y de aviación de negocios: Roger, programación, FTL, prebriefing NOTAM, sueño en escala, ofertas de empleo, CV, escalas, radar y trazas ADS-B."
       }
     },
     "highlights": {
@@ -221,6 +239,7 @@
         "Roger, el asistente integrado, por escrito o por voz: preguntas sobre su libro de vuelo, la normativa, METAR / TAF, y vuelos añadidos con una frase (50 preguntas al mes)",
         "Ofertas de empleo para pilotos ordenadas según su perfil, y un CV de piloto",
         "Importación de la programación de la aerolínea y límites ORO.FTL",
+        "Prebriefing de cada rotación (NOTAM ordenados, meteorología) y consejos de sueño en escala",
         "Auditoría del libro de vuelo (17 comprobaciones)",
         "Escalas: los mejores lugares cerca del hotel de tripulación",
         "Radar en directo y traza ADS-B de sus vuelos donde haya cobertura",
@@ -248,7 +267,9 @@
       "audit": "Auditoría automática del libro de vuelo (17 comprobaciones)",
       "signature": "Firma digital",
       "scan": "Escaneo por foto del libro de vuelo en papel (beta)",
-      "roger": "Asistente Roger (texto, voz, Siri)"
+      "roger": "Asistente Roger (texto, voz, Siri)",
+      "prebrief": "Prebriefing: NOTAM ordenados y meteorología por tramo",
+      "sleep": "Sueño y fatiga en escala"
     },
     "values": {
       "fifty": "50",
@@ -2246,7 +2267,7 @@
       "readOnlyTitle": "Se requiere suscripción",
       "readOnlyText": "Sin una suscripción activa, su libro de vuelo sigue siendo legible y exportable, pero el registro está desactivado. Basic 39,99 €/año o 3,99 €/mes, Max 89,99 €/año u 8,99 €/mes.",
       "maxTitle": "Función Max",
-      "maxText": "Programación, FTL, ofertas de empleo, CV de piloto, escalas, radar, trazas ADS-B, auditoría y escaneo están incluidos en Max (89,99 €/año u 8,99 €/mes).",
+      "maxText": "Programación, FTL, prebriefing NOTAM, sueño en escala, ofertas de empleo, CV de piloto, escalas, radar, trazas ADS-B, auditoría y escaneo están incluidos en Max (89,99 €/año u 8,99 €/mes).",
       "haveAccount": "¿Ya está suscrito? Inicie sesión",
       "demoAccount": "Cuenta de demostración: piloto y datos ficticios (Thomas Mercier, Skyline Airways).",
       "demoLocal": "Demo — datos ficticios — cambios locales, solo en este navegador. Al crear una cuenta se borran: su libro de vuelo empieza vacío (o con sus propios datos).",
@@ -3591,7 +3612,7 @@
     },
     "features": {
       "title": "Funciones del libro de vuelo electrónico del piloto",
-      "description": "Todas las columnas de AMC1 FCL.050, importación de la programación, auditoría del libro de vuelo, seguimiento de licencias y certificado médico, límites FTL, estadísticas, firmas, modo sin conexión, empleo para pilotos y CV de piloto."
+      "description": "Todas las columnas de AMC1 FCL.050, importación de la programación, auditoría del libro de vuelo, seguimiento de licencias y certificado médico, límites FTL, prebriefing NOTAM, sueño en escala, estadísticas, firmas, modo sin conexión, empleo para pilotos y CV de piloto."
     },
     "pricing": {
       "title": "Precios — libro de vuelo electrónico del piloto desde 3,99 €/mes",

@@ -175,6 +175,24 @@
         ],
         "demoQ": "Füge meinen Flug von gestern hinzu",
         "demoA": "Fertig: Paris Charles de Gaulle → Nizza mit F-HGDN, 07:12–08:41 UTC laut ADS-B. Prüfen, dann speichern."
+      },
+      "prebrief": {
+        "title": "Prebriefing: NOTAMs und Wetter Ihrer Rotation",
+        "text": "Für jede Rotation im Dienstplan: Dienstbeginn, maximale FDP, Wetter am Abflug und am Ziel, vorgeschlagene Ausweichflughäfen und die während des Abschnitts gültigen NOTAMs, nach Wichtigkeit geordnet und mit verständlichem Titel. NOTAMs mit Position erscheinen auf der Karte.",
+        "points": [
+          "Offizielle NOTAMs (französischer SIA, SOFIA-Briefing), geordnet: kritisch, wichtig, zu beachten",
+          "„Das Wichtigste“: die drei Punkte, die für den Abschnitt zählen",
+          "Erinnerung am Vorabend und 2 Stunden vor Dienstbeginn, wenn Sie sie einschalten"
+        ]
+      },
+      "sleep": {
+        "title": "Schlaf und Müdigkeit im Layover",
+        "text": "Geardown verfolgt Ihre innere Uhr anhand Ihrer Basis und Ihrer Rotationen: wann Sie im Layover schlafen, ob Sie besser auf Basiszeit bleiben, wann ein Nickerchen vor einem Nachtdienst sinnvoll ist und wie viele Tage Sie nach der Rückkehr zur Umstellung brauchen. Nur zur Orientierung, kein medizinischer Rat.",
+        "points": [
+          "Innere Uhr auf Ihre Basis eingestellt, Umstellung um etwa 1 h pro Tag nach Osten und 1 h 30 nach Westen",
+          "Dienste im zirkadianen Tief (02:00–06:00) und sehr frühe Dienstbeginne der Woche",
+          "Erinnerungen an Schlafenszeit und Nickerchen auf dem iPhone, standardmäßig aus"
+        ]
       }
     },
     "layShow": {
@@ -203,7 +221,7 @@
       },
       "premium": {
         "name": "Max",
-        "desc": "Für Airline- und Business-Piloten: Roger, Dienstplan, FTL, Stellenangebote, Lebenslauf, Layovers, Radar und ADS-B-Tracks."
+        "desc": "Für Airline- und Business-Piloten: Roger, Dienstplan, FTL, NOTAM-Prebriefing, Schlaf im Layover, Stellenangebote, Lebenslauf, Layovers, Radar und ADS-B-Tracks."
       }
     },
     "highlights": {
@@ -221,6 +239,7 @@
         "Roger, der integrierte Assistent, schriftlich oder per Sprache: Fragen zu Ihrem Flugbuch, zu Vorschriften, METAR / TAF, und Flüge mit einem Satz hinzufügen (50 Fragen pro Monat)",
         "Pilotenstellen passend zu Ihrem Profil und ein Piloten-Lebenslauf",
         "Import des Airline-Dienstplans und ORO.FTL-Grenzen",
+        "Prebriefing jeder Rotation (geordnete NOTAMs, Wetter) und Schlaftipps im Layover",
         "Flugbuchprüfung (17 Prüfungen)",
         "Layovers: die besten Orte rund um das Crew-Hotel",
         "Live-Radar und ADS-B-Track Ihrer Flüge, soweit die Abdeckung es erlaubt",
@@ -248,7 +267,9 @@
       "audit": "Automatische Flugbuchprüfung (17 Prüfungen)",
       "signature": "Digitale Signatur",
       "scan": "Foto-Scan des Papierflugbuchs (Beta)",
-      "roger": "Assistent Roger (Text, Sprache, Siri)"
+      "roger": "Assistent Roger (Text, Sprache, Siri)",
+      "prebrief": "Prebriefing: geordnete NOTAMs und Wetter pro Abschnitt",
+      "sleep": "Schlaf und Müdigkeit im Layover"
     },
     "values": {
       "fifty": "50",
@@ -2246,7 +2267,7 @@
       "readOnlyTitle": "Abonnement erforderlich",
       "readOnlyText": "Ohne aktives Abonnement bleibt Ihr Flugbuch lesbar und exportierbar, die Erfassung ist jedoch deaktiviert. Basic 39,99 €/Jahr oder 3,99 €/Monat, Max 89,99 €/Jahr oder 8,99 €/Monat.",
       "maxTitle": "Max-Funktion",
-      "maxText": "Dienstplan, FTL, Stellenangebote, Piloten-Lebenslauf, Layovers, Radar, ADS-B-Tracks, Prüfung und Scan sind in Max enthalten (89,99 €/Jahr oder 8,99 €/Monat).",
+      "maxText": "Dienstplan, FTL, NOTAM-Prebriefing, Schlaf im Layover, Stellenangebote, Piloten-Lebenslauf, Layovers, Radar, ADS-B-Tracks, Prüfung und Scan sind in Max enthalten (89,99 €/Jahr oder 8,99 €/Monat).",
       "haveAccount": "Bereits Abonnent? Anmelden",
       "demoAccount": "Demokonto: fiktiver Pilot und fiktive Daten (Thomas Mercier, Skyline Airways).",
       "demoLocal": "Demo — fiktive Daten — lokale Änderungen, nur in diesem Browser. Beim Erstellen eines Kontos werden sie gelöscht: Ihr Flugbuch beginnt leer (oder mit Ihren eigenen Daten).",
@@ -3591,7 +3612,7 @@
     },
     "features": {
       "title": "Funktionen des elektronischen Flugbuchs für Piloten",
-      "description": "Alle Spalten nach AMC1 FCL.050, Dienstplan-Import, Flugbuchprüfung, Überwachung von Lizenzen und Tauglichkeit, FTL-Grenzen, Statistiken, Signaturen, Offline-Modus, Pilotenstellen und Piloten-Lebenslauf."
+      "description": "Alle Spalten nach AMC1 FCL.050, Dienstplan-Import, Flugbuchprüfung, Überwachung von Lizenzen und Tauglichkeit, FTL-Grenzen, NOTAM-Prebriefing, Schlaf im Layover, Statistiken, Signaturen, Offline-Modus, Pilotenstellen und Piloten-Lebenslauf."
     },
     "pricing": {
       "title": "Preise — elektronisches Flugbuch für Piloten ab 3,99 €/Monat",

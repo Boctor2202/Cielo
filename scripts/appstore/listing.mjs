@@ -24,7 +24,7 @@ const SHOT_LOCALE = { "fr-FR": "fr", "en-US": "en" };
 const TEXT = {
   "fr-FR": {
     subtitle: "Carnet de vol, FTL, CV, emploi",
-    keywords: "logbook,pilote,heures de vol,licence,médical,roster,escales,radar,badges,EASA,FAA,import,aviation",
+    keywords: "logbook,pilote,heures de vol,licence,médical,roster,NOTAM,escales,sommeil,radar,EASA,FAA,import",
     privacyPolicyUrl: "https://geardown.app/fr/legal/confidentialite",
     supportUrl: "https://geardown.app/fr/contact",
     marketingUrl: "https://geardown.app/fr",
@@ -47,6 +47,8 @@ STATISTIQUES ET DISTINCTIONS
 
 GEARDOWN MAX
 • Roster et suivi FTL, escales, radar en direct et traces réelles de vos vols
+• Prébriefing de chaque rotation : NOTAM classés par importance avec un titre en clair, météo, dégagements, carte des NOTAM
+• Sommeil et fatigue en escale : quand dormir, sieste avant un service de nuit, jours de recalage, d'après votre base (rappels désactivés par défaut)
 • Audit du carnet, signatures, offres d'emploi et CV pilote généré à partir de vos vols
 
 ABONNEMENTS
@@ -57,7 +59,7 @@ Politique de confidentialité : https://geardown.app/fr/legal/confidentialite`,
   },
   "en-US": {
     subtitle: "Logbook, FTL, CV & pilot jobs",
-    keywords: "pilot,flight hours,licence,medical,roster,layovers,radar,EASA,FAA,airline,currency,import,badges",
+    keywords: "pilot,flight hours,licence,medical,roster,NOTAM,layovers,sleep,radar,EASA,FAA,airline,currency",
     privacyPolicyUrl: "https://geardown.app/en/legal/privacy",
     supportUrl: "https://geardown.app/en/contact",
     marketingUrl: "https://geardown.app/en",
@@ -80,6 +82,8 @@ STATISTICS AND DISTINCTIONS
 
 GEARDOWN MAX
 • Roster and FTL monitoring, layovers, live radar and the real tracks of your flights
+• Pre-briefing for each trip: NOTAMs ranked by importance with a plain-language title, weather, alternates, NOTAM map
+• Sleep and fatigue on layovers: when to sleep, naps before night duties, days to readjust, from your base (reminders off by default)
 • Logbook audit, signatures, job offers and a pilot CV built from your flights
 
 SUBSCRIPTIONS
