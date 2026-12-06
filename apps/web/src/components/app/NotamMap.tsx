@@ -24,6 +24,20 @@ export interface MapAirport {
   role: "dep" | "dest" | "alt";
 }
 
+/** Rough size of a NOTAM's drawing (NM²), to draw the large zones first and keep the small ones clickable on top. */
+function shapeSize(n: MapNotam): number {
+  let a = 0;
+  for (const s of n.geometry.shapes) {
+    if (s.kind === "circle") a = Math.max(a, Math.PI * s.radiusNm * s.radiusNm);
+    else if (s.kind === "polygon") {
+      const b = geometryBounds({ ...n.geometry, shapes: [s] });
+      if (b) a = Math.max(a, (b.north - b.south) * 60 * (b.east - b.west) * 60 * Math.cos((b.north * Math.PI) / 180));
+    }
+  }
+  return a;
+}
+const bySizeDesc = (list: MapNotam[]) => [...list].sort((a, b) => shapeSize(b) - shapeSize(a));
+
 const ROLE_COLOR = { dep: "#16a34a", dest: "#0e2a47", alt: "#7c3aed" } as const;
 const OBSTACLE = "M 0,-9 L 7,5 L -7,5 Z";
 
@@ -56,6 +70,8 @@ export function NotamMap({ legs, airports, notams, focus, onSelect, zoom }: { le
   const info = useRef<any>(null);
   /** the NOTAM whose detail is open on the map (a second click on it closes it) */
   const openId = useRef<string | null>(null);
+  /** the drawn zones of each NOTAM, to outline the one selected */
+  const zones = useRef<Map<string, { shape: any; approx: boolean }[]>>(new Map());
   const [ready, setReady] = useState(false);
   const select = useRef(onSelect);
   select.current = onSelect;
@@ -144,16 +160,24 @@ export function NotamMap({ legs, airports, notams, focus, onSelect, zoom }: { le
       info.current.open({ map: m });
       select.current(n.id);
     };
-    for (const n of notams) {
+    zones.current = new Map();
+    // the largest zones first and lowest, so a small zone inside a large one stays clickable
+    const ordered = bySizeDesc(notams);
+    ordered.forEach((n, rank) => {
       const color = IMPORTANCE_COLOR[n.importance];
       const approx = n.geometry.source === "qline";
+      const mine: { shape: any; approx: boolean }[] = [];
+      zones.current.set(n.id, mine);
       for (const s of n.geometry.shapes) {
         if (s.kind === "circle") {
-          const c = new google.maps.Circle({ map: m, center: { lat: s.center.lat, lng: s.center.lon }, radius: s.radiusNm * 1852, strokeColor: color, strokeOpacity: approx ? 0.5 : 0.9, strokeWeight: approx ? 1 : 2, fillColor: color, fillOpacity: approx ? 0.05 : 0.15, zIndex: 10 });
-          c.addListener("click", () => open(n, { lat: s.center.lat, lng: s.center.lon }));
+          const c = new google.maps.Circle({ map: m, center: { lat: s.center.lat, lng: s.center.lon }, radius: s.radiusNm * 1852, strokeColor: color, strokeOpacity: approx ? 0.5 : 0.9, strokeWeight: approx ? 1 : 2, fillColor: color, fillOpacity: approx ? 0.05 : 0.15, zIndex: 10 + rank });
+          // the detail opens where the pilot clicked, not at the centre of the circle
+          c.addListener("click", (e: any) => open(n, { lat: e.latLng.lat(), lng: e.latLng.lng() }));
           drawn.current.push(c);
+          mine.push({ shape: c, approx });
         } else if (s.kind === "polygon") {
-          const p = new google.maps.Polygon({ map: m, paths: s.points.map((x) => ({ lat: x.lat, lng: x.lon })), strokeColor: color, strokeOpacity: 0.9, strokeWeight: 2, fillColor: color, fillOpacity: 0.15, zIndex: 10 });
+          const p = new google.maps.Polygon({ map: m, paths: s.points.map((x) => ({ lat: x.lat, lng: x.lon })), strokeColor: color, strokeOpacity: 0.9, strokeWeight: 2, fillColor: color, fillOpacity: 0.15, zIndex: 10 + rank });
+          mine.push({ shape: p, approx: false });
           p.addListener("click", (e: any) => open(n, { lat: e.latLng.lat(), lng: e.latLng.lng() }));
           drawn.current.push(p);
         } else {
@@ -161,7 +185,7 @@ export function NotamMap({ legs, airports, notams, focus, onSelect, zoom }: { le
           const mk = new google.maps.Marker({
             map: m,
             position: pos,
-            zIndex: 30,
+            zIndex: 10_000 + rank,
             title: `${n.ref}${s.point.heightFt ? ` · ${s.point.heightFt} ft AGL` : ""}`,
             icon: { path: OBSTACLE, scale: 1, fillColor: color, fillOpacity: 1, strokeColor: "#ffffff", strokeWeight: 1.5 },
           });
@@ -169,12 +193,19 @@ export function NotamMap({ legs, airports, notams, focus, onSelect, zoom }: { le
           drawn.current.push(mk);
         }
       }
-    }
+    });
     if (zoom) {
       const b = zoomBounds(zoom);
       m.fitBounds(new google.maps.LatLngBounds({ lat: b.south, lng: b.west }, { lat: b.north, lng: b.east }), 20);
     } else if (!bounds.isEmpty()) m.fitBounds(bounds, 48);
   }, [ready, legs, airports, notams, zoom]);
+
+  // outline the selected NOTAM's zones
+  useEffect(() => {
+    for (const [id, list] of zones.current)
+      for (const { shape, approx } of list)
+        shape.setOptions(id === focus ? { strokeWeight: 4, strokeOpacity: 1, fillOpacity: 0.3 } : { strokeWeight: approx ? 1 : 2, strokeOpacity: approx ? 0.5 : 0.9, fillOpacity: approx ? 0.05 : 0.15 });
+  }, [focus, ready, notams]);
 
   // centre on the NOTAM picked in the list
   useEffect(() => {
@@ -221,7 +252,7 @@ function SvgNotamMap({ legs, airports, notams, focus, onSelect, zoom }: { legs: 
       {legs.map(([a, b], i) => (
         <line key={i} x1={x(a.lon)} y1={y(a.lat)} x2={x(b.lon)} y2={y(b.lat)} stroke="var(--accent)" strokeWidth={2.5} />
       ))}
-      {notams.map((n) =>
+      {[...bySizeDesc(notams).filter((n) => n.id !== focus), ...notams.filter((n) => n.id === focus)].map((n) =>
         n.geometry.shapes.map((sh, i) => {
           const c = IMPORTANCE_COLOR[n.importance];
           const on = n.id === focus;
