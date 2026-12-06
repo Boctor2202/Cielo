@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bodyClock, clockMinute, fatigueWeek, layoverPlanFor, layoverSleepPlans, minuteLabel, readjustDays, recovery, sleepReminders, woclOverlapMin } from "./fatigue";
+import { bodyClock, clockMinute, fatigueWeek, homeOf, layoverPlanFor, layoverSleepPlans, minuteLabel, readjustDays, recovery, sleepReminders, woclOverlapMin } from "./fatigue";
 import type { RosterEvent } from "./types";
 
 const ev = (id: string, o: Partial<RosterEvent>): RosterEvent =>
@@ -116,3 +116,38 @@ describe("recovery and the week", () => {
     expect(w.days.flatMap((d) => d.duties).length).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe("the pilot's base", () => {
+  // a Montréal-based pilot: Montréal → Paris, back two days later
+  const paris = [
+    ev("out", { depIcao: "CYUL", arrIcao: "LFPG", startUtc: "2026-12-07T23:00:00Z", endUtc: "2026-12-08T06:00:00Z" }),
+    ev("back", { depIcao: "LFPG", arrIcao: "CYUL", startUtc: "2026-12-10T12:00:00Z", endUtc: "2026-12-10T20:00:00Z" }),
+  ];
+  const montrealBase = { ...opts, settings: { ...opts.settings, homeBaseIcao: "CYUL", homeTimezone: "Europe/Paris" } };
+
+  it("takes the base's time zone, whatever the FTL reference zone", () => {
+    expect(homeOf(paris, montrealBase)).toEqual({ base: "CYUL", zone: "America/Toronto" });
+    // no base in the profile: the airport most duties leave from (here a tie, the first)
+    expect(homeOf(paris, { ...opts, settings: { ...opts.settings, homeBaseIcao: undefined } }).base).toBe("CYUL");
+  });
+
+  it("starts the body on base time and plans the layover from there", () => {
+    const b = bodyClock(paris, "2026-12-08T07:00:00Z", montrealBase);
+    expect(b.bodyOffsetMin).toBe(-300);
+    expect(b.onHomeTime).toBe(true);
+    expect(b.shiftMin).toBe(360);
+    const [p] = layoverSleepPlans(paris, "2026-12-08T07:00:00Z", montrealBase);
+    expect(p!.airportIcao).toBe("LFPG");
+    expect(p!.homeOffsetMin).toBe(-300);
+  });
+
+  it("keeps the body on base time when the three weeks start in the middle of a trip", () => {
+    // the window opens while the pilot is still in Paris: 24 h there before flying home
+    const trip = [ev("back", { depIcao: "LFPG", arrIcao: "CYUL", startUtc: "2026-12-22T00:00:00Z", endUtc: "2026-12-22T08:00:00Z" })];
+    const b = bodyClock(trip, "2026-12-22T09:00:00Z", { ...montrealBase, settings: { ...montrealBase.settings } });
+    // the trip out is unknown: 48 h in Paris, so one hour towards Paris (not three weeks' worth)
+    expect(b.bodyOffsetMin).toBe(-240);
+    expect(homeOf(trip, montrealBase).zone).toBe("America/Toronto");
+  });
+});
+

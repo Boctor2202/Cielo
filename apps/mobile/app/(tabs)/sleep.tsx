@@ -8,6 +8,7 @@ import {
   clockMinute,
   fatigueWeek,
   formatDuration,
+  homeOf,
   layoverSleepPlans,
   minuteLabel,
   recovery,
@@ -61,7 +62,7 @@ function Sleep() {
   const week = useMemo(() => fatigueWeek(rosterEvents, now, opts), [rosterEvents, now, opts]);
   const [pick, setPick] = useState(0);
   const plan = plans[Math.min(pick, plans.length - 1)];
-  const home = settings.homeBaseIcao;
+  const home = useMemo(() => homeOf(rosterEvents, opts).base, [rosterEvents, opts]);
   const homeCity = home ? cityOf(home) : t("sleep.base");
   const days = (n: number) => t(n === 1 ? "sleep.day1" : "sleep.dayN", { n });
 

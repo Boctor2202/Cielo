@@ -8,6 +8,7 @@ import {
   clockMinute,
   fatigueWeek,
   formatDuration,
+  homeOf,
   layoverSleepPlans,
   minuteLabel,
   recovery,
@@ -52,7 +53,7 @@ export default function SleepPage() {
   const [pick, setPick] = useState(0);
   const plan = plans?.[Math.min(pick, (plans?.length ?? 1) - 1)];
   const city = (icao?: string) => (icao ? airports?.get(icao)?.city || airports?.get(icao)?.name || icao : "");
-  const home = opts.settings?.homeBaseIcao;
+  const home = useMemo(() => (roster ? homeOf(roster, opts).base : opts.settings?.homeBaseIcao), [roster, opts]);
   const homeCity = home ? city(home) : t("base");
 
   return (

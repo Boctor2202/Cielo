@@ -13,6 +13,8 @@ import { zoneOffsetMin } from "./timezones";
 import type { RosterEvent } from "./types";
 
 const H = 3_600_000;
+/** hours spent at the first known airport when the roster starts away from base */
+const UNKNOWN_STAY_H = 48;
 const MIN = 60_000;
 const DAY_MIN = 1440;
 
@@ -99,8 +101,7 @@ export interface BodyClock {
 
 /** A body clock walker over the roster's moves. */
 function bodyWalker(events: RosterEvent[], opts: FatigueOptions) {
-  const settings = opts.settings ?? DEFAULT_FTL_SETTINGS;
-  const home = settings.homeTimezone;
+  const { base, zone: home } = homeOf(events, opts);
   const moves = movesOf(events);
   const zoneOf = (icao: string | undefined) => (icao && opts.timezoneOf(icao)) || home;
   const offset = (zone: string, ms: number) => zoneOffsetMin(zone, new Date(ms));
@@ -110,11 +111,13 @@ function bodyWalker(events: RosterEvent[], opts: FatigueOptions) {
     const at = Date.parse(atIso);
     const from = at - 21 * 24 * H;
     const before = moves.filter((m) => Date.parse(m.startUtc) < at && Date.parse(m.endUtc) > from);
-    // where the pilot was three weeks before: the departure of the first move in the window, else home
-    let icao: string | undefined = before[0]?.dep ?? settings.homeBaseIcao ?? undefined;
+    // three weeks before, the body is on base time; the pilot is at the departure of the first move
+    // in the window (else at base) and has been adapting to it from then on
+    let icao: string | undefined = before[0]?.dep ?? base;
     let zone = before[0] ? zoneOf(before[0].dep) : home;
-    let body = offset(zone, from);
-    let groundFrom = from;
+    let body = offset(home, from);
+    // the roster starts away from base: the trip out is unknown, take a usual layover (48 h) rather than three weeks there
+    let groundFrom = before[0] && base && before[0].dep !== base ? Math.max(from, Date.parse(before[0].startUtc) - UNKNOWN_STAY_H * H) : from;
     const stay = (until: number) => {
       const local = offset(zone, until);
       const diff = wrapDiff(local - body);
@@ -245,6 +248,17 @@ function baseOf(duties: DutyPeriod[], settings: FtlSettings): string | undefined
   return [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
+/**
+ * The pilot's home for the body clock: the base of the profile, else the airport most duties leave from,
+ * and its time zone (else the FTL reference zone). Sleep advice is reckoned from there.
+ */
+export function homeOf(events: RosterEvent[], opts: FatigueOptions): { base?: string; zone: string } {
+  const settings = opts.settings ?? DEFAULT_FTL_SETTINGS;
+  const live = events.filter((e) => !e.deletedAt && !e.tentative);
+  const base = baseOf(dutyPeriodsFromRoster(live, settings).filter((d) => d.kind === "FDP"), settings);
+  return { base, zone: (base && opts.timezoneOf(base)) || settings.homeTimezone };
+}
+
 /** The body's nights (23:00 → 07:00 on a clock with this offset) that overlap a span. */
 function nightsIn(from: number, to: number, offsetMin: number): [number, number][] {
   const out: [number, number][] = [];
@@ -290,7 +304,7 @@ function planLayover(id: string, at: string, d: DutyPeriod, n: DutyPeriod, walk:
   const report = Date.parse(n.reportUtc);
   const groundMin = Math.round((report - release) / MIN);
   const b = walk(d.releaseUtc);
-  const zone = opts.timezoneOf(at) ?? settings.homeTimezone;
+  const zone = opts.timezoneOf(at) ?? b.zone;
   const strategy: "base" | "local" = groundMin < STAY_ON_BASE_BELOW_H * 60 || Math.abs(b.shiftMin) < 60 ? "base" : "local";
   const earliest = release + BED_AFTER_RELEASE_MIN * MIN;
   const wake = report - WAKE_BEFORE_REPORT_MIN * MIN;
@@ -417,7 +431,8 @@ export function fatigueWeek(events: RosterEvent[], nowIso: string, opts: Fatigue
   const from = to - days * 24 * H;
   const all = dutyPeriodsFromRoster(live, settings).filter((d) => d.kind === "FDP");
   const inWeek = all.filter((d) => Date.parse(d.reportUtc) >= from && Date.parse(d.reportUtc) < to);
-  const homeOffset = zoneOffsetMin(settings.homeTimezone, new Date(to));
+  const home = homeOf(live, opts).zone;
+  const homeOffset = zoneOffsetMin(home, new Date(to));
   const dayList: FatigueDay[] = [];
   const dayOf = (ms: number) => iso(ms + homeOffset * MIN).slice(0, 10);
   for (let i = days - 1; i >= 0; i--) dayList.push({ date: dayOf(to - i * 24 * H), duties: [] });
@@ -451,8 +466,8 @@ export function fatigueWeek(events: RosterEvent[], nowIso: string, opts: Fatigue
   for (const m of movesOf(live)) {
     const s = Date.parse(m.startUtc);
     if (s < from || s >= to) continue;
-    const a = zoneOffsetMin(opts.timezoneOf(m.dep) ?? settings.homeTimezone, new Date(s));
-    const b = zoneOffsetMin(opts.timezoneOf(m.arr) ?? settings.homeTimezone, new Date(Date.parse(m.endUtc)));
+    const a = zoneOffsetMin(opts.timezoneOf(m.dep) ?? home, new Date(s));
+    const b = zoneOffsetMin(opts.timezoneOf(m.arr) ?? home, new Date(Date.parse(m.endUtc)));
     zonesMin += Math.abs(wrapDiff(b - a));
   }
   return {
