@@ -21,6 +21,7 @@ import { ThreeGreensO } from "../src/components/Logo";
 import { TrialPill } from "../src/components/TrialPill";
 import { launchReady, markShown } from "../src/updates";
 import { LogReminderSync } from "../src/logReminders";
+import { PrebriefReminderSync } from "../src/prebriefReminders";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 // a newer update is fetched during the opening screen and applied at once (`launchReady`, started on import)
@@ -56,6 +57,8 @@ function Navigator() {
       // "flight over, log it?": the form filled from the roster
       else if (data?.rosterEventId) router.push({ pathname: "/flight/[id]", params: { id: "new", rosterEventId: data.rosterEventId } });
       else if (data?.route === "/crew") router.navigate("/crew");
+      // the Prébriefing reminders (the evening before, 2 hours before report)
+      else if (data?.route === "/prebriefing") router.navigate("/prebriefing");
     };
     Notifications.getLastNotificationResponseAsync().then(open).catch(() => undefined);
     const sub = Notifications.addNotificationResponseReceivedListener(open);
@@ -75,6 +78,7 @@ function Navigator() {
       <OperatorBackfill />
       <CrewInboxWatcher />
       <LogReminderSync />
+      <PrebriefReminderSync />
       <KeyboardDoneBar label={t("common.ok")} />
       <Stack
         screenOptions={{

@@ -12,6 +12,7 @@ export default function Activity() {
     <Screen>
       <MenuGroup>
         <MenuRow icon={ico("calendar")} color="#FF375F" label={t("more.roster")} onPress={() => router.navigate("/roster")} />
+        <MenuRow icon={ico("clipboard")} color="#34C759" label={t("pb.title")} onPress={() => router.navigate("/prebriefing")} />
         <MenuRow icon={ico("timer")} color="#FF453A" label={t("more.ftl")} onPress={() => router.navigate("/ftl")} />
         <MenuRow icon={ico("bed")} color="#FF9F0A" label={t("tabs.layovers")} onPress={() => router.navigate("/layovers")} />
         <MenuRow icon={ico("globe-outline")} color="#0A84FF" label={t("tz.title")} onPress={() => router.navigate("/timezones")} />

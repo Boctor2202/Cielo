@@ -69,3 +69,5 @@ export * from "./bulkEdit";
 export * from "./gettingStarted";
 export * from "./look";
 export * from "./aircraftFromFlights";
+export * from "./notam";
+export * from "./prebriefing";

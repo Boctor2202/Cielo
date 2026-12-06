@@ -40,6 +40,7 @@ export const routing = defineRouting({
     "/app/escales": { fr: "/app/escales", en: "/app/layovers", es: "/app/layovers", de: "/app/layovers" },
     "/app/escales/[id]": { fr: "/app/escales/[id]", en: "/app/layovers/[id]", es: "/app/layovers/[id]", de: "/app/layovers/[id]" },
     "/app/ftl": "/app/ftl",
+    "/app/prebriefing": "/app/prebriefing",
     "/app/fuseaux": { fr: "/app/fuseaux", en: "/app/timezones", es: "/app/timezones", de: "/app/timezones" },
     "/app/documents": "/app/documents",
     "/app/endossements": { fr: "/app/endossements", en: "/app/endorsements", es: "/app/endorsements", de: "/app/endorsements" },
