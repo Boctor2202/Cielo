@@ -43,24 +43,24 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#07111F
 <div class="wmbar" id="wmbar"><span class="wm" style="font-size:40px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span></div>
 <script>
 document.querySelectorAll('.logo').forEach(e=>e.replaceWith(document.getElementById('wmt').content.cloneNode(true)));
-const plan=[["s0",0,3.1],["s1",3.1,4.6],["s2",4.6,6.1],["s3",6.1,7.6],["s4",7.6,9.1],["s5",9.1,12.0]];
-const FADE=.2;
+const plan=[["s0",0,4.6],["s1",4.6,7.6],["s2",7.6,10.6],["s3",10.6,13.6],["s4",13.6,16.6],["s5",16.6,21.0]];
+const FADE=.4;
 window.ready=Promise.all([...document.images].map(i=>i.decode()));
 window.setT=(t)=>{
   for(const [id,a,b] of plan){const el=document.getElementById(id);let o=0;
     if(t>=a&&t<b)o=Math.min(1,id==="s0"?1:(t-a)/FADE,id==="s5"?1:(b-t)/FADE);
     el.style.opacity=o;
     const ph=el.querySelector('.phone');
-    if(ph&&o>0){const l=t-a,e=Math.min(1,l/.5),ease=1-Math.pow(1-e,3),dir=(id==="s2"||id==="s4")?1:-1;
+    if(ph&&o>0){const l=t-a,e=Math.min(1,l/1.0),ease=1-Math.pow(1-e,3),dir=(id==="s2"||id==="s4")?1:-1;
       ph.style.transform=`translateY(${50*(1-ease)+6*Math.sin(t*2.2)}px) rotateY(${dir*16*(1-ease)+1.5*Math.sin(t*1.3)}deg) scale(${.93+.07*ease+.02*l/(b-a)})`;}
   }
   // the three greens light up one after the other, like the gear coming down
-  [0.45,0.85,1.25].forEach((on,k)=>{const d=document.getElementById('d'+k);const e=Math.max(0,Math.min(1,(t-on)/.12));
+  [0.6,1.3,2.0].forEach((on,k)=>{const d=document.getElementById('d'+k);const e=Math.max(0,Math.min(1,(t-on)/.2));
     d.style.background=e>0?`rgba(34,197,94,${.25+.75*e})`:'#0f2a1a';d.style.borderColor=e>0?'#4ADE80':'#1d3b2a';
     const g=e*(1+.15*Math.sin(t*6));d.style.boxShadow=`0 0 ${70*g}px rgba(34,197,94,${.7*e}),0 0 ${160*g}px rgba(34,197,94,${.35*e})`;});
-  document.getElementById('t0').style.opacity=Math.max(0,Math.min(1,(t-1.55)/.2));
-  document.getElementById('t1').style.opacity=Math.max(0,Math.min(1,(t-2.15)/.2));
-  if(t>2.85){const s=document.getElementById('s0');s.style.opacity=Math.max(0,(3.1-t)/.25);}
+  document.getElementById('t0').style.opacity=Math.max(0,Math.min(1,(t-2.6)/.4));
+  document.getElementById('t1').style.opacity=Math.max(0,Math.min(1,(t-3.3)/.4));
+  if(t>4.2){const s=document.getElementById('s0');s.style.opacity=Math.max(0,(4.6-t)/.4);}
   const cv=document.getElementById('fx'),cx=cv.getContext('2d');cx.clearRect(0,0,1080,1920);
   for(let k=0;k<6;k++){const y=((k*331+t*260*(.6+(k%3)*.3))%2400)-240;const g=cx.createLinearGradient(0,y,1080,y-500);
     g.addColorStop(0,"rgba(34,197,94,0)");g.addColorStop(.5,`rgba(34,197,94,${.08+.04*(k%2)})`);g.addColorStop(1,"rgba(34,197,94,0)");
