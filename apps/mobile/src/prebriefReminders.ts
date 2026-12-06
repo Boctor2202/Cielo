@@ -10,18 +10,19 @@ import { useFtlSettings } from "./ftlSettings";
 /**
  * Prébriefing reminders: the evening before a rotation (18:00, phone time) and 2 hours before report.
  * Local notifications for the next rotations, planned again whenever the roster changes. They open
- * the Prébriefing screen. Only with the permission the pilot already gave (never asked from here).
+ * the Prébriefing screen. Off by default: the pilot turns them on, and only with the permission granted.
  */
 const PREFIX = "pb:";
 const KEY = "reminders.prebrief";
 const EVENING_HOUR = 18;
 const BEFORE_MIN = 120;
 
+/** Off until the pilot turns them on (Prébriefing screen). */
 export const prebriefRemindersOn = () => {
   try {
-    return Storage.getItemSync(KEY) !== "off";
+    return Storage.getItemSync(KEY) === "on";
   } catch {
-    return true;
+    return false;
   }
 };
 export const setPrebriefRemindersOn = (on: boolean) => {
