@@ -34,6 +34,7 @@ import { IMPORTANCE_COLOR, NotamMap, type MapAirport, type MapNotam } from "@/co
 const AIRPORT_ZOOM_NM = 12;
 import { useAirports } from "@/lib/airports";
 import { useFlights, usePilot, useTable } from "@/lib/hooks";
+import { useFtlSettings } from "@/lib/ftlSettings";
 import { Link } from "@/i18n/navigation";
 
 type Lang = "fr" | "en" | "es" | "de";
@@ -72,21 +73,6 @@ function local(iso: string, tz: string | undefined, locale: string) {
 }
 const dayLabel = (iso: string, locale: string) => new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(iso));
 const shortDate = (iso: string, locale: string) => new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC", hourCycle: "h23" }).format(new Date(iso)) + "Z";
-
-function useFtlSettings(): FtlSettings {
-  const pilot = usePilot();
-  const airports = useAirports();
-  return useMemo(
-    () => ({
-      ...DEFAULT_FTL_SETTINGS,
-      ...(pilot?.ftlReportMin != null ? { reportBeforeMin: pilot.ftlReportMin } : {}),
-      ...(pilot?.ftlReleaseMin != null ? { releaseAfterMin: pilot.ftlReleaseMin } : {}),
-      ...(pilot?.homeBaseIcao ? { homeBaseIcao: pilot.homeBaseIcao, homeTimezone: airports?.get(pilot.homeBaseIcao)?.timezone ?? DEFAULT_FTL_SETTINGS.homeTimezone } : {}),
-      ...(pilot?.ftlTimezone ? { homeTimezone: pilot.ftlTimezone } : {}),
-    }),
-    [pilot, airports],
-  );
-}
 
 /** Alternates the pilot chose for a destination, remembered in this browser. */
 function useChosenAlternates(dest: string) {

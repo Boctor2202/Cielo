@@ -71,3 +71,4 @@ export * from "./look";
 export * from "./aircraftFromFlights";
 export * from "./notam";
 export * from "./prebriefing";
+export * from "./fatigue";

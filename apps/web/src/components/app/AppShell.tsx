@@ -3,7 +3,7 @@
 import { useAutoSign } from "./Signature";
 import { useAppLook } from "@/lib/look";
 import {
-  BadgeCheck, FileSignature, BarChart3, FileDown, ScanSearch, Upload, UserRound, Hotel, Briefcase, FileUser, CalendarDays, Gauge, Map as MapIcon, NotebookPen, Plane, Plus, Settings, Timer, ClipboardList, Globe2, Wifi, WifiOff, Radar, Lock, ShieldCheck, Bug,
+  BadgeCheck, FileSignature, BarChart3, FileDown, ScanSearch, Upload, UserRound, Hotel, Briefcase, FileUser, CalendarDays, Gauge, Map as MapIcon, NotebookPen, Plane, Plus, Settings, Timer, ClipboardList, Moon, Globe2, Wifi, WifiOff, Radar, Lock, ShieldCheck, Bug,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
@@ -44,6 +44,7 @@ export const NAV: { href: AppPathname; key: string; icon: typeof Gauge; group: N
   { href: "/app/appareils", key: "aircraft", icon: Plane, group: "logbook" },
   { href: "/app/roster", key: "roster", icon: CalendarDays, group: "activity", max: "roster" },
   { href: "/app/prebriefing", key: "prebrief", icon: ClipboardList, group: "activity", max: "roster" },
+  { href: "/app/sommeil", key: "sleep", icon: Moon, group: "activity", max: "roster" },
   { href: "/app/ftl", key: "ftl", icon: Timer, group: "activity", max: "ftl" },
   { href: "/app/escales", key: "layovers", icon: Hotel, group: "activity", max: "layovers", flag: "layovers" },
   { href: "/app/fuseaux", key: "timezones", icon: Globe2, group: "activity" },
