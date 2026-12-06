@@ -4,6 +4,9 @@ import { AlertTriangle, Loader2, MapPin, Moon, Plus, RefreshCw, X } from "lucide
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  bodyClock,
+  dutyFatigue,
+  minuteLabel,
   computeRecency,
   formatDuration,
   legNight,
@@ -279,6 +282,33 @@ function whenFor(n: Notam, leg: PrebriefLeg, t: ReturnType<typeof useTranslation
   return { label: `${at} · ${z(n.start)} → ${e === Infinity ? "…" : z(new Date(e).toISOString())}`, strong: true };
 }
 
+// ------------------------------------------------------------------ sleep
+
+/** The report time for the body, and the link to the sleep advice. */
+function SleepLine({ rotation }: { rotation: PrebriefRotation }) {
+  const t = useTranslations("app.sleep");
+  const roster = useTable("roster_events");
+  const settings = useFtlSettings();
+  const airports = useAirports();
+  const opts = useMemo(() => ({ settings, timezoneOf: (icao: string) => airports?.get(icao)?.timezone }), [settings, airports]);
+  const f = useMemo(() => (roster ? dutyFatigue(roster, rotation.reportUtc, rotation.releaseUtc, opts) : undefined), [roster, rotation, opts]);
+  const shift = useMemo(() => (roster ? bodyClock(roster, rotation.reportUtc, opts).shiftMin : 0), [roster, rotation, opts]);
+  if (!f) return null;
+  const a = Math.abs(shift);
+  const notes = [f.earlyStart ? t("prebriefEarly") : f.inWocl ? t("prebriefWocl") : null, a >= 60 ? t("prebriefShift", { shift: `${shift >= 0 ? "+" : "−"}${Math.floor(a / 60)} h${a % 60 ? ` ${String(a % 60).padStart(2, "0")}` : ""}` }) : null].filter(Boolean);
+  const tone = f.earlyStart || f.inWocl ? "border-caution/40 bg-caution/10" : "border-border bg-surface-2/60";
+  return (
+    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border px-3.5 py-2.5 text-sm ${tone}`}>
+      <Moon size={15} className="shrink-0 text-[#6E5BEA]" />
+      <span className="text-ink">
+        {t("prebriefLine", { time: minuteLabel(f.reportBodyMin) })}
+        {notes.length ? <span className="text-muted"> · {notes.join(" · ")}</span> : null}
+      </span>
+      <Link href="/app/sommeil" className="ml-auto text-xs font-semibold text-accent hover:underline">{t("prebriefLink")} →</Link>
+    </div>
+  );
+}
+
 // ------------------------------------------------------------------ rotation
 
 function Rotation({ rotation }: { rotation: PrebriefRotation }) {
@@ -400,6 +430,7 @@ function Rotation({ rotation }: { rotation: PrebriefRotation }) {
         <Tile label={t("release")} value={z(rotation.releaseUtc)} sub={rotation.releaseKnown ? undefined : t("estimated")} />
         <Tile label={t("margin")} value={margin != null ? formatDuration(Math.abs(margin)) : "—"} sub={margin != null && margin < 0 ? t("over") : undefined} level={margin == null ? undefined : margin < 0 ? "error" : margin < 30 ? "caution" : "ok"} />
       </div>
+      <SleepLine rotation={rotation} />
 
       {/* to remember */}
       <Card

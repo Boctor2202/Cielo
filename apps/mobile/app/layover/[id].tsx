@@ -12,6 +12,7 @@ import { API_URL, api, ApiError, fmtDistance, PLACE_CATEGORIES, type HotelHit, t
 import { formatDate, type I18nKey } from "../../src/i18n";
 import { ReadOnlyError, useApp } from "../../src/state";
 import { Requires } from "../../src/components/Access";
+import { LayoverSleep } from "../../src/components/SleepBits";
 import { useTheme } from "../../src/theme";
 
 type Load<T> = { state: "idle" | "loading" | "ok" | "error" | "not_configured"; data: T };
@@ -130,6 +131,8 @@ function LayoverScreen() {
             {l.departureUtc ? ` → ${formatDate(l.departureUtc, locale)}` : ""}
           </Txt>
         </View>
+
+        <LayoverSleep layover={l} />
 
         <Card>
           <Txt variant="h2">{t("wx.title", { icao: l.airportIcao })}</Txt>

@@ -22,6 +22,7 @@ import { TrialPill } from "../src/components/TrialPill";
 import { launchReady, markShown } from "../src/updates";
 import { LogReminderSync } from "../src/logReminders";
 import { PrebriefReminderSync } from "../src/prebriefReminders";
+import { SleepReminderSync } from "../src/sleepReminders";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 // a newer update is fetched during the opening screen and applied at once (`launchReady`, started on import)
@@ -59,6 +60,8 @@ function Navigator() {
       else if (data?.route === "/crew") router.navigate("/crew");
       // the Prébriefing reminders (the evening before, 2 hours before report)
       else if (data?.route === "/prebriefing") router.navigate("/prebriefing");
+      // the sleep reminders on layovers (bedtime, nap)
+      else if (data?.route === "/sleep") router.navigate("/sleep");
     };
     Notifications.getLastNotificationResponseAsync().then(open).catch(() => undefined);
     const sub = Notifications.addNotificationResponseReceivedListener(open);
@@ -79,6 +82,7 @@ function Navigator() {
       <CrewInboxWatcher />
       <LogReminderSync />
       <PrebriefReminderSync />
+      <SleepReminderSync />
       <KeyboardDoneBar label={t("common.ok")} />
       <Stack
         screenOptions={{

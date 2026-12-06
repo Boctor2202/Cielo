@@ -33,6 +33,7 @@ import {
 } from "@cielo/core";
 import { Card, Chip, Row, Screen, Txt } from "../../src/components/ui";
 import { Requires } from "../../src/components/Access";
+import { SleepLine } from "../../src/components/SleepBits";
 import { AirportWeather } from "../../src/components/Weather";
 import { airports, lookupAirport } from "../../src/airports";
 import { API_URL, api } from "../../src/api";
@@ -252,6 +253,7 @@ function Rotation({ rotation }: { rotation: PrebriefRotation }) {
         <Tile label={t("pb.release")} value={z(rotation.releaseUtc)} sub={rotation.releaseKnown ? undefined : t("pb.estimated")} />
         <Tile label={t("pb.margin")} value={margin != null ? formatDuration(Math.abs(margin)) : "—"} color={margin == null ? undefined : margin < 0 ? c.warning : margin < 30 ? c.caution : c.success} />
       </View>
+      <SleepLine rotation={rotation} />
 
       <Card>
         <Row style={{ justifyContent: "space-between", alignItems: "flex-start" }}>

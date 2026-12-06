@@ -16,6 +16,7 @@ import { db } from "@/lib/db";
 import { Activities } from "./Activities";
 import { AirportWeather } from "@/components/app/AirportWeather";
 import { HotelPicker } from "./HotelPicker";
+import { LayoverSleep } from "./LayoverSleep";
 
 export default function LayoverPage() {
   const t = useTranslations("app.layover");
@@ -68,6 +69,7 @@ export default function LayoverPage() {
         }}
       >
         <div className="space-y-5">
+          <LayoverSleep layover={v} />
           {v.airportIcao && <AirportWeather icao={v.airportIcao} />}
           <Card title={t("hotel")}>
             <div className="grid gap-4 sm:grid-cols-2">

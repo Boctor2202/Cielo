@@ -479,3 +479,11 @@ export function sleepReminders(plans: LayoverSleepPlan[], nowIso: string, within
   }
   return out.sort((a, b) => a.atUtc.localeCompare(b.atUtc));
 }
+
+/** The sleep plan of a layover saved by the pilot: same airport, released within 6 hours of its arrival. */
+export function layoverPlanFor(plans: LayoverSleepPlan[], airportIcao: string, arrivalUtc?: string | null): LayoverSleepPlan | undefined {
+  const same = plans.filter((p) => p.airportIcao === airportIcao);
+  if (!arrivalUtc) return undefined;
+  const a = Date.parse(arrivalUtc);
+  return same.find((p) => Math.abs(Date.parse(p.releaseUtc) - a) <= 6 * H);
+}

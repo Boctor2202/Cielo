@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bodyClock, clockMinute, fatigueWeek, layoverSleepPlans, minuteLabel, readjustDays, recovery, sleepReminders, woclOverlapMin } from "./fatigue";
+import { bodyClock, clockMinute, fatigueWeek, layoverPlanFor, layoverSleepPlans, minuteLabel, readjustDays, recovery, sleepReminders, woclOverlapMin } from "./fatigue";
 import type { RosterEvent } from "./types";
 
 const ev = (id: string, o: Partial<RosterEvent>): RosterEvent =>
@@ -63,6 +63,10 @@ describe("layover sleep plan", () => {
     expect(p!.nextDuty.inWocl).toBe(true);
     expect(p!.nap).toEqual({ kind: "nap", fromUtc: "2026-12-08T18:30:00.000Z", toUtc: "2026-12-08T20:00:00.000Z" });
     expect(p!.light).toBeDefined();
+    // the saved layover finds its plan by airport and arrival
+    expect(layoverPlanFor([p!], "CYUL", "2026-12-07T21:10:00Z")).toBe(p);
+    expect(layoverPlanFor([p!], "CYUL", "2026-12-12T21:10:00Z")).toBeUndefined();
+    expect(layoverPlanFor([p!], "KJFK", "2026-12-07T21:10:00Z")).toBeUndefined();
   });
 
   it("drops layovers whose next report is past, and plans reminders only ahead", () => {
