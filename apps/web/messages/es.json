@@ -1790,9 +1790,9 @@
       "exportEverything": "Exportar todo mi libro de vuelo",
       "exportEverythingHint": "PDF en el formato de su autoridad, CSV de todos sus vuelos y todos sus datos (JSON). Posible en cualquier momento, con o sin suscripción, incluso tras la prueba o una cancelación.",
       "trialPlan": "Prueba gratuita, todas las funciones (quedan {days} días)",
-      "deleteFlights": "Eliminar todos mis vuelos",
-      "deleteFlightsConfirm": "Se eliminarán {count, plural, one {el # vuelo} other {los # vuelos}} de su libro, incluidos los firmados o bloqueados, en este dispositivo y en la nube. Su perfil, documentos, programación y totales arrastrados se conservan. Exporte su libro antes si quiere guardar una copia. Escriba ELIMINAR para confirmar.",
-      "deleteFlightsDone": "{count, plural, one {# vuelo eliminado} other {# vuelos eliminados}}",
+      "deleteFlights": "Restablecer mi libro de vuelo",
+      "deleteFlightsConfirm": "Vuelva a empezar con un libro vacío sin eliminar su cuenta. Primero, descargue el archivo de {count, plural, one {su # vuelo} other {sus # vuelos}}: el libro en PDF con el formato de su autoridad, un CSV que Geardown puede volver a importar (Libro › Importar) y la copia completa. Después, los vuelos se borran, incluidos los firmados o bloqueados, en este dispositivo y en la nube. Su perfil, licencias y certificado médico, documentos, programación, totales arrastrados y suscripción se conservan. Escriba ELIMINAR para confirmar.",
+      "deleteFlightsDone": "{count, plural, one {Libro restablecido: # vuelo borrado} other {Libro restablecido: # vuelos borrados}}",
       "look": "Apariencia",
       "lookHint": "El tema, el color de acento y los fondos de las páginas de la app. Se guardan en su cuenta: los mismos en el iPhone.",
       "lookTheme": "Tema",
@@ -1801,7 +1801,11 @@
       "lookLight": "Fondo claro",
       "secAccount": "Cuenta",
       "secEntry": "Registro de vuelos",
-      "secDisplay": "Idioma y apariencia"
+      "secDisplay": "Idioma y apariencia",
+      "resetArchive": "Descargar el archivo",
+      "resetArchiveAgain": "Descargar de nuevo",
+      "resetArchived": "Archivo descargado: conserve estos ficheros",
+      "resetAction": "Restablecer"
     },
     "functions": {
       "PIC": "Piloto al mando (PIC)",

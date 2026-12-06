@@ -669,11 +669,11 @@
   "more.exportJson": "Exportar todos mis datos (JSON)",
   "more.deleteAll": "Eliminar todos los datos locales",
   "common.continue": "Continuar",
-  "more.deleteFlights": "Eliminar todos mis vuelos",
-  "more.deleteFlightsTitle": "¿Eliminar todos mis vuelos?",
-  "more.deleteFlightsBody": "Se eliminarán todos los vuelos de su libro, incluidos los firmados o bloqueados, en este iPhone y en su cuenta. Su perfil, documentos, programación y totales arrastrados se conservan. Exporte su libro antes si quiere una copia.",
-  "more.deleteFlightsLast": "Se eliminarán {n} vuelo(s). Es definitivo.",
-  "more.deleteFlightsDone": "{n} vuelo(s) eliminado(s).",
+  "more.deleteFlights": "Restablecer mi libro de vuelo",
+  "more.deleteFlightsTitle": "¿Restablecer mi libro de vuelo?",
+  "more.deleteFlightsBody": "Vuelva a empezar con un libro vacío sin eliminar su cuenta. Primero, guarde el archivo: el libro en PDF con el formato de su autoridad y luego un CSV que Geardown puede volver a importar (Libro › Importar). Después, se borran todos los vuelos, incluidos los firmados o bloqueados, en este iPhone y en su cuenta. Su perfil, licencias y certificado médico, documentos, programación, totales arrastrados y suscripción se conservan.",
+  "more.deleteFlightsLast": "¿Ha guardado el archivo? Se borrarán {n} vuelo(s). Es definitivo.",
+  "more.deleteFlightsDone": "Libro restablecido: {n} vuelo(s) borrado(s).",
   "more.deleteAllTitle": "¿Eliminar todo lo que hay en este dispositivo?",
   "more.deleteAllBody": "Se borrarán los vuelos, aeronaves, documentos y ajustes guardados en este dispositivo. Esta acción no se puede deshacer.",
   "more.version": "Versión {v}",
@@ -2328,5 +2328,7 @@
   "sleep.notifNapBody": "Siesta {from} → {to} (hora local), 90 minutos como máximo.",
   "sleep.day1": "{n} día",
   "sleep.dayN": "{n} días",
-  "sleep.nav": "Sueño y fatiga"
+  "sleep.nav": "Sueño y fatiga",
+  "more.resetArchive": "Guardar el archivo",
+  "more.resetAction": "Restablecer"
 }

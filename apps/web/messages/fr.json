@@ -1790,9 +1790,9 @@
       "exportEverything": "Exporter tout mon carnet",
       "exportEverythingHint": "PDF au format de votre autorité, CSV de tous vos vols et toutes vos données (JSON). Possible à tout moment, avec ou sans abonnement, même après la fin de l'essai ou une résiliation.",
       "trialPlan": "Essai gratuit, toutes les fonctions ({days} j restants)",
-      "deleteFlights": "Supprimer tous mes vols",
-      "deleteFlightsConfirm": "Les {count, plural, one {# vol} other {# vols}} de votre carnet seront supprimés, y compris les vols signés ou verrouillés, sur cet appareil et dans le cloud. Votre profil, vos documents, votre roster et vos reports de totaux sont conservés. Exportez votre carnet avant si vous voulez en garder une copie. Tapez SUPPRIMER pour confirmer.",
-      "deleteFlightsDone": "{count, plural, one {# vol supprimé} other {# vols supprimés}}",
+      "deleteFlights": "Remettre le carnet à zéro",
+      "deleteFlightsConfirm": "Vous repartez d'un carnet vide sans supprimer votre compte. D'abord, téléchargez l'archive de vos {count, plural, one {# vol} other {# vols}} : le carnet en PDF au format de votre autorité, un CSV que Geardown sait réimporter (Carnet › Importer) et la sauvegarde complète. Ensuite, les vols sont effacés, y compris les vols signés ou verrouillés, sur cet appareil et dans le cloud. Votre profil, vos licences et médical, vos documents, votre roster, vos reports de totaux et votre abonnement sont conservés. Tapez SUPPRIMER pour confirmer.",
+      "deleteFlightsDone": "{count, plural, one {Carnet remis à zéro : # vol effacé} other {Carnet remis à zéro : # vols effacés}}",
       "look": "Apparence",
       "lookHint": "Le thème, la couleur d'accent et les fonds des pages de l'app. Gardés sur votre compte : les mêmes sur l'iPhone.",
       "lookTheme": "Thème",
@@ -1801,7 +1801,11 @@
       "lookLight": "Fond clair",
       "secAccount": "Compte",
       "secEntry": "Saisie des vols",
-      "secDisplay": "Langue et apparence"
+      "secDisplay": "Langue et apparence",
+      "resetArchive": "Télécharger l'archive",
+      "resetArchiveAgain": "Télécharger à nouveau",
+      "resetArchived": "Archive téléchargée : gardez ces fichiers",
+      "resetAction": "Remettre à zéro"
     },
     "functions": {
       "PIC": "Commandant de bord (PIC)",
