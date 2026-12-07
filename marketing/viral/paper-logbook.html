@@ -1,0 +1,86 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+.hook{position:absolute;left:0;right:0;top:120px;text-align:center}
+.page{position:absolute;left:70px;top:430px;width:940px;height:1180px;background:#F3EAD3;border-radius:14px;box-shadow:0 40px 120px rgba(0,0,0,.6);color:#243245;overflow:hidden;transform-origin:50% 100%}
+.page:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 77px,#9fb3c8 77px 79px);opacity:.5;top:120px}
+.ph{position:absolute;left:0;right:0;top:0;height:120px;background:#E4D7B8;display:grid;grid-template-columns:120px 128px 128px 116px 140px 140px 120px;font:700 22px Manrope;letter-spacing:.12em;color:#5b6676;align-items:center;padding-left:24px}
+.row{position:absolute;left:24px;display:grid;grid-template-columns:120px 128px 128px 116px 140px 140px 120px;font:600 46px Caveat;color:#23406b;height:79px;align-items:center}
+.strike{position:absolute;height:5px;background:#1f3556;border-radius:3px;transform-origin:0 50%}
+.wo{position:absolute;background:#FBFBF7;border-radius:12px;filter:blur(.6px);box-shadow:0 0 0 2px #e9e6da inset}
+.red{position:absolute;font:700 54px Caveat;color:#D62F2F}
+.ring{position:absolute;border:5px solid #D62F2F;border-radius:50%}
+.coffee{position:absolute;width:250px;height:250px;border-radius:50%;border:16px solid rgba(120,72,30,.22);filter:blur(2px)}
+.tot{position:absolute;left:24px;right:24px;bottom:0;height:150px;border-top:4px double #5b6676;font:700 26px Manrope;letter-spacing:.1em;color:#5b6676;display:flex;align-items:center;gap:40px;padding-left:10px}
+.tot span{font:700 56px Caveat;letter-spacing:0;color:#23406b}
+.caption{position:absolute;left:0;right:0;top:1680px;text-align:center;font-size:62px;font-weight:800}
+</style></head><body>
+<div class="bg"></div><canvas id="fx" width="1080" height="1920"></canvas>
+
+<div class="scene" id="s0">
+  <div class="hook"><div class="k">POV</div><div class="h" style="margin-top:14px">Your paper logbook<br><span class="g">after 10 years</span> 📓</div></div>
+  <div class="page" id="page">
+    <div class="ph"><div>DATE</div><div>FROM</div><div>TO</div><div>TYPE</div><div>TOTAL</div><div>NIGHT</div><div>PIC</div></div>
+    <div id="rows"></div>
+    <div class="coffee" style="left:600px;top:560px"></div>
+    <div class="tot">CARRIED FORWARD <span id="cf">2413.6</span> <span id="cf2" style="color:#D62F2F;opacity:0">2419.1 ??</span></div>
+  </div>
+  <div class="caption" id="cap">Night time? <span class="g">Good luck.</span></div>
+</div>
+
+<div class="scene" id="s1">
+  <div class="hook" style="top:110px"><div class="h">Same flights.</div><div class="h g">Checked.</div></div>
+  <div class="phone" id="ph" style="top:440px"><img src="../../apps/web/public/immersive/screens/phone-logbook-en.webp"></div>
+  <div class="chip" id="c0" style="left:40px;top:760px"><b>✓</b>Night worked out</div>
+  <div class="chip" id="c1" style="right:40px;top:1060px"><b>✓</b>Totals match</div>
+  <div class="chip" id="c2" style="left:60px;top:1360px"><b>✓</b>Errors flagged</div>
+</div>
+
+<div class="scene" id="s2"><div class="center">
+  <span class="wm" style="font-size:80px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
+  <div class="soon">Coming soon</div>
+  <div class="ask">Tag the pilot who still logs on paper 👇</div>
+  <div class="sub">The pilot logbook · iPhone &amp; web</div>
+</div></div>
+
+<script>
+// handwritten rows; some get crossed out, whited out, or a red "?"
+const R=[["03/02","LFPG","EGLL","A320","1.25","","1.25"],["03/02","EGLL","LFPG","A320","1.20","0.45",""],["04/02","LFPG","LFMN","A320","1.35","",""],
+["04/02","LFMN","LFPG","A320","1.40","1.10","1.40"],["07/02","LFPG","LEBL","A320","1.50","",""],["07/02","LEBL","LFPG","A321","1.45","1.45",""],
+["11/02","LFPG","EDDF","A320","1.10","0.30","1.10"],["11/02","EDDF","LFPG","A320","1.05","1.05",""],["14/02","LFPG","LPPT","A321","2.40","0.44?",""],
+["14/02","LPPT","LFPG","A321","2.25","2.25",""],["16/02","LFPG","EHAM","A320","1.15","",""]];
+const rows=document.getElementById('rows');
+R.forEach((r,i)=>{const d=document.createElement('div');d.className='row';d.style.top=(120+i*79)+'px';d.style.transform=`rotate(${(i%3-1)*.25}deg)`;
+  d.innerHTML=r.map(c=>`<div>${c}</div>`).join('');rows.appendChild(d);});
+const pg=document.getElementById('page');
+const add=(cls,css,html='')=>{const e=document.createElement('div');e.className=cls;e.style.cssText=css;e.innerHTML=html;pg.appendChild(e);return e;};
+const st1=add('strike','left:30px;top:'+(120+2*79+40)+'px;width:700px;transform:rotate(-1.5deg)');
+const st2=add('strike','left:30px;top:'+(120+2*79+46)+'px;width:690px;transform:rotate(1deg)');
+const wo=add('wo','left:510px;top:'+(120+4*79+8)+'px;width:125px;height:64px');
+const woT=add('row','left:522px;top:'+(120+4*79)+'px;color:#2d5f9a','<div>1.48</div>');
+const q1=add('red','left:800px;top:'+(120+8*79-8)+'px','?!');
+const ring=add('ring','left:640px;top:'+(120+8*79+2)+'px;width:150px;height:74px');
+window.setT=(t)=>{
+  fx(t);
+  document.getElementById('s0').style.opacity=win(t,0,7.4);
+  document.getElementById('s1').style.opacity=win(t,7.4,13.6);
+  document.getElementById('s2').style.opacity=win(t,13.6,99);
+  // the page sways a little, then flips away at the end of the scene
+  const fl=ease((t-6.9)/.5);
+  pg.style.transform=`rotate(${-1.2+.6*Math.sin(t*1.4)}deg) rotateX(${70*fl}deg) translateY(${40*fl}px)`;
+  st1.style.width=700*ease((t-.9)/.35)+'px';st2.style.width=690*ease((t-1.15)/.35)+'px';
+  wo.style.opacity=woT.style.opacity=cl((t-1.7)/.2);
+  q1.style.opacity=cl((t-2.4)/.15);q1.style.transform=`scale(${pop((t-2.4)/.4)})`;
+  ring.style.opacity=cl((t-2.3)/.15);ring.style.transform=`scale(${.6+.4*pop((t-2.3)/.4)}) rotate(-6deg)`;
+  
+  const cf2=document.getElementById('cf2');cf2.style.opacity=cl((t-4)/.2);cf2.style.transform=`scale(${pop((t-4)/.4)})`;
+  document.getElementById('cf').style.textDecoration=t>4?'line-through':'none';
+  const cap=document.getElementById('cap');cap.style.opacity=cl((t-4.8)/.3);cap.style.transform=`translateY(${30*(1-ease((t-4.8)/.4))}px)`;
+  // phone and checks
+  const l=t-7.4,ph=document.getElementById('ph');ph.style.transform=`translateY(${60*(1-ease(l/1))+6*Math.sin(t*2)}px) scale(${.94+.06*ease(l/1)})`;
+  [8.4,9.4,10.4].forEach((a,k)=>{const c=document.getElementById('c'+k);c.style.opacity=cl((t-a)/.15);c.style.transform=`scale(${t<a?0:pop((t-a)/.45)})`;});
+};
+</script>
+<script src="common.js"></script>
+</body></html>

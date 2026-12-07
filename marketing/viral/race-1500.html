@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+.hook{position:absolute;left:0;right:0;top:150px;text-align:center}
+.counter{font-size:330px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.unit{font-size:60px;font-weight:700;color:#93A6BC;margin-top:10px}
+.ms{position:absolute;left:110px;right:110px;top:1240px}
+.m{display:flex;align-items:center;gap:30px;font-size:52px;font-weight:800;margin-bottom:34px}
+.m b{display:inline-grid;place-items:center;min-width:170px;height:80px;border-radius:40px;background:#22C55E;color:#07111F;font-size:40px;padding:0 20px}
+.m span{color:#B9C8D8;font-weight:600}
+.reqs{position:absolute;left:80px;right:80px;top:560px}
+.rq{margin-bottom:46px}
+.rq .top{display:flex;justify-content:space-between;align-items:baseline;font-size:44px;font-weight:800}
+.rq .top small{font-size:36px;color:#93A6BC;font-weight:700}
+.track{position:relative;height:34px;border-radius:17px;background:rgba(147,166,188,.18);margin-top:14px;overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:17px;background:#22C55E}
+.miss{position:absolute;right:0;top:-6px;font-size:40px;font-weight:800;color:#FF5A5A;background:rgba(255,90,90,.14);border:3px solid #FF5A5A;padding:4px 20px;border-radius:30px}
+.note{position:absolute;left:80px;right:80px;top:1700px;font-size:30px;color:#93A6BC;text-align:center;line-height:1.4}
+</style></head><body>
+<div class="bg"></div><canvas id="fx" width="1080" height="1920"></canvas>
+
+<div class="scene" id="s0">
+  <div class="hook"><div class="k">The race to</div><div class="h" style="margin-top:12px">1,500 hours ✈️</div></div>
+  <div class="center" style="top:-80px"><div class="counter" id="ctr">0</div><div class="unit">hours</div></div>
+  <div class="ms">
+    <div class="m" id="m0"><b>45 h</b>PPL <span>· solo long gone</span></div>
+    <div class="m" id="m1"><b>200 h</b>CPL <span>· job hunt starts</span></div>
+    <div class="m" id="m2"><b>1,500 h</b>ATPL <span>· done?</span></div>
+  </div>
+</div>
+
+<div class="scene" id="s1">
+  <div class="hook" style="top:120px"><div class="h">1,512 hours…<br><span style="color:#FF5A5A">still not enough</span> 👀</div></div>
+  <div class="reqs" id="reqs"></div>
+  <div class="note">EASA ATPL(A) requirements, simplified (FCL.610).<br>Example: flight instructor who just joined an airline.</div>
+</div>
+
+<div class="scene" id="s2"><div class="center">
+  <span class="wm" style="font-size:80px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
+  <div class="ask" style="font-size:70px">Tracks every requirement,<br><span class="g">flight after flight.</span></div>
+  <div class="soon">Coming soon</div>
+  <div class="ask" style="font-size:62px;margin-top:40px">How many hours are you missing? 👇</div>
+</div></div>
+
+<script>
+// [label, logged, required]
+const Q=[["Total",1512,1500],["Multi-pilot",420,500],["PIC",680,250],["Cross-country",610,200],["Instrument",140,75],["Night",64,100]];
+const box=document.getElementById('reqs');
+Q.forEach(([l,v,r],i)=>{const d=document.createElement('div');d.className='rq';d.id='q'+i;
+  d.innerHTML=`<div class="top"><span>${l}</span><small><span id="v${i}">0</span> / ${r.toLocaleString('en')} h</small></div><div class="track"><div class="fill" id="b${i}"></div></div>`+
+  (v<r?`<div style="position:relative;height:0"><div class="miss" id="x${i}" style="top:-118px;right:330px">−${r-v} h</div></div>`:'');box.appendChild(d);});
+const fmt=(n)=>Math.round(n).toLocaleString('en');
+window.setT=(t)=>{
+  fx(t);
+  document.getElementById('s0').style.opacity=win(t,0,6.2);
+  document.getElementById('s1').style.opacity=win(t,6.2,14.6);
+  document.getElementById('s2').style.opacity=win(t,14.6,99);
+  // the counter climbs fast, then slows into 1,500 (like a career)
+  const c=document.getElementById('ctr');const p=cl(t/4.6);c.textContent=fmt(1500*(1-Math.pow(1-p,2.2)));
+  c.style.color=p>=1?'#22C55E':'#E8EEF5';
+  const val=1500*(1-Math.pow(1-p,2.2));
+  [45,200,1500].forEach((h,k)=>{const m=document.getElementById('m'+k);const tt=val>=h-.5?1:0;m.style.opacity=tt;m.style.transform=`translateX(${tt?0:-40}px)`;});
+  Q.forEach(([l,v,r],i)=>{const a=7+i*.35,e=ease((t-a)/1.1);document.getElementById('v'+i).textContent=fmt(v*e);
+    const b=document.getElementById('b'+i);b.style.width=Math.min(100,100*v/r*e)+'%';b.style.background=v<r?'#F5B942':'#22C55E';
+    document.getElementById('q'+i).style.opacity=cl((t-a+.3)/.3);
+    const x=document.getElementById('x'+i);if(x){x.style.opacity=cl((t-10.4-i*.15)/.15);x.style.transform=`scale(${t<10.4?0:pop((t-10.4-i*.15)/.4)})`;}});
+};
+</script>
+<script src="common.js"></script>
+</body></html>
