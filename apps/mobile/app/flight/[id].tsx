@@ -120,6 +120,9 @@ export default function FlightFormRoute() {
   return <FlightForm />;
 }
 
+/** The block time as written of a flight (its total before an augmented crew's share). */
+const writtenBlock = (f: Flight) => (f.loggedShare && f.loggedShare > 0 && f.loggedShare < 1 ? Math.round(f.totalMin / f.loggedShare) : f.totalMin);
+
 function FlightForm() {
   const { id, rosterEventId, ...live } = useLocalSearchParams<{
     id: string;
@@ -187,7 +190,7 @@ function FlightForm() {
         on: formatClock(f.onUtc),
         in: formatClock(f.inUtc),
         // a flight logged without times keeps its written flight time
-        duration: !f.isFstd && !((f.outUtc || f.offUtc) && (f.inUtc || f.onUtc)) && f.totalMin ? formatDuration(f.totalMin) : "",
+        duration: !f.isFstd && !((f.outUtc || f.offUtc) && (f.inUtc || f.onUtc)) && f.totalMin ? formatDuration(writtenBlock(f)) : "",
         aircraftId: f.aircraftId ?? null,
         registration: f.registration ?? "",
         typeIcao: f.aircraftId ? "" : (f.aircraftTypeIcao ?? ""),
@@ -318,6 +321,8 @@ function FlightForm() {
       ? aircraftTypes.find((x) => x.icao.toUpperCase() === form.typeIcao.toUpperCase())
       : undefined;
 
+  const noClock = !form.out && !form.off && !form.on && !form.in;
+  const keptDuration = existing && !existing.isFstd && !form.isFstd && noClock && !existing.outUtc && !existing.offUtc ? writtenBlock(existing) : 0;
   const input: FlightFormInput = useMemo(
     () => ({
       date: form.date,
@@ -329,7 +334,9 @@ function FlightForm() {
       off: form.off || undefined,
       on: form.on || undefined,
       in: form.in || undefined,
-      durationMin: parseDuration(normDuration(form.duration)) ?? undefined,
+      // a flight without block times keeps its written flight time even if the field comes back empty: an edit of
+      // another field (PF, remarks…) must never set its total to 0
+      durationMin: parseDuration(normDuration(form.duration)) ?? (keptDuration || undefined),
       aircraftId: form.aircraftId,
       registration: shownReg,
       aircraftTypeIcao: selectedType?.icao ?? (form.typeIcao || undefined),
@@ -366,7 +373,7 @@ function FlightForm() {
       via: form.via.split(/[\s,;-]+/).filter(Boolean),
       loggedShare: form.loggedShare < 1 ? form.loggedShare : undefined,
     }),
-    [form, selectedAircraft, selectedType],
+    [form, selectedAircraft, selectedType, keptDuration],
   );
 
   const derived = useMemo(

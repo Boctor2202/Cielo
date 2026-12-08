@@ -1198,7 +1198,8 @@
         "implausibleSpeed": "Vitesse moyenne improbable ({kt} kt)",
         "unknownAirport": "Aéroport inconnu : {icao}",
         "missingAircraft": "Appareil non renseigné",
-        "missingPicName": "Nom du commandant de bord manquant"
+        "missingPicName": "Nom du commandant de bord manquant",
+        "durationOnly": "Temps de vol sans heures bloc"
       },
       "why": {
         "missingTimes": "Sans heures bloc, le temps total, la nuit et les limites FTL ne peuvent pas être calculés. Ajoutez au moins l'off-block et l'on-block.",
@@ -1217,7 +1218,8 @@
         "implausibleSpeed": "Distance entre aéroports divisée par le temps de vol : vitesse peu réaliste. Souvent un mauvais aéroport ou un temps de vol trop court.",
         "unknownAirport": "Code absent de la base d'aérodromes : temps de nuit et carte non calculés pour ce vol. Vérifiez le code OACI.",
         "missingAircraft": "Sans immatriculation, les heures par type et l'export restent incomplets.",
-        "missingPicName": "Le format EASA demande le nom du commandant de bord quand vous ne l'êtes pas."
+        "missingPicName": "Le format EASA demande le nom du commandant de bord quand vous ne l'êtes pas.",
+        "durationOnly": "Le temps de vol compte dans tous les totaux. La nuit et les limites FTL ne peuvent pas être calculées sans heures bloc : ajoutez l'off-block et l'on-block si vous les avez."
       },
       "explain": "Expliquer",
       "explainPrompt": "Pourquoi ce point est-il normal ? (ex. mise en place, vol privé)",

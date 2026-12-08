@@ -14,6 +14,7 @@ export interface AuditIssue {
 
 export type AuditCode =
   | "missingTimes"
+  | "durationOnly"
   | "timesOrder"
   | "overlap"
   | "duplicate"
@@ -56,7 +57,9 @@ export function auditLogbook(all: Flight[], opts: AuditOptions): AuditIssue[] {
       continue;
     }
 
-    if (!f.outUtc && !f.offUtc) push(f, "missingTimes", "error");
+    // no block times: an error only without a flight time either. A flight time written without times (a paper
+    // logbook, an old import) counts in every total; only night and FTL limits cannot be worked out from it.
+    if (!f.outUtc && !f.offUtc) push(f, f.totalMin > 0 ? "durationOnly" : "missingTimes", f.totalMin > 0 ? "info" : "error");
     if (!f.registration && !f.aircraftId) push(f, "missingAircraft", "warning");
 
     const seq = [f.outUtc, f.offUtc, f.onUtc, f.inUtc].filter(Boolean) as string[];
@@ -130,7 +133,7 @@ export function auditLogbook(all: Flight[], opts: AuditOptions): AuditIssue[] {
  */
 export const auditKey = (i: AuditIssue, flight: { updatedAt?: string } | undefined) => `${i.flightId}|${i.code}|${flight?.updatedAt ?? ""}`;
 
-/** Every check the audit runs, for the documentation and the "N checks" wording. */
+/** Every check the audit runs, for the documentation and the "N checks" wording ("durationOnly" is the soft form of "missingTimes"). */
 export const AUDIT_CHECKS: AuditCode[] = [
   "missingTimes", "timesOrder", "overlap", "duplicate", "continuity", "nightExceedsTotal", "ifrExceedsTotal", "functionMismatch",
   "pilotTimeMismatch", "noLandings", "landingsWithoutPF", "futureDate", "longBlock", "implausibleSpeed", "unknownAirport",

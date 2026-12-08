@@ -1198,7 +1198,8 @@
         "implausibleSpeed": "Implausible average speed ({kt} kt)",
         "unknownAirport": "Unknown airport: {icao}",
         "missingAircraft": "Aircraft missing",
-        "missingPicName": "PIC name missing"
+        "missingPicName": "PIC name missing",
+        "durationOnly": "Flight time without block times"
       },
       "why": {
         "missingTimes": "Without block times, total, night and FTL limits cannot be worked out. Add at least off-block and on-block.",
@@ -1217,7 +1218,8 @@
         "implausibleSpeed": "Distance between the airports over flight time gives an unrealistic speed. Often a wrong airport or a flight time too short.",
         "unknownAirport": "Code not in the aerodrome database: night time and map not worked out for this flight. Check the ICAO code.",
         "missingAircraft": "Without a registration, hours by type and the export stay incomplete.",
-        "missingPicName": "The EASA format asks for the PIC's name when you are not the PIC."
+        "missingPicName": "The EASA format asks for the PIC's name when you are not the PIC.",
+        "durationOnly": "The flight time is counted in every total. Night and FTL limits cannot be worked out without block times: add off-block and on-block if you have them."
       },
       "explain": "Explain",
       "explainPrompt": "Why is this normal? (e.g. positioning, private flight)",
