@@ -13,7 +13,7 @@
 .burst{position:absolute;left:50%;top:1250px;width:1600px;height:1600px;margin:-800px 0 0 -800px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.55),rgba(34,197,94,.08) 40%,transparent 62%);opacity:0}
 .feat{position:absolute;inset:0;opacity:0}
 .num{position:absolute;left:80px;top:190px;font-size:40px;font-weight:800;color:#22C55E;letter-spacing:.2em}
-.ft{position:absolute;left:80px;right:80px;top:250px;font-size:104px;font-weight:800;line-height:1.02;letter-spacing:-.025em}
+.ft{position:absolute;left:80px;right:80px;top:220px;font-size:104px;font-weight:800;line-height:1.02;letter-spacing:-.025em}
 .ft span{color:#22C55E}
 .shot{position:absolute;left:50px;right:50px;top:760px;height:930px;border-radius:36px;overflow:hidden;border:4px solid rgba(34,197,94,.6);box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 60px rgba(34,197,94,.3);background:#0B1A2E}
 .shot img{position:absolute;left:0;top:0;width:1920px;transform-origin:0 0}
@@ -85,7 +85,7 @@ const F=[
 const T0=5.4,D=1.3; // features window
 const box=document.getElementById('feats');
 F.forEach(([img,focus,txt],i)=>{const d=document.createElement('div');d.className='feat';d.id='f'+i;
-  d.innerHTML=`<div class="num">${String(i+1).padStart(2,'0')} / ${String(F.length).padStart(2,'0')}</div><div class="ft">${txt}</div>
+  d.innerHTML=`<div class="ft">${txt}</div>
   <div class="shot" id="sh${i}"><img id="im${i}" src="../../apps/web/public/screens/en/dark/${img}.png"></div><div class="bar"><i id="br${i}"></i></div>`;box.appendChild(d);});
 const T1=T0+F.length*D; // 15.8
 const $=(id)=>document.getElementById(id);
