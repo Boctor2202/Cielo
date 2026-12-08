@@ -1225,7 +1225,12 @@
       "explainPrompt": "¿Por qué es normal? (p. ej. posicionamiento, vuelo privado)",
       "explainedTitle": "Explicado por usted",
       "explainedNote": "Explicado el {date}: {note}",
-      "unexplain": "Volver a mostrar"
+      "unexplain": "Volver a mostrar",
+      "dupes": "Vuelos duplicados · {n}",
+      "dupesBody": "{n} vuelos son copias exactas de otro vuelo (mismo día, ruta, horas y tiempos: una importación hecha dos veces, por ejemplo). Suman {time} a tus totales.",
+      "dupesButton": "Eliminar los {n} duplicados",
+      "dupesConfirm": "{n} copias ({time}) irán a la papelera. De cada vuelo se conserva el más completo o el firmado.",
+      "dupesDone": "{n} duplicados movidos a la papelera."
     },
     "export": {
       "title": "Exportar el libro de vuelo",

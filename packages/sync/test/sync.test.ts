@@ -247,3 +247,40 @@ describe("profile from several devices", () => {
     expect((await phone.store.get("pilots", ME))?.fullName).toBe("Cyrille Boctor");
   });
 });
+
+describe("full comparison with the server", () => {
+  it("sends a row the watermark had already passed, and brings back one the device lacks", async () => {
+    const { store, fake, sync } = setup();
+    // the device believes everything up to noon was sent, yet this 10:00 row never reached the server
+    await store.bulkPut("flights", [flight("lost", "2026-11-10T10:00:00.000Z")]);
+    store.meta.set(lastPushKey("flights"), "2026-11-10T12:00:00.000Z");
+    // and the pull watermark is past a server row the device never got
+    fake.seed("flights", { id: "missing", pilot_id: ME, updated_at: "2026-11-09T08:00:00.000Z", date: "2026-11-09", dep_icao: "LFPG", arr_icao: "LFML", total_min: 60 });
+    store.meta.set(lastPullKey("flights"), "2026-11-10T12:00:00.000Z");
+
+    const res = await sync.syncNow();
+    expect(res.ok).toBe(true);
+    expect(fake.table("flights").has("lost")).toBe(true);
+    expect(await store.get("flights", "missing")).toBeTruthy();
+
+    // not again within 6 h
+    fake.requests = [];
+    await sync.syncNow();
+    expect(fake.requests.filter((r) => r.op === "select").length).toBe(1);
+  });
+
+  it("one rejected row no longer keeps the rest of its batch on the device", async () => {
+    const { store, fake, sync } = setup();
+    await store.bulkPut("flights", [flight("a", "2026-11-10T08:00:00.000Z"), flight("bad", "2026-11-10T09:00:00.000Z", { pilotId: ME, depIcao: "BAD" })]);
+    const orig = fake.from.bind(fake);
+    fake.from = ((name: string) => {
+      const b = orig(name);
+      const up = b.upsert;
+      return { ...b, upsert: (rows: Record<string, unknown>[], o?: { onConflict?: string }) => rows.some((r) => r.dep_icao === "BAD") ? Promise.resolve({ data: null, error: { message: "check violation" } }) : up(rows, o) };
+    }) as typeof fake.from;
+    const res = await sync.syncNow();
+    expect(res.ok).toBe(false);
+    expect(fake.table("flights").has("a")).toBe(true);
+    expect(fake.table("flights").has("bad")).toBe(false);
+  });
+});

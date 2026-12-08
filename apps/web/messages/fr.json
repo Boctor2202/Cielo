@@ -1225,7 +1225,12 @@
       "explainPrompt": "Pourquoi ce point est-il normal ? (ex. mise en place, vol privé)",
       "explainedTitle": "Expliqués par vous",
       "explainedNote": "Expliqué le {date} : {note}",
-      "unexplain": "Réafficher"
+      "unexplain": "Réafficher",
+      "dupes": "Vols en double · {n}",
+      "dupesBody": "{n} vols sont des copies exactes d'un autre vol (même jour, trajet, heures et temps : un import fait deux fois, par exemple). Ils ajoutent {time} à vos totaux.",
+      "dupesButton": "Supprimer les {n} doublons",
+      "dupesConfirm": "{n} copies ({time}) iront à la corbeille. Pour chaque vol, le plus complet, ou le vol signé, est gardé.",
+      "dupesDone": "{n} doublons mis à la corbeille."
     },
     "export": {
       "title": "Exporter le carnet",

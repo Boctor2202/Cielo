@@ -45,6 +45,8 @@ export interface SupabaseSyncOptions {
   pushBatchSize?: number;
   /** Rows per pull page. Default 500. */
   pullPageSize?: number;
+  /** Minimum time between two full comparisons of a table with the server. Default 6 h. */
+  reconcileEveryMs?: number;
   /** Called after every sync run (manual or scheduled). */
   onResult?: (result: SyncResult) => void;
 }
@@ -59,6 +61,7 @@ export interface SupabaseSync {
 const EPOCH = "1970-01-01T00:00:00.000Z";
 export const lastPushKey = (t: TableName) => `lastPush:${t}`;
 export const lastPullKey = (t: TableName) => `lastPull:${t}`;
+export const lastReconcileKey = (t: TableName) => `lastReconcile:${t}`;
 
 type AnyRow = SyncedRecord & Record<string, unknown>;
 
@@ -107,6 +110,8 @@ export function createSupabaseSync(options: SupabaseSyncOptions): SupabaseSync {
   const tables = options.tables ?? SYNC_TABLES;
   const pushBatchSize = options.pushBatchSize ?? 200;
   const pullPageSize = options.pullPageSize ?? 500;
+  const reconcileEveryMs = options.reconcileEveryMs ?? 6 * 3600_000;
+  const reconcilePageSize = 1000;
 
   let inFlight: Promise<SyncResult> | null = null;
   let timer: ReturnType<typeof setInterval> | null = null;
@@ -163,9 +168,20 @@ export function createSupabaseSync(options: SupabaseSyncOptions): SupabaseSync {
       const payload = batch.map(rowToDb).map((r) => (table === "roster_events" ? { ...r, tentative: r.tentative === true } : r));
       const { error } = await supabase.from(table).upsert(payload, { onConflict: "id", defaultToNull: false });
       if (error) {
-        // Keep the progress made so far; the failed batch is retried next run.
-        if (watermark) await store.setMeta(lastPushKey(table), watermark);
-        throw error;
+        // One bad row must not keep the others on the device: send the batch row by row, then report the failure.
+        // The watermark stays before the first failed row, so it is retried next run (with the rows after it, which
+        // the server takes again as the same version).
+        let firstFailure: unknown = null;
+        for (let j = 0; j < payload.length; j++) {
+          const one = await supabase.from(table).upsert([payload[j]!], { onConflict: "id", defaultToNull: false });
+          if (one.error) firstFailure ??= one.error;
+          else {
+            pushed++;
+            if (!firstFailure) watermark = batch[j]!.updatedAt;
+          }
+        }
+        if (watermark && time(watermark) > time(since)) await store.setMeta(lastPushKey(table), watermark);
+        throw firstFailure ?? error;
       }
       pushed += batch.length;
       watermark = batch[batch.length - 1]!.updatedAt;
@@ -222,6 +238,57 @@ export function createSupabaseSync(options: SupabaseSyncOptions): SupabaseSync {
   }
 
   /**
+   * The full check behind the watermarks: every row id of this pilot on the server is compared with the device.
+   * A row the device holds and the server does not (pushed while its watermark had already moved past it, a
+   * device clock behind, a push that failed once) is sent again, whatever its updatedAt; a row the server holds
+   * newer, or the device lacks, is brought back. Runs at most every RECONCILE_EVERY_MS per table.
+   */
+  async function reconcileTable(table: TableName): Promise<{ pushed: number; pulled: number }> {
+    const key = lastReconcileKey(table);
+    const last = await store.getMeta(key);
+    if (last && Date.now() - time(last) < reconcileEveryMs) return { pushed: 0, pulled: 0 };
+    const server = new Map<string, string>();
+    let after = "";
+    for (;;) {
+      let query = supabase.from(table).select("id, updated_at").eq("pilot_id", pilotId);
+      if (after) query = query.gt("id", after);
+      const { data, error } = await query.order("id", { ascending: true }).limit(reconcilePageSize);
+      if (error) throw error;
+      const page = (data ?? []) as { id: string; updated_at: string }[];
+      for (const r of page) server.set(String(r.id), String(r.updated_at));
+      if (page.length < reconcilePageSize) break;
+      const next = String(page[page.length - 1]!.id);
+      if (next === after) throw new Error("pagination did not advance");
+      after = next;
+    }
+    const local = ((await store.all(table)) as unknown as AnyRow[]).filter((r) => isPushable(table, r, pilotId));
+    const localIds = new Set(local.map((r) => r.id));
+    const toPush = local.filter((r) => {
+      const s = server.get(r.id);
+      return s === undefined || time(r.updatedAt) > time(s);
+    });
+    let pushed = 0;
+    for (let i = 0; i < toPush.length; i += pushBatchSize) {
+      const payload = toPush.slice(i, i + pushBatchSize).map(rowToDb);
+      const { error } = await supabase.from(table).upsert(payload, { onConflict: "id", defaultToNull: false });
+      if (error) throw error;
+      pushed += payload.length;
+    }
+    const byId = new Map(local.map((r) => [r.id, r]));
+    const toPull = [...server.entries()].filter(([id, u]) => !localIds.has(id) || time(u) > time(byId.get(id)!.updatedAt)).map(([id]) => id);
+    let pulled = 0;
+    for (let i = 0; i < toPull.length; i += 100) {
+      const { data, error } = await supabase.from(table).select("*").in("id", toPull.slice(i, i + 100));
+      if (error) throw error;
+      const rows = ((data ?? []) as Record<string, unknown>[]).map((raw) => normalizeTimestamps(rowFromDb<Record<string, unknown>>(raw)) as AnyRow);
+      if (rows.length) await store.bulkPut(table, rows as unknown as TableMap[typeof table][]);
+      pulled += rows.length;
+    }
+    await store.setMeta(key, new Date().toISOString());
+    return { pushed, pulled };
+  }
+
+  /**
    * Columns the server owns (the database refuses client changes to them): the subscription and the start of the trial. A client that
    * pushes its profile keeps its own updated_at, so a plain pull would never bring the server value back.
    * Re-read them after each sync and patch the local profile without touching updatedAt.
@@ -266,6 +333,14 @@ export function createSupabaseSync(options: SupabaseSyncOptions): SupabaseSync {
         result.pulled[table] = await pullTable(table);
       } catch (e) {
         result.errors.push({ table, phase: "pull", message: errorMessage(e) });
+      }
+      if (table === "pilots" || table === "aircraft_types" || result.errors.some((e) => e.table === table)) continue;
+      try {
+        const r = await reconcileTable(table);
+        result.pushed[table] = (result.pushed[table] ?? 0) + r.pushed;
+        result.pulled[table] = (result.pulled[table] ?? 0) + r.pulled;
+      } catch (e) {
+        result.errors.push({ table, phase: "push", message: errorMessage(e) });
       }
     }
 

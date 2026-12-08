@@ -3,7 +3,8 @@
 import { AlertOctagon, AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { auditKey, auditLogbook, type AuditIssue, type AuditSeverity } from "@cielo/core";
+import { auditKey, auditLogbook, findDuplicateGroups, formatDuration, type AuditIssue, type AuditSeverity } from "@cielo/core";
+import { deleteFlights } from "@/lib/repo";
 import { localStore } from "@/lib/db";
 import { Link } from "@/i18n/navigation";
 import { Card, Empty, PageTitle } from "@/components/app/ui";
@@ -42,9 +43,27 @@ export default function AuditPage() {
   const open = (issues ?? []).filter((i) => !explained[auditKey(i, byId.get(i.flightId))]);
   const done = (issues ?? []).filter((i) => explained[auditKey(i, byId.get(i.flightId))]);
 
+  // entries written twice (identical in every logged field): to the bin in one go
+  const dupes = useMemo(() => findDuplicateGroups(flights ?? []).flatMap((g) => g.extra), [flights]);
+  const dupesTime = formatDuration(dupes.reduce((s, f) => s + (f.isFstd ? 0 : f.totalMin), 0));
+  const dedupe = async () => {
+    if (!window.confirm(t("dupesConfirm", { n: dupes.length, time: dupesTime }))) return;
+    const n = await deleteFlights(dupes.map((f) => f.id));
+    window.alert(t("dupesDone", { n }));
+  };
+
   return (
     <>
       <PageTitle title={t("title")} subtitle={t("subtitle", { count: flights?.length ?? 0 })} />
+      {dupes.length > 0 ? (
+        <Card className="mb-5">
+          <h2 className="font-semibold text-warning">{t("dupes", { n: dupes.length })}</h2>
+          <p className="mt-1 text-sm text-muted">{t("dupesBody", { n: dupes.length, time: dupesTime })}</p>
+          <div className="mt-3 flex justify-end">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => void dedupe()}>{t("dupesButton", { n: dupes.length })}</button>
+          </div>
+        </Card>
+      ) : null}
       {!issues ? (
         <p className="text-muted">…</p>
       ) : open.length === 0 && done.length === 0 ? (
