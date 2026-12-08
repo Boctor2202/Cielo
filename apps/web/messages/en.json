@@ -1256,7 +1256,16 @@
       "signToggle": "Sign the exported logbook",
       "signNone": "The flights' signatures are included. To sign the logbook too, save your signature:",
       "signCreate": "create my signature",
-      "faa8710": "FAA 8710-1 report"
+      "faa8710": "FAA 8710-1 report",
+      "scope": "Period",
+      "scopes": {
+        "all": "Whole logbook",
+        "lastPages": "Last 3 pages",
+        "last12Months": "Last 12 months",
+        "custom": "Chosen dates"
+      },
+      "scopeLastPagesHint": "Pages {first} to {last} of the logbook, with their page numbers and the totals carried forward from earlier pages.",
+      "scopeSinceHint": "Flights since {since}, with the earlier totals carried forward."
     },
     "carry": {
       "title": "Carry forward totals",

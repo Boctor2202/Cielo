@@ -1256,7 +1256,16 @@
       "signToggle": "Firmar el libro de vuelo exportado",
       "signNone": "Las firmas de los vuelos se incluyen. Para firmar también el libro de vuelo, guarde su firma:",
       "signCreate": "crear mi firma",
-      "faa8710": "Informe FAA 8710-1"
+      "faa8710": "Informe FAA 8710-1",
+      "scope": "Período",
+      "scopes": {
+        "all": "Todo el libro",
+        "lastPages": "Últimas 3 páginas",
+        "last12Months": "Últimos 12 meses",
+        "custom": "Fechas elegidas"
+      },
+      "scopeLastPagesHint": "Páginas {first} a {last} del libro, con su numeración y los totales arrastrados de las páginas anteriores.",
+      "scopeSinceHint": "Vuelos desde el {since}, con los totales anteriores arrastrados."
     },
     "carry": {
       "title": "Traslado de totales",

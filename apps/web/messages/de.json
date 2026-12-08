@@ -1256,7 +1256,16 @@
       "signToggle": "Exportiertes Flugbuch unterschreiben",
       "signNone": "Die Unterschriften der Flüge sind enthalten. Um auch das Flugbuch zu unterschreiben, speichern Sie Ihre Unterschrift:",
       "signCreate": "meine Unterschrift erstellen",
-      "faa8710": "FAA-Bericht 8710-1"
+      "faa8710": "FAA-Bericht 8710-1",
+      "scope": "Zeitraum",
+      "scopes": {
+        "all": "Ganzes Flugbuch",
+        "lastPages": "Letzte 3 Seiten",
+        "last12Months": "Letzte 12 Monate",
+        "custom": "Gewählte Daten"
+      },
+      "scopeLastPagesHint": "Seiten {first} bis {last} des Flugbuchs, mit ihren Seitennummern und den Überträgen der vorherigen Seiten.",
+      "scopeSinceHint": "Flüge seit dem {since}, mit den vorherigen Summen als Übertrag."
     },
     "carry": {
       "title": "Summen übertragen",

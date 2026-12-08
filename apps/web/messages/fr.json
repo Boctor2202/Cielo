@@ -1256,7 +1256,16 @@
       "signToggle": "Signer le carnet exporté",
       "signNone": "Les signatures des vols sont incluses. Pour signer aussi le carnet, enregistrez votre signature :",
       "signCreate": "créer ma signature",
-      "faa8710": "Rapport FAA 8710-1"
+      "faa8710": "Rapport FAA 8710-1",
+      "scope": "Période",
+      "scopes": {
+        "all": "Tout le carnet",
+        "lastPages": "3 dernières pages",
+        "last12Months": "12 derniers mois",
+        "custom": "Dates choisies"
+      },
+      "scopeLastPagesHint": "Pages {first} à {last} du carnet, avec leurs numéros et les totaux reportés des pages précédentes.",
+      "scopeSinceHint": "Vols depuis le {since}, avec les totaux d'avant reportés."
     },
     "carry": {
       "title": "Report des totaux",
