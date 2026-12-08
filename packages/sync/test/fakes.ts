@@ -104,6 +104,10 @@ export class FakeSupabase {
         filters.push((r) => cmp(r[col], v, col) > 0);
         return builder;
       },
+      in(col: string, vs: unknown[]) {
+        filters.push((r) => vs.includes(r[col]));
+        return builder;
+      },
       gte(col: string, v: string) {
         filters.push((r) => cmp(r[col], v, col) >= 0);
         return builder;

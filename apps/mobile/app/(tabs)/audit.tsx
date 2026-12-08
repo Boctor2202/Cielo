@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { auditKey, auditLogbook, type AuditCode, type AuditIssue } from "@cielo/core";
+import { auditKey, auditLogbook, findDuplicateGroups, formatDuration, type AuditCode, type AuditIssue } from "@cielo/core";
 import { Card, Row, Screen, Txt } from "../../src/components/ui";
 import { formatDate, type I18nKey } from "../../src/i18n";
 import { lookupAirport } from "../../src/airports";
@@ -14,9 +14,11 @@ const ORDER = ["error", "warning", "info"] as const;
 const IGNORED_KEY = "auditIgnored";
 /** A kind of alert this frequent gets an "ignore them all" button. */
 const BULK_FROM = 3;
+/** The copies removed by the last "remove duplicates", to bring them back: { at, ids }. */
+const DEDUPED_KEY = "auditDeduped";
 
 export default function Audit() {
-  const { t, locale, flights, store } = useApp();
+  const { t, locale, flights, store, putMany, pilot } = useApp();
   const c = useTheme();
   const today = todayUtc();
   const issues = useMemo(() => auditLogbook(flights, { today, airports: lookupAirport }), [flights, today]);
@@ -64,6 +66,42 @@ export default function Audit() {
     save(next);
   };
 
+  // entries written twice (identical in every logged field): removed in one go, reversibly
+  const dupes = useMemo(() => findDuplicateGroups(flights).flatMap((g) => g.extra), [flights]);
+  const dupesTime = formatDuration(dupes.reduce((s, f) => s + (f.isFstd ? 0 : f.totalMin), 0), pilot.timeDisplay);
+  const [deduped, setDeduped] = useState<{ at: string; ids: string[] } | null>(null);
+  useEffect(() => {
+    store.getMeta(DEDUPED_KEY).then((v) => {
+      try {
+        if (v) setDeduped(JSON.parse(v));
+      } catch {
+        /* none */
+      }
+    });
+  }, [store]);
+  const removedNow = deduped ? flights.filter((f) => deduped.ids.includes(f.id) && f.deletedAt === deduped.at) : [];
+  const askDedupe = () =>
+    Alert.alert(t("audit.dupesButton", { n: dupes.length }), t("audit.dupesConfirm", { n: dupes.length, time: dupesTime }), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("audit.dupesButton", { n: dupes.length }),
+        style: "destructive",
+        onPress: async () => {
+          const at = new Date().toISOString();
+          const rec = { at, ids: dupes.map((f) => f.id) };
+          await store.setMeta(DEDUPED_KEY, JSON.stringify(rec));
+          setDeduped(rec);
+          await putMany("flights", dupes.map((f) => ({ ...f, deletedAt: at })));
+          Alert.alert(t("audit.dupesDone", { n: rec.ids.length }));
+        },
+      },
+    ]);
+  const restoreDeduped = async () => {
+    await putMany("flights", removedNow.map((f) => ({ ...f, deletedAt: null })));
+    await store.setMeta(DEDUPED_KEY, "");
+    setDeduped(null);
+  };
+
   const line = (i: AuditIssue, n: number, action: React.ReactNode) => {
     const f = byId.get(i.flightId);
     return (
@@ -94,6 +132,16 @@ export default function Audit() {
   return (
     <Screen>
       <Txt variant="muted">{t("audit.subtitle", { n: live })}</Txt>
+      {dupes.length > 0 ? (
+        <Card>
+          <Txt variant="h2" color={c.warning}>{t("audit.dupes", { n: dupes.length })}</Txt>
+          <Txt variant="small">{t("audit.dupesBody", { n: dupes.length, time: dupesTime })}</Txt>
+          <Row style={{ justifyContent: "flex-end" }}>{textButton(t("audit.dupesButton", { n: dupes.length }), askDedupe)}</Row>
+        </Card>
+      ) : null}
+      {removedNow.length > 0 ? (
+        <Row style={{ justifyContent: "flex-end" }}>{textButton(t("audit.dupesRestore", { n: removedNow.length }), restoreDeduped)}</Row>
+      ) : null}
       {open.length === 0 ? (
         <Card>
           <Row>

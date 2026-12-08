@@ -2344,5 +2344,11 @@
   "sleep.dayN": "{n} días",
   "sleep.nav": "Sueño y fatiga",
   "more.resetArchive": "Guardar el archivo",
-  "more.resetAction": "Restablecer"
+  "more.resetAction": "Restablecer",
+  "audit.dupes": "Vuelos duplicados · {n}",
+  "audit.dupesBody": "{n} vuelos son copias exactas de otro vuelo (mismo día, ruta, horas y tiempos: una importación hecha dos veces, por ejemplo). Suman {time} a tus totales.",
+  "audit.dupesButton": "Eliminar los {n} duplicados",
+  "audit.dupesConfirm": "Se retirarán {n} copias ({time}). De cada vuelo se conserva el más completo o el firmado. Podrás restablecerlas aquí.",
+  "audit.dupesDone": "{n} duplicados eliminados.",
+  "audit.dupesRestore": "Restablecer los {n} vuelos retirados"
 }

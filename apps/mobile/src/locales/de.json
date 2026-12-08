@@ -2344,5 +2344,11 @@
   "sleep.dayN": "{n} Tage",
   "sleep.nav": "Schlaf & Ermüdung",
   "more.resetArchive": "Archiv speichern",
-  "more.resetAction": "Zurücksetzen"
+  "more.resetAction": "Zurücksetzen",
+  "audit.dupes": "Doppelte Flüge · {n}",
+  "audit.dupesBody": "{n} Einträge sind exakte Kopien eines anderen Flugs (gleicher Tag, Strecke, Zeiten und Summen: z. B. ein doppelter Import). Sie fügen Ihren Summen {time} hinzu.",
+  "audit.dupesButton": "Die {n} Kopien entfernen",
+  "audit.dupesConfirm": "{n} Kopien ({time}) werden entfernt. Von jedem Flug bleibt der vollständigste oder der signierte. Sie können sie hier zurückholen.",
+  "audit.dupesDone": "{n} Kopien entfernt.",
+  "audit.dupesRestore": "Die {n} entfernten Kopien zurückholen"
 }

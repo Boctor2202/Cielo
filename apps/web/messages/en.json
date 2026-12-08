@@ -1225,7 +1225,12 @@
       "explainPrompt": "Why is this normal? (e.g. positioning, private flight)",
       "explainedTitle": "Explained by you",
       "explainedNote": "Explained on {date}: {note}",
-      "unexplain": "Show again"
+      "unexplain": "Show again",
+      "dupes": "Flights written twice · {n}",
+      "dupesBody": "{n} entries are exact copies of another flight (same day, route, times and totals: an import run twice, for instance). They add {time} to your totals.",
+      "dupesButton": "Remove the {n} copies",
+      "dupesConfirm": "{n} copies ({time}) will go to the bin. For each flight the most complete one, or the signed one, stays.",
+      "dupesDone": "{n} copies moved to the bin."
     },
     "export": {
       "title": "Export logbook",

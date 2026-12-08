@@ -1225,7 +1225,12 @@
       "explainPrompt": "Warum ist das normal? (z. B. Positionierung, Privatflug)",
       "explainedTitle": "Von Ihnen erklärt",
       "explainedNote": "Erklärt am {date}: {note}",
-      "unexplain": "Wieder anzeigen"
+      "unexplain": "Wieder anzeigen",
+      "dupes": "Doppelte Flüge · {n}",
+      "dupesBody": "{n} Einträge sind exakte Kopien eines anderen Flugs (gleicher Tag, Strecke, Zeiten und Summen: z. B. ein doppelter Import). Sie fügen Ihren Summen {time} hinzu.",
+      "dupesButton": "Die {n} Kopien entfernen",
+      "dupesConfirm": "{n} Kopien ({time}) kommen in den Papierkorb. Von jedem Flug bleibt der vollständigste oder der signierte.",
+      "dupesDone": "{n} Kopien in den Papierkorb verschoben."
     },
     "export": {
       "title": "Flugbuch exportieren",

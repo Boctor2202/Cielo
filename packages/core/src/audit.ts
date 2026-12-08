@@ -1,5 +1,6 @@
 import { distanceNm } from "./geo";
 import { minutesBetween } from "./time";
+import { sameEntryKey } from "./duplicates";
 import type { Airport, Flight } from "./types";
 
 export type AuditSeverity = "error" | "warning" | "info";
@@ -102,7 +103,9 @@ export function auditLogbook(all: Flight[], opts: AuditOptions): AuditIssue[] {
       if (kt > 650) push(f, "implausibleSpeed", "warning", { kt: Math.round(kt) });
     }
 
-    const key = `${f.date}|${f.depIcao}|${f.arrIcao}|${f.outUtc ?? ""}|${f.registration ?? ""}`;
+    // with an off-block time: the same start on the same aircraft is the same flight. Without times (old paper
+    // logbooks: several circuits sessions a day) only an entry identical in every logged field is a copy.
+    const key = f.outUtc ? `${f.date}|${f.depIcao}|${f.arrIcao}|${f.outUtc}|${f.registration ?? ""}` : `same|${sameEntryKey(f)}`;
     const dup = seen.get(key);
     if (dup) push(f, "duplicate", "error", { other: dup.id });
     else seen.set(key, f);

@@ -114,3 +114,61 @@ export function operationFill(imported: Flight, logged: Flight, now = new Date()
   if (logged.multiPilotMin === imported.multiPilotMin && logged.singlePilotSeMin === imported.singlePilotSeMin && logged.singlePilotMeMin === imported.singlePilotMeMin) return null;
   return { ...logged, multiPilotMin: imported.multiPilotMin, singlePilotSeMin: imported.singlePilotSeMin, singlePilotMeMin: imported.singlePilotMeMin, updatedAt: now };
 }
+
+/**
+ * What makes two logbook entries the same entry: every field the pilot logged (ids, timestamps and the source
+ * left out). Two circuits sessions the same morning with no times but different totals, landings or remarks are
+ * two entries; two rows equal in all of these are one entry written twice (an import run twice, two devices).
+ */
+const SAME_FIELDS = [
+  "date", "depIcao", "arrIcao", "via", "outUtc", "offUtc", "onUtc", "inUtc", "registration", "aircraftTypeIcao", "flightNumber",
+  "function", "picName", "totalMin", "airMin", "singlePilotSeMin", "singlePilotMeMin", "multiPilotMin", "picMin", "picusMin",
+  "copilotMin", "dualMin", "instructorMin", "examinerMin", "nightMin", "ifrMin", "actualImcMin", "xcMin", "takeoffsDay",
+  "takeoffsNight", "landingsDay", "landingsNight", "pilotFlying", "isFstd", "fstdType", "fstdMin", "remarks", "loggedShare",
+] as const;
+
+export function sameEntryKey(f: Flight): string {
+  const r = f as unknown as Record<string, unknown>;
+  return JSON.stringify(SAME_FIELDS.map((k) => {
+    const v = r[k];
+    if (v === undefined || v === null || v === "") return null;
+    if (typeof v === "string" && (k.endsWith("Utc"))) return Math.round(Date.parse(v) / 60_000);
+    if (typeof v === "string") return v.trim().toUpperCase();
+    return v === false || v === 0 ? null : v;
+  }));
+}
+
+export interface DuplicateGroup {
+  /** the entry kept: signed or locked first, then the most filled in, then the oldest */
+  keep: Flight;
+  /** the copies that can go */
+  extra: Flight[];
+}
+
+const filled = (f: Flight) => Object.values(f as unknown as Record<string, unknown>).filter((v) => v !== null && v !== undefined && v !== "" && v !== 0 && v !== false).length;
+
+/**
+ * Entries of the logbook written more than once, identical in every logged field. A signed or locked copy is
+ * never offered for removal: when a group holds several of them they all stay.
+ */
+export function findDuplicateGroups(flights: Flight[]): DuplicateGroup[] {
+  const by = new Map<string, Flight[]>();
+  for (const f of flights) {
+    if (f.deletedAt) continue;
+    const k = sameEntryKey(f);
+    const g = by.get(k);
+    if (g) g.push(f);
+    else by.set(k, [f]);
+  }
+  const out: DuplicateGroup[] = [];
+  for (const g of by.values()) {
+    if (g.length < 2) continue;
+    const protectedOf = (f: Flight) => !!f.signatureId || !!f.locked;
+    const sorted = [...g].sort((a, b) =>
+      Number(protectedOf(b)) - Number(protectedOf(a)) || filled(b) - filled(a) || String(a.createdAt).localeCompare(String(b.createdAt)) || a.id.localeCompare(b.id));
+    const [keep, ...rest] = sorted;
+    const extra = rest.filter((f) => !protectedOf(f));
+    if (extra.length) out.push({ keep: keep!, extra });
+  }
+  return out.sort((a, b) => a.keep.date.localeCompare(b.keep.date));
+}
