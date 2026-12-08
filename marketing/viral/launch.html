@@ -82,21 +82,21 @@ const F=[
   ["sleep",[900,440],"Sleep and jet lag <span>under control</span>"],
   ["logbook",[860,460],"<span>EASA · FAA</span> PDF in one click"],
 ];
-const T0=5.4,D=1.3; // features window
+const A=3.4,T0=7.2,D=2.2,OF=4.4; // hook end, features window, offer length
 const box=document.getElementById('feats');
 F.forEach(([img,focus,txt],i)=>{const d=document.createElement('div');d.className='feat';d.id='f'+i;
   d.innerHTML=`<div class="ft">${txt}</div>
   <div class="shot" id="sh${i}"><img id="im${i}" src="../../apps/web/public/screens/en/dark/${img}.png"></div><div class="bar"><i id="br${i}"></i></div>`;box.appendChild(d);});
-const T1=T0+F.length*D; // 15.8
+const T1=T0+F.length*D; // 24.8
 const $=(id)=>document.getElementById(id);
 // cuts get a white flash
-const CUTS=[2.7,5.4,...F.map((_,i)=>T0+(i+1)*D),T1+3.4];
+const CUTS=[A,T0,...F.map((_,i)=>T0+(i+1)*D),T1+OF];
 window.setT=(t)=>{
   fx(t);
   // ---- scene 0: alarm (0 – 2.7)
-  $('s0').style.opacity=t<2.7?1:0;
+  $('s0').style.opacity=t<A?1:0;
   const blink=Math.sin(t*Math.PI*6)>0?1:.15;
-  $('strobe').style.opacity=t<2.7?.25+.6*(Math.sin(t*Math.PI*6)*.5+.5):0;
+  $('strobe').style.opacity=t<A?.25+.6*(Math.sin(t*Math.PI*6)*.5+.5):0;
   $('mw').style.opacity=blink;
   const a=pop((t-.15)/.35),b=pop((t-.85)/.4);
   $('p1').style.opacity=cl((t-.15)/.08);$('p1').style.transform=`scale(${2.4-1.4*a})`;
@@ -106,26 +106,26 @@ window.setT=(t)=>{
   const sx=sh(t-.5,26)+sh(t-1.25,40), sy=sh(t-.52,18)+sh(t-1.27,30);
   $('stage').style.transform=`translate(${sx}px,${sy}px)`;
   // ---- scene 1: arrival (2.7 – 5.4)
-  $('s1').style.opacity=t>=2.7&&t<5.4?1:0;
-  document.querySelectorAll('#t1 .w').forEach((w,i)=>{const p=pop((t-2.8-i*.13)/.3);w.style.opacity=cl((t-2.8-i*.13)/.1);w.style.transform=`translateY(${(1-p)*60}px) scale(${.6+.4*p})`;});
-  const ph=ease((t-3.2)/.9);$('ph').style.transform=`translateY(${(1-ph)*1300}px) rotate(${(1-ph)*-12}deg) scale(${1+.04*Math.sin(t*2)})`;
-  $('burst').style.opacity=t<5.4?cl((t-3.6)/.3)*(1-cl((t-4.6)/.8))+ .25*cl((t-4)/.4):0;$('burst').style.transform=`scale(${.3+ease((t-3.6)/1)*1})`;
+  $('s1').style.opacity=t>=A&&t<T0?1:0;
+  document.querySelectorAll('#t1 .w').forEach((w,i)=>{const p=pop((t-A-.1-i*.2)/.35);w.style.opacity=cl((t-A-.1-i*.2)/.12);w.style.transform=`translateY(${(1-p)*60}px) scale(${.6+.4*p})`;});
+  const ph=ease((t-A-.9)/1.1);$('ph').style.transform=`translateY(${(1-ph)*1300}px) rotate(${(1-ph)*-12}deg) scale(${1+.04*Math.sin(t*2)})`;
+  $('burst').style.opacity=t<T0?cl((t-A-1.4)/.3)*(1-cl((t-A-2.4)/.8))+ .25*cl((t-A-1.8)/.4):0;$('burst').style.transform=`scale(${.3+ease((t-A-1.4)/1)*1})`;
   // ---- features (5.4 – 15.8)
   F.forEach((_,i)=>{const a=T0+i*D,x=(t-a)/D,on=t>=a&&t<a+D;$('f'+i).style.opacity=on?1:0;if(!on)return;
-    const e=ease(x/.28);$('f'+i).querySelector('.ft').style.transform=`translateX(${(1-e)*(i%2?-700:700)}px)`;
+    const e=ease(x/.18);$('f'+i).querySelector('.ft').style.transform=`translateX(${(1-e)*(i%2?-700:700)}px)`;
     // the screenshot slides in, then drifts (Ken Burns) across the interesting part
-    const k=ease(x/.3);$('sh'+i).style.transform=`translateX(${(1-k)*(i%2?1100:-1100)}px) rotate(${(1-k)*(i%2?7:-7)}deg)`;
+    const k=ease(x/.2);$('sh'+i).style.transform=`translateX(${(1-k)*(i%2?1100:-1100)}px) rotate(${(1-k)*(i%2?7:-7)}deg)`;
     // zoom on the useful part of the screen, slowly pushing in (Ken Burns)
     const [fx0,fy0]=F[i][1],z=.98+.12*x,W=980,H=930;$('im'+i).style.transform=`translate(${W/2-fx0*z}px,${H/2-fy0*z}px) scale(${z})`;
     $('br'+i).style.width=(100*(i+x)/F.length)+'%';});
   // ---- scene 3: offer (15.8 – 19.2)
-  $('s3').style.opacity=t>=T1&&t<T1+3.4?1:0;
-  [0,1,2,3].forEach(i=>{const p=pop((t-T1-.5-i*.28)/.35);$('c'+i).style.opacity=cl((t-T1-.5-i*.28)/.1);$('c'+i).style.transform=`scale(${p})`;});
+  $('s3').style.opacity=t>=T1&&t<T1+OF?1:0;
+  [0,1,2,3].forEach(i=>{const p=pop((t-T1-.7-i*.45)/.4);$('c'+i).style.opacity=cl((t-T1-.7-i*.45)/.12);$('c'+i).style.transform=`scale(${p})`;});
   // ---- scene 4: end card (19.2 – 23)
-  const E=T1+3.4;$('s4').style.opacity=t>=E?1:0;
+  const E=T1+OF;$('s4').style.opacity=t>=E?1:0;
   const w=pop((t-E)/.45);$('wm').style.transform=`scale(${.4+.6*w})`;
   [['r0',0],['r1',.35]].forEach(([id,d])=>{const x=cl((t-E-d)/1.4),s=200+x*1500;const r=$(id);r.style.width=r.style.height=s+'px';r.style.margin=`${-s/2}px 0 0 ${-s/2}px`;r.style.opacity=(1-x)*.8*(t>=E?1:0);});
-  ['badge','url','bio'].forEach((id,i)=>{const p=ease((t-E-.5-i*.3)/.4);$(id).style.opacity=p;$(id).style.transform=`translateY(${(1-p)*40}px)`;});
+  ['badge','url','bio'].forEach((id,i)=>{const p=ease((t-E-.6-i*.45)/.5);$(id).style.opacity=p;$(id).style.transform=`translateY(${(1-p)*40}px)`;});
   // white flash on every cut
   let fl=0;for(const c of CUTS){const d=t-c;if(d>=0&&d<.18)fl=Math.max(fl,.85*(1-d/.18));}
   $('flash').style.opacity=fl;
