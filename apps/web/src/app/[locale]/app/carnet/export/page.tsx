@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { openingTotals } from "@cielo/core";
 import { frameworkOf } from "@cielo/core";
-import { buildLogbookPdf, flightsToCsv, flightsToRows, layoutForAuthority, TABULAR_HEADERS, type LayoutId } from "@cielo/export";
+import { buildLogbookPdf, flightsToCsv, flightsToRows, layoutForAuthority, scopeFlights, scopeLabel, EXPORT_SCOPES, TABULAR_HEADERS, type ExportScope, type LayoutId } from "@cielo/export";
 import { Card, Field, PageTitle, Toggle } from "@/components/app/ui";
 import { useFlights, usePilot, useTable } from "@/lib/hooks";
 import { downloadBlob } from "@/lib/download";
@@ -28,6 +28,8 @@ export default function ExportPage() {
   const mine: LayoutId = pilot ? layoutForAuthority(pilot.authority, frameworkOf(pilot)) : "EASA";
   const [picked, setFormat] = useState<Format | null>(null);
   const format: Format = picked ?? mine;
+  // what part of the logbook: all of it, its last 3 pages, the last 12 months, or chosen dates
+  const [scope, setScope] = useState<ExportScope | "custom">("all");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [opening, setOpening] = useState(true);
@@ -49,9 +51,16 @@ export default function ExportPage() {
       /* dates instead */
     }
   }, []);
+  const today = new Date().toISOString().slice(0, 10);
+  // the last pages are counted in the paper layout exported (the pilot's own one for CSV and Excel)
+  const pageLayout: LayoutId = format === "csv" || format === "xlsx" ? mine : format;
+  const scoped = useMemo(
+    () => (only || scope === "custom" ? null : scopeFlights(flights ?? [], scope, { layout: pageLayout, today })),
+    [flights, only, scope, pageLayout, today],
+  );
   const selected = useMemo(
-    () => (flights ?? []).filter((f) => (only ? only.has(f.id) : (!from || f.date >= from) && (!to || f.date <= to))),
-    [flights, from, to, only],
+    () => scoped?.flights ?? (flights ?? []).filter((f) => (only ? only.has(f.id) : (!from || f.date >= from) && (!to || f.date <= to))),
+    [scoped, flights, from, to, only],
   );
   // with a selection, the PDF carries forward what was flown before its first flight
   const firstDate = only && selected.length ? selected.reduce((m, f) => (f.date < m ? f.date : m), selected[0]!.date) : "";
@@ -77,14 +86,17 @@ export default function ExportPage() {
       } else {
         // Flights before the selected period are carried forward with the paper totals.
         const since = only ? firstDate : from;
-        const before = since ? (flights ?? []).filter((f) => f.date < since) : [];
+        const before = scoped ? scoped.before : since ? (flights ?? []).filter((f) => f.date < since) : [];
         const base = opening ? openingTotals(balances ?? []) : openingTotals([]);
         const { sumFlights } = await import("@cielo/core");
         const bytes = await buildLogbookPdf(selected, {
           layout: format as LayoutId,
           pilotName: pilot?.fullName || "—",
           licenceNumber: pilot?.licenceNumber,
-          periodLabel: only ? `${selected.length} flights` : from || to ? `${from || "…"} → ${to || "…"}` : "All time",
+          periodLabel: only ? `${selected.length} flights` : scoped ? scopeLabel(scoped, scope as ExportScope, today) : from || to ? `${from || "…"} → ${to || "…"}` : "All time",
+          // the last pages keep their page numbers in the whole logbook
+          firstPageNo: scoped?.firstPageNo,
+          totalPages: scoped?.totalPages,
           opening: sumFlights(before, base),
           locale: pilot?.locale === "fr" ? "fr" : "en",
           holderDetails: format === "HKCAD" && pilot?.employer ? [["Employer", pilot.employer]] : undefined,
@@ -125,10 +137,28 @@ export default function ExportPage() {
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOnly(null)}>{tb("cancel")}</button>
             </p>
           ) : (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <Field label={tcm("from")}><DateInput className="input num" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
-              <Field label={tcm("to")}><DateInput className="input num" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
-            </div>
+            <>
+              <p className="label-caps mt-6">{t("scope")}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {[...EXPORT_SCOPES, "custom" as const].map((v) => (
+                  <button key={v} type="button" onClick={() => setScope(v)} aria-pressed={scope === v}
+                    className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${scope === v ? "border-accent bg-accent/10 text-accent" : "border-border hover:border-accent/50"}`}>
+                    {t(`scopes.${v}`)}
+                  </button>
+                ))}
+              </div>
+              {scope === "lastPages" && scoped ? (
+                <p className="mt-2 text-xs text-muted">{t("scopeLastPagesHint", { first: scoped.firstPageNo ?? 1, last: scoped.totalPages ?? 1 })}</p>
+              ) : scope === "last12Months" && scoped ? (
+                <p className="mt-2 text-xs text-muted">{t("scopeSinceHint", { since: scoped.since ?? "" })}</p>
+              ) : null}
+              {scope === "custom" ? (
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <Field label={tcm("from")}><DateInput className="input num" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
+                  <Field label={tcm("to")}><DateInput className="input num" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
+                </div>
+              ) : null}
+            </>
           )}
           <div className="mt-5 space-y-3">
             {["EASA", "FAA", "CASA"].includes(format) && <Toggle checked={opening} onChange={setOpening} label={t("includeOpening")} />}

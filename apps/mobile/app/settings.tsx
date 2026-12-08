@@ -9,7 +9,7 @@ import { VoiceSettingRow } from "../src/components/VoicePicker";
 import { useRogerStatus } from "../src/roger";
 import { Button, Card, Chip, Field, Row, Screen, Segmented, Select, ToggleRow, Txt } from "../src/components/ui";
 import { WIDGETS_IN_BUILD, liveActivityEnabled, setLiveActivityEnabled } from "../src/widgets/sync";
-import { layoutForAuthority } from "@cielo/export";
+import { EXPORT_SCOPES, layoutForAuthority, type ExportScope } from "@cielo/export";
 import { exportAllDataJson, exportLogbookCsv, exportLogbookPdf, exportLogbookXlsx } from "../src/exporters";
 import { signaturesFor } from "../src/signing";
 import { sendReport } from "../src/api";
@@ -30,6 +30,8 @@ export default function SettingsScreen() {
   const [heyOn, setHeyOn] = useHeyRogerSetting();
 
   const [busy, setBusy] = useState<string | null>(null);
+  // what part of the logbook the exports carry: all of it, its last 3 pages, or the last 12 months
+  const [scope, setScope] = useState<ExportScope>("all");
   const theme = useThemePref();
   const [live, setLive] = useState(liveActivityEnabled);
 
@@ -49,7 +51,7 @@ export default function SettingsScreen() {
    * certification); without a saved signature, to draw one first. The flights' signatures always go with it.
    */
   const exportPdf = () => {
-    const go = (holderSigns: boolean) => run("pdf", async () => exportLogbookPdf(flights, balances, pilot, { signatures: await signaturesFor(app.store, flights), holderSigns }));
+    const go = (holderSigns: boolean) => run("pdf", async () => exportLogbookPdf(flights, balances, pilot, { signatures: await signaturesFor(app.store, flights), holderSigns, scope }));
     if (!app.access.has("signature")) return void go(false);
     if (!pilot.signatureDataUrl)
       return Alert.alert(t("mysig.exportTitle"), t("mysig.exportNone"), [
@@ -249,6 +251,12 @@ export default function SettingsScreen() {
       <Card>
         <Txt variant="h2">{t("more.export")}</Txt>
         <Txt variant="small">{t("more.exportAlways")}</Txt>
+        <Segmented<ExportScope>
+          label={t("more.exportScope")}
+          value={scope}
+          onChange={setScope}
+          options={EXPORT_SCOPES.map((v) => ({ value: v, label: t(`more.exportScope.${v}` as I18nKey) }))}
+        />
         <Button
           kind="secondary"
           title={busy === "pdf" ? t("more.exporting") : t("more.exportPdf", { layout: layoutForAuthority(pilot.authority, frameworkOf(pilot)).replace("TCCA", "Transport Canada").replace("HKCAD", "CAD Hong Kong").replace("UK", "UK CAA") })}
@@ -259,13 +267,13 @@ export default function SettingsScreen() {
           kind="secondary"
           title={t("more.exportCsv")}
           loading={busy === "csv"}
-          onPress={() => run("csv", async () => exportLogbookCsv(flights, pilot, { signatures: await signaturesFor(app.store, flights) }))}
+          onPress={() => run("csv", async () => exportLogbookCsv(flights, pilot, { signatures: await signaturesFor(app.store, flights), scope }))}
         />
         <Button
           kind="secondary"
           title={t("more.exportXlsx")}
           loading={busy === "xlsx"}
-          onPress={() => run("xlsx", async () => exportLogbookXlsx(flights, pilot, { signatures: await signaturesFor(app.store, flights) }))}
+          onPress={() => run("xlsx", async () => exportLogbookXlsx(flights, pilot, { signatures: await signaturesFor(app.store, flights), scope }))}
         />
       </Card>
 

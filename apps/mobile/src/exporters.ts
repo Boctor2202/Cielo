@@ -1,7 +1,7 @@
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { SYNC_TABLES, frameworkOf, isoDate, openingTotals, sumFlights, type LocalStore, type OpeningBalance, type Flight, type Pilot, type SignedInfo } from "@cielo/core";
-import { TABULAR_HEADERS, buildLogbookPdf, layoutForAuthority, buildXlsx, flightsToCsv, flightsToRows, type LayoutId } from "@cielo/export";
+import { TABULAR_HEADERS, buildLogbookPdf, layoutForAuthority, buildXlsx, flightsToCsv, flightsToRows, scopeFlights, scopeLabel, type ExportScope, type LayoutId, type ScopedFlights } from "@cielo/export";
 
 export async function shareFile(name: string, content: string | Uint8Array, mimeType: string, UTI: string): Promise<void> {
   const file = new File(Paths.cache, name);
@@ -25,7 +25,16 @@ export interface ExportSigning {
   holderSigns?: boolean;
   /** flights before the exported ones (a selection): carried forward with the opening totals */
   before?: Flight[];
+  /** only part of the logbook: its last 3 pages, or the last 12 months */
+  scope?: ExportScope;
 }
+
+/** The flights of a scoped export (the last pages counted in the pilot's paper layout), or null for all of them. */
+function scoped(flights: Flight[], pilot: Pilot, scope: ExportScope | undefined): ScopedFlights | null {
+  if (!scope || scope === "all") return null;
+  return scopeFlights(flights, scope, { layout: layoutForAuthority(pilot.authority, frameworkOf(pilot)), today: isoDate(Date.now()) });
+}
+const scopeSuffix = (scope: ExportScope | undefined) => (scope === "lastPages" ? "-last-pages" : scope === "last12Months" ? "-12-months" : "");
 
 const today = () => {
   const d = new Date();
@@ -35,11 +44,17 @@ const today = () => {
 export async function exportLogbookPdf(flights: Flight[], balances: OpeningBalance[], pilot: Pilot, signing: ExportSigning = {}): Promise<void> {
   // the layout of the pilot's authority (UK CAA, Transport Canada, SACAA, Hong Kong CAD have their own)
   const layout: LayoutId = layoutForAuthority(pilot.authority, frameworkOf(pilot));
-  const bytes = await buildLogbookPdf(flights, {
+  const part = scoped(flights, pilot, signing.scope);
+  const before = part ? part.before : signing.before;
+  const bytes = await buildLogbookPdf(part ? part.flights : flights, {
     layout,
     pilotName: pilot.fullName || pilot.email || "Pilot",
     licenceNumber: pilot.licenceNumber,
-    opening: signing.before?.length ? sumFlights(signing.before, openingTotals(balances)) : openingTotals(balances),
+    periodLabel: part ? scopeLabel(part, signing.scope!, isoDate(Date.now())) : undefined,
+    // the last pages keep their page numbers in the whole logbook
+    firstPageNo: part?.firstPageNo,
+    totalPages: part?.totalPages,
+    opening: before?.length ? sumFlights(before, openingTotals(balances)) : openingTotals(balances),
     locale: pilot.locale === "fr" ? "fr" : "en",
     appName: "Geardown",
     generatedAt: new Date(),
@@ -47,19 +62,19 @@ export async function exportLogbookPdf(flights: Flight[], balances: OpeningBalan
     signatures: signing.signatures,
     holderSignature: signing.holderSigns && pilot.signatureDataUrl ? { image: pilot.signatureDataUrl, date: today() } : undefined,
   });
-  await shareFile(`geardown-logbook-${layout}-${slug(pilot.fullName)}-${isoDate(Date.now())}.pdf`, bytes, "application/pdf", "com.adobe.pdf");
+  await shareFile(`geardown-logbook-${layout}-${slug(pilot.fullName)}${scopeSuffix(signing.scope)}-${isoDate(Date.now())}.pdf`, bytes, "application/pdf", "com.adobe.pdf");
 }
 
 /** The whole logbook as an Excel workbook (same columns as the CSV and the website export). */
 export async function exportLogbookXlsx(flights: Flight[], pilot: Pilot, signing: ExportSigning = {}): Promise<void> {
-  const rows = flightsToRows(flights, { decimal: pilot.timeDisplay === "decimal", signatures: signing.signatures });
+  const rows = flightsToRows(scoped(flights, pilot, signing.scope)?.flights ?? flights, { decimal: pilot.timeDisplay === "decimal", signatures: signing.signatures });
   const bytes = buildXlsx([{ name: "Logbook", header: true, rows: [[...TABULAR_HEADERS], ...rows] }]);
-  await shareFile(`geardown-logbook-${isoDate(Date.now())}.xlsx`, bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "org.openxmlformats.spreadsheetml.sheet");
+  await shareFile(`geardown-logbook${scopeSuffix(signing.scope)}-${isoDate(Date.now())}.xlsx`, bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "org.openxmlformats.spreadsheetml.sheet");
 }
 
 export async function exportLogbookCsv(flights: Flight[], pilot: Pilot, signing: ExportSigning = {}): Promise<void> {
-  const csv = flightsToCsv(flights, { decimal: pilot.timeDisplay === "decimal", signatures: signing.signatures });
-  await shareFile(`geardown-logbook-${isoDate(Date.now())}.csv`, "﻿" + csv, "text/csv", "public.comma-separated-values-text");
+  const csv = flightsToCsv(scoped(flights, pilot, signing.scope)?.flights ?? flights, { decimal: pilot.timeDisplay === "decimal", signatures: signing.signatures });
+  await shareFile(`geardown-logbook${scopeSuffix(signing.scope)}-${isoDate(Date.now())}.csv`, "﻿" + csv, "text/csv", "public.comma-separated-values-text");
 }
 
 /** GDPR art. 15/20: every table of the local store, as JSON. */

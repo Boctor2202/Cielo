@@ -23,6 +23,9 @@ export interface LogbookPdfOptions {
    * the foot of every page, and the cover says so.
    */
   holderSignature?: { image: string; date: string };
+  /** an extract of the logbook (its last pages): the number of its first page and of the whole logbook's pages */
+  firstPageNo?: number;
+  totalPages?: number;
 }
 
 const INK = rgb(0.04, 0.09, 0.15);
@@ -105,7 +108,7 @@ export async function buildLogbookPdf(flights: Flight[], opts: LogbookPdfOptions
     const page = doc.addPage([842, 595]);
     const thisPage = sumFlights(rows);
     const total = addTotals(previous, thisPage);
-    const foot = drawPage(page, layout.columns, rows, { font, bold, rowsPerPage, thisPage, previous, total, fmt, pageNo: p + 1, pages, opts, layoutTitle: layout.title, certify: layout.certify });
+    const foot = drawPage(page, layout.columns, rows, { font, bold, rowsPerPage, thisPage, previous, total, fmt, pageNo: (opts.firstPageNo ?? 1) + p, pages: opts.totalPages ?? pages, opts, layoutTitle: layout.title, certify: layout.certify });
     // the holder's saved signature in the page's certification
     if (opts.holderSignature) await drawSignature(doc, page, opts.holderSignature.image, foot.x, foot.y + 16, 150, 26);
     previous = total;
