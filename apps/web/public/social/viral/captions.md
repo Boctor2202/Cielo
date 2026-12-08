@@ -56,7 +56,7 @@ Night quiz first (comments), then paper logbook (shares/tags), then 1,500 hours 
 
 ## Launch reel (`launch-reel.mp4`, cover `launch-cover.jpg`)
 
-Pilots, stop everything! ⚠️✈️
+Still adding up your hours by hand? It's 2026, Captain. ✍️➡️📱
 
 Geardown is live: the logbook built for professional pilots.
 
