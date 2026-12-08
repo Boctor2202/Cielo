@@ -53,3 +53,23 @@ Note: EASA ATPL(A) requirements simplified (FCL.610: PIC can be met in part with
 
 ## Suggested order
 Night quiz first (comments), then paper logbook (shares/tags), then 1,500 hours (saves). One every 2–3 days, 19:00 Paris.
+
+## Launch reel (`launch-reel.mp4`, cover `launch-cover.jpg`)
+
+Still adding up your hours by hand? It's 2026, Captain. ✍️➡️📱
+
+Geardown is live: the logbook built for professional pilots.
+
+✅ Import any logbook in 2 minutes
+✅ Night time calculated for you (EASA)
+✅ Zero errors on inspection day
+✅ Captain sign-off in one tap
+✅ FTL limits, NOTAMs, sleep & jet lag
+✅ EASA · FAA · CASA PDF in one click
+
+30-day free trial, no credit card. Your logbook stays yours.
+📲 App Store + geardown.app (link in bio)
+
+Tag the pilot who still fills in their logbook by hand 👇
+
+#pilot #pilotlife #aviation #logbook #airlinepilot #avgeek #easa #faa #cockpit #flightdeck #geardown

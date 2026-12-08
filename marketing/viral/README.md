@@ -1,12 +1,13 @@
 # Viral formats (Instagram Reels)
 
-Three 1080×1920 reels built from HTML scenes (`window.setT(t)`), like `marketing/coming-soon/`.
+1080×1920 reels built from HTML scenes (`window.setT(t)`), like `marketing/coming-soon/`.
 
 | Reel | Source | Length | Cover at |
 |---|---|---|---|
 | Paper logbook (humour) | `paper-logbook.html` | 18 s | 10.8 s |
 | Night quiz (challenge) | `night-quiz.html` | 20 s | 8.3 s |
 | The race to 1,500 hours (career) | `race-1500.html` | 20 s | 12 s |
+| Launch: "Pilots, stop everything!" | `launch.html` | 34 s | 31.5 s |
 
 Shared: `common.css`, `common.js` (wordmark, particles, timing helpers).
 
