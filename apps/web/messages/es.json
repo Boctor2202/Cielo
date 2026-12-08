@@ -1198,7 +1198,8 @@
         "implausibleSpeed": "Velocidad media inverosímil ({kt} kt)",
         "unknownAirport": "Aeropuerto desconocido: {icao}",
         "missingAircraft": "Falta la aeronave",
-        "missingPicName": "Falta el nombre del PIC"
+        "missingPicName": "Falta el nombre del PIC",
+        "durationOnly": "Tiempo de vuelo sin horas calzo"
       },
       "why": {
         "missingTimes": "Sin horas de calzos no pueden calcularse el total, la noche ni los límites FTL. Añada al menos calzos fuera y calzos dentro.",
@@ -1217,7 +1218,8 @@
         "implausibleSpeed": "La distancia entre los aeropuertos dividida por el tiempo de vuelo da una velocidad irreal. A menudo un aeropuerto erróneo o un tiempo de vuelo demasiado corto.",
         "unknownAirport": "Código ausente de la base de datos de aeródromos: tiempo nocturno y mapa no calculados para este vuelo. Compruebe el código OACI.",
         "missingAircraft": "Sin matrícula, las horas por tipo y la exportación quedan incompletas.",
-        "missingPicName": "El formato EASA exige el nombre del PIC cuando usted no es el PIC."
+        "missingPicName": "El formato EASA exige el nombre del PIC cuando usted no es el PIC.",
+        "durationOnly": "El tiempo de vuelo cuenta en todos los totales. La noche y los límites FTL no se pueden calcular sin horas calzo: añada el off-block y el on-block si los tiene."
       },
       "explain": "Explicar",
       "explainPrompt": "¿Por qué es normal? (p. ej. posicionamiento, vuelo privado)",

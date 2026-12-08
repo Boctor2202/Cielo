@@ -1198,7 +1198,8 @@
         "implausibleSpeed": "Unplausible Durchschnittsgeschwindigkeit ({kt} kt)",
         "unknownAirport": "Unbekannter Flugplatz: {icao}",
         "missingAircraft": "Luftfahrzeug fehlt",
-        "missingPicName": "Name des PIC fehlt"
+        "missingPicName": "Name des PIC fehlt",
+        "durationOnly": "Flugzeit ohne Blockzeiten"
       },
       "why": {
         "missingTimes": "Ohne Blockzeiten lassen sich Gesamtzeit, Nachtzeit und FTL-Grenzen nicht berechnen. Ergänzen Sie mindestens Off-Block und On-Block.",
@@ -1217,7 +1218,8 @@
         "implausibleSpeed": "Die Entfernung zwischen den Flugplätzen geteilt durch die Flugzeit ergibt eine unrealistische Geschwindigkeit. Oft ein falscher Flugplatz oder eine zu kurze Flugzeit.",
         "unknownAirport": "Code nicht in der Flugplatzdatenbank: Nachtzeit und Karte für diesen Flug nicht berechnet. Prüfen Sie den ICAO-Code.",
         "missingAircraft": "Ohne Kennzeichen bleiben Stunden nach Muster und Export unvollständig.",
-        "missingPicName": "Das EASA-Format verlangt den Namen des PIC, wenn Sie nicht PIC sind."
+        "missingPicName": "Das EASA-Format verlangt den Namen des PIC, wenn Sie nicht PIC sind.",
+        "durationOnly": "Die Flugzeit zählt in allen Summen. Nachtzeit und FTL-Grenzen lassen sich ohne Blockzeiten nicht berechnen: Tragen Sie Off-Block und On-Block ein, wenn Sie sie haben."
       },
       "explain": "Erklären",
       "explainPrompt": "Warum ist das normal? (z. B. Positionierung, Privatflug)",
