@@ -16,7 +16,7 @@ const { open, go, scroll, tap, record } = require("./rec-lib.cjs");
     await scroll(page, 560, 2200);
     await page.waitForTimeout(1600);
     // client-side navigation to the CV (no reload)
-    await page.evaluate(() => { window.scrollTo(0, 0); window.next.router.push("/en/app/cv"); });
+    await page.evaluate(() => { window.next.router.push("/en/app/cv", { scroll: true }); });
     await page.waitForTimeout(2600);
     await scroll(page, 400, 1600);
     await page.waitForTimeout(600);
