@@ -507,7 +507,8 @@
       },
       "endorsements": "Endorsements (FAA)",
       "prebrief": "Prebriefing",
-      "sleep": "Schlaf & Ermüdung"
+      "sleep": "Schlaf & Ermüdung",
+      "converter": "Umrechner"
     },
     "dashboard": {
       "hello": "Hallo {name}",
@@ -3508,6 +3509,53 @@
       "prebriefEarly": "sehr früher Beginn",
       "prebriefShift": "Verschiebung {shift}",
       "prebriefLink": "Schlaftipps"
+    },
+    "converter": {
+      "title": "Umrechner",
+      "subtitle": "Einheiten, Kraftstoff und Währungen, für Flug und Layover.",
+      "tabs": {
+        "units": "Einheiten",
+        "fuel": "Kraftstoff",
+        "money": "Währungen"
+      },
+      "q": {
+        "altitude": "Höhe",
+        "distance": "Entfernung",
+        "speed": "Geschwindigkeit",
+        "vspeed": "Vertikalgeschwindigkeit",
+        "pressure": "Druck (QNH)",
+        "temperature": "Temperatur",
+        "mass": "Masse",
+        "volume": "Volumen"
+      },
+      "value": "Wert",
+      "from": "Von",
+      "to": "Nach",
+      "unit": "Einheit",
+      "swap": "Tauschen",
+      "allUnits": "In allen Einheiten",
+      "qnhHint": "QNH 1013,25 hPa = 29,92 inHg. Das QNH immer in der von der Flugsicherung genannten Einheit zurücklesen.",
+      "fuelType": "Kraftstoff",
+      "fuels": {
+        "jetA1": "Jet A-1",
+        "jetA": "Jet A",
+        "avgas": "AVGAS 100LL",
+        "jp4": "JP-4",
+        "custom": "Andere"
+      },
+      "density": "Dichte (kg/L)",
+      "sg": "Relative Dichte {v}",
+      "densityHint": "Typische Dichten bei 15 °C. Die Dichte vom Tankschein verwenden: Sie ändert sich mit der Temperatur.",
+      "quantity": "Menge",
+      "uplift": "Betankung",
+      "onBoard": "Kraftstoff an Bord",
+      "required": "Benötigter Kraftstoff",
+      "toLoad": "Zu tanken",
+      "upliftHint": "Benötigt minus an Bord, mit der obigen Dichte. Mit dem Tankbeleg abgleichen.",
+      "amount": "Betrag",
+      "fxLoading": "Kurse werden geladen…",
+      "fxUnavailable": "Kurse derzeit nicht verfügbar: später erneut versuchen.",
+      "fxSource": "Referenzkurse der Europäischen Zentralbank vom {date}. Zur Information: Ihre Bank oder Karte wendet eigene Kurse und Gebühren an."
     }
   },
   "why": {

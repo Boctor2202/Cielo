@@ -3,7 +3,7 @@
 import { useAutoSign } from "./Signature";
 import { useAppLook } from "@/lib/look";
 import {
-  BadgeCheck, FileSignature, BarChart3, FileDown, ScanSearch, Upload, UserRound, Hotel, Briefcase, FileUser, CalendarDays, Gauge, Map as MapIcon, NotebookPen, Plane, Plus, Settings, Timer, ClipboardList, Moon, Globe2, Wifi, WifiOff, Radar, Lock, ShieldCheck, Bug,
+  BadgeCheck, FileSignature, BarChart3, FileDown, ScanSearch, Upload, UserRound, Hotel, Briefcase, FileUser, CalendarDays, Gauge, Map as MapIcon, NotebookPen, Plane, Plus, Settings, Timer, ClipboardList, Moon, Globe2, ArrowLeftRight, Wifi, WifiOff, Radar, Lock, ShieldCheck, Bug,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
@@ -48,6 +48,7 @@ export const NAV: { href: AppPathname; key: string; icon: typeof Gauge; group: N
   { href: "/app/ftl", key: "ftl", icon: Timer, group: "activity", max: "ftl" },
   { href: "/app/escales", key: "layovers", icon: Hotel, group: "activity", max: "layovers", flag: "layovers" },
   { href: "/app/fuseaux", key: "timezones", icon: Globe2, group: "activity" },
+  { href: "/app/convertisseur", key: "converter", icon: ArrowLeftRight, group: "activity" },
   { href: "/app/radar", key: "radar", icon: Radar, group: "activity", max: "radar", flag: "radar" },
   { href: "/app/carte", key: "map", icon: MapIcon, group: "activity" },
   { href: "/app/statistiques", key: "stats", icon: BarChart3, group: "career" },

@@ -507,7 +507,8 @@
       },
       "endorsements": "Endorsements (FAA)",
       "prebrief": "Prebriefing",
-      "sleep": "Sueño y fatiga"
+      "sleep": "Sueño y fatiga",
+      "converter": "Conversor"
     },
     "dashboard": {
       "hello": "Hola, {name}",
@@ -3508,6 +3509,53 @@
       "prebriefEarly": "inicio muy temprano",
       "prebriefShift": "desfase {shift}",
       "prebriefLink": "Consejos de sueño"
+    },
+    "converter": {
+      "title": "Conversor",
+      "subtitle": "Unidades, combustible y divisas, para el vuelo y la escala.",
+      "tabs": {
+        "units": "Unidades",
+        "fuel": "Combustible",
+        "money": "Divisas"
+      },
+      "q": {
+        "altitude": "Altitud",
+        "distance": "Distancia",
+        "speed": "Velocidad",
+        "vspeed": "Velocidad vertical",
+        "pressure": "Presión (QNH)",
+        "temperature": "Temperatura",
+        "mass": "Masa",
+        "volume": "Volumen"
+      },
+      "value": "Valor",
+      "from": "De",
+      "to": "A",
+      "unit": "Unidad",
+      "swap": "Invertir",
+      "allUnits": "En todas las unidades",
+      "qnhHint": "QNH 1013,25 hPa = 29,92 inHg. Colacione siempre el QNH en la unidad dada por el control.",
+      "fuelType": "Combustible",
+      "fuels": {
+        "jetA1": "Jet A-1",
+        "jetA": "Jet A",
+        "avgas": "AVGAS 100LL",
+        "jp4": "JP-4",
+        "custom": "Otro"
+      },
+      "density": "Densidad (kg/L)",
+      "sg": "Densidad relativa {v}",
+      "densityHint": "Densidades típicas a 15 °C. Use la del albarán de combustible: varía con la temperatura.",
+      "quantity": "Cantidad",
+      "uplift": "Repostaje",
+      "onBoard": "Combustible a bordo",
+      "required": "Combustible requerido",
+      "toLoad": "A cargar",
+      "upliftHint": "Requerido menos a bordo, con la densidad indicada. Compruébelo con el recibo de repostaje.",
+      "amount": "Importe",
+      "fxLoading": "Cargando los tipos…",
+      "fxUnavailable": "Tipos no disponibles por ahora: inténtelo más tarde.",
+      "fxSource": "Tipos de referencia del Banco Central Europeo del {date}. Orientativos: su banco o tarjeta aplica su propio tipo y comisiones."
     }
   },
   "why": {

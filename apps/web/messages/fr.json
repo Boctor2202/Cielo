@@ -507,7 +507,8 @@
       },
       "endorsements": "Endossements (FAA)",
       "prebrief": "Prébriefing",
-      "sleep": "Sommeil et fatigue"
+      "sleep": "Sommeil et fatigue",
+      "converter": "Convertisseur"
     },
     "dashboard": {
       "hello": "Bonjour {name}",
@@ -3508,6 +3509,53 @@
       "prebriefEarly": "début très tôt",
       "prebriefShift": "décalage {shift}",
       "prebriefLink": "Conseils de sommeil"
+    },
+    "converter": {
+      "title": "Convertisseur",
+      "subtitle": "Unités, carburant et devises, pour le vol et l'escale.",
+      "tabs": {
+        "units": "Unités",
+        "fuel": "Carburant",
+        "money": "Devises"
+      },
+      "q": {
+        "altitude": "Altitude",
+        "distance": "Distance",
+        "speed": "Vitesse",
+        "vspeed": "Vitesse verticale",
+        "pressure": "Pression (QNH)",
+        "temperature": "Température",
+        "mass": "Masse",
+        "volume": "Volume"
+      },
+      "value": "Valeur",
+      "from": "De",
+      "to": "Vers",
+      "unit": "Unité",
+      "swap": "Inverser",
+      "allUnits": "Dans toutes les unités",
+      "qnhHint": "QNH 1013,25 hPa = 29,92 inHg. Collationnez toujours le QNH dans l'unité donnée par le contrôle.",
+      "fuelType": "Carburant",
+      "fuels": {
+        "jetA1": "Jet A-1",
+        "jetA": "Jet A",
+        "avgas": "AVGAS 100LL",
+        "jp4": "JP-4",
+        "custom": "Autre"
+      },
+      "density": "Densité (kg/L)",
+      "sg": "Densité relative {v}",
+      "densityHint": "Densités typiques à 15 °C. Utilisez celle du bon de livraison : elle varie avec la température.",
+      "quantity": "Quantité",
+      "uplift": "Avitaillement",
+      "onBoard": "Carburant à bord",
+      "required": "Carburant requis",
+      "toLoad": "À avitailler",
+      "upliftHint": "Requis moins à bord, avec la densité ci-dessus. À vérifier avec le bon d'avitaillement.",
+      "amount": "Montant",
+      "fxLoading": "Chargement des taux…",
+      "fxUnavailable": "Taux indisponibles pour le moment : réessayez plus tard.",
+      "fxSource": "Taux de référence de la Banque centrale européenne du {date}. À titre indicatif : votre banque ou votre carte applique son propre taux et ses frais."
     }
   },
   "why": {
