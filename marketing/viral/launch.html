@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Space+Mono:wght@700&family=Manrope:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="common.css">
 <style>
 #stage{position:absolute;inset:0}
@@ -24,8 +24,22 @@
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .chips{position:absolute;left:0;right:0;top:1080px;display:flex;flex-direction:column;align-items:center;gap:40px}
 .chips .chip{position:relative;opacity:0}
-.badge{height:130px;margin-top:70px}
-.ring{position:absolute;left:50%;top:780px;border-radius:50%;border:6px solid #22C55E;opacity:0}
+#halo{position:absolute;left:50%;top:330px;width:1300px;height:1300px;margin-left:-650px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.22),rgba(34,197,94,.05) 45%,transparent 65%)}
+#ewm{position:absolute;left:0;right:0;top:200px;text-align:center;filter:drop-shadow(0 0 30px rgba(34,197,94,.35))}
+#board{position:absolute;left:50px;right:50px;top:400px;padding:34px 34px 20px;border-radius:30px;background:linear-gradient(#0d1117,#05080c);border:2px solid rgba(255,255,255,.08);box-shadow:0 50px 140px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.08),0 0 0 10px rgba(255,255,255,.02)}
+.bh{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:34px;color:#F5B83D;letter-spacing:.18em;margin-bottom:26px;padding:0 6px}
+.bh span:first-child::before{content:'✈ ';}
+.row{display:flex;align-items:center;margin-bottom:18px}
+.lab{width:176px;font-family:'Space Mono',monospace;font-size:26px;color:#7E8DA0;letter-spacing:.12em}
+.tiles{display:flex;gap:5px}
+.tl{position:relative;width:56px;height:82px;border-radius:7px;background:linear-gradient(#1b2230 0 49%,#0a0e15 49% 51%,#161c28 51%);font-family:'Space Mono',monospace;font-size:56px;line-height:82px;text-align:center;color:#F4F1E8;box-shadow:inset 0 -2px 0 rgba(0,0,0,.6)}
+.tl.g{color:#22C55E;text-shadow:0 0 18px rgba(34,197,94,.8)}
+#cta{position:absolute;left:0;right:0;top:1070px;display:flex;flex-direction:column;align-items:center}
+#pill{position:relative;overflow:hidden;padding:26px 46px;border-radius:999px;background:rgba(255,255,255,.06);border:2px solid rgba(34,197,94,.65);box-shadow:0 0 60px rgba(34,197,94,.35),inset 0 0 30px rgba(34,197,94,.12);backdrop-filter:blur(6px)}
+#pill img{display:block;height:128px}
+#shine{position:absolute;top:-20%;bottom:-20%;width:140px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg)}
+#eurl{margin-top:54px;font-size:64px;font-weight:800;letter-spacing:.02em;background:linear-gradient(90deg,#22C55E,#7CF2A8,#22C55E);-webkit-background-clip:text;background-clip:text;color:transparent}
+#ebio{margin-top:16px;font-size:38px;font-weight:600;color:#B9C8D8}
 </style></head><body>
 <div class="bg"></div><canvas id="fx" width="1080" height="1920"></canvas>
 <div id="stage">
@@ -57,15 +71,19 @@
   </div>
 </div></div>
 
-<!-- 4: end card -->
+<!-- 4: end card: departures board -->
 <div class="scene" id="s4">
-  <div class="ring" id="r0"></div><div class="ring" id="r1"></div>
-  <div class="center" style="top:-120px">
-    <span class="wm" id="wm" style="font-size:118px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
-    <div class="sub" style="font-size:52px;color:#E8EEF5;font-weight:700">The logbook built for pro pilots.</div>
-    <img class="badge" id="badge" src="../../apps/web/public/badges/app-store-en.svg">
-    <div class="sub" style="margin-top:46px;font-size:56px;font-weight:800;color:#22C55E" id="url">geardown.app</div>
-    <div class="sub" style="margin-top:22px;font-size:40px" id="bio">Link in bio 👆</div>
+  <canvas id="rwy" width="1080" height="1920" style="position:absolute;inset:0"></canvas>
+  <div id="halo"></div>
+  <div id="ewm"><span class="wm" style="font-size:96px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span></div>
+  <div id="board">
+    <div class="bh"><span>DEPARTURES</span><span id="clk">19:00</span></div>
+    <div id="rows"></div>
+  </div>
+  <div id="cta">
+    <div id="pill"><img src="../../apps/web/public/badges/app-store-en.svg"><i id="shine"></i></div>
+    <div id="eurl">geardown.app</div>
+    <div id="ebio">Link in bio 👆</div>
   </div>
 </div>
 
@@ -90,6 +108,9 @@ F.forEach(([img,focus,txt],i)=>{const d=document.createElement('div');d.classNam
   <div class="shot" id="sh${i}"><img id="im${i}" src="../../apps/web/public/screens/en/dark/${img}.png"></div><div class="bar"><i id="br${i}"></i></div>`;box.appendChild(d);});
 const T1=T0+F.length*D; // 24.8
 const $=(id)=>document.getElementById(id);
+const BOARD=[["FLIGHT","GD 001",0],["TO","YOUR COCKPIT",0],["STATUS","NOW BOARDING",1],["GATE","APP STORE",0]];
+const N=12,FLAP="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+$('rows').innerHTML=BOARD.map(([l,v,g],r)=>`<div class="row"><div class="lab">${l}</div><div class="tiles">${[...v.padEnd(N)].map((_,c)=>`<div class="tl${g?' g':''}" id="t${r}_${c}"></div>`).join('')}</div></div>`).join('');
 const LINES=['  1:45','+ 2:10','+ 0:55','+ 3:20','+ 1:35'];
 $('paper').innerHTML=LINES.map(l=>`<div>${l.replace(/ /g,'&nbsp;')}</div>`).join('')+'<div class="tot">= 9:85 ?? 🤯</div>';
 // cuts get a white flash
@@ -125,9 +146,29 @@ window.setT=(t)=>{
   [0,1,2,3].forEach(i=>{const p=pop((t-T1-.7-i*.45)/.4);$('c'+i).style.opacity=cl((t-T1-.7-i*.45)/.12);$('c'+i).style.transform=`scale(${p})`;});
   // ---- scene 4: end card (19.2 – 23)
   const E=T1+OF;$('s4').style.opacity=t>=E?1:0;
-  const w=pop((t-E)/.45);$('wm').style.transform=`scale(${.4+.6*w})`;
-  [['r0',0],['r1',.35]].forEach(([id,d])=>{const x=cl((t-E-d)/1.4),s=200+x*1500;const r=$(id);r.style.width=r.style.height=s+'px';r.style.margin=`${-s/2}px 0 0 ${-s/2}px`;r.style.opacity=(1-x)*.8*(t>=E?1:0);});
-  ['badge','url','bio'].forEach((id,i)=>{const p=ease((t-E-.6-i*.45)/.5);$(id).style.opacity=p;$(id).style.transform=`translateY(${(1-p)*40}px)`;});
+  if(t>=E){const u=t-E;
+    const w=pop(u/.5);$('ewm').style.opacity=cl(u/.2);$('ewm').style.transform=`scale(${.6+.4*w})`;
+    $('halo').style.transform=`scale(${.9+.06*Math.sin(u*2)})`;
+    const bp=ease((u-.2)/.5);$('board').style.opacity=bp;$('board').style.transform=`perspective(1400px) rotateX(${(1-bp)*35}deg) translateY(${(1-bp)*120}px)`;
+    $('clk').textContent='19:0'+Math.min(9,Math.floor(u*1.5));
+    // split-flap: every tile spins through letters, then settles, row by row, left to right
+    BOARD.forEach(([_,v,g],r)=>[...v.padEnd(N)].forEach((ch,c)=>{const el=$(`t${r}_${c}`),stop=.6+r*.35+c*.05;
+      if(u<stop){const k=Math.floor((u*24)+r*7+c*3)%FLAP.length;el.textContent=u<.25?'':FLAP[k];}else el.textContent=ch===' '?'':ch;
+      const done=.6+r*.35+N*.05+.3;if(g)el.style.opacity=u>done&&Math.sin((u-done)*Math.PI*2.4)<-.4?.3:1;}));
+    const cp=ease((u-2.2)/.5);$('pill').style.opacity=cp;$('pill').style.transform=`scale(${.85+.15*pop((u-2.2)/.5)})`;
+    $('shine').style.left=(-200+((u-2.6)%1.6)/1.6*900)+'px';
+    ['eurl','ebio'].forEach((id,i)=>{const p=ease((u-2.6-i*.35)/.5);$(id).style.opacity=p;$(id).style.transform=`translateY(${(1-p)*30}px)`;});
+    // runway in perspective with sequenced approach lights running towards the board
+    const cv=$('rwy'),x=cv.getContext('2d');x.clearRect(0,0,1080,1920);
+    const hz=1560,vx=540,rp=cl(u/.6);
+    for(let i=0;i<14;i++){const z=Math.pow(i/13,1.8),y=hz+(1920-hz)*z,half=40+520*z;
+      [[vx-half,y],[vx+half,y]].forEach(([px,py])=>{x.fillStyle=`rgba(245,236,200,${(.25+.6*z)*rp})`;x.beginPath();x.arc(px,py,2+7*z,0,7);x.fill();});}
+    // centreline dashes
+    for(let i=0;i<9;i++){const z0=Math.pow(i/9,1.8),z1=Math.pow((i+.45)/9,1.8);x.strokeStyle=`rgba(255,255,255,${.35*rp})`;x.lineWidth=2+10*z0;x.beginPath();x.moveTo(vx,hz+(1920-hz)*z0);x.lineTo(vx,hz+(1920-hz)*z1);x.stroke();}
+    // the rabbit: a strobe running up the approach lights, twice a second
+    const ph=(u*2)%1;for(let i=0;i<10;i++){const z=1-i/10,y=hz+(1920-hz)*Math.pow(z,1.8)+ (1920-hz)*0;const on=Math.abs(ph-i/10)<.06;
+      x.fillStyle=on?'rgba(255,255,255,.95)':`rgba(255,255,255,${.08*rp})`;x.shadowColor='#fff';x.shadowBlur=on?30:0;x.beginPath();x.arc(vx,Math.min(1915,y+30),on?9:4,0,7);x.fill();x.shadowBlur=0;}
+  }
   // white flash on every cut
   let fl=0;for(const c of CUTS){const d=t-c;if(d>=0&&d<.18)fl=Math.max(fl,.85*(1-d/.18));}
   $('flash').style.opacity=fl;
