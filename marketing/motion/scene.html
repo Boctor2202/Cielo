@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Motion-design feature video: a real recording of the app (rec/<name>/) in a phone, with titles, zooms and chips.
+     Open as scene.html?v=<name>; the timeline is in cfg/<name>.js. Rendered frame by frame through window.setT(t). -->
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../viral/common.css">
+<style>
+#grid{position:absolute;inset:-200px;background-image:linear-gradient(rgba(255,255,255,.035) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.035) 2px,transparent 2px);background-size:90px 90px;mask-image:radial-gradient(800px 900px at 50% 45%,#000,transparent 75%)}
+#top{position:absolute;left:0;right:0;top:118px;text-align:center;z-index:5}
+#brand{display:inline-flex;font-size:30px;opacity:.9}
+#title{position:relative;height:210px;margin-top:34px}
+.ti{position:absolute;left:60px;right:60px;top:0;font-size:78px;font-weight:800;line-height:1.06;letter-spacing:-.02em;text-shadow:0 6px 40px rgba(0,0,0,.5)}
+.ti span{display:inline-block;margin:0 .12em}
+.ti em{font-style:normal;color:#22C55E}
+.sb{position:absolute;left:80px;right:80px;top:182px;font-size:34px;font-weight:600;color:#9FB3C8}
+#stage{position:absolute;left:0;right:0;top:0;bottom:0}
+#win{position:absolute;inset:0;-webkit-mask-image:linear-gradient(to bottom,transparent 440px,#000 560px);mask-image:linear-gradient(to bottom,transparent 440px,#000 560px)}
+#dev{position:absolute;left:50%;top:560px;width:600px;margin-left:-316px;padding:16px;border-radius:84px;background:linear-gradient(145deg,#2a3443,#0d131c 40%,#1d2530);box-shadow:0 60px 140px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.08),0 0 90px rgba(34,197,94,.18);transform-origin:50% 0}
+#dev{transform-origin:50% 0}
+#scr{position:relative;border-radius:68px;overflow:hidden;background:#07111F}
+#sbar{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 44px 0 52px;font:700 22px/1 -apple-system,Manrope,sans-serif;color:#fff;background:#0b1626}
+#isl{position:absolute;left:50%;top:12px;width:170px;height:46px;margin-left:-85px;border-radius:30px;background:#000;z-index:3}
+#scr img{display:block;width:100%}
+.chip{z-index:6;opacity:0}
+#end{position:absolute;inset:0;opacity:0;z-index:9;background:radial-gradient(900px 700px at 50% 40%,rgba(34,197,94,.16),transparent 60%),#07111F;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#end .h{font-size:86px;margin-top:70px;padding:0 60px}
+#end img{height:130px;margin-top:80px}
+#end .u{font-size:46px;font-weight:700;margin-top:46px;color:#B9C8D8}
+</style></head><body>
+<div class="bg"></div><div id="grid"></div><canvas id="fx" width="1080" height="1920"></canvas>
+<div id="stage">
+  <div id="top"><span id="brand" class="wm"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span><div id="title"></div></div>
+  <div id="win"><div id="dev"><div id="scr"><div id="isl"></div><div id="sbar"><span>9:41</span><span>􀙇 ▮▮▮ 🔋</span></div><img id="f"></div></div></div>
+</div>
+<div id="end">
+  <span class="wm" style="font-size:88px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
+  <div class="h" id="eh"></div>
+  <img src="../../apps/web/public/badges/app-store-en.svg">
+  <div class="u">geardown.app · 30 days free</div>
+</div>
+<script>
+const V=new URLSearchParams(location.search).get('v');
+document.write(`<script src="cfg/${V}.js"><\/script>`);
+</script>
+<script src="../viral/common.js"></script>
+<script>
+document.getElementById('sbar').lastElementChild.innerHTML='<svg width="96" height="22" viewBox="0 0 96 22"><g fill="#fff"><rect x="0" y="13" width="5" height="8" rx="1.5"/><rect x="8" y="9" width="5" height="12" rx="1.5"/><rect x="16" y="5" width="5" height="16" rx="1.5"/><rect x="24" y="1" width="5" height="20" rx="1.5"/><path d="M45 7a14 14 0 0 1 19 0l-2.4 2.6a10.5 10.5 0 0 0-14.2 0zM49 11.3a8 8 0 0 1 11 0l-2.5 2.6a4.5 4.5 0 0 0-6 0zM54.5 19l-3-3.2a4 4 0 0 1 6 0z"/><rect x="69" y="3" width="23" height="15" rx="4.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/><rect x="71.3" y="5.3" width="18.4" height="10.4" rx="2.6"/><rect x="93.4" y="8" width="2" height="5" rx="1" opacity=".5"/></g></svg>';
+const C=window.CFG, I=C.intro??1.0, R=C.recLen??window.SEQ.length/30, E=C.end??3.6, T=I+R+E; window.DUR=T;
+let SEQ=[];
+const img=document.getElementById('f');
+// titles
+const tbox=document.getElementById('title');
+C.titles.forEach((ti,k)=>{const d=document.createElement('div');d.className='ti';d.id='t'+k;
+  let on=false;d.innerHTML=ti.text.split(' ').map(w=>{const st=w.startsWith('*');if(st)on=true;const c=on;if(w.replace(/[.,!?]$/,'').endsWith('*'))on=false;w=w.replace(/\*/g,'');return `<span>${c?'<em>'+w+'</em>':w}</span>`;}).join(' ')+(ti.sub?`<div class="sb">${ti.sub}</div>`:'');tbox.appendChild(d);});
+// chips
+(C.chips||[]).forEach((c,k)=>{const d=document.createElement('div');d.className='chip';d.id='c'+k;d.innerHTML=`<b>${c.icon??'✓'}</b>${c.text}`;d.style.left=c.x+'px';d.style.top=c.y+'px';document.getElementById('stage').appendChild(d);});
+document.getElementById('eh').innerHTML=C.endTitle;
+// zoom keyframes: [recTime, scale, focusY (0..1 of the screen), focusX]
+const Z=C.zoom||[[0,1,.5,.5]];
+function zoomAt(r){let a=Z[0],b=Z[0];for(const k of Z){if(k[0]<=r)a=k;if(k[0]>r){b=k;break;}b=k;}
+  if(a===b)return a.slice(1);const u=ease((r-a[0])/(b[0]-a[0])*1.0);return [1,2,3].map(i=>(i===2||i===3?(a[i]??.5)+((b[i]??.5)-(a[i]??.5))*u:a[i]+(b[i]-a[i])*u));}
+const dev=document.getElementById('dev');
+SEQ=window.SEQ;img.src=`rec/${V}/${SEQ[0]}`;window.ready=img.decode().then(()=>document.fonts.ready);
+window.setT=async(t)=>{
+  fx(t);
+  const r=Math.max(0,Math.min(R-0.001,t-I));
+  const f=`rec/${V}/${SEQ[Math.min(SEQ.length-1,Math.floor(r*30))]}`;
+  if(!img.src.endsWith(f)){img.src=f;await img.decode().catch(()=>{});}
+  // phone: flies in, then zooms toward its focus points
+  const inn=ease(t/0.9);
+  const [s,fy,fxp]=zoomAt(r);
+  const H=dev.offsetHeight, W=dev.offsetWidth;
+  // the focus point of the screen comes to the middle of the window (y 1200) as the zoom grows
+  const w=cl((s-1)/.2), ty=(1-inn)*900 + w*(1220-560-s*fy*H);
+  const tx=-(s-1)*(fxp-.5)*W;
+  dev.style.transform=`translate(${tx}px,${ty}px) scale(${s}) rotate(${(1-inn)*-6}deg)`;
+  dev.style.opacity=cl(t/0.4);
+  // titles: word by word, crossfade between beats
+  C.titles.forEach((ti,k)=>{const a=ti.at+I-(k===0?I:0), b=(C.titles[k+1]?.at??R+0.4)+I;const d=document.getElementById('t'+k);
+    const o=t<a||t>=b?0:Math.min(k===0?1:(t-a)/.3,(b-t)/.3,1);d.style.opacity=o;
+    [...d.querySelectorAll('span')].forEach((w,j)=>{const u=ease((t-a-j*.07)/.4);w.style.opacity=u;w.style.transform=`translateY(${(1-u)*40}px)`;});
+    const sb=d.querySelector('.sb');if(sb)sb.style.opacity=ease((t-a-.35)/.4);});
+  (C.chips||[]).forEach((c,k)=>{const d=document.getElementById('c'+k),a=c.at+I,b=c.to+I;const o=t<a||t>=b?0:Math.min((t-a)/.25,(b-t)/.25,1);
+    d.style.opacity=o;d.style.transform=`scale(${t<a?0:pop((t-a)/.45)})`;});
+  // end card
+  const e=cl((t-(I+R))/.45);document.getElementById('end').style.opacity=e;
+  const eh=document.getElementById('eh');eh.style.transform=`translateY(${(1-ease((t-I-R-.2)/.6))*50}px)`;
+};
+</script></body></html>
