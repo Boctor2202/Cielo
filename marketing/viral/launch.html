@@ -93,6 +93,7 @@
 <script>
 const F=[
   ["import",[820,430],"Import <span>any logbook</span> in 2 minutes"],
+  ["map",[1230,800],"Your whole career <span>on the map</span> 🗺️"],
   ["dashboard",[900,440],"Night time <span>calculated for you</span>"],
   ["audit",[720,300],"<span>Zero errors</span> on inspection day"],
   ["signature",[960,420],"Captain sign-off <span>in one tap</span>"],
@@ -165,9 +166,8 @@ window.setT=(t)=>{
       [[vx-half,y],[vx+half,y]].forEach(([px,py])=>{x.fillStyle=`rgba(245,236,200,${(.25+.6*z)*rp})`;x.beginPath();x.arc(px,py,2+7*z,0,7);x.fill();});}
     // centreline dashes
     for(let i=0;i<9;i++){const z0=Math.pow(i/9,1.8),z1=Math.pow((i+.45)/9,1.8);x.strokeStyle=`rgba(255,255,255,${.35*rp})`;x.lineWidth=2+10*z0;x.beginPath();x.moveTo(vx,hz+(1920-hz)*z0);x.lineTo(vx,hz+(1920-hz)*z1);x.stroke();}
-    // the rabbit: a strobe running up the approach lights, twice a second
-    const ph=(u*2)%1;for(let i=0;i<10;i++){const z=1-i/10,y=hz+(1920-hz)*Math.pow(z,1.8)+ (1920-hz)*0;const on=Math.abs(ph-i/10)<.06;
-      x.fillStyle=on?'rgba(255,255,255,.95)':`rgba(255,255,255,${.08*rp})`;x.shadowColor='#fff';x.shadowBlur=on?30:0;x.beginPath();x.arc(vx,Math.min(1915,y+30),on?9:4,0,7);x.fill();x.shadowBlur=0;}
+    // approach lights along the centreline, steady
+    for(let i=0;i<10;i++){const y=hz+(1920-hz)*Math.pow(1-i/10,1.8);x.fillStyle=`rgba(255,255,255,${.5*rp})`;x.beginPath();x.arc(vx,Math.min(1915,y+30),4,0,7);x.fill();}
   }
   // white flash on every cut
   let fl=0;for(const c of CUTS){const d=t-c;if(d>=0&&d<.18)fl=Math.max(fl,.85*(1-d/.18));}

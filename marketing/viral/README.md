@@ -7,7 +7,7 @@
 | Paper logbook (humour) | `paper-logbook.html` | 18 s | 10.8 s |
 | Night quiz (challenge) | `night-quiz.html` | 20 s | 8.3 s |
 | The race to 1,500 hours (career) | `race-1500.html` | 20 s | 12 s |
-| Launch: "Pilots, stop everything!" | `launch.html` | 34 s | 33.4 s |
+| Launch: "Pilots, stop everything!" | `launch.html` | 36 s | 35.6 s |
 
 Shared: `common.css`, `common.js` (wordmark, particles, timing helpers).
 

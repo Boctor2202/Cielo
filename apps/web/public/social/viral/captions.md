@@ -66,6 +66,7 @@ Geardown is live: the logbook built for professional pilots.
 ✅ Night time calculated for you (EASA)
 ✅ Zero errors on inspection day
 ✅ Captain sign-off in one tap
+✅ Your whole career on the map 🗺️
 ✅ FTL limits, NOTAMs, sleep & jet lag
 ✅ EASA · FAA · CASA PDF in one click
 
