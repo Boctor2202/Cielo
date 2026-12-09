@@ -22,9 +22,10 @@
     "ctaTrial": "%TRIAL% Tage testen",
     "ctaDemo": "Demo ansehen",
     "note": "%TRIAL% Tage testen ohne Karte · Keine Bindung · Ihr Flugbuch gehört Ihnen",
-    "appStore": "Bald im App Store",
+    "appStore": "Laden im App Store",
     "playStore": "Bald bei Google Play",
     "comingSoon": "Demnächst",
+    "androidSoon": "Android: demnächst",
     "readoutNight": "Nachtzeit berechnet",
     "readoutRoute": "LFPG → LFMN",
     "readoutStatus": "Flugbuch konsistent",
@@ -3784,7 +3785,7 @@
     "items": [
       "%TRIAL% Tage testen, ohne Karte",
       "Importieren Sie Ihr altes Flugbuch und vergleichen Sie Ihre Summen, bevor Sie zahlen",
-      "iPhone-Beta inklusive",
+      "iPhone-App inklusive, synchron mit der Website",
       "Ihr Flugbuch gehört Ihnen: vollständiger Export jederzeit",
       "30 Tage Geld-zurück-Garantie"
     ],

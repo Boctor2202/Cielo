@@ -136,7 +136,7 @@ function StoreLink({ href, className, label, children }: { href: string; classNa
 
 /**
  * The official App Store and Google Play badges (black versions, unmodified, at least 40 px high as Apple asks),
- * in the page's language. Before the apps are published, a "coming soon" line sits beside them, never on them.
+ * in the page's language. A store not published yet gets a plain "coming soon" line, never a badge.
  */
 export function StoreBadges({ className = "" }: { className?: string }) {
   const t = useTranslations("hero");
@@ -151,7 +151,7 @@ export function StoreBadges({ className = "" }: { className?: string }) {
       </div>
     );
   }
-  const soon = SITE.stores.appStoreUrl === "#" || SITE.stores.playStoreUrl === "#";
+  const play = SITE.stores.playStoreUrl !== "#";
   const badge = "block h-12 transition-opacity hover:opacity-90";
   return (
     <div className={`flex flex-wrap items-center gap-3 ${className}`}>
@@ -159,11 +159,15 @@ export function StoreBadges({ className = "" }: { className?: string }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/badges/app-store-${lang}.svg`} alt="" className="h-full w-auto" />
       </StoreLink>
-      <StoreLink href={SITE.stores.playStoreUrl} className={badge} label={t("playStore")}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/badges/google-play-${lang}.svg`} alt="" className="h-full w-auto" />
-      </StoreLink>
-      {soon && <span className="store-soon text-xs font-semibold uppercase tracking-wider text-muted">{t("comingSoon")}</span>}
+      {/* the Google Play badge only once the Android app is published; until then a plain line, never a dead badge */}
+      {play ? (
+        <StoreLink href={SITE.stores.playStoreUrl} className={badge} label={t("playStore")}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/badges/google-play-${lang}.svg`} alt="" className="h-full w-auto" />
+        </StoreLink>
+      ) : (
+        <span className="store-soon text-xs font-semibold uppercase tracking-wider text-muted">{t("androidSoon")}</span>
+      )}
     </div>
   );
 }
