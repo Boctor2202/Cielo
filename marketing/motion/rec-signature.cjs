@@ -1,6 +1,8 @@
 // Signature: a flight signed by the captain on the pilot's phone, then locked.
 const fs = require("fs");
-const { open, go, scroll, tap } = require("./rec-lib.cjs");
+const { open, go, scroll, tap, record: rec } = require("./rec-lib.cjs");
+// the page is still loading during the first second: cut it
+const record = (p, n, f, t = 600) => rec(p, n, f, t, { skip: 1 });
 const W = 390, H = 844, DSF = 3;
 /** record() of rec-lib, with JPEG frames: at 1170×2532 the PNG screencast only gives a few frames a second */
 async function recordJ(page, name, fn, tail = 600) {
@@ -35,7 +37,7 @@ async function recordJ(page, name, fn, tail = 600) {
   await go(page, "/en/app/logbook");
   const href = await page.locator("a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")).find((h) => /\/logbook\/[^/]{12,}$/.test(h || "") && !/carry-forward/.test(h)));
   await go(page, href);
-  await recordJ(page, "signature", async () => {
+  await record(page, "signature", async () => {
     await page.waitForTimeout(1500);
     // the flight, then down to "Get it signed"
     const sign = page.getByRole("button", { name: /Get it signed/ });

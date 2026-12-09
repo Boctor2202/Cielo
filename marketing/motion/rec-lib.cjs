@@ -2,7 +2,7 @@
 const { chromium } = require("playwright");
 const fs = require("fs");
 const BASE = process.env.BASE || "https://geardown.app";
-const W = 390, H = 844, DSF = 3;
+const W = 390, H = 844, DSF = +(process.env.DSF || 2);
 
 async function open() {
   // without the flag the screencast stays at 1× (390 px wide) whatever the context's deviceScaleFactor
@@ -61,11 +61,12 @@ async function tap(page, locator, opts = {}) {
 }
 
 /** records what happens on the page while fn runs: frames-<name>/ PNGs at a constant 30 fps */
-async function record(page, name, fn, tail = 600) {
+/** opts.skip: seconds cut at the start (e.g. a page still loading) */
+async function record(page, name, fn, tail = 600, opts = {}) {
   const cdp = await page.context().newCDPSession(page);
   const shots = [];
   cdp.on("Page.screencastFrame", (f) => { shots.push({ t: f.metadata.timestamp, data: f.data }); cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {}); });
-  await cdp.send("Page.startScreencast", { format: "png", maxWidth: W * DSF, maxHeight: H * DSF, everyNthFrame: 1 });
+  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 90, maxWidth: W * DSF, maxHeight: H * DSF, everyNthFrame: 1 });
   // a still first frame even if nothing moves
   await page.evaluate(() => { const d = document.body.appendChild(Object.assign(document.createElement('i'), { style: 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01' })); setTimeout(() => d.remove(), 100); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
   const tStart = Date.now() / 1000;
@@ -77,13 +78,23 @@ async function record(page, name, fn, tail = 600) {
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
   // constant 30 fps: each output frame shows the latest screencast frame at that time
   // the screencast's first frame can be stale (from before the page was cleaned): start at the recording's own start
-  const t0 = tStart + 0.25;
+  const t0 = tStart + 0.25 + (opts.skip || 0);
   const n = Math.ceil((tEnd - t0) * 30);
   const files = [];
-  shots.forEach((s, i) => { const f = `s${String(i).padStart(4, "0")}.png`; fs.writeFileSync(`${dir}/${f}`, Buffer.from(s.data, "base64")); files.push(f); });
+  shots.forEach((s, i) => { const f = `s${String(i).padStart(4, "0")}.jpg`; fs.writeFileSync(`${dir}/${f}`, Buffer.from(s.data, "base64")); files.push(f); });
   const seq = []; let j = 0;
   for (let i = 0; i < n; i++) { const t = t0 + i / 30; while (j + 1 < shots.length && shots[j + 1].t <= t) j++; seq.push(files[j]); }
-  fs.writeFileSync(`${dir}/seq.json`, JSON.stringify(seq));
+  // The screencast gives 10-15 frames a second here, so scrolls stutter: motion-compensated interpolation
+  // (ffmpeg minterpolate) rebuilds a smooth 30 fps sequence from the real frames and their timing.
+  if (process.env.SMOOTH !== "0") {
+    const runs = [];
+    for (const f of seq) runs.length && runs[runs.length - 1][0] === f ? runs[runs.length - 1][1]++ : runs.push([f, 1]);
+    fs.writeFileSync(`${dir}/vfr.txt`, runs.map(([f, n]) => `file '${f}'\nduration ${(n / 30).toFixed(6)}\n`).join("") + `file '${runs[runs.length - 1][0]}'\n`);
+    require("child_process").execSync(`ffmpeg -v error -y -f concat -i vfr.txt -vf "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff:scd_threshold=8" -q:v 2 -start_number 0 m%04d.jpg`, { cwd: dir });
+    for (const f of files) fs.rmSync(`${dir}/${f}`);
+    const out = fs.readdirSync(dir).filter((f) => /^m\d+\.jpg$/.test(f)).sort();
+    fs.writeFileSync(`${dir}/seq.json`, JSON.stringify(out.slice(0, seq.length)));
+  } else fs.writeFileSync(`${dir}/seq.json`, JSON.stringify(seq));
   console.log(`${name}: ${shots.length} shots, ${(n / 30).toFixed(1)} s`);
 }
 
