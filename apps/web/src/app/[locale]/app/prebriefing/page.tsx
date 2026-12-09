@@ -120,6 +120,7 @@ export default function PrebriefingPage() {
   const rotations = useMemo(() => (roster ? upcomingRotations(roster, now, settings, 8) : undefined), [roster, now, settings]);
   const [pick, setPick] = useState(0);
   const [manual, setManual] = useState<PrebriefLeg | null>(null);
+  const [manualOpen, setManualOpen] = useState(false);
   const rotation: PrebriefRotation | undefined = manual
     ? { id: "manual", reportUtc: new Date(Date.parse(manual.stdUtc) - settings.reportBeforeMin * 60_000).toISOString(), releaseUtc: new Date(Date.parse(manual.staUtc) + settings.releaseAfterMin * 60_000).toISOString(), reportKnown: false, releaseKnown: false, legs: [manual] }
     : rotations?.[pick];
@@ -131,22 +132,22 @@ export default function PrebriefingPage() {
         subtitle={rotation ? `${dayLabel(rotation.legs[0]!.stdUtc, locale)} · ${[rotation.legs[0]!.aircraftReg, rotation.legs[0]!.aircraftTypeIcao].filter(Boolean).join(" · ")}${rotation.legs[0]!.aircraftReg || rotation.legs[0]!.aircraftTypeIcao ? " · " : ""}${t("legs", { n: rotation.legs.length })}` : t("subtitle")}
       />
 
-      <p className="flex items-start gap-2 rounded-xl border border-caution/40 bg-caution/10 px-3 py-2 text-sm text-ink">
-        <AlertTriangle size={16} className="mt-0.5 shrink-0 text-caution" />
+      <p className="-mt-2 flex items-start gap-1.5 text-xs text-muted">
+        <AlertTriangle size={13} className="mt-px shrink-0 text-caution" />
         <span>{t("warning")}</span>
       </p>
 
-      {rotations && rotations.length > 1 && !manual && (
-        <div className="flex flex-wrap gap-2">
-          {rotations.map((r, i) => (
-            <button key={r.id} type="button" onClick={() => setPick(i)} className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${i === pick ? "border-accent bg-accent/10 text-accent" : "border-border text-muted hover:text-ink"}`}>
+      {/* the coming rotations on one row (it scrolls on a phone), then « prepare a leg by hand »; its form goes under the row */}
+      <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1">
+        {rotations && rotations.length > 1 && !manual &&
+          rotations.map((r, i) => (
+            <button key={r.id} type="button" onClick={() => setPick(i)} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm font-semibold ${i === pick ? "border-accent bg-accent/10 text-accent" : "border-border text-muted hover:text-ink"}`}>
               {new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(r.legs[0]!.stdUtc))} · {r.legs.map((l) => l.dep).concat(r.legs[r.legs.length - 1]!.arr).join("–")}
             </button>
           ))}
-        </div>
-      )}
-
-      <ManualLeg value={manual} onChange={(l) => setManual(l)} hasRoster={!!rotations?.length} />
+        <ManualLeg value={manual} onChange={(l) => setManual(l)} hasRoster={!!rotations?.length} open={manualOpen} setOpen={setManualOpen} />
+      </div>
+      <ManualLeg form value={manual} onChange={(l) => setManual(l)} hasRoster={!!rotations?.length} open={manualOpen} setOpen={setManualOpen} />
 
       {roster === undefined ? (
         <p className="flex items-center gap-2 text-sm text-muted"><Loader2 size={14} className="animate-spin" /> {t("loading")}</p>
@@ -159,22 +160,23 @@ export default function PrebriefingPage() {
   );
 }
 
-function ManualLeg({ value, onChange, hasRoster }: { value: PrebriefLeg | null; onChange: (l: PrebriefLeg | null) => void; hasRoster: boolean }) {
+/** « Prepare a leg by hand »: its button sits in the rotations row; with `form`, the form under that row */
+function ManualLeg({ value, onChange, hasRoster, open, setOpen, form }: { value: PrebriefLeg | null; onChange: (l: PrebriefLeg | null) => void; hasRoster: boolean; open: boolean; setOpen: (o: boolean) => void; form?: boolean }) {
   const t = useTranslations("app.prebrief");
-  const [open, setOpen] = useState(false);
   const [dep, setDep] = useState("");
   const [arr, setArr] = useState("");
   const [when, setWhen] = useState(() => new Date(Date.now() + 2 * 3600_000).toISOString().slice(0, 16));
   const [block, setBlock] = useState("1:30");
-  if (value)
+  if (form && (value || !open)) return null;
+  if (!form && value)
     return (
-      <button type="button" onClick={() => onChange(null)} className="inline-flex items-center gap-1 text-sm font-semibold text-accent">
+      <button type="button" onClick={() => onChange(null)} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap px-2 text-sm font-semibold text-accent">
         <X size={14} /> {hasRoster ? t("manual.back") : t("manual.clear")}
       </button>
     );
-  if (!open)
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1 text-sm font-semibold text-accent">
+  if (!form)
+    return open ? null : (
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap px-2 text-sm font-semibold text-accent">
         <Plus size={14} /> {t("manual.open")}
       </button>
     );
@@ -183,10 +185,11 @@ function ManualLeg({ value, onChange, hasRoster }: { value: PrebriefLeg | null; 
     const min = (h || 0) * 60 + (m || 0) || 90;
     const std = new Date(`${when}:00Z`).toISOString();
     if (!/^[A-Z]{4}$/.test(dep) || !/^[A-Z]{4}$/.test(arr)) return;
+    setOpen(false);
     onChange({ id: "manual", dep, arr, stdUtc: std, staUtc: new Date(Date.parse(std) + min * 60_000).toISOString(), deadhead: false });
   };
   return (
-    <Card title={t("manual.title")}>
+    <Card title={t("manual.title")} action={<button type="button" onClick={() => setOpen(false)} aria-label={t("manual.clear")} className="text-muted hover:text-ink"><X size={16} /></button>}>
       <div className="grid gap-3 sm:grid-cols-4">
         <AirportInput label={t("manual.dep")} value={dep} onChange={(v) => setDep(v.toUpperCase())} />
         <AirportInput label={t("manual.arr")} value={arr} onChange={(v) => setArr(v.toUpperCase())} />
@@ -429,100 +432,60 @@ function Rotation({ rotation }: { rotation: PrebriefRotation }) {
         })}
       </div>
 
+      {/* the duty: times and limits, then how the pilot stands (body clock, recency, rest, documents) */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Tile label={t("report")} value={z(rotation.reportUtc)} sub={`${local(rotation.reportUtc, depTz, locale)} ${t("localTime")}${rotation.reportKnown ? "" : ` · ${t("estimated")}`}`} />
         <Tile label={t("maxFdp")} value={a?.maxFdpMin ? formatDuration(a.maxFdpMin) : "—"} sub={a?.fdpMin != null ? t("planned", { v: formatDuration(a.fdpMin) }) : undefined} />
         <Tile label={t("release")} value={z(rotation.releaseUtc)} sub={rotation.releaseKnown ? undefined : t("estimated")} />
         <Tile label={t("margin")} value={margin != null ? formatDuration(Math.abs(margin)) : "—"} sub={margin != null && margin < 0 ? t("over") : undefined} level={margin == null ? undefined : margin < 0 ? "error" : margin < 30 ? "caution" : "ok"} />
       </div>
-      <SleepLine rotation={rotation} />
+      <You rotation={rotation} />
 
-      {/* to remember */}
-      <Card
-        title={
-          <span>
-            {t("mustTitle", { leg: `${leg.dep} → ${leg.arr}` })} <span className="font-normal text-muted">· {t("mustSub")}</span>
-          </span>
-        }
-        action={
-          <button type="button" onClick={() => d?.refresh()} className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink">
-            <RefreshCw size={12} className={d?.bulletin === undefined ? "animate-spin" : ""} /> {t("refresh")}
-          </button>
-        }
-      >
-        {!d || d.bulletin === undefined ? (
-          <p className="flex items-center gap-2 text-sm text-muted"><Loader2 size={14} className="animate-spin" /> {t("notamLoading")}</p>
-        ) : d.bulletin === null ? (
-          <p className="text-sm text-muted">{t("notamUnavailable")}</p>
-        ) : must.length === 0 ? (
-          <p className="text-sm text-muted">{t("mustNone")}</p>
-        ) : (
-          <div className="grid gap-2.5 md:grid-cols-3">
-            {must.map(({ n, imp }) => {
-              const w = whenFor(n, leg, t, locale);
-              return (
-                <button key={n.id} type="button" onClick={() => (reveal(n), notamGeometry(n).shapes.length && setFocus(n.id))} className={`rounded-xl border p-3 text-left transition hover:shadow-md ${imp === "critical" ? "border-warning/30 bg-warning/5" : "border-caution/30 bg-caution/5"}`}>
-                  <span className={`flex justify-between gap-2 text-[11px] font-bold uppercase tracking-wide ${imp === "critical" ? "text-warning" : "text-caution"}`}>
-                    <span>{t(`imp.${imp}`)} · {n.location.slice(0, 4)} {t(`roleShort.${n.role}`)}</span>
-                    <span className="num normal-case">{n.ref}</span>
-                  </span>
-                  <span className="mt-1 block text-[15px] font-semibold leading-snug text-ink">{notamSummary(n, lang)}</span>
-                  <span className="mt-1.5 inline-flex rounded-md px-1.5 py-0.5 text-[11px] font-bold" style={w.strong ? { background: "var(--text)", color: "var(--surface)" } : undefined}>
-                    <span className={w.strong ? "" : "rounded-md bg-surface-2 px-1.5 text-muted"}>{w.label}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </Card>
-
-      {/* weather and alternates, compact */}
-      <Card>
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)]">
-          <div className="min-w-0">
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{t("depWx", { icao: leg.dep })}</p>
-            <WeatherBody icao={leg.dep} compact />
-          </div>
-          <div className="min-w-0">
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{t("arrWx", { icao: leg.arr, at: z(leg.staUtc) })}</p>
-            <WeatherBody icao={leg.arr} compact />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t("alternates")}</p>
-            {d && <Alternates data={d} />}
-            {(night.takeoff || night.landing) && (
-              <p className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-chart-2"><Moon size={12} /> {night.takeoff && night.landing ? t("nightBoth") : night.takeoff ? t("nightTakeoff") : t("nightLanding")}</p>
-            )}
-          </div>
-        </div>
-      </Card>
-
-      {/* NOTAM list and map */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)]">
-        <div className="min-w-0">
-          {d?.split && d.bulletin ? (
-            <NotamPanel
-              leg={leg}
-              split={d.split}
-              bulletin={d.bulletin}
-              tab={tab}
-              onTab={setTab}
-              open={open}
-              onOpen={setOpen}
-              focus={focus}
-              onFocus={(id) => (setZoomOn(null), setFocus(id))}
-            />
+      {/* the briefing: key points, weather and NOTAMs on the left, the map beside them (right under the key points on a phone) */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
+        <div className="min-w-0 lg:col-start-1">
+        {/* to remember */}
+        <Card
+          title={
+            <span>
+              {t("mustTitle", { leg: `${leg.dep} → ${leg.arr}` })} <span className="font-normal text-muted">· {t("mustSub")}</span>
+            </span>
+          }
+          action={
+            <button type="button" onClick={() => d?.refresh()} className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink">
+              <RefreshCw size={12} className={d?.bulletin === undefined ? "animate-spin" : ""} /> {t("refresh")}
+            </button>
+          }
+        >
+          {!d || d.bulletin === undefined ? (
+            <p className="flex items-center gap-2 text-sm text-muted"><Loader2 size={14} className="animate-spin" /> {t("notamLoading")}</p>
+          ) : d.bulletin === null ? (
+            <p className="text-sm text-muted">{t("notamUnavailable")}</p>
+          ) : must.length === 0 ? (
+            <p className="text-sm text-muted">{t("mustNone")}</p>
           ) : (
-            <Card>
-              <p className="flex items-center gap-2 text-sm text-muted">
-                {d?.bulletin === null ? t("notamUnavailable") : <><Loader2 size={14} className="animate-spin" /> {t("notamLoading")}</>}
-              </p>
-            </Card>
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              {must.map(({ n, imp }) => {
+                const w = whenFor(n, leg, t, locale);
+                return (
+                  <button key={n.id} type="button" onClick={() => (reveal(n), notamGeometry(n).shapes.length && setFocus(n.id))} className={`rounded-xl border p-3 text-left transition hover:shadow-md ${imp === "critical" ? "border-warning/30 bg-warning/5" : "border-caution/30 bg-caution/5"}`}>
+                    <span className={`flex justify-between gap-2 text-[11px] font-bold uppercase tracking-wide ${imp === "critical" ? "text-warning" : "text-caution"}`}>
+                      <span>{t(`imp.${imp}`)} · {n.location.slice(0, 4)} {t(`roleShort.${n.role}`)}</span>
+                      <span className="num normal-case">{n.ref}</span>
+                    </span>
+                    <span className="mt-1 block text-[15px] font-semibold leading-snug text-ink">{notamSummary(n, lang)}</span>
+                    <span className="mt-1.5 inline-flex rounded-md px-1.5 py-0.5 text-[11px] font-bold" style={w.strong ? { background: "var(--text)", color: "var(--surface)" } : undefined}>
+                      <span className={w.strong ? "" : "rounded-md bg-surface-2 px-1.5 text-muted"}>{w.label}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           )}
+        </Card>
         </div>
-        <div className="min-w-0">
-          <div className="card space-y-0 overflow-hidden lg:sticky lg:top-4">
+        <div className="min-w-0 self-start lg:sticky lg:top-4 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+          <div className="card space-y-0 overflow-hidden">
             <div className="flex flex-wrap gap-1.5 border-b border-border px-3 py-2.5">
               <button type="button" onClick={() => (setZoomOn(null), setFocus(null))} className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${zoomOn === null ? "border-accent bg-accent text-white" : "border-border text-muted hover:text-ink"}`}>{t("mapAll")}</button>
               {[leg.dep, leg.arr, ...(d?.alts ?? [])].filter((x, i, arr) => arr.indexOf(x) === i).map((icao) => (
@@ -553,9 +516,51 @@ function Rotation({ rotation }: { rotation: PrebriefRotation }) {
             <p className="px-3 pb-3 text-[11px] text-muted">{t("mapNote")}</p>
           </div>
         </div>
+        <div className="min-w-0 lg:col-start-1">
+        {/* weather and alternates, compact */}
+        <Card>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="min-w-0">
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{t("depWx", { icao: leg.dep })}</p>
+              <WeatherBody icao={leg.dep} compact />
+            </div>
+            <div className="min-w-0">
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{t("arrWx", { icao: leg.arr, at: z(leg.staUtc) })}</p>
+              <WeatherBody icao={leg.arr} compact />
+            </div>
+            <div className="min-w-0 border-t border-border pt-3 sm:col-span-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t("alternates")}</p>
+              {d && <Alternates data={d} />}
+              {(night.takeoff || night.landing) && (
+                <p className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-chart-2"><Moon size={12} /> {night.takeoff && night.landing ? t("nightBoth") : night.takeoff ? t("nightTakeoff") : t("nightLanding")}</p>
+              )}
+            </div>
+          </div>
+        </Card>
+        </div>
+        <div className="min-w-0 lg:col-start-1">
+          {d?.split && d.bulletin ? (
+            <NotamPanel
+              leg={leg}
+              split={d.split}
+              bulletin={d.bulletin}
+              tab={tab}
+              onTab={setTab}
+              open={open}
+              onOpen={setOpen}
+              focus={focus}
+              onFocus={(id) => (setZoomOn(null), setFocus(id))}
+            />
+          ) : (
+            <Card>
+              <p className="flex items-center gap-2 text-sm text-muted">
+                {d?.bulletin === null ? t("notamUnavailable") : <><Loader2 size={14} className="animate-spin" /> {t("notamLoading")}</>}
+              </p>
+            </Card>
+          )}
+        </div>
       </div>
 
-      <You rotation={rotation} />
       <p className="text-xs text-muted">{t("disclaimer")}</p>
     </div>
   );
@@ -837,7 +842,8 @@ function You({ rotation }: { rotation: PrebriefRotation }) {
   const minRest = rotation.analysis?.minRestBeforeMin;
   return (
     <Card title={t("you.title")}>
-      <ul className="space-y-1.5 text-sm">
+      <SleepLine rotation={rotation} />
+      <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-sm md:grid-cols-2">
         {rec && (
           <li>
             {rec.passengers.valid ? "✅" : "⚠️"} {t("you.recency", { n: rec.passengers.landings, type: type ?? t("you.anyType") })}
