@@ -5,7 +5,8 @@ const BASE = process.env.BASE || "https://geardown.app";
 const W = 390, H = 844, DSF = 3;
 
 async function open() {
-  const browser = await chromium.launch();
+  // without the flag the screencast stays at 1× (390 px wide) whatever the context's deviceScaleFactor
+  const browser = await chromium.launch({ args: [`--force-device-scale-factor=${DSF}`] });
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, colorScheme: "dark", locale: "en-GB", timezoneId: "Europe/Paris", isMobile: true, hasTouch: true });
   await ctx.addInitScript(() => localStorage.setItem("cielo-theme", "dark"));
   const page = await ctx.newPage();
@@ -66,7 +67,7 @@ async function record(page, name, fn, tail = 600) {
   cdp.on("Page.screencastFrame", (f) => { shots.push({ t: f.metadata.timestamp, data: f.data }); cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {}); });
   await cdp.send("Page.startScreencast", { format: "png", maxWidth: W * DSF, maxHeight: H * DSF, everyNthFrame: 1 });
   // a still first frame even if nothing moves
-  await page.evaluate(() => { document.body.style.transform = 'translateZ(0)'; return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
+  await page.evaluate(() => { const d = document.body.appendChild(Object.assign(document.createElement('i'), { style: 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01' })); setTimeout(() => d.remove(), 100); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
   const tStart = Date.now() / 1000;
   await fn();
   await page.waitForTimeout(tail);
