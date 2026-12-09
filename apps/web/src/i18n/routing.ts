@@ -43,6 +43,7 @@ export const routing = defineRouting({
     "/app/prebriefing": "/app/prebriefing",
     "/app/sommeil": { fr: "/app/sommeil", en: "/app/sleep", es: "/app/sleep", de: "/app/sleep" },
     "/app/fuseaux": { fr: "/app/fuseaux", en: "/app/timezones", es: "/app/timezones", de: "/app/timezones" },
+    "/app/convertisseur": { fr: "/app/convertisseur", en: "/app/converter", es: "/app/converter", de: "/app/converter" },
     "/app/documents": "/app/documents",
     "/app/endossements": { fr: "/app/endossements", en: "/app/endorsements", es: "/app/endorsements", de: "/app/endorsements" },
     "/app/statistiques": { fr: "/app/statistiques", en: "/app/statistics", es: "/app/statistics", de: "/app/statistics" },

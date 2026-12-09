@@ -105,6 +105,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="prebriefing" options={sub(t("pb.title"))} />
       <Tabs.Screen name="sleep" options={sub(t("sleep.title"))} />
       <Tabs.Screen name="timezones" options={sub(t("tz.title"))} />
+      <Tabs.Screen name="converter" options={sub(t("conv.title"))} />
       <Tabs.Screen name="stats" options={sub(t("stats.title"))} />
       <Tabs.Screen name="reports" options={sub(t("logReport.title"))} />
       <Tabs.Screen name="drafts" options={sub(t("drafts.title"))} />

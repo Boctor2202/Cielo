@@ -507,7 +507,8 @@
       },
       "endorsements": "Endorsements (FAA)",
       "prebrief": "Pre-briefing",
-      "sleep": "Sleep & fatigue"
+      "sleep": "Sleep & fatigue",
+      "converter": "Converter"
     },
     "dashboard": {
       "hello": "Hello {name}",
@@ -3508,6 +3509,53 @@
       "prebriefEarly": "very early start",
       "prebriefShift": "shift {shift}",
       "prebriefLink": "Sleep advice"
+    },
+    "converter": {
+      "title": "Converter",
+      "subtitle": "Units, fuel and currencies, for the flight and the layover.",
+      "tabs": {
+        "units": "Units",
+        "fuel": "Fuel",
+        "money": "Currency"
+      },
+      "q": {
+        "altitude": "Altitude",
+        "distance": "Distance",
+        "speed": "Speed",
+        "vspeed": "Vertical speed",
+        "pressure": "Pressure (QNH)",
+        "temperature": "Temperature",
+        "mass": "Mass",
+        "volume": "Volume"
+      },
+      "value": "Value",
+      "from": "From",
+      "to": "To",
+      "unit": "Unit",
+      "swap": "Swap",
+      "allUnits": "In every unit",
+      "qnhHint": "QNH 1013.25 hPa = 29.92 inHg. Always read back the QNH in the unit given by ATC.",
+      "fuelType": "Fuel",
+      "fuels": {
+        "jetA1": "Jet A-1",
+        "jetA": "Jet A",
+        "avgas": "AVGAS 100LL",
+        "jp4": "JP-4",
+        "custom": "Other"
+      },
+      "density": "Density (kg/L)",
+      "sg": "Specific gravity {v}",
+      "densityHint": "Typical densities at 15 °C. Use the density on the fuel docket: it changes with temperature.",
+      "quantity": "Quantity",
+      "uplift": "Uplift",
+      "onBoard": "Fuel on board",
+      "required": "Fuel required",
+      "toLoad": "To load",
+      "upliftHint": "Required minus on board, with the density above. Check against the refuelling receipt.",
+      "amount": "Amount",
+      "fxLoading": "Loading the rates…",
+      "fxUnavailable": "Rates unavailable right now: try again later.",
+      "fxSource": "European Central Bank reference rates of {date}. For information: your bank or card applies its own rate and fees."
     }
   },
   "why": {

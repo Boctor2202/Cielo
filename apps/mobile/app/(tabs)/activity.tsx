@@ -17,6 +17,7 @@ export default function Activity() {
         <MenuRow icon={ico("timer")} color="#FF453A" label={t("more.ftl")} onPress={() => router.navigate("/ftl")} />
         <MenuRow icon={ico("bed")} color="#FF9F0A" label={t("tabs.layovers")} onPress={() => router.navigate("/layovers")} />
         <MenuRow icon={ico("globe-outline")} color="#0A84FF" label={t("tz.title")} onPress={() => router.navigate("/timezones")} />
+        <MenuRow icon={ico("swap-horizontal")} color="#FF9500" label={t("conv.title")} onPress={() => router.navigate("/converter")} />
         <MenuRow icon={ico("radio")} color="#30B0C7" label={t("tabs.radar")} onPress={() => router.navigate("/radar")} />
         <MenuRow icon={ico("map")} color="#64D2FF" label={t("more.map")} onPress={() => router.navigate("/map")} />
         <MenuRow icon={ico("moon")} color="#5856D6" label={t("nights.title")} onPress={() => router.navigate("/nights")} />
