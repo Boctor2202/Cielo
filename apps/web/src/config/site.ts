@@ -24,7 +24,8 @@ export const SITE = {
   /** public TestFlight link of the iPhone beta (null until created): replaces the store badges with « Join the beta » */
   betaUrl: null as string | null,
   stores: {
-    appStoreUrl: "#", // https://apps.apple.com/app/id...
+    /** no country in the link: Apple opens the store of the visitor's own country (geardown.app/ios redirects here) */
+    appStoreUrl: "https://apps.apple.com/app/id6835045024",
     playStoreUrl: "#", // https://play.google.com/store/apps/details?id=app.geardown.logbook
   },
   social: {

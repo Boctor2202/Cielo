@@ -30,6 +30,14 @@ const securityHeaders = [
 
 const config: NextConfig = {
   transpilePackages: ["@cielo/core", "@cielo/export", "@cielo/reference-data", "@cielo/sync", "@cielo/jobs", "@cielo/cv"],
+  // short links for bios and posts: one link that opens the App Store of the visitor's country
+  async redirects() {
+    return ["/ios", "/download", "/appstore"].map((source) => ({
+      source,
+      destination: "https://apps.apple.com/app/id6835045024",
+      permanent: false,
+    }));
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

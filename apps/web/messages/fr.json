@@ -22,9 +22,10 @@
     "ctaTrial": "Essayer %TRIAL% jours",
     "ctaDemo": "Voir la démo",
     "note": "%TRIAL% jours d'essai sans carte bancaire · Sans engagement · Votre carnet vous appartient",
-    "appStore": "Bientôt sur l'App Store",
+    "appStore": "Télécharger dans l'App Store",
     "playStore": "Bientôt sur Google Play",
     "comingSoon": "Bientôt",
+    "androidSoon": "Android : bientôt",
     "readoutNight": "Nuit calculée",
     "readoutRoute": "LFPG → LFMN",
     "readoutStatus": "Carnet au format des autorités",
@@ -3784,7 +3785,7 @@
     "items": [
       "%TRIAL% jours d'essai, sans carte bancaire",
       "Importez votre ancien carnet et comparez vos totaux avant de payer",
-      "Bêta iPhone incluse",
+      "App iPhone incluse, synchronisée avec le site",
       "Votre carnet vous appartient : export complet à tout moment",
       "Satisfait ou remboursé 30 jours"
     ],

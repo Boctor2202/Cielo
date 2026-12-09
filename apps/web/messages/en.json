@@ -22,9 +22,10 @@
     "ctaTrial": "Try %TRIAL% days",
     "ctaDemo": "See the demo",
     "note": "%TRIAL%-day trial with no card · No commitment · Your logbook is yours",
-    "appStore": "Coming to the App Store",
+    "appStore": "Download on the App Store",
     "playStore": "Coming to Google Play",
     "comingSoon": "Coming soon",
+    "androidSoon": "Android: coming soon",
     "readoutNight": "Night computed",
     "readoutRoute": "LFPG → LFMN",
     "readoutStatus": "Logbook consistent",
@@ -3784,7 +3785,7 @@
     "items": [
       "%TRIAL%-day trial, no card",
       "Import your old logbook and compare your totals before paying",
-      "iPhone beta included",
+      "iPhone app included, in sync with the web",
       "Your logbook is yours: full export at any time",
       "30-day money-back guarantee"
     ],

@@ -22,9 +22,10 @@
     "ctaTrial": "Pruebe %TRIAL% días",
     "ctaDemo": "Ver la demo",
     "note": "Prueba de %TRIAL% días sin tarjeta · Sin compromiso · Su libro de vuelo es suyo",
-    "appStore": "Próximamente en el App Store",
+    "appStore": "Descargar en el App Store",
     "playStore": "Próximamente en Google Play",
     "comingSoon": "Próximamente",
+    "androidSoon": "Android: próximamente",
     "readoutNight": "Noche calculada",
     "readoutRoute": "LFPG → LFMN",
     "readoutStatus": "Libro de vuelo coherente",
@@ -3784,7 +3785,7 @@
     "items": [
       "Prueba de %TRIAL% días, sin tarjeta",
       "Importe su antiguo libro de vuelo y compare sus totales antes de pagar",
-      "Beta de iPhone incluida",
+      "App de iPhone incluida, sincronizada con la web",
       "Su libro de vuelo es suyo: exportación completa en cualquier momento",
       "Garantía de devolución de 30 días"
     ],
