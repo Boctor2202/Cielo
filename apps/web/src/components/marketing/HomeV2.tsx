@@ -7,7 +7,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { FILM_CREDITS } from "@/lib/aircraft-visuals";
 import { StoreBadges } from "./sections";
-import { LogbookLive, MapLive } from "./live/screens";
+import { LogbookLive } from "./live/screens";
+import { Shot } from "./Shot";
 import { ClipFrame, type ClipName } from "./DemoClip";
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
@@ -184,10 +185,19 @@ function clip(name: ClipName): Step["Screen"] {
   }
   return Clip;
 }
+/** The real Flightmap screen (scripts/screenshots.mjs), framed like the clips and centred on the map. */
+function MapShot({ className = "" }: { className?: string }) {
+  const t = useTranslations("home2.steps");
+  return (
+    <div className={`overflow-hidden rounded-2xl border border-border shadow-[0_40px_90px_-30px_rgba(2,6,23,.55)] ${className}`}>
+      <Shot name="map" alt={t("map.title")} className="aspect-[1140/900] h-auto w-full object-cover object-[78%_70%]" />
+    </div>
+  );
+}
 const STEPS: Step[] = [
   { key: "import", Screen: clip("import") },
   { key: "logbook", Screen: LogbookLive },
-  { key: "map", Screen: MapLive },
+  { key: "map", Screen: MapShot },
   { key: "ftl", Screen: clip("ftl") },
   { key: "licences", Screen: clip("licences") },
   { key: "signature", Screen: clip("sign") },

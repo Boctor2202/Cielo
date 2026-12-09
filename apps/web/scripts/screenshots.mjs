@@ -45,6 +45,7 @@ const L = {
     roster: "/fr/app/roster",
     prebrief: "/fr/app/prebriefing",
     sleep: "/fr/app/sommeil",
+    map: "/fr/app/carte",
     newFlight: "/fr/app/carnet/nouveau",
     jobs: "/fr/app/emplois",
     cv: "/fr/app/cv",
@@ -75,6 +76,7 @@ const L = {
     roster: "/en/app/roster",
     prebrief: "/en/app/prebriefing",
     sleep: "/en/app/sleep",
+    map: "/en/app/map",
     newFlight: "/en/app/logbook/new",
     jobs: "/en/app/jobs",
     cv: "/en/app/cv",
@@ -173,6 +175,12 @@ async function shoot(locale, theme) {
     await snap("stats");
     await go(l.roster);
     await snap("roster");
+  }
+
+  if (want("map")) {
+    // the routes map (Google Maps on a deployment): give the tiles time to load
+    await go(l.map, 9000);
+    await snap("map");
   }
 
   // Signature: open the latest flight and draw

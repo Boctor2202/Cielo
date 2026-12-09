@@ -1,6 +1,8 @@
-# Viral formats: Instagram Reels (EN, no date, no link)
+# Viral formats: Instagram Reels (EN)
 
-All three are 1080×1920, silent: add a trending sound in Instagram (keep it low).
+Geardown is on the App Store since 9 December 2026: the reels end on "Now on the App Store".
+
+All are 1080×1920, silent: add a trending sound in Instagram (keep it low).
 Sources: `marketing/viral/` (HTML scenes, `render.cjs`, see README there).
 
 ## 1. Paper logbook (18 s)
@@ -10,7 +12,7 @@ POV: your paper logbook after 10 years. 📓
 Crossed-out legs, white-out, and a carried-forward total that doesn't match anymore.
 
 Same flights, checked one by one: night worked out, totals that add up, errors flagged.
-Coming soon on iPhone and on the web.
+Now on the App Store and on the web. Link in bio.
 
 Tag the pilot who still logs on paper 👇
 
@@ -34,7 +36,7 @@ Answer in the comments, no cheating. 👇
 Night is logged from the end of evening civil twilight (sun 6° below the horizon), at the aircraft's position, not at the departure airport.
 Flying west, you chase the sunset: dusk moves with you, so night only starts around 17:26Z over Portugal, 44 minutes before on-block.
 Using Paris dusk gives 1:40, Lisbon dusk 0:25. Both wrong. 😉
-Geardown works it out along the route, every flight. Coming soon.
+Geardown works it out along the route, every flight. Now on the App Store.
 
 ## 3. The race to 1,500 hours (20 s)
 Video: `race-1500-reel.mp4` · cover: `race-1500-cover.jpg`
@@ -43,7 +45,7 @@ The race to 1,500 hours ✈️
 PPL, CPL, then the long climb… and at 1,512 hours, the ATPL still says no.
 
 Multi-pilot, PIC, cross-country, instrument, night: every requirement counts, not just the total.
-Coming soon: a logbook that tracks each one, flight after flight.
+Geardown tracks each one, flight after flight. Now on the App Store, link in bio.
 
 How many hours are you missing? 👇
 
@@ -52,7 +54,7 @@ How many hours are you missing? 👇
 Note: EASA ATPL(A) requirements simplified (FCL.610: PIC can be met in part with PICUS). Example profile is fictional.
 
 ## Suggested order
-Night quiz first (comments), then paper logbook (shares/tags), then 1,500 hours (saves). One every 2–3 days, 19:00 Paris.
+Launch reel on 10 Dec, then night quiz (12 Dec, comments), paper logbook (13 Dec, shares/tags), 1,500 hours (15 Dec, saves). 19:00 Paris.
 
 ## Launch reel (`launch-reel.mp4`, cover `launch-cover.jpg`)
 
@@ -64,6 +66,7 @@ Geardown is live: the logbook built for professional pilots.
 ✅ Night time calculated for you (EASA)
 ✅ Zero errors on inspection day
 ✅ Captain sign-off in one tap
+✅ Your whole career on the map 🗺️
 ✅ FTL limits, NOTAMs, sleep & jet lag
 ✅ EASA · FAA · CASA PDF in one click
 
