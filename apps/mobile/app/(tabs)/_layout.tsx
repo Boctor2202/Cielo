@@ -50,9 +50,9 @@ export default function TabsLayout() {
   // The main tabs carry no centred title: with the wordmark, the trial and sync pills and the avatar, a title
   // between them ran under the pills on a phone. The tab bar below already names the page.
   const account = () => (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginRight: 14 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginRight: 14, flexShrink: 1 }}>
       <TrialPill />
-      <SyncBadge />
+      <SyncBadge compact />
       <Pressable accessibilityRole="button" accessibilityLabel={t("tabs.account")} hitSlop={8} onPress={() => router.navigate("/more")}>
         <Ionicons name="person-circle-outline" size={28} color={c.text} />
       </Pressable>

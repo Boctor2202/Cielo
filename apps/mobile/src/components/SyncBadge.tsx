@@ -23,7 +23,8 @@ function useAgo(iso?: string): string | null {
  * Sync state in the header: green when the phone and the server agree, amber with the number of changes
  * waiting when offline, red on a server error. A tap syncs now.
  */
-export function SyncBadge() {
+/** `compact`: icon and a short figure only ("12 min", "3"), for the tab headers where the trial pill and the logo share the row. */
+export function SyncBadge({ compact = false }: { compact?: boolean }) {
   const { t, session } = useApp();
   const c = useTheme();
   const s = useSyncStatus();
@@ -50,6 +51,8 @@ export function SyncBadge() {
               : ago
                 ? t("sync.ok", { ago })
                 : t("sync.ready");
+  const short = s.mode === "idle" && waiting ? String(s.pending) : s.mode === "idle" && ago && ago !== "0" ? ago : "";
+  const shown = compact ? short : label;
   const icon = s.mode === "offline" ? "cloud-offline-outline" : s.mode === "error" ? "alert-circle-outline" : waiting ? "cloud-upload-outline" : "cloud-done-outline";
 
   return (
@@ -58,13 +61,15 @@ export function SyncBadge() {
       hitSlop={8}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => ({ marginRight: 12, opacity: pressed ? 0.6 : 1 })}
+      style={({ pressed }) => ({ marginRight: compact ? 0 : 12, opacity: pressed ? 0.6 : 1 })}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, backgroundColor: glass(c).input }}>
         {s.mode === "syncing" ? <ActivityIndicator size="small" color={c.muted} style={{ transform: [{ scale: 0.7 }] }} /> : <Ionicons name={icon} size={14} color={color} />}
-        <Text style={{ color: s.mode === "idle" && !waiting ? c.muted : color, fontSize: 12, ...font.medium }} numberOfLines={1}>
-          {label}
-        </Text>
+        {shown ? (
+          <Text style={{ color: s.mode === "idle" && !waiting ? c.muted : color, fontSize: 12, ...font.medium }} numberOfLines={1}>
+            {shown}
+          </Text>
+        ) : null}
       </View>
     </Pressable>
   );
