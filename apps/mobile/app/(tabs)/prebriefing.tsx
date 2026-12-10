@@ -98,17 +98,16 @@ function Prebriefing() {
 
   return (
     <Screen>
-      <View style={[styles.warn, { borderColor: c.caution, backgroundColor: c.caution + "1A" }]}>
-        <Ionicons name="warning-outline" size={16} color={c.caution} />
-        <Txt variant="small" color={c.text} style={{ flex: 1 }}>{t("pb.warning")}</Txt>
+      <View style={styles.warn}>
+        <Ionicons name="warning-outline" size={13} color={c.caution} style={{ marginTop: 1 }} />
+        <Txt variant="small" style={{ flex: 1, fontSize: 11.5 }}>{t("pb.warning")}</Txt>
       </View>
-      <Reminders />
       {rotations.length > 1 ? (
-        <Row style={{ flexWrap: "wrap" }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {rotations.map((r, i) => (
             <Chip key={r.id} label={`${loc(new Date(r.legs[0]!.stdUtc))} · ${r.legs.map((l) => l.dep).concat(r.legs[r.legs.length - 1]!.arr).join("–")}`} selected={i === pick} onPress={() => setPick(i)} />
           ))}
-        </Row>
+        </ScrollView>
       ) : null}
       {!rotation ? (
         <Card>
@@ -117,6 +116,7 @@ function Prebriefing() {
       ) : (
         <Rotation key={rotation.id} rotation={rotation} />
       )}
+      <Reminders />
     </Screen>
   );
 }
@@ -255,7 +255,7 @@ function Rotation({ rotation }: { rotation: PrebriefRotation }) {
         <Tile label={t("pb.release")} value={z(rotation.releaseUtc)} sub={rotation.releaseKnown ? undefined : t("pb.estimated")} />
         <Tile label={t("pb.margin")} value={margin != null ? formatDuration(Math.abs(margin)) : "—"} color={margin == null ? undefined : margin < 0 ? c.warning : margin < 30 ? c.caution : c.success} />
       </View>
-      <SleepLine rotation={rotation} />
+      <You rotation={rotation} />
 
       <Card>
         <Row style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -299,8 +299,6 @@ function Rotation({ rotation }: { rotation: PrebriefRotation }) {
         )}
       </Card>
 
-      <LegCard leg={leg} d={d} />
-
       <NotamMapCard
         legs={rotation.legs}
         legIdx={legIdx}
@@ -316,6 +314,8 @@ function Rotation({ rotation }: { rotation: PrebriefRotation }) {
         onZoom={(icao) => (setZoomOn(icao), setFocus(null))}
       />
 
+      <LegCard leg={leg} d={d} />
+
       <Card>
         <NotamPanel
           leg={leg}
@@ -329,7 +329,6 @@ function Rotation({ rotation }: { rotation: PrebriefRotation }) {
           onZoom={(icao) => (setFocus(null), setZoomOn(icao))}
         />
       </Card>
-      <You rotation={rotation} />
       <Txt variant="small">{t("pb.disclaimer")}</Txt>
     </>
   );
@@ -749,6 +748,7 @@ function You({ rotation }: { rotation: PrebriefRotation }) {
   return (
     <Card>
       <Txt variant="h2">{t("pb.you")}</Txt>
+      <SleepLine rotation={rotation} />
       <Txt>
         {rec.passengers.valid ? "✅" : "⚠️"} {t("pb.recency", { n: rec.passengers.landings, type: type ?? t("pb.anyType") })}
       </Txt>
@@ -765,7 +765,7 @@ function You({ rotation }: { rotation: PrebriefRotation }) {
 }
 
 const styles = StyleSheet.create({
-  warn: { flexDirection: "row", gap: 8, alignItems: "flex-start", borderWidth: 1, borderRadius: 14, padding: 10 },
+  warn: { flexDirection: "row", gap: 6, alignItems: "flex-start", paddingHorizontal: 4 },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tile: { flexBasis: "47%", flexGrow: 1, borderRadius: 14, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 8 },
   addAlt: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, minWidth: 90, fontSize: 13 },

@@ -310,6 +310,16 @@ export default function GlassWorkspace({
     reports: L.tabReports,
   };
   const root = useRef<HTMLDivElement>(null);
+  // width of the chart's date row, so its labels never overlap
+  const monthsRef = useRef<HTMLDivElement>(null);
+  const [monthsWidth, setMonthsWidth] = useState(600);
+  useEffect(() => {
+    const el = monthsRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([entry]) => setMonthsWidth(entry.contentRect.width || 600));
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
   const content = useRef<HTMLDivElement>(null);
   const settingsTrigger = useRef<HTMLButtonElement>(null);
   const id = useId().replace(/:/g, "");
@@ -392,12 +402,15 @@ export default function GlassWorkspace({
   const chartX = (index: number) => (index + 0.5) * slot;
   const chartY = (value: number) =>
     180 - (nonnegative(value) / chartMaximum) * 160;
-  // every label when they fit, else evenly spaced ones
-  const chartLabelIndices = new Set(
-    points.length <= 13
-      ? points.map((_, index) => index)
-      : Array.from({ length: 7 }, (_, index) => Math.round((index * (points.length - 1)) / 6)),
-  );
+  // as many date labels as the chart's width holds (11 px text, about 6.3 px a character plus a gap),
+  // counted back from the latest period; same for the totals above the bars (about 36 px each)
+  const longestLabel = Math.max(1, ...points.map((point) => point.label.length));
+  const everyNth = (room: number) => {
+    const step = Math.max(1, Math.ceil(points.length / Math.max(2, Math.floor(room))));
+    return new Set(points.map((_, index) => index).filter((index) => (points.length - 1 - index) % step === 0));
+  };
+  const chartLabelIndices = everyNth(monthsWidth / (longestLabel * 6.3 + 8));
+  const chartValueIndices = everyNth(monthsWidth / 36);
   const spendingCategories = Array.from(
     new Set(
       transactions
@@ -591,7 +604,7 @@ export default function GlassWorkspace({
       {points.length <= 16 && (
         <div className="gw-bar-values" aria-hidden="true">
           {points.map((point, index) =>
-            nonnegative(point.income) > 0 ? (
+            nonnegative(point.income) > 0 && chartValueIndices.has(index) ? (
               <span key={`${point.label}-${index}`} style={{ left: `${chartX(index) / 6}%`, top: `${(chartY(point.income) / 185) * 100}%` }}>
                 {format(nonnegative(point.income))}
               </span>
@@ -600,7 +613,7 @@ export default function GlassWorkspace({
         </div>
       )}
       </div>
-      <div className="gw-chart-months">
+      <div className="gw-chart-months" ref={monthsRef}>
         {points.map(
           (point, index) =>
             chartLabelIndices.has(index) && (
