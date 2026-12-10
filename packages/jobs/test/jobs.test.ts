@@ -253,3 +253,14 @@ describe("helicopter filter: review fixes", () => {
       expect(isHelicopterJob(t), t).toBe(true);
   });
 });
+
+describe("isoDate", () => {
+  it("turns ATS dates into ISO 8601 that every browser reads", async () => {
+    const { isoDate } = await import("../src/collect");
+    expect(isoDate("2026-11-20 10:18:37 UTC")).toBe("2026-11-20T10:18:37.000Z");
+    expect(isoDate("2026-02-12T15:24:12+01:00")).toBe("2026-02-12T14:24:12.000Z");
+    expect(isoDate("2026-03-01")).toBe("2026-03-01");
+    expect(isoDate("not a date")).toBeUndefined();
+    expect(isoDate(undefined)).toBeUndefined();
+  });
+});
