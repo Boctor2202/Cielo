@@ -5,6 +5,17 @@ import { authorityOf, countryFrom, regionOf } from "./regions";
 import { SOURCES } from "./sources";
 import type { Job, RawPosting, Salary, Source } from "./types";
 
+/** An ATS date as ISO 8601, which every browser reads: "2026-11-20 10:18:37 UTC" (Teamtailor) becomes
+ * "2026-11-20T10:18:37.000Z". Unreadable values are dropped. */
+export function isoDate(v: string | undefined | null): string | undefined {
+  if (!v) return undefined;
+  const s = String(v).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const fixed = s.replace(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\s*(?:UTC|GMT|Z)$/i, "$1T$2Z");
+  const d = new Date(fixed);
+  return Number.isFinite(d.getTime()) ? d.toISOString() : undefined;
+}
+
 const PERIODS: Record<string, Salary["period"]> = { year: "year", yearly: "year", annual: "year", per_year: "year", month: "month", monthly: "month", per_month: "month", day: "day", daily: "day", hour: "hour", hourly: "hour" };
 
 /** RawPosting → Job: keeps the facts and the link, drops the text. */
@@ -28,8 +39,8 @@ export function toJob(raw: RawPosting, src: Source, now = new Date().toISOString
     region: regionOf(country),
     authority: authorityOf(country),
     employment: raw.employment,
-    postedAt: raw.postedAt,
-    updatedAt: raw.updatedAt,
+    postedAt: isoDate(raw.postedAt),
+    updatedAt: isoDate(raw.updatedAt),
     url: raw.url,
     requirements,
     salary,

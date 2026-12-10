@@ -287,7 +287,7 @@ function JobCard({ job, match, showMatch }: { job: Job; match: Match; showMatch:
               {(job.location || job.country) && (
                 <span className="flex items-center gap-1"><MapPin size={13} aria-hidden /> {[job.location, job.country].filter(Boolean).join(" · ")}</span>
               )}
-              <span>{job.postedAt ? t("posted", { date: fd(job.postedAt) }) : t("postedNone")}</span>
+              <span>{job.postedAt && fd(job.postedAt) ? t("posted", { date: fd(job.postedAt) }) : t("postedNone")}</span>
               <span>{t("checked", { date: fd(job.fetchedAt) })}</span>
             </p>
           </div>

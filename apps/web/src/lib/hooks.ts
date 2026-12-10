@@ -88,6 +88,8 @@ export function useFormatDate() {
   return (iso: string | undefined | null, opts: Intl.DateTimeFormatOptions = DEFAULT_DATE) => {
     if (!iso) return "";
     const d = iso.length === 10 ? new Date(`${iso}T12:00:00Z`) : new Date(iso);
+    // a date the browser cannot read (a job feed's free text, a corrupted field): nothing rather than a crash
+    if (!Number.isFinite(d.getTime())) return "";
     const key = `${locale}|${JSON.stringify(opts)}`;
     let fmt = DATE_FORMATS.get(key);
     if (!fmt) DATE_FORMATS.set(key, (fmt = new Intl.DateTimeFormat(intlTag(locale), { timeZone: "UTC", ...opts })));
