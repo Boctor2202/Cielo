@@ -15,7 +15,7 @@ window.CFG={
     {at:32.9,text:"And the *weather*."},
     {at:34.11,text:"Captain's signature? *One tap.*"},
     {at:37.11,text:"Logbook PDF? *One click.*"},
-    {at:40.04,text:"iPhone and web, *in sync*."},
+    {at:40.04,text:"iPhone, iPad and web, *in sync*."},
   ],
   chips:[
     {at:14.4,to:18.3,text:"Errors found",icon:"!",x:560,y:1520},
@@ -23,7 +23,7 @@ window.CFG={
     {at:34.85,to:37.05,text:"Capt. A. Moore",icon:"✎",x:150,y:1620},
   ],
   zoom:[[0,1,.5,.5]],
-  recLen:43.33,
+  recLen:44.18,
   end:7.0,
   endTitle:"Try it <span class='g'>free for 30 days</span>.",
 };

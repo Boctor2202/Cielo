@@ -2,12 +2,12 @@
 const fs = require("fs");
 const W = [ // [recording, from s, to s]
   ["dashboard-light", 0.6, 5.45],
-  ["import-light", 0, 2.8], ["import-light", 4.0, 7.0], ["import-light", 19.2, 22.47],
-  ["audit-light", 0, 2.0], ["audit-light", 3.0, 5.5], ["audit-light", 11.0, 14.46],
+  ["import-light", 0, 2.8], ["import-light", 4.5, 7.5], ["import-light", 19.0, 22.27],
+  ["audit-light", 0, 2.0], ["audit-light", 3.0, 5.5], ["audit-light", 9.5, 12.96],
   ["roster-light", 0, 3.4], ["ftl-light", 3.0, 6.39],
-  ["prebrief-light", 0, 2.7], ["prebrief-light", 7.4, 9.0], ["prebrief-light", 18.6, 19.74],
-  ["signature-light", 8.6, 11.6], ["exports-light", 15.4, 18.33],
-  ["dashboard-light", 10.5, 13.79],
+  ["prebrief-light", 0, 2.7], ["prebrief-light", 7.4, 9.0], ["prebrief-light", 18.0, 19.14],
+  ["signature-light", 9.5, 12.5], ["exports-light", 18.0, 20.93],
+  ["dashboard-light", 10.5, 14.64],
 ];
 const out = []; let t = 0;
 for (const [n, a, b] of W) {

@@ -21,10 +21,22 @@
 #isl{position:absolute;left:50%;top:12px;width:170px;height:46px;margin-left:-85px;border-radius:30px;background:#000;z-index:3}
 #scr img{display:block;width:100%}
 .chip{z-index:6;opacity:0}
-#end{position:absolute;inset:0;opacity:0;z-index:9;background:radial-gradient(900px 700px at 50% 40%,rgba(34,197,94,.16),transparent 60%),#07111F;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-#end .h{font-size:86px;margin-top:70px;padding:0 60px}
-#end img{height:130px;margin-top:80px}
-#end .u{font-size:46px;font-weight:700;margin-top:46px;color:#B9C8D8}
+#end{position:absolute;inset:0;opacity:0;z-index:9;overflow:hidden;background:#07111F}
+#end .bgi{position:absolute;inset:-40px;background:url(../../apps/mobile/assets/backdrop.jpg) center 38%/cover;transform-origin:50% 45%}
+#end .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,17,31,.92) 0%,rgba(7,17,31,.55) 34%,rgba(7,17,31,.25) 52%,rgba(7,17,31,.78) 72%,rgba(7,17,31,.96) 100%)}
+#end .glow{position:absolute;left:50%;top:470px;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;background:radial-gradient(closest-side,rgba(34,197,94,.30),transparent 70%)}
+#end .col{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:300px}
+#end .ic{width:300px;height:300px;border-radius:68px;background:url(../../apps/mobile/assets/icon.png) center/cover;box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 0 3px rgba(255,255,255,.10),0 0 120px rgba(34,197,94,.45)}
+#end .wmk{font-size:64px;margin-top:64px}
+#end .h{font-size:92px;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin-top:70px;padding:0 60px;text-shadow:0 8px 40px rgba(0,0,0,.6)}
+#end .nc{font-size:42px;font-weight:600;color:#C9D6E3;margin-top:26px}
+#end .pills{display:flex;gap:22px;margin-top:64px}
+#end .pill{display:inline-flex;align-items:center;gap:14px;padding:18px 34px;border-radius:999px;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.22);backdrop-filter:blur(12px);font-size:40px;font-weight:700}
+#end .pill svg{width:38px;height:38px}
+#end .store{height:124px;margin-top:150px}
+#end .u{font-size:44px;font-weight:700;margin-top:34px;color:#E8EEF5;letter-spacing:.02em}
+#end .u b{color:#22C55E}
+#end .a{opacity:0}
 </style></head><body>
 <div class="bg"></div><div id="grid"></div><canvas id="fx" width="1080" height="1920"></canvas>
 <div id="stage">
@@ -32,10 +44,16 @@
   <div id="win"><div id="dev"><div id="scr"><div id="isl"></div><div id="sbar"><span>9:41</span><span>􀙇 ▮▮▮ 🔋</span></div><img id="f"></div></div></div>
 </div>
 <div id="end">
-  <span class="wm" style="font-size:88px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
-  <div class="h" id="eh"></div>
-  <img src="../../apps/web/public/badges/app-store-en.svg">
-  <div class="u">geardown.app · 30 days free</div>
+  <div class="bgi"></div><div class="shade"></div><div class="glow"></div>
+  <div class="col">
+    <div class="ic a"></div>
+    <span class="wm wmk a"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
+    <div class="h a" id="eh"></div>
+    <div class="nc a">No credit card. Cancel anytime.</div>
+    <div class="pills a"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2"><rect x="6.5" y="2" width="11" height="20" rx="3"/><path d="M10.5 18.5h3"/></svg>iPhone</span><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2"><rect x="3.5" y="2.5" width="17" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>iPad</span><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19"/></svg>Web</span></div>
+    <img class="store a" src="../../apps/web/public/badges/app-store-en.svg">
+    <div class="u a">geardown<b>.</b>app</div>
+  </div>
 </div>
 <script>
 const V=new URLSearchParams(location.search).get('v');
@@ -82,8 +100,11 @@ window.setT=async(t)=>{
     const sb=d.querySelector('.sb');if(sb)sb.style.opacity=ease((t-a-.35)/.4);});
   (C.chips||[]).forEach((c,k)=>{const d=document.getElementById('c'+k),a=c.at+I,b=c.to+I;const o=t<a||t>=b?0:Math.min((t-a)/.25,(b-t)/.25,1);
     d.style.opacity=o;d.style.transform=`scale(${t<a?0:pop((t-a)/.45)})`;});
-  // end card
-  const e=cl((t-(I+R))/.45);document.getElementById('end').style.opacity=e;
-  const eh=document.getElementById('eh');eh.style.transform=`translateY(${(1-ease((t-I-R-.2)/.6))*50}px)`;
+  // end card: backdrop slowly settling, then icon, wordmark, title and the rest one after the other
+  const te=t-(I+R);const e=cl(te/.45);const end=document.getElementById('end');end.style.opacity=e;
+  end.querySelector('.bgi').style.transform=`scale(${1.12-.08*ease(te/E)})`;
+  end.querySelector('.glow').style.opacity=.75+.25*Math.sin(te*2.2);
+  [...end.querySelectorAll('.a')].forEach((el,j)=>{const d=.15+j*.16,u=ease((te-d)/.55);el.style.opacity=u;
+    el.style.transform=j===0?`scale(${te<d?0:pop((te-d)/.6)})`:`translateY(${(1-u)*46}px)`;});
 };
 </script></body></html>

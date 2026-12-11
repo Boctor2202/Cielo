@@ -37,14 +37,39 @@ async function go(page, path, wait = 2500) {
   await clean(page);
 }
 
-/** smooth scroll of the page (or of a scroller) by dy px over ms */
-const scroll = (page, dy, ms = 1200, sel = null) => page.evaluate(([dy, ms, sel]) => new Promise((done) => {
-  const el = sel ? document.querySelector(sel) : document.scrollingElement;
-  const y0 = el.scrollTop, t0 = performance.now();
-  const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-  const step = () => { const k = Math.min(1, (performance.now() - t0) / ms); el.scrollTop = y0 + dy * ease(k); k < 1 ? requestAnimationFrame(step) : done(); };
-  requestAnimationFrame(step);
-}), [dy, ms, sel]);
+/** smooth scroll of the page (or of a scroller) by dy px over ms.
+ *  While recording, the scroll is captured frame by frame (one sharp screenshot per 1/30 s of scroll),
+ *  since the live screencast only gives 10-15 frames a second and a moving page needs all 30. */
+const ease3 = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+async function scroll(page, dy, ms = 1200, sel = null) {
+  if (REC.on) return stepped(page, Math.round(ms / 1000 * 30), (k) => page.evaluate(([dy, sel, y]) => {
+    const el = sel ? document.querySelector(sel) : document.scrollingElement;
+    if (window.__y0 === undefined) window.__y0 = el.scrollTop;
+    el.scrollTop = window.__y0 + y;
+  }, [dy, sel, dy * ease3(k)]), () => page.evaluate(() => { delete window.__y0; }));
+  return page.evaluate(([dy, ms, sel]) => new Promise((done) => {
+    const el = sel ? document.querySelector(sel) : document.scrollingElement;
+    const y0 = el.scrollTop, t0 = performance.now();
+    const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const step = () => { const k = Math.min(1, (performance.now() - t0) / ms); el.scrollTop = y0 + dy * ease(k); k < 1 ? requestAnimationFrame(step) : done(); };
+    requestAnimationFrame(step);
+  }), [dy, ms, sel]);
+}
+
+/** n frames made one by one: set(k) puts the page at progress k (0..1], then a screenshot is taken */
+async function stepped(page, n, set, done = async () => {}) {
+  REC.segs.push({ live: [REC.liveStart, Date.now() / 1000] });
+  const frames = [];
+  for (let i = 1; i <= n; i++) {
+    await set(i / n);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const { data } = await REC.cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 92 });
+    frames.push(data);
+  }
+  await done();
+  REC.segs.push({ frames });
+  REC.liveStart = Date.now() / 1000;
+}
 
 /** a visible finger tap: a ring drawn where the tap lands, then the click */
 async function tap(page, locator, opts = {}) {
@@ -64,6 +89,7 @@ async function tap(page, locator, opts = {}) {
 
 /** records what happens on the page while fn runs: frames-<name>/ PNGs at a constant 30 fps */
 /** opts.skip: seconds cut at the start (e.g. a page still loading) */
+const REC = { on: false };
 async function record(page, name, fn, tail = 600, opts = {}) {
   const cdp = await page.context().newCDPSession(page);
   const shots = [];
@@ -72,31 +98,30 @@ async function record(page, name, fn, tail = 600, opts = {}) {
   // a still first frame even if nothing moves
   await page.evaluate(() => { const d = document.body.appendChild(Object.assign(document.createElement('i'), { style: 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01' })); setTimeout(() => d.remove(), 100); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
   const tStart = Date.now() / 1000;
-  await fn();
-  await page.waitForTimeout(tail);
-  const tEnd = Date.now() / 1000;
+  // the screencast's first frame can be stale (from before the page was cleaned): start at the recording's own start
+  Object.assign(REC, { on: true, cdp, segs: [], liveStart: tStart + 0.25 + (opts.skip || 0) });
+  try { await fn(); await page.waitForTimeout(tail); } finally { REC.on = false; }
+  REC.segs.push({ live: [REC.liveStart, Date.now() / 1000] });
   await cdp.send("Page.stopScreencast");
   const dir = `${__dirname}/rec/${name}${THEME === "light" ? "-light" : ""}`;
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-  // constant 30 fps: each output frame shows the latest screencast frame at that time
-  // the screencast's first frame can be stale (from before the page was cleaned): start at the recording's own start
-  const t0 = tStart + 0.25 + (opts.skip || 0);
-  const n = Math.ceil((tEnd - t0) * 30);
-  const files = [];
-  shots.forEach((s, i) => { const f = `s${String(i).padStart(4, "0")}.jpg`; fs.writeFileSync(`${dir}/${f}`, Buffer.from(s.data, "base64")); files.push(f); });
-  const seq = []; let j = 0;
-  for (let i = 0; i < n; i++) { const t = t0 + i / 30; while (j + 1 < shots.length && shots[j + 1].t <= t) j++; seq.push(files[j]); }
-  // The screencast gives 10-15 frames a second here, so scrolls stutter: motion-compensated interpolation
-  // (ffmpeg minterpolate) rebuilds a smooth 30 fps sequence from the real frames and their timing.
-  if (process.env.SMOOTH !== "0") {
-    const runs = [];
-    for (const f of seq) runs.length && runs[runs.length - 1][0] === f ? runs[runs.length - 1][1]++ : runs.push([f, 1]);
-    fs.writeFileSync(`${dir}/vfr.txt`, runs.map(([f, n]) => `file '${f}'\nduration ${(n / 30).toFixed(6)}\n`).join("") + `file '${runs[runs.length - 1][0]}'\n`);
-    require("child_process").execSync(`ffmpeg -v error -y -f concat -i vfr.txt -vf "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff:scd_threshold=8" -q:v 2 -start_number 0 m%04d.jpg`, { cwd: dir });
-    for (const f of files) fs.rmSync(`${dir}/${f}`);
-    const out = fs.readdirSync(dir).filter((f) => /^m\d+\.jpg$/.test(f)).sort();
-    fs.writeFileSync(`${dir}/seq.json`, JSON.stringify(out.slice(0, seq.length)));
-  } else fs.writeFileSync(`${dir}/seq.json`, JSON.stringify(seq));
+  const put = (data) => { const f = `m${String(put.n++).padStart(4, "0")}.jpg`; fs.writeFileSync(`${dir}/${f}`, Buffer.from(data, "base64")); return f; };
+  put.n = 0;
+  // live parts: constant 30 fps, each output frame shows the latest screencast frame at that time;
+  // scrolls: their own frames, one per 1/30 s. No interpolation, so nothing is smeared.
+  const seq = []; const saved = new Map();
+  for (const s of REC.segs) {
+    if (s.frames) { for (const d of s.frames) seq.push(put(d)); continue; }
+    const [a, b] = s.live; const n = Math.round((b - a) * 30); let j = 0;
+    for (let i = 0; i < n; i++) {
+      const t = a + i / 30; while (j + 1 < shots.length && shots[j + 1].t <= t) j++;
+      if (!shots.length) break;
+      if (!saved.has(j)) saved.set(j, put(shots[j].data));
+      seq.push(saved.get(j));
+    }
+  }
+  fs.writeFileSync(`${dir}/seq.json`, JSON.stringify(seq));
+  const n = seq.length;
   console.log(`${name}: ${shots.length} shots, ${(n / 30).toFixed(1)} s`);
 }
 
