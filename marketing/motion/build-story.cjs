@@ -5,7 +5,7 @@ const W = [ // [recording, from s, to s]
   ["import-light", 0, 2.8], ["import-light", 4.0, 7.0], ["import-light", 19.2, 22.47],
   ["audit-light", 0, 2.0], ["audit-light", 3.0, 5.5], ["audit-light", 11.0, 14.46],
   ["roster-light", 0, 3.4], ["ftl-light", 3.0, 6.39],
-  ["prebrief-light", 0, 2.7], ["prebrief-light", 7.4, 9.7], ["prebrief-light", 18.6, 20.59],
+  ["prebrief-light", 0, 2.7], ["prebrief-light", 7.4, 9.0], ["prebrief-light", 18.6, 19.74],
   ["signature-light", 8.6, 11.6], ["exports-light", 15.4, 18.33],
   ["dashboard-light", 10.5, 13.79],
 ];
