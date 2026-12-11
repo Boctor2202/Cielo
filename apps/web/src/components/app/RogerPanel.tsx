@@ -463,7 +463,12 @@ export function RogerPanel() {
                         ),
                       )}
                       {l.proposal.kind === "export" ? (
-                        <button type="button" className="btn btn-primary btn-sm" onClick={() => (setOpen(false), router.push("/app/carnet/export"))}>
+                        <button type="button" className="btn btn-primary btn-sm" onClick={() => {
+                            if (l.proposal!.kind !== "export") return;
+                            setOpen(false);
+                            // the export screen opens with Roger's format and part of the logbook chosen
+                            router.push({ pathname: "/app/carnet/export", query: { format: l.proposal!.exportFormat, scope: l.proposal!.exportScope } });
+                          }}>
                           {t("openExport")}
                         </button>
                       ) : applied.includes(i) ? (

@@ -234,7 +234,11 @@ export default function Roger() {
                     <Txt key={row.label} variant="small">{row.after === "" ? `${row.label} ${row.before}` : `${row.label}: ${row.before} → ${row.after}`}</Txt>
                   ))}
                   {l.proposal.kind === "export" ? (
-                    <Button title={t("roger.openExport")} onPress={() => router.push("/more" as never)} />
+                    <Button title={t("roger.openExport")} onPress={() => {
+                        if (l.proposal!.kind !== "export") return;
+                        // the export page opens with Roger's format and part of the logbook chosen
+                        router.push({ pathname: "/settings", params: { s: "export", format: l.proposal!.exportFormat, scope: l.proposal!.exportScope } } as never);
+                      }} />
                   ) : applied.includes(i) ? (
                     <Txt variant="small" color={c.success}>{`✓ ${t("roger.applied")}`}</Txt>
                   ) : (

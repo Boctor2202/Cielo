@@ -27,12 +27,14 @@ export interface ExportSigning {
   before?: Flight[];
   /** only part of the logbook: its last 3 pages, or the last 12 months */
   scope?: ExportScope;
+  /** the PDF in another paper layout than the pilot's authority's (asked to Roger) */
+  layout?: LayoutId;
 }
 
 /** The flights of a scoped export (the last pages counted in the pilot's paper layout), or null for all of them. */
-function scoped(flights: Flight[], pilot: Pilot, scope: ExportScope | undefined): ScopedFlights | null {
+function scoped(flights: Flight[], pilot: Pilot, scope: ExportScope | undefined, layout?: LayoutId): ScopedFlights | null {
   if (!scope || scope === "all") return null;
-  return scopeFlights(flights, scope, { layout: layoutForAuthority(pilot.authority, frameworkOf(pilot)), today: isoDate(Date.now()) });
+  return scopeFlights(flights, scope, { layout: layout ?? layoutForAuthority(pilot.authority, frameworkOf(pilot)), today: isoDate(Date.now()) });
 }
 const scopeSuffix = (scope: ExportScope | undefined) => (scope === "lastPages" ? "-last-pages" : scope === "last12Months" ? "-12-months" : "");
 
@@ -43,8 +45,8 @@ const today = () => {
 
 export async function exportLogbookPdf(flights: Flight[], balances: OpeningBalance[], pilot: Pilot, signing: ExportSigning = {}): Promise<void> {
   // the layout of the pilot's authority (UK CAA, Transport Canada, SACAA, Hong Kong CAD have their own)
-  const layout: LayoutId = layoutForAuthority(pilot.authority, frameworkOf(pilot));
-  const part = scoped(flights, pilot, signing.scope);
+  const layout: LayoutId = signing.layout ?? layoutForAuthority(pilot.authority, frameworkOf(pilot));
+  const part = scoped(flights, pilot, signing.scope, layout);
   const before = part ? part.before : signing.before;
   const bytes = await buildLogbookPdf(part ? part.flights : flights, {
     layout,

@@ -16,6 +16,7 @@ import { useAccess } from "@/lib/access";
 import { Link } from "@/i18n/navigation";
 
 type Format = LayoutId | "csv" | "xlsx";
+const LAYOUT_ORDER: LayoutId[] = ["EASA", "UK", "FAA", "CASA", "TCCA", "SACAA", "HKCAD"];
 
 export default function ExportPage() {
   const t = useTranslations("app.export");
@@ -42,6 +43,14 @@ export default function ExportPage() {
 
   // flights chosen in the logbook's selection (Logbook › Select › Export), else a period
   const [only, setOnly] = useState<Set<string> | null>(null);
+  // opened by Roger: the format (a layout, "pdf" for the pilot's own, csv or xlsx) and the part of the logbook
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const f = q.get("format");
+    if (f && f !== "pdf" && ([...LAYOUT_ORDER, "csv", "xlsx"] as string[]).includes(f)) setFormat(f as Format);
+    const sc = q.get("scope");
+    if (sc && (EXPORT_SCOPES as string[]).includes(sc)) setScope(sc as ExportScope);
+  }, []);
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("selection") !== "1") return;
     try {
@@ -111,7 +120,6 @@ export default function ExportPage() {
     }
   }
 
-  const LAYOUT_ORDER: LayoutId[] = ["EASA", "UK", "FAA", "CASA", "TCCA", "SACAA", "HKCAD"];
   const formats: { v: Format; label: string }[] = [
     ...[mine, ...LAYOUT_ORDER.filter((l) => l !== mine)].map((l) => ({ v: l as Format, label: t(`pdf.${l}`) + (l === mine ? ` · ${t("pdfMine")}` : "") })),
     { v: "csv", label: t("csv") },
