@@ -72,6 +72,20 @@
     const lock = card.querySelector(".lock");
     const els = P.notifs.map((n, k) => { const d = document.createElement("div"); d.className = "nt"; d.innerHTML = `<div class="ni">${n.icon}</div><div><div class="na">${n.app}</div><div class="nh">${n.title}</div><div class="nb">${n.body}</div></div>`; lock.appendChild(d); return d; });
     draw = (t) => { let y = 420; P.notifs.forEach((n, k) => { const u = ease((t - n.at) / .45); const d = els[k]; d.style.opacity = cl((t - n.at) / .2); d.style.top = y + "px"; d.style.transform = `translateY(${(1 - u) * -60}px) scale(${.94 + .06 * u}) translateX(${n.shake && t > n.at + .5 && t < n.at + 1.3 ? Math.sin(t * 70) * 8 : 0}px)`; if (t >= n.at) y += d.offsetHeight + 24; }); };
+  } else if (P.kind === "meme") {
+    // the original meme picture, labels written on it one after the other (x, y: centre in % of the picture, w: width in %)
+    document.head.appendChild(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Anton&display=swap" }));
+    let W = P.w > P.h ? 1040 : 960, H = Math.round(W * P.h / P.w); if (H > 1120) { H = 1120; W = Math.round(H * P.w / P.h); }
+    const top = Math.max(470, Math.round(1060 - H / 2));
+    Object.assign(card.style, { top: top + "px", bottom: "auto", left: (1080 - W) / 2 + "px", right: "auto", width: W + "px", height: H + "px", background: "#fff", borderRadius: "28px" });
+    card.innerHTML = `<img src="${P.img}" style="display:block;width:100%;height:100%">` + P.labels.map((l, k) => `<div class="ml ${l.st || "impact"}" id="ml${k}" style="left:${l.x - l.w / 2}%;top:${l.y}%;width:${l.w}%;font-size:${l.fs || 46}px">${em(l.text)}</div>`).join("");
+    document.head.appendChild(Object.assign(document.createElement("style"), { textContent: `
+#pre .ml{position:absolute;transform:translateY(-50%);text-align:center;line-height:1.08;opacity:0}
+#pre .ml.impact{font-family:Anton,Impact,sans-serif;text-transform:uppercase;color:#fff;letter-spacing:.01em;-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:0 0 6px #000,0 3px 0 #000,0 -3px 0 #000,3px 0 0 #000,-3px 0 0 #000}
+#pre .ml.black{font-family:Manrope,sans-serif;font-weight:800;color:#111;text-align:left}
+#pre .ml.dark{font-family:Manrope,sans-serif;font-weight:800;color:#111}
+#pre .ml em{font-style:normal;color:#16a34a}#pre .ml.impact em{color:#4ade80}` }));
+    draw = (t) => P.labels.forEach((l, k) => { const d = document.getElementById("ml" + k), u = (t - l.at) / .35; d.style.opacity = cl(u * 2); d.style.transform = `translateY(-50%) scale(${t < l.at ? .6 : pop(u)})`; });
   } else if (P.kind === "counter" || P.kind === "alarm") {
     card.innerHTML = `<div class="big"><div class="num"></div><div class="lab">${P.label || ""}</div>${P.kind === "counter" ? '<div class="bar"><i></i></div>' : ""}</div>`;
     const num = card.querySelector(".num"), bar = card.querySelector(".bar i"), big = card.querySelector(".big");

@@ -5,6 +5,7 @@ for n in sys.argv[1:]:
     c=cfg(n); p=c["pre"]; P=p["dur"]; R=c["recLen"]; D=P+R+c["end"]
     ev=[]
     k=p["kind"]
+    if k=="meme": ev+=[(l["at"],"pop",.7) for l in p["labels"]]
     if k=="chat": ev+=[(m["at"],"sent" if m.get("me") else "pop",.7) for m in p["msgs"]]
     if k=="notif": ev+=[(x["at"],"chime",.55) for x in p["notifs"]]+[(x["at"]+.5,"buzz",.35) for x in p["notifs"] if x.get("shake")]
     if k=="call":
