@@ -5,6 +5,7 @@ def cfg(n): return json.loads(re.search(r"window.CFG=(.*);\s*$",open(f"{M}/cfg/{
 for n in sys.argv[1:]:
     c=cfg(n); p=c["pre"]; P=p["dur"]; R=c["recLen"]; D=P+R+c["end"]
     ev=[]
+    NOSFX=os.environ.get("NOSFX")
     k=p["kind"]
     if k=="meme": ev+=[(l["at"],"pop",.7) for l in p["labels"]]
     if k=="chat": ev+=[(m["at"],"sent" if m.get("me") else "pop",.7) for m in p["msgs"]]
@@ -22,6 +23,7 @@ for n in sys.argv[1:]:
     ev+=[(x["at"],"pop",.35) for x in p.get("caps",[])]
     ev+=[(P-.3,"whoosh",.45),(P+R-.1,"whoosh",.35),(P+R+.2,"ding",.4)]
     if n=="pov-1500": ev.append((P+.05,"ding",.5))
+    if NOSFX: ev=[]
     ins=["-i",f"{M}/out/{n}.mp4","-stream_loop","1","-i",f"{S}/{MUS}"]; fl=[]
     for i,(t,s,v) in enumerate(ev):
         ins+=["-i",f"{S}/sfx/{s}.wav"]; fl.append(f"[{i+2}]volume={v},adelay={int(t*1000)}:all=1[e{i}]")

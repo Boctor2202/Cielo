@@ -85,7 +85,7 @@
 #pre .ml.black{font-family:Manrope,sans-serif;font-weight:800;color:#111;text-align:left}
 #pre .ml.dark{font-family:Manrope,sans-serif;font-weight:800;color:#111}
 #pre .ml em{font-style:normal;color:#16a34a}#pre .ml.impact em{color:#4ade80}` }));
-    draw = (t) => P.labels.forEach((l, k) => { const d = document.getElementById("ml" + k), u = (t - l.at) / .35; d.style.opacity = cl(u * 2); d.style.transform = `translateY(-50%) scale(${t < l.at ? .6 : pop(u)})`; });
+    draw = (t) => P.labels.forEach((l, k) => { const d = document.getElementById("ml" + k), u = l.at <= 0 ? 9 : (t - l.at) / .35; d.style.opacity = cl(u * 2); d.style.transform = `translateY(-50%) scale(${t < l.at ? .6 : pop(u)})`; });
   } else if (P.kind === "counter" || P.kind === "alarm") {
     card.innerHTML = `<div class="big"><div class="num"></div><div class="lab">${P.label || ""}</div>${P.kind === "counter" ? '<div class="bar"><i></i></div>' : ""}</div>`;
     const num = card.querySelector(".num"), bar = card.querySelector(".bar i"), big = card.querySelector(".big");

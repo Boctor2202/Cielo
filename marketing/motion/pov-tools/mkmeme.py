@@ -32,7 +32,9 @@ for n,r in R.items():
     w,h=Image.open(next(f"memes/{r['img']}.{e}" for e in ("jpg","png") if os.path.exists(f"memes/{r['img']}.{e}"))).size
     open(f"cut/{n}.cjs","w").write("module.exports = "+json.dumps(r["cut"])+";\n")
     Ln=sum(b-a for _,a,b in r["cut"])
-    pre=dict(dur=round(max(l["at"] for l in r["labels"])+2.4,2),pov=r["pov"],kind="meme",img=next(f"memes/{r['img']}.{e}" for e in ("jpg","png") if os.path.exists(f"memes/{r['img']}.{e}")),w=w,h=h,labels=r["labels"],caps=[])
+    dur=round(max(l["at"] for l in r["labels"])+2.4,2)
+    for l in r["labels"]: l["at"]=0  # the whole meme from the first frame
+    pre=dict(dur=dur,pov=r["pov"],kind="meme",img=next(f"memes/{r['img']}.{e}" for e in ("jpg","png") if os.path.exists(f"memes/{r['img']}.{e}")),w=w,h=h,labels=r["labels"],caps=[])
     cfg=dict(intro=0,light=True,pre=pre,titles=r["titles"],chips=[],zoom=[[0,1,.5,.5]],recLen=round(Ln,2),end=3.2,
              endTitle=re.sub(r"\*([^*]+)\*",r"<span class='g'>\1</span>",r["end"]),endSub="Geardown · the pilot logbook")
     open(f"cfg/{n}.js","w").write(f"// Meme reel {n}\nwindow.CFG="+json.dumps(cfg,ensure_ascii=False,indent=1)+";\n")
