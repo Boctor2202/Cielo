@@ -112,9 +112,9 @@ async function record(page, name, fn, tail = 600, opts = {}) {
   const seq = []; const saved = new Map();
   for (const s of REC.segs) {
     if (s.frames) { for (const d of s.frames) seq.push(put(d)); continue; }
-    const [a, b] = s.live; const n = Math.round((b - a) * 30); let j = 0;
+    const [a, b] = s.live; const k = opts.slow || 1; const n = Math.round((b - a) * 30 / k); let j = 0;
     for (let i = 0; i < n; i++) {
-      const t = a + i / 30; while (j + 1 < shots.length && shots[j + 1].t <= t) j++;
+      const t = a + i * k / 30; while (j + 1 < shots.length && shots[j + 1].t <= t) j++;
       if (!shots.length) break;
       if (!saved.has(j)) saved.set(j, put(shots[j].data));
       seq.push(saved.get(j));
@@ -125,4 +125,17 @@ async function record(page, name, fn, tail = 600, opts = {}) {
   console.log(`${name}: ${shots.length} shots, ${(n / 30).toFixed(1)} s`);
 }
 
-module.exports = { open, go, scroll, tap, record, clean, BASE };
+// Slow motion: the page runs k times slower (CSS animations, timers, animation frames), recorded in real time
+// and sped back up by record(..., { slow: k }), so fast animations get k times more frames.
+async function slowmo(page, k) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Animation.enable"); await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 / k });
+  await page.evaluate((k) => {
+    const st = window.setTimeout.bind(window), raf = window.requestAnimationFrame.bind(window);
+    window.setTimeout = (f, d = 0, ...a) => st(f, d * k, ...a);
+    // each callback waits k frames (a shared counter could starve some of them)
+    window.requestAnimationFrame = (f) => { let c = 0; return raf(function tick(ts) { if (++c < k) return raf(tick); f(ts / k); }); };
+  }, k);
+}
+
+module.exports = { slowmo, open, go, scroll, tap, record, clean, BASE };

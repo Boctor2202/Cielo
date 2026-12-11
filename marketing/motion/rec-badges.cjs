@@ -10,9 +10,12 @@ const top = (page, loc) => loc.evaluate((e) => e.getBoundingClientRect().top);
   await record(page, "badges", async () => {
     await page.waitForTimeout(1600);                    // your wings: the hour club and the next one
     const see = page.getByText(/^See the \d+ wings/).first();
-    if (await see.count()) { await tap(page, see); await page.waitForTimeout(1800); }
-    await scroll(page, 420, 1800);                      // logging streak
-    await page.waitForTimeout(1500);
+    if (await see.count()) {
+      await tap(page, see); await page.waitForTimeout(2600);   // every wing, reached or not
+      const close = page.getByRole("dialog").getByRole("button", { name: /close|×/i }).first();
+      if (await close.count()) await tap(page, close); else await page.keyboard.press("Escape");
+      await page.waitForTimeout(900);
+    }
     const disc = page.getByText(/^Discoveries/).first();
     await scroll(page, (await top(page, disc)) - 110, 1800);
     await page.waitForTimeout(1500);
