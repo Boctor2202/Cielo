@@ -100,7 +100,22 @@ describe("proposals", () => {
     const rows = describeProposal({ kind: "settings", settings: { timeDisplay: "decimal", homeBaseIcao: "LFPG" } }, pilot, "fr");
     expect(rows).toEqual([{ label: "Affichage des heures", before: "H:MM", after: "décimal" }, { label: "Base", before: "LFPO", after: "LFPG" }]);
     expect(applyProposal(w!, pilot)).toEqual({ dashboard: { widgets: [{ id: "ftl", size: "l" }, { id: "recency", size: "s" }] } });
-    expect(applyProposal({ kind: "export", exportFormat: "pdf" }, pilot)).toBeNull();
+    expect(applyProposal({ kind: "export", exportFormat: "pdf", exportScope: "all" }, pilot)).toBeNull();
+  });
+
+  it("opens the export with the layout or file format and the part of the logbook the pilot asked for", async () => {
+    const { cleanProposal, describeProposal } = await import("../src");
+    expect(cleanProposal({ kind: "export", exportFormat: "FAA", exportScope: "lastPages" })).toEqual({ kind: "export", exportFormat: "FAA", exportScope: "lastPages" });
+    expect(cleanProposal({ kind: "export", exportFormat: "Excel", exportScope: "last12Months" })).toEqual({ kind: "export", exportFormat: "xlsx", exportScope: "last12Months" });
+    expect(cleanProposal({ kind: "export", exportFormat: "easa" })).toEqual({ kind: "export", exportFormat: "EASA", exportScope: "all" });
+    expect(cleanProposal({ kind: "export", exportFormat: "csv", exportScope: "last2Years" })).toEqual({ kind: "export", exportFormat: "csv", exportScope: "all" });
+    expect(cleanProposal({ kind: "export", exportFormat: "docx" })).toBeUndefined();
+    const rows = describeProposal({ kind: "export", exportFormat: "FAA", exportScope: "lastPages" }, { locale: "fr" } as never, "fr");
+    expect(rows).toEqual([{ label: "Format", before: "PDF · FAA", after: "" }, { label: "Partie du carnet", before: "Les 3 dernières pages", after: "" }]);
+    const tool = ROGER_TOOLS.find((x) => x.name === "answer")!;
+    const props = (tool.input_schema as any).properties.proposal.properties;
+    expect(props.exportFormat.enum).toEqual(expect.arrayContaining(["EASA", "FAA", "csv", "xlsx"]));
+    expect(props.exportScope.enum).toEqual(["all", "lastPages", "last12Months"]);
   });
 });
 

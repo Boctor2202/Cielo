@@ -61,6 +61,13 @@ export const ROGER_CLIENT_TOOLS = ["logbook_totals", "totals_by", "find_flights"
 export type RogerClientTool = (typeof ROGER_CLIENT_TOOLS)[number];
 export const isRogerClientTool = (n: string): n is RogerClientTool => (ROGER_CLIENT_TOOLS as readonly string[]).includes(n);
 
+/** The export formats Roger can open: a PDF layout ("pdf" is the pilot's own authority's), CSV or Excel. */
+export const ROGER_EXPORT_FORMATS = ["pdf", "EASA", "UK", "FAA", "CASA", "TCCA", "SACAA", "HKCAD", "csv", "xlsx"] as const;
+export type RogerExportFormat = (typeof ROGER_EXPORT_FORMATS)[number];
+/** The part of the logbook: all of it, its last 3 pages, or the last 12 months (the export screens' own choices). */
+export const ROGER_EXPORT_SCOPES = ["all", "lastPages", "last12Months"] as const;
+export type RogerExportScope = (typeof ROGER_EXPORT_SCOPES)[number];
+
 export type RogerCategory = "logbook" | "app" | "aviation" | "weather" | "off_topic";
 
 const obj = (properties: Record<string, unknown>, required: string[] = []) => ({ type: "object", properties, required, additionalProperties: false });
@@ -166,7 +173,7 @@ export const ROGER_TOOLS = [
         proposal: {
           type: "object",
           description:
-            "when the pilot asked to change a setting, the app's look (theme, colours), the Overview widgets, to export, or to delete flights: the change to show with a button (nothing changes until they tap it). kind settings: only the keys to change. kind appearance: only the keys to change, among those settings_and_widgets says this device can change. kind widgets: the full new list in order. kind export: the format. kind deleteFlights: the criteria of the flights to delete (check them first with find_flights, which takes the same criteria); all: true only when the pilot asked to delete every flight of the logbook.",
+            "when the pilot asked to change a setting, the app's look (theme, colours), the Overview widgets, to export, or to delete flights: the change to show with a button (nothing changes until they tap it). kind settings: only the keys to change. kind appearance: only the keys to change, among those settings_and_widgets says this device can change. kind widgets: the full new list in order. kind export: the format and the part of the logbook (the export screen opens with them chosen, the pilot taps Export). kind deleteFlights: the criteria of the flights to delete (check them first with find_flights, which takes the same criteria); all: true only when the pilot asked to delete every flight of the logbook.",
           properties: {
             kind: str("settings, appearance, widgets, export or deleteFlights", { enum: ["settings", "appearance", "widgets", "export", "deleteFlights"] }),
             deleteFlights: {
@@ -209,7 +216,11 @@ export const ROGER_TOOLS = [
               type: "array",
               items: { type: "object", properties: { id: str("widget id"), size: str("s or l", { enum: ["s", "l"] }) }, required: ["id"], additionalProperties: false },
             },
-            exportFormat: str("pdf, csv or xlsx", { enum: ["pdf", "csv", "xlsx"] }),
+            exportFormat: str(
+              "the logbook layout of the PDF (EASA, UK CAA, FAA, CASA Australia, Transport Canada TCCA, SACAA South Africa, Hong Kong HKCAD), pdf for the pilot's own authority's layout when they named none, or csv or xlsx (Excel)",
+              { enum: [...ROGER_EXPORT_FORMATS] },
+            ),
+            exportScope: str("the part of the logbook: all (the whole logbook, the default), lastPages (its last 3 pages, as in the paper layout), last12Months", { enum: [...ROGER_EXPORT_SCOPES] }),
           },
           required: ["kind"],
           additionalProperties: false,
@@ -307,7 +318,7 @@ export function matchFlights<F extends Flight>(flights: F[], filter: RogerFlight
 const HELP: Record<string, string> = {
   add_flight: "Logbook › + (New flight). Type the registration: Geardown fills the aircraft, airports and times it finds (ADS-B). 'I'm flying now' stamps off-block, take-off, landing and on-block. Night time is computed from the route (civil twilight).",
   import: "Logbook › Import: airline statements (Air France EP4/EP5), LogTen, Leon and other apps, CSV, Excel, photos of paper pages. Every flight is shown for review before saving; an import can be undone.",
-  export: "Logbook › Export (web) or Account › Export (iPhone): PDF in EASA, FAA, CASA, UK CAA or Transport Canada layout, CSV, Excel, and the complete data (JSON) from Settings › My data.",
+  export: "Logbook › Export (web) or Account › Export (iPhone): PDF in the EASA, UK CAA, FAA, CASA, Transport Canada, SACAA or Hong Kong CAD layout, CSV or Excel; the whole logbook, its last 3 pages (as in the paper layout, with their page numbers and carried totals) or the last 12 months. The complete data (JSON) is in Settings › My data. Roger can open the export with the format and the part already chosen.",
   signature: "Open a flight › Signature: your instructor or captain signs on screen or through a link sent to them. A signed flight is locked.",
   recency: "Dashboard and Documents: take-offs and landings in the last 90 days per type or class, night and IFR, with the last day each privilege holds and reminders.",
   ftl: "FTL screen (Max plan): duty and flight time against EASA ORO.FTL or EU-OPS Subpart Q limits, from the logbook and the roster. Set the home base and the scheme in the FTL settings. Indicative only.",
@@ -569,7 +580,7 @@ export type RogerProposal =
   | { kind: "appearance"; appearance: RogerAppearance }
   | { kind: "deleteFlights"; deleteFlights: RogerFlightFilter }
   | { kind: "widgets"; widgets: WidgetPlacement[] }
-  | { kind: "export"; exportFormat: "pdf" | "csv" | "xlsx" };
+  | { kind: "export"; exportFormat: RogerExportFormat; exportScope: RogerExportScope };
 
 const ENUMS: Record<string, readonly string[]> = {
   locale: ["en", "fr", "es", "de"],
@@ -631,7 +642,15 @@ export function cleanProposal(raw: unknown): RogerProposal | undefined {
     }
     return widgets.length ? { kind: "widgets", widgets } : undefined;
   }
-  if (r.kind === "export" && (r.exportFormat === "pdf" || r.exportFormat === "csv" || r.exportFormat === "xlsx")) return { kind: "export", exportFormat: r.exportFormat };
+  if (r.kind === "export") {
+    // "PDF", "excel", "Easa"…: the model's spelling is forgiven, anything else is no export
+    const raw = String(r.exportFormat ?? "pdf").trim();
+    const lower = raw.toLowerCase();
+    const exportFormat = (ROGER_EXPORT_FORMATS as readonly string[]).find((f) => f.toLowerCase() === lower) ?? (lower === "excel" ? "xlsx" : lower === "uk caa" ? "UK" : undefined);
+    if (!exportFormat) return undefined;
+    const exportScope = (ROGER_EXPORT_SCOPES as readonly string[]).includes(String(r.exportScope)) ? (r.exportScope as RogerExportScope) : "all";
+    return { kind: "export", exportFormat: exportFormat as RogerExportFormat, exportScope };
+  }
   return undefined;
 }
 
@@ -649,6 +668,8 @@ const NAMES: Record<string, Record<string, string>> = {
   deleteSample: { en: "Including", fr: "Dont", es: "Entre ellos", de: "Darunter" },
   deleteLocked: { en: "Locked, kept", fr: "Verrouillés, conservés", es: "Bloqueados, conservados", de: "Gesperrt, behalten" },
   deleteSigned: { en: "Signed among them", fr: "Dont signés", es: "Firmados entre ellos", de: "Davon unterschrieben" },
+  exportFormat: { en: "Format", fr: "Format", es: "Formato", de: "Format" },
+  exportScope: { en: "Part of the logbook", fr: "Partie du carnet", es: "Parte del libro", de: "Teil des Flugbuchs" },
   widgets: { en: "Overview widgets", fr: "Widgets de la vue d'ensemble", es: "Widgets del resumen", de: "Übersichts-Widgets" },
 };
 const VALUES: Record<string, Record<string, string>> = {
@@ -656,6 +677,25 @@ const VALUES: Record<string, Record<string, string>> = {
   fr: { en: "anglais", fr: "français", es: "espagnol", de: "allemand", hhmm: "H:MM", decimal: "décimal", never: "jamais", always: "toujours", ask: "types multipilotes", alternate: "en alternance", dark: "sombre", light: "clair", system: "comme l'appareil", emerald: "émeraude", azure: "azur", violet: "violet", gold: "or", coral: "corail", lagoon: "lagon", amber: "ambre", platinum: "platine", midnight: "minuit", black: "noir", slate: "ardoise", ruby: "rubis", indigo: "indigo", cobalt: "cobalt", mint: "menthe", lime: "citron vert", rose: "rose", copper: "cuivre", sand: "sable", navy: "marine", forest: "forêt", ocean: "océan", plum: "prune", mocha: "moka", pearl: "perle", paper: "papier", mist: "brume", sky: "ciel", blush: "poudre" },
   es: { en: "inglés", fr: "francés", es: "español", de: "alemán", hhmm: "H:MM", decimal: "decimal", never: "nunca", always: "siempre", ask: "tipos multipiloto", alternate: "alternando", dark: "oscuro", light: "claro", system: "como el dispositivo", emerald: "esmeralda", azure: "azul", violet: "violeta", gold: "oro", coral: "coral", lagoon: "laguna", amber: "ámbar", platinum: "platino", midnight: "medianoche", black: "negro", slate: "pizarra", ruby: "rubí", indigo: "índigo", cobalt: "cobalto", mint: "menta", lime: "lima", rose: "rosa", copper: "cobre", sand: "arena", navy: "marino", forest: "bosque", ocean: "océano", plum: "ciruela", mocha: "moca", pearl: "perla", paper: "papel", mist: "bruma", sky: "cielo", blush: "rubor" },
   de: { en: "Englisch", fr: "Französisch", es: "Spanisch", de: "Deutsch", hhmm: "H:MM", decimal: "dezimal", never: "nie", always: "immer", ask: "Mehrpilotenmuster", alternate: "abwechselnd", dark: "dunkel", light: "hell", system: "wie das Gerät", emerald: "Smaragd", azure: "Azur", violet: "Violett", gold: "Gold", coral: "Koralle", lagoon: "Lagune", amber: "Bernstein", platinum: "Platin", midnight: "Mitternacht", black: "Schwarz", slate: "Schiefer", ruby: "Rubin", indigo: "Indigo", cobalt: "Kobalt", mint: "Minze", lime: "Limette", rose: "Rosa", copper: "Kupfer", sand: "Sand", navy: "Marine", forest: "Wald", ocean: "Ozean", plum: "Pflaume", mocha: "Mokka", pearl: "Perle", paper: "Papier", mist: "Nebel", sky: "Himmel", blush: "Puder" },
+};
+
+const pdf = (name: string): Record<string, string> => ({ en: `PDF · ${name}`, fr: `PDF · ${name}`, es: `PDF · ${name}`, de: `PDF · ${name}` });
+const EXPORT_FORMAT_NAMES: Record<RogerExportFormat, Record<string, string>> = {
+  pdf: { en: "PDF · my authority's layout", fr: "PDF · format de mon autorité", es: "PDF · formato de mi autoridad", de: "PDF · Layout meiner Behörde" },
+  EASA: pdf("EASA"),
+  UK: pdf("UK CAA"),
+  FAA: pdf("FAA"),
+  CASA: pdf("CASA"),
+  TCCA: pdf("Transport Canada"),
+  SACAA: pdf("SACAA"),
+  HKCAD: pdf("CAD Hong Kong"),
+  csv: { en: "CSV", fr: "CSV", es: "CSV", de: "CSV" },
+  xlsx: { en: "Excel", fr: "Excel", es: "Excel", de: "Excel" },
+};
+const EXPORT_SCOPE_NAMES: Record<RogerExportScope, Record<string, string>> = {
+  all: { en: "The whole logbook", fr: "Tout le carnet", es: "Todo el libro", de: "Das ganze Flugbuch" },
+  lastPages: { en: "The last 3 pages", fr: "Les 3 dernières pages", es: "Las 3 últimas páginas", de: "Die letzten 3 Seiten" },
+  last12Months: { en: "The last 12 months", fr: "Les 12 derniers mois", es: "Los últimos 12 meses", de: "Die letzten 12 Monate" },
 };
 
 /** The name of a theme, accent colour or background in the app's language ("Émeraude", "Forêt"…). */
@@ -688,6 +728,15 @@ export function describeProposal(p: RogerProposal, pilot: Pilot, locale: Locale,
     return Object.entries(p.appearance).map(([k, after]) => ({ label: NAMES[k]?.[locale] ?? k, before: v(look?.[k as keyof RogerAppearance]), after: v(after) }));
   if (p.kind === "settings")
     return Object.entries(p.settings).map(([k, after]) => ({ label: NAMES[k]?.[locale] ?? k, before: v((pilot as unknown as Record<string, unknown>)[k]), after: v(after) }));
+  if (p.kind === "export") {
+    const fmt = EXPORT_FORMAT_NAMES[p.exportFormat]?.[locale] ?? EXPORT_FORMAT_NAMES[p.exportFormat]?.en ?? p.exportFormat;
+    const part = EXPORT_SCOPE_NAMES[p.exportScope]![locale] ?? EXPORT_SCOPE_NAMES[p.exportScope]!.en!;
+    // plain lines (no "after"): nothing changes, the export screen opens with them chosen
+    return [
+      { label: NAMES.exportFormat![locale]!, before: fmt, after: "" },
+      { label: NAMES.exportScope![locale]!, before: part, after: "" },
+    ];
+  }
   if (p.kind === "widgets") {
     const list = (ws: WidgetPlacement[]) => ws.map((w) => widgetLabel(w.id, locale)).join(" · ");
     return [{ label: NAMES.widgets![locale] ?? "Widgets", before: list(dashboardWidgets(pilot)), after: list(p.widgets) }];

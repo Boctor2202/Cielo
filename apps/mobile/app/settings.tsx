@@ -9,7 +9,9 @@ import { VoiceSettingRow } from "../src/components/VoicePicker";
 import { useRogerStatus } from "../src/roger";
 import { Button, Card, Chip, Field, Row, Screen, Segmented, Select, ToggleRow, Txt } from "../src/components/ui";
 import { WIDGETS_IN_BUILD, liveActivityEnabled, setLiveActivityEnabled } from "../src/widgets/sync";
-import { EXPORT_SCOPES, layoutForAuthority, type ExportScope } from "@cielo/export";
+import { EXPORT_SCOPES, layoutForAuthority, type ExportScope, type LayoutId } from "@cielo/export";
+
+const EXPORT_LAYOUTS: LayoutId[] = ["EASA", "UK", "FAA", "CASA", "TCCA", "SACAA", "HKCAD"];
 import { exportAllDataJson, exportLogbookCsv, exportLogbookPdf, exportLogbookXlsx } from "../src/exporters";
 import { signaturesFor } from "../src/signing";
 import { sendReport } from "../src/api";
@@ -23,7 +25,8 @@ const TITLES: Record<Section, I18nKey> = { entry: "more.entry", display: "more.d
 
 /** One part of the settings, opened from the Account tab (each kind of setting on its own page). */
 export default function SettingsScreen() {
-  const s = (useLocalSearchParams<{ s?: string }>().s ?? "entry") as Section;
+  const params = useLocalSearchParams<{ s?: string; format?: string; scope?: string }>();
+  const s = (params.s ?? "entry") as Section;
   const app = useApp();
   const { t, pilot, flights, balances, store, session } = app;
   const [rogerStatus] = useRogerStatus(session?.access_token);
@@ -31,7 +34,13 @@ export default function SettingsScreen() {
 
   const [busy, setBusy] = useState<string | null>(null);
   // what part of the logbook the exports carry: all of it, its last 3 pages, or the last 12 months
-  const [scope, setScope] = useState<ExportScope>("all");
+  // opened by Roger: the part of the logbook and the format already chosen
+  const [scope, setScope] = useState<ExportScope>((EXPORT_SCOPES as string[]).includes(params.scope ?? "") ? (params.scope as ExportScope) : "all");
+  const mine = layoutForAuthority(pilot.authority, frameworkOf(pilot));
+  const asked = params.format;
+  // a layout other than the pilot's own: the PDF button exports in it
+  const pdfLayout: LayoutId = asked && (EXPORT_LAYOUTS as string[]).includes(asked) ? (asked as LayoutId) : mine;
+  const highlight = (key: "pdf" | "csv" | "xlsx") => (!asked ? "secondary" : (key === "pdf" ? asked !== "csv" && asked !== "xlsx" : asked === key) ? "primary" : "secondary");
   const theme = useThemePref();
   const [live, setLive] = useState(liveActivityEnabled);
 
@@ -51,7 +60,7 @@ export default function SettingsScreen() {
    * certification); without a saved signature, to draw one first. The flights' signatures always go with it.
    */
   const exportPdf = () => {
-    const go = (holderSigns: boolean) => run("pdf", async () => exportLogbookPdf(flights, balances, pilot, { signatures: await signaturesFor(app.store, flights), holderSigns, scope }));
+    const go = (holderSigns: boolean) => run("pdf", async () => exportLogbookPdf(flights, balances, pilot, { signatures: await signaturesFor(app.store, flights), holderSigns, scope, layout: pdfLayout }));
     if (!app.access.has("signature")) return void go(false);
     if (!pilot.signatureDataUrl)
       return Alert.alert(t("mysig.exportTitle"), t("mysig.exportNone"), [
@@ -258,19 +267,19 @@ export default function SettingsScreen() {
           options={EXPORT_SCOPES.map((v) => ({ value: v, label: t(`more.exportScope.${v}` as I18nKey) }))}
         />
         <Button
-          kind="secondary"
-          title={busy === "pdf" ? t("more.exporting") : t("more.exportPdf", { layout: layoutForAuthority(pilot.authority, frameworkOf(pilot)).replace("TCCA", "Transport Canada").replace("HKCAD", "CAD Hong Kong").replace("UK", "UK CAA") })}
+          kind={highlight("pdf")}
+          title={busy === "pdf" ? t("more.exporting") : t("more.exportPdf", { layout: pdfLayout.replace("TCCA", "Transport Canada").replace("HKCAD", "CAD Hong Kong").replace("UK", "UK CAA") })}
           loading={busy === "pdf"}
           onPress={exportPdf}
         />
         <Button
-          kind="secondary"
+          kind={highlight("csv")}
           title={t("more.exportCsv")}
           loading={busy === "csv"}
           onPress={() => run("csv", async () => exportLogbookCsv(flights, pilot, { signatures: await signaturesFor(app.store, flights), scope }))}
         />
         <Button
-          kind="secondary"
+          kind={highlight("xlsx")}
           title={t("more.exportXlsx")}
           loading={busy === "xlsx"}
           onPress={() => run("xlsx", async () => exportLogbookXlsx(flights, pilot, { signatures: await signaturesFor(app.store, flights), scope }))}
