@@ -18,21 +18,21 @@ R={
 "meme-buttons":dict(cut=[["sleep-light",1.5,6.49]],img="buttons",pov="The night before a *04:15 report* ⏰",
   labels=[L(.8,31,10,28,"Sleep at 20:00","dark",34),L(1.6,70,8,28,"Scroll until 01:00","dark",34),L(2.8,50,92,60,"Me",fs=44)],
   titles=[dict(at=0,text="Now I sleep on *my body clock*.")],end="Tag a pilot who *never sleeps* 👇"),
-"meme-pigeon":dict(cut=[["layover-light",10.5,14.0],["layover-light",17.0,21.35]],img="pigeon",pov="Pilots on a *26h layover* 🌴",
-  labels=[L(.8,32,58,30,"Me",fs=60),L(1.6,82,9,32,"26h in Lisbon",fs=50),L(2.8,50,90,90,"Is this a holiday?",fs=64)],
+"meme-offramp":dict(cut=[["layover-light",10.5,14.0],["layover-light",17.0,21.35]],img="offramp",pov="Pilots on a *26h layover* 🌴",
+  labels=[L(.8,30,17,17,"Hotel room service again",fs=30),L(1.8,54,17,17,"Best spots near the hotel",fs=30),L(2.9,40,72,46,"Me on a layover",fs=56)],
   titles=[dict(at=0,text="I pick the *hotel*…"),dict(at=3.5,text="Best spots nearby, *ranked*.")],end="Tag your *layover crew* 👇"),
-"meme-gru":dict(cut=[["jobs-light",14.5,16.0],["jobs-light",19.0,20.3],["jobs-light",20.5,23.96]],img="gru",pov="Applying to your *dream airline* ✈️",
-  labels=[L(.8,38,24,19,"Apply to my dream airline","dark",25),L(1.8,88.5,24,19,"Send my old Word CV","dark",25),L(2.8,38,74,19,"AI screening rejects it","dark",25),L(3.8,88.5,74,19,"AI screening rejects it","dark",25)],
+"meme-pooh":dict(cut=[["jobs-light",14.5,16.0],["jobs-light",19.0,20.3],["jobs-light",20.5,23.96]],img="pooh",pov="Applying to your *dream airline* ✈️",
+  labels=[L(.9,69,22,56,"Sending my old Word CV","dark",44),L(2.4,69,72,56,"Sending a CV built from my logbook, made for *AI screening*","dark",40)],
   titles=[dict(at=0,text="My CV, *built from my flights*."),dict(at=2.8,text="Made for *AI screening*.")],end="Tag a pilot *job hunting* right now 👇"),
 "meme-brain":dict(cut=[["unlock-light",0.45,4.0]],img="cheers",pov="Every pilot's *favourite day* ✈️",
   labels=[L(.8,50,10,94,"When you finally log",fs=64),L(2.0,50,88,94,"1,500 hours",fs=84)],
   titles=[dict(at=0,text="And the app *celebrates* it.")],end="Drop your hours *in the comments* 👇"),
 }
 for n,r in R.items():
-    w,h=Image.open(f"memes/{r['img']}.jpg").size
+    w,h=Image.open(next(f"memes/{r['img']}.{e}" for e in ("jpg","png") if os.path.exists(f"memes/{r['img']}.{e}"))).size
     open(f"cut/{n}.cjs","w").write("module.exports = "+json.dumps(r["cut"])+";\n")
     Ln=sum(b-a for _,a,b in r["cut"])
-    pre=dict(dur=round(max(l["at"] for l in r["labels"])+2.4,2),pov=r["pov"],kind="meme",img=f"memes/{r['img']}.jpg",w=w,h=h,labels=r["labels"],caps=[])
+    pre=dict(dur=round(max(l["at"] for l in r["labels"])+2.4,2),pov=r["pov"],kind="meme",img=next(f"memes/{r['img']}.{e}" for e in ("jpg","png") if os.path.exists(f"memes/{r['img']}.{e}")),w=w,h=h,labels=r["labels"],caps=[])
     cfg=dict(intro=0,light=True,pre=pre,titles=r["titles"],chips=[],zoom=[[0,1,.5,.5]],recLen=round(Ln,2),end=3.2,
              endTitle=re.sub(r"\*([^*]+)\*",r"<span class='g'>\1</span>",r["end"]),endSub="Geardown · the pilot logbook")
     open(f"cfg/{n}.js","w").write(f"// Meme reel {n}\nwindow.CFG="+json.dumps(cfg,ensure_ascii=False,indent=1)+";\n")

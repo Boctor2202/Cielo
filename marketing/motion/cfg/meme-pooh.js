@@ -1,50 +1,32 @@
-// Meme reel meme-gru
+// Meme reel meme-pooh
 window.CFG={
  "intro": 0,
  "light": true,
  "pre": {
-  "dur": 6.2,
+  "dur": 4.8,
   "pov": "Applying to your *dream airline* ✈️",
   "kind": "meme",
-  "img": "memes/gru.jpg",
-  "w": 700,
-  "h": 449,
+  "img": "memes/pooh.png",
+  "w": 800,
+  "h": 582,
   "labels": [
    {
-    "at": 0.8,
-    "x": 38,
-    "y": 24,
-    "w": 19,
-    "text": "Apply to my dream airline",
+    "at": 0.9,
+    "x": 69,
+    "y": 22,
+    "w": 56,
+    "text": "Sending my old Word CV",
     "st": "dark",
-    "fs": 25
+    "fs": 44
    },
    {
-    "at": 1.8,
-    "x": 88.5,
-    "y": 24,
-    "w": 19,
-    "text": "Send my old Word CV",
+    "at": 2.4,
+    "x": 69,
+    "y": 72,
+    "w": 56,
+    "text": "Sending a CV built from my logbook, made for *AI screening*",
     "st": "dark",
-    "fs": 25
-   },
-   {
-    "at": 2.8,
-    "x": 38,
-    "y": 74,
-    "w": 19,
-    "text": "AI screening rejects it",
-    "st": "dark",
-    "fs": 25
-   },
-   {
-    "at": 3.8,
-    "x": 88.5,
-    "y": 74,
-    "w": 19,
-    "text": "AI screening rejects it",
-    "st": "dark",
-    "fs": 25
+    "fs": 40
    }
   ],
   "caps": []

@@ -1,41 +1,41 @@
-// Meme reel meme-pigeon
+// Meme reel meme-offramp
 window.CFG={
  "intro": 0,
  "light": true,
  "pre": {
-  "dur": 5.2,
+  "dur": 5.3,
   "pov": "Pilots on a *26h layover* 🌴",
   "kind": "meme",
-  "img": "memes/pigeon.jpg",
-  "w": 1587,
-  "h": 1425,
+  "img": "memes/offramp.jpg",
+  "w": 804,
+  "h": 767,
   "labels": [
    {
     "at": 0.8,
-    "x": 32,
-    "y": 58,
-    "w": 30,
-    "text": "Me",
+    "x": 30,
+    "y": 17,
+    "w": 17,
+    "text": "Hotel room service again",
     "st": "impact",
-    "fs": 60
+    "fs": 30
    },
    {
-    "at": 1.6,
-    "x": 82,
-    "y": 9,
-    "w": 32,
-    "text": "26h in Lisbon",
+    "at": 1.8,
+    "x": 54,
+    "y": 17,
+    "w": 17,
+    "text": "Best spots near the hotel",
     "st": "impact",
-    "fs": 50
+    "fs": 30
    },
    {
-    "at": 2.8,
-    "x": 50,
-    "y": 90,
-    "w": 90,
-    "text": "Is this a holiday?",
+    "at": 2.9,
+    "x": 40,
+    "y": 72,
+    "w": 46,
+    "text": "Me on a layover",
     "st": "impact",
-    "fs": 64
+    "fs": 56
    }
   ],
   "caps": []

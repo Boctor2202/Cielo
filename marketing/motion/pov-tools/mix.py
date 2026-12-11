@@ -1,4 +1,5 @@
-import json,re,subprocess,sys
+import json,re,subprocess,sys,os
+MUS=os.environ.get("MUSIC","meme.mp3"); VOL=os.environ.get("MVOL","0.30"); SUF=os.environ.get("SUF","")
 S="/tmp/claude-0/s/444433896258/scratchpad/pov"; M="/home/user/fv/marketing/motion"
 def cfg(n): return json.loads(re.search(r"window.CFG=(.*);\s*$",open(f"{M}/cfg/{n}.js").read(),re.S).group(1))
 for n in sys.argv[1:]:
@@ -21,12 +22,12 @@ for n in sys.argv[1:]:
     ev+=[(x["at"],"pop",.35) for x in p.get("caps",[])]
     ev+=[(P-.3,"whoosh",.45),(P+R-.1,"whoosh",.35),(P+R+.2,"ding",.4)]
     if n=="pov-1500": ev.append((P+.05,"ding",.5))
-    ins=["-i",f"{M}/out/{n}.mp4","-stream_loop","1","-i",f"{S}/meme.mp3"]; fl=[]
+    ins=["-i",f"{M}/out/{n}.mp4","-stream_loop","1","-i",f"{S}/{MUS}"]; fl=[]
     for i,(t,s,v) in enumerate(ev):
         ins+=["-i",f"{S}/sfx/{s}.wav"]; fl.append(f"[{i+2}]volume={v},adelay={int(t*1000)}:all=1[e{i}]")
-    fl.append(f"[1]atrim=0:{D},volume=0.30,afade=t=in:d=0.3,afade=t=out:st={D-1.2}:d=1.2[m]")
+    fl.append(f"[1]atrim=0:{D},volume={VOL},afade=t=in:d=0.3,afade=t=out:st={D-1.2}:d=1.2[m]")
     fl.append("[m]"+"".join(f"[e{i}]" for i in range(len(ev)))+f"amix=inputs={len(ev)+1}:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
-    out=f"{S}/{n}.mp4"
+    out=f"{S}/{n}{SUF}.mp4"
     subprocess.run(["ffmpeg","-v","error","-y",*ins,"-filter_complex",";".join(fl),"-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",out],check=True)
-    subprocess.run(["ffmpeg","-v","error","-y","-ss","0","-i",out,"-frames:v","1","-q:v","2",f"{S}/{n}-cover.jpg"],check=True)
+    subprocess.run(["ffmpeg","-v","error","-y","-ss","0","-i",out,"-frames:v","1","-q:v","2",f"{S}/{n}{SUF}-cover.jpg"],check=True)
     print(n,"ok")
