@@ -60,6 +60,7 @@ const V=new URLSearchParams(location.search).get('v');
 document.write(`<script src="cfg/${V}.js"><\/script>`);
 </script>
 <script src="../viral/common.js"></script>
+<script src="pov.js"></script>
 <script>
 document.getElementById('sbar').lastElementChild.innerHTML='<svg width="96" height="22" viewBox="0 0 96 22"><g fill="#fff"><rect x="0" y="13" width="5" height="8" rx="1.5"/><rect x="8" y="9" width="5" height="12" rx="1.5"/><rect x="16" y="5" width="5" height="16" rx="1.5"/><rect x="24" y="1" width="5" height="20" rx="1.5"/><path d="M45 7a14 14 0 0 1 19 0l-2.4 2.6a10.5 10.5 0 0 0-14.2 0zM49 11.3a8 8 0 0 1 11 0l-2.5 2.6a4.5 4.5 0 0 0-6 0zM54.5 19l-3-3.2a4 4 0 0 1 6 0z"/><rect x="69" y="3" width="23" height="15" rx="4.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/><rect x="71.3" y="5.3" width="18.4" height="10.4" rx="2.6"/><rect x="93.4" y="8" width="2" height="5" rx="1" opacity=".5"/></g></svg>';
 if(window.CFG.light){const sb=document.getElementById('sbar');sb.style.background='#F4F6F9';sb.style.color='#0B1220';sb.innerHTML=sb.innerHTML.replaceAll('#fff','#0B1220');document.getElementById('scr').style.background='#F4F6F9';}
@@ -73,6 +74,7 @@ C.titles.forEach((ti,k)=>{const d=document.createElement('div');d.className='ti'
 // chips
 (C.chips||[]).forEach((c,k)=>{const d=document.createElement('div');d.className='chip';d.id='c'+k;d.innerHTML=`<b>${c.icon??'✓'}</b>${c.text}`;d.style.left=c.x+'px';d.style.top=c.y+'px';document.getElementById('stage').appendChild(d);});
 document.getElementById('eh').innerHTML=C.endTitle;
+if(C.endSub)document.querySelector('#end .nc').innerHTML=C.endSub;
 // zoom keyframes: [recTime, scale, focusY (0..1 of the screen), focusX]
 const Z=C.zoom||[[0,1,.5,.5]];
 function zoomAt(r){let a=Z[0],b=Z[0];for(const k of Z){if(k[0]<=r)a=k;if(k[0]>r){b=k;break;}b=k;}
@@ -107,4 +109,6 @@ window.setT=async(t)=>{
   [...end.querySelectorAll('.a')].forEach((el,j)=>{const d=.15+j*.16,u=ease((te-d)/.55);el.style.opacity=u;
     el.style.transform=j===0?`scale(${te<d?0:pop((te-d)/.6)})`:`translateY(${(1-u)*46}px)`;});
 };
+// a POV opening act (pov.js) plays first, then the app
+{const _set=window.setT, PD=C.pre?.dur??0; window.DUR=T+PD; window.setT=async(t)=>{window.POVSET?.(t); await _set(Math.max(0,t-PD));};}
 </script></body></html>
