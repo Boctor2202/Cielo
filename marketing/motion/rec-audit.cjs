@@ -25,7 +25,7 @@ const rows = [
     await scroll(page, 520, 2200);           // every error, flight by flight
     await page.waitForTimeout(1400);
     // the 23:30 block: on-block before off-block
-    const long = page.getByText("Open flight").nth(4);
+    const long = page.getByText("Open flight").nth(2);  // the "Unusually long block time" warning
     await tap(page, long);
     await page.waitForTimeout(1800);
     await scroll(page, 330, 1200);

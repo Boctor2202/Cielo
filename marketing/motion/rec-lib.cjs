@@ -3,12 +3,14 @@ const { chromium } = require("playwright");
 const fs = require("fs");
 const BASE = process.env.BASE || "https://geardown.app";
 const W = 390, H = 844, DSF = +(process.env.DSF || 2);
+// THEME=light records the light theme into rec/<name>-light
+const THEME = process.env.THEME === "light" ? "light" : "dark";
 
 async function open() {
   // without the flag the screencast stays at 1× (390 px wide) whatever the context's deviceScaleFactor
   const browser = await chromium.launch({ args: [`--force-device-scale-factor=${DSF}`] });
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, colorScheme: "dark", locale: "en-GB", timezoneId: "Europe/Paris", isMobile: true, hasTouch: true });
-  await ctx.addInitScript(() => localStorage.setItem("cielo-theme", "dark"));
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, colorScheme: THEME, locale: "en-GB", timezoneId: "Europe/Paris", isMobile: true, hasTouch: true });
+  await ctx.addInitScript((t) => localStorage.setItem("cielo-theme", t), THEME);
   const page = await ctx.newPage();
   await page.goto(BASE + "/en/login?demo=1", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: /demo data/i }).first().click();
@@ -48,14 +50,14 @@ const scroll = (page, dy, ms = 1200, sel = null) => page.evaluate(([dy, ms, sel]
 async function tap(page, locator, opts = {}) {
   const box = await locator.boundingBox();
   const x = box.x + box.width / 2, y = box.y + box.height / 2;
-  await page.evaluate(([x, y]) => {
+  await page.evaluate(([x, y, RING]) => {
     const d = document.createElement("div");
-    d.style.cssText = `position:fixed;left:${x - 28}px;top:${y - 28}px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.85);z-index:99999;pointer-events:none;transform:scale(.4);opacity:0;transition:transform .35s ease-out,opacity .35s ease-out`;
+    d.style.cssText = `position:fixed;left:${x - 28}px;top:${y - 28}px;width:56px;height:56px;border-radius:50%;background:${RING[0]};border:2px solid ${RING[1]};z-index:99999;pointer-events:none;transform:scale(.4);opacity:0;transition:transform .35s ease-out,opacity .35s ease-out`;
     document.body.appendChild(d);
     requestAnimationFrame(() => { d.style.transform = "scale(1)"; d.style.opacity = "1"; });
     setTimeout(() => { d.style.opacity = "0"; d.style.transform = "scale(1.4)"; }, 380);
     setTimeout(() => d.remove(), 800);
-  }, [x, y]);
+  }, [x, y, THEME === "light" ? ["rgba(15,23,42,.18)", "rgba(15,23,42,.55)"] : ["rgba(255,255,255,.35)", "rgba(255,255,255,.85)"]]);
   await page.waitForTimeout(380);
   await locator.click(opts);
 }
@@ -74,7 +76,7 @@ async function record(page, name, fn, tail = 600, opts = {}) {
   await page.waitForTimeout(tail);
   const tEnd = Date.now() / 1000;
   await cdp.send("Page.stopScreencast");
-  const dir = `${__dirname}/rec/${name}`;
+  const dir = `${__dirname}/rec/${name}${THEME === "light" ? "-light" : ""}`;
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
   // constant 30 fps: each output frame shows the latest screencast frame at that time
   // the screencast's first frame can be stale (from before the page was cleaned): start at the recording's own start
