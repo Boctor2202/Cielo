@@ -4,7 +4,8 @@
 // Only pilots without a live subscription; idempotent through trial_reminder_log (migration 0025).
 import { errorResponse, json, requireEnv, safeEqual } from "../_shared/http.ts";
 import { adminClient } from "../_shared/supabase.ts";
-import { escapeHtml } from "../_shared/i18n.ts";
+import { firstName } from "../_shared/email.ts";
+import { trialEmail, type TrialEmail } from "./email.ts";
 
 /** Same as TRIAL_DAYS in packages/core/src/access.ts. */
 const TRIAL_DAYS = 30;
@@ -26,7 +27,7 @@ Deno.serve(async (req) => {
     const to = new Date(today - (TRIAL_DAYS - daysLeft - 1) * DAY).toISOString();
     const { data, error } = await admin
       .from("pilots")
-      .select("id, email, locale, subscription_tier, subscription_expires_at, deleted_at")
+      .select("id, email, full_name, locale, trial_started_at, subscription_tier, subscription_expires_at, deleted_at")
       .gte("trial_started_at", from)
       .lt("trial_started_at", to)
       .is("deleted_at", null);
@@ -39,7 +40,16 @@ Deno.serve(async (req) => {
         .upsert({ pilot_id: p.id, days_left: daysLeft }, { onConflict: "pilot_id,days_left", ignoreDuplicates: true })
         .select("pilot_id");
       if (!claimed?.length) continue;
-      const ok = await sendEmail(p.email as string, p.locale === "en" ? "en" : "fr", daysLeft);
+      // what the pilot logged during the trial, for the e-mail (unknown: left out)
+      const { count } = await admin.from("flights").select("id", { count: "exact", head: true }).eq("pilot_id", p.id).is("deleted_at", null);
+      const ok = await sendEmail({
+        to: p.email as string,
+        locale: p.locale === "fr" ? "fr" : "en",
+        daysLeft,
+        name: firstName(p.full_name as string | null),
+        endsOn: new Date(Date.parse(p.trial_started_at as string) + TRIAL_DAYS * DAY),
+        flights: count ?? null,
+      });
       if (ok) sent++;
       else await admin.from("trial_reminder_log").delete().eq("pilot_id", p.id).eq("days_left", daysLeft);
     }
@@ -80,25 +90,17 @@ async function sweepImports(admin: ReturnType<typeof adminClient>): Promise<numb
   return old.length;
 }
 
-async function sendEmail(to: string, locale: "fr" | "en", daysLeft: 7 | 1): Promise<boolean> {
+async function sendEmail(e: TrialEmail): Promise<boolean> {
   const apiKey = Deno.env.get("RESEND_API_KEY");
   const from = Deno.env.get("ALERTS_FROM_EMAIL");
   if (!apiKey || !from) return false;
-  const appUrl = Deno.env.get("APP_URL") ?? "https://geardown.app";
-  const fr = locale === "fr";
-  const subject = fr
-    ? daysLeft === 7 ? "Votre essai Geardown se termine dans 7 jours" : "Votre essai Geardown se termine demain"
-    : daysLeft === 7 ? "Your Geardown trial ends in 7 days" : "Your Geardown trial ends tomorrow";
-  const body = fr
-    ? `À la fin de l'essai, votre carnet reste consultable et exportable, et rien n'est supprimé. Pour continuer à saisir des vols, choisissez une formule (Basic ou Max).`
-    : `When the trial ends, your logbook stays readable and exportable, and nothing is deleted. To keep logging flights, choose a plan (Basic or Max).`;
-  const link = `${appUrl}/${locale}/app/${fr ? "parametres" : "settings"}`;
-  const html = `<p>${escapeHtml(body)}</p><p><a href="${escapeHtml(link)}">${fr ? "Choisir une formule" : "Choose a plan"}</a></p>`;
+  const { subject, html, text } = trialEmail(e, Deno.env.get("APP_URL") ?? "https://geardown.app");
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [to], subject, html, text: `${body}\n${link}` }),
+      // the sender's name in the inbox, and the replies to the team's address
+      body: JSON.stringify({ from: from.includes("<") ? from : `Geardown <${from}>`, reply_to: "contact@geardown.app", to: [e.to], subject, html, text }),
     });
     return res.ok;
   } catch {
