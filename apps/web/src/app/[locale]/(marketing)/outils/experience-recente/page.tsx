@@ -1,3 +1,5 @@
+import { PageLd } from "@/components/marketing/PageLd";
+import { seoMeta } from "@/content/seo-meta";
 import type { Locale } from "@/lib/seo";
 import { setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/marketing/sections";
@@ -9,8 +11,8 @@ import { absolute, breadcrumbLd, faqLd, organizationLd, pageMeta, toolLd } from 
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
-  const c = RECENCY[locale];
-  return pageMeta(locale, "/outils/experience-recente", { title: c.metaTitle, description: c.description });
+  const m = seoMeta("/outils/experience-recente", locale);
+  return pageMeta(locale, "/outils/experience-recente", { title: m.title, description: m.description });
 }
 
 export default async function RecencyPage({ params }: { params: Promise<{ locale: Locale }> }) {
@@ -19,6 +21,7 @@ export default async function RecencyPage({ params }: { params: Promise<{ locale
   const c = RECENCY[locale];
   return (
     <>
+      <PageLd route="/outils/experience-recente" locale={locale} />
       <JsonLd
         nodes={[
           organizationLd(),

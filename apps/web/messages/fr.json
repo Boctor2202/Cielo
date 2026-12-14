@@ -18,7 +18,7 @@
   "hero": {
     "eyebrow": "From gear up to gear down · EASA · FAA · CASA",
     "title": "Votre carnet, sans rien ressaisir.",
-    "subtitle": "Pour les pilotes de ligne, d'affaires et privés : un vol saisi en quelques secondes. Geardown calcule le temps de nuit, les limites FTL, les licences et le médical, et tient votre CV à jour.",
+    "subtitle": "Geardown est un carnet de vol électronique pour les pilotes de ligne, d'affaires et privés : un vol saisi en quelques secondes. Il calcule le temps de nuit, les limites FTL, les licences et le médical, et tient votre CV à jour.",
     "ctaTrial": "Essayer %TRIAL% jours",
     "ctaDemo": "Voir la démo",
     "note": "%TRIAL% jours d'essai sans carte bancaire · Sans engagement · Votre carnet vous appartient",
@@ -49,133 +49,133 @@
   },
   "features": {
     "title": "Tout ce qu'un carnet de vol devrait faire",
-    "subtitle": "Treize outils, une seule source de vérité pour votre expérience aéronautique.",
+    "subtitle": "Geardown est un carnet de vol électronique : treize outils, une seule source de vérité pour votre expérience aéronautique.",
     "items": {
       "logbook": {
         "title": "Carnet de vol et exports au format des autorités",
         "text": "Vos vols mois par mois avec leurs totaux, filtrés par année, type ou exploitant. Saisissez l'immatriculation : Geardown retrouve les aéroports et les heures grâce aux signaux ADS-B. Export PDF aux formats EASA, FAA et CASA, plus CSV et Excel.",
         "points": [
-          "Toutes les colonnes de l'AMC1 FCL.050, temps de nuit au crépuscule civil",
-          "SE / ME / multipilote déduits de l'avion, décollages et atterrissages HUD",
-          "Report des totaux de vos anciens carnets, proposé dès l'inscription"
+          "Toutes les colonnes de l'AMC1 FCL.050, temps de nuit au crépuscule civil.",
+          "SE / ME / multipilote déduits de l'avion, décollages et atterrissages HUD.",
+          "Report des totaux de vos anciens carnets, proposé dès l'inscription."
         ]
       },
       "import": {
         "title": "Import de toutes les compagnies et de tous les logiciels",
         "text": "Relevés de n'importe quelle compagnie (les EP4 et EP5 Air France sont lus directement), exports de tous les logiciels de carnet et d'équipage (LogTen, Leon…), fichiers CSV ou Excel, e-mail de fin de vol ou photos de vos pages papier, plusieurs PDF d'un coup. Les formats connus sont lus sans IA, tous les autres par l'IA (offre Max). Rien n'est enregistré avant que vous ayez vérifié vos totaux.",
         "points": [
-          "Formats connus lus sans IA et contrôlés sur leurs propres totaux, les autres lus par l'IA",
-          "Écran « Vérifiez vos totaux » avant d'enregistrer",
-          "Un import se défait sans toucher au reste du carnet"
+          "Formats connus lus sans IA et contrôlés sur leurs propres totaux, les autres lus par l'IA.",
+          "Écran « Vérifiez vos totaux » avant d'enregistrer.",
+          "Un import se défait sans toucher au reste du carnet."
         ]
       },
       "audit": {
         "title": "Audit automatique",
         "text": "Geardown relit votre carnet comme un examinateur : chevauchements, heures incohérentes, doublons, temps de nuit supérieur au total, ruptures de continuité. Chaque alerte explique pourquoi elle apparaît et ce qui est normal.",
         "points": [
-          "17 contrôles de cohérence",
-          "Bouton « Expliquer » et lien direct vers le vol",
-          "Avant chaque contrôle en vol ou embauche"
+          "17 contrôles de cohérence.",
+          "Bouton « Expliquer » et lien direct vers le vol.",
+          "Avant chaque contrôle en vol ou embauche."
         ]
       },
       "licenses": {
         "title": "Licences, médical, qualifications",
         "text": "Licences, aptitude médicale, SEP, MEP, TR, IR, FI, LPE… Une photo de votre licence ou de votre certificat médical suffit pour remplir les fiches (offre Max), que vous vérifiez avant d'enregistrer. Alertes à 90, 30 et 7 jours avant chaque échéance, par notification et e-mail.",
         "points": [
-          "Expérience récente FCL.060, prorogation SEP par l'expérience et suivi MEP (FCL.740.A)",
-          "Récence HUD : 3 décollages et 3 atterrissages sur 90 jours",
-          "Lecture d'une licence ou d'un certificat médical en photo, avec votre consentement"
+          "Expérience récente FCL.060, prorogation SEP par l'expérience et suivi MEP (FCL.740.A).",
+          "Récence HUD : 3 décollages et 3 atterrissages sur 90 jours.",
+          "Lecture d'une licence ou d'un certificat médical en photo, avec votre consentement."
         ]
       },
       "ftl": {
         "title": "Temps de repos et limites FTL",
         "text": "Un calcul indicatif selon EASA ORO.FTL ou EU-OPS Subpart Q (aviation d'affaires), à partir de vos vols et de votre roster. Un outil d'aide : il ne remplace pas le suivi FTL de votre exploitant.",
         "points": [
-          "FDP maximum selon l'heure de présentation, split duty si votre exploitant l'applique",
-          "Cumuls 7 j, 14 j, 28 j, 12 mois",
-          "Repos minimum et repos hebdomadaire"
+          "FDP maximum selon l'heure de présentation, split duty si votre exploitant l'applique.",
+          "Cumuls 7 j, 14 j, 28 j, 12 mois.",
+          "Repos minimum et repos hebdomadaire."
         ]
       },
       "stats": {
         "title": "Expérience et statistiques",
         "text": "Vos heures par type, par fonction, de nuit et IFR, année par année, et toutes vos routes sur la carte du monde. L'accueil se compose de widgets que vous choisissez : objectifs, expérience récente, rapports.",
         "points": [
-          "Grand cercle exact entre 19 000 aérodromes",
-          "Périodes 7 j / 30 j / 90 j / 12 mois",
-          "Objectifs calculés depuis votre carnet et la FCL.060"
+          "Grand cercle exact entre 19 000 aérodromes.",
+          "Périodes 7 j / 30 j / 90 j / 12 mois.",
+          "Objectifs calculés depuis votre carnet et la FCL.060."
         ]
       },
       "signature": {
         "title": "Signature numérique des vols",
         "text": "Faites signer un vol par votre instructeur ou votre commandant de bord sur l'écran, ou envoyez-lui un lien de signature. Le vol est verrouillé et son empreinte scellée.",
         "points": [
-          "Empreinte SHA-256 : toute modification après signature est détectée",
-          "Signature sur place ou à distance par lien",
-          "Mention dans l'export PDF"
+          "Empreinte SHA-256 : toute modification après signature est détectée.",
+          "Signature sur place ou à distance par lien.",
+          "Mention dans l'export PDF."
         ]
       },
       "offline": {
         "title": "Hors ligne et synchronisé",
         "text": "Geardown fonctionne sans réseau, en vol comme en escale. Vos données se synchronisent dès que vous retrouvez une connexion, entre le web et votre téléphone.",
         "points": [
-          "Base locale sur chaque appareil",
-          "Hébergement en Europe (Londres)",
-          "Sauvegarde automatique sur votre compte"
+          "Base locale sur chaque appareil.",
+          "Hébergement en Europe (Londres).",
+          "Sauvegarde automatique sur votre compte."
         ]
       },
       "jobs": {
         "title": "Offres d'emploi pilote",
         "text": "Les offres publiées par les compagnies et opérateurs sur leurs propres pages carrières. Pour chacune, Geardown compare les critères de l'annonce à votre carnet : atteint, non atteint ou à vérifier, avec l'extrait de l'offre. La couverture porte d'abord sur l'Europe et l'aviation d'affaires.",
         "points": [
-          "Filtre « Sur mes types uniquement », région, licence et droit de travailler",
-          "Heures exigées, qualification de type, salaire lus dans l'annonce",
-          "% de correspondance calculé sur votre appareil : votre carnet n'est jamais envoyé"
+          "Filtre « Sur mes types uniquement », région, licence et droit de travailler.",
+          "Heures exigées, qualification de type, salaire lus dans l'annonce.",
+          "% de correspondance calculé sur votre appareil : votre carnet n'est jamais envoyé."
         ]
       },
       "cv": {
         "title": "CV pilote et dossier de candidature",
         "text": "Un CV généré depuis votre carnet, avec les heures par catégorie (total, PIC, multipilote, turbine, nuit, IFR, par type), à adapter à une offre précise, et une mise en page pensée pour les logiciels de tri des compagnies.",
         "points": [
-          "Heures par catégorie et par type, toujours à jour",
-          "Contrôle avant envoi pour les logiciels de tri (ATS), sans garantie de résultat",
-          "Export PDF, texte et JSON Resume, en français ou en anglais"
+          "Heures par catégorie et par type, toujours à jour.",
+          "Contrôle avant envoi pour les logiciels de tri (ATS), sans garantie de résultat.",
+          "Export PDF, texte et JSON Resume, en français ou en anglais."
         ]
       },
       "roster": {
         "title": "Tous les plannings, synchronisés",
         "text": "Le planning de n'importe quelle compagnie : collez le lien de votre calendrier (iCloud, Google, Outlook ou portail équipage comme Leon), importez un fichier .ics ou votre planning en PDF (Leon, AIMS, Netline, CAE…). Le lien se met à jour tout seul, à l'ouverture de l'application et toutes les heures, et vos vols effectués vous sont proposés pour le carnet, déjà remplis.",
         "points": [
-          "Vols, réserves, repos, simulateurs et mises en place reconnus",
-          "Doublons fusionnés, même quand le portail change ses identifiants",
-          "Planning PDF : Leon lu sans IA, les autres mises en page par l'IA (offre Max)"
+          "Vols, réserves, repos, simulateurs et mises en place reconnus.",
+          "Doublons fusionnés, même quand le portail change ses identifiants.",
+          "Planning PDF : Leon lu sans IA, les autres mises en page par l'IA (offre Max)."
         ]
       },
       "layovers": {
         "title": "Escales",
         "text": "Pour chaque escale : météo METAR et TAF, heure locale, hôtel, contacts et les meilleures adresses autour, avec leur photo et le temps à pied depuis l'hôtel. Les escales se créent toutes seules depuis votre planning.",
         "points": [
-          "Restaurants, bars, plages, culture… classés par note ou par distance",
-          "Adresses recommandées par les pilotes Geardown, à partir de 2 recommandations"
+          "Restaurants, bars, plages, culture… classés par note ou par distance.",
+          "Adresses recommandées par les pilotes Geardown, à partir de 2 recommandations."
         ]
       },
       "faa": {
         "title": "Endossements FAA et rapport 8710-1",
         "text": "Les 96 modèles officiels d'endossement de la circulaire AC 61-65K, remplis avec votre nom et votre avion, signés par votre instructeur sur votre écran ou depuis son navigateur, sans compte. Et la section « Record of Pilot Time » du formulaire 8710-1, calculée depuis votre carnet, prête à recopier dans IACRA.",
         "points": [
-          "Signature avec n° CFI et date RE ou d'expiration, verrouillée par une empreinte",
-          "Échéances suivies : solo 90 jours, flight review 24 mois civils",
-          "Registre des endossements donnés pour les instructeurs (14 CFR 61.189)"
+          "Signature avec n° CFI et date RE ou d'expiration, verrouillée par une empreinte.",
+          "Échéances suivies : solo 90 jours, flight review 24 mois civils.",
+          "Registre des endossements donnés pour les instructeurs (14 CFR 61.189)."
         ]
       },
       "roger": {
         "title": "Roger, votre assistant",
         "text": "Posez vos questions simplement, à l'écrit ou à la voix : Roger répond à partir de votre carnet, avec les calculs de l'app, lit votre roster et vous explique un METAR ou un TAF. Sur iPhone, demandez avec Siri ou dites « Hey Roger ». Dites « ajoute mon vol d'hier » et le vol est rempli, prêt à vérifier. Inclus dans Max.",
         "points": [
-          "Totaux, expérience récente, FTL et prochains vols, d'après vos données",
-          "Dites « ajoute mon vol d'hier » : Roger le remplit d'après votre roster et les heures ADS-B ; vous vérifiez et enregistrez",
-          "Prépare un changement de réglage, que vous confirmez",
-          "Lit ses réponses à voix haute, aéroports en toutes lettres",
-          "Uniquement l'aviation et Geardown ; 50 questions par mois"
+          "Totaux, expérience récente, FTL et prochains vols, d'après vos données.",
+          "Dites « ajoute mon vol d'hier » : Roger le remplit d'après votre roster et les heures ADS-B ; vous vérifiez et enregistrez.",
+          "Prépare un changement de réglage, que vous confirmez.",
+          "Lit ses réponses à voix haute, aéroports en toutes lettres.",
+          "Uniquement l'aviation et Geardown ; 50 questions par mois."
         ],
         "demoQ": "Ajoute mon vol d'hier",
         "demoA": "C'est prêt : Paris Charles de Gaulle → Nice sur F-HGDN, 07:12–08:41 UTC d'après l'ADS-B. Vérifiez puis enregistrez."
@@ -184,18 +184,18 @@
         "title": "Prébriefing : NOTAM et météo de votre rotation",
         "text": "Pour chaque rotation du roster : prise de service, FDP maximum, météo au départ et à l'arrivée, dégagements proposés, et les NOTAM en vigueur pendant l'étape, classés par importance avec un titre en clair. Les NOTAM qui ont une position s'affichent sur la carte.",
         "points": [
-          "NOTAM officiels (SIA, SOFIA-Briefing), classés : critiques, importants, à noter",
-          "« À retenir » : les trois points qui comptent pour l'étape",
-          "Rappel la veille et 2 h avant la prise de service, si vous l'activez"
+          "NOTAM officiels (SIA, SOFIA-Briefing), classés : critiques, importants, à noter.",
+          "« À retenir » : les trois points qui comptent pour l'étape.",
+          "Rappel la veille et 2 h avant la prise de service, si vous l'activez."
         ]
       },
       "sleep": {
         "title": "Sommeil et fatigue en escale",
         "text": "Geardown suit l'heure de votre corps d'après votre base et vos rotations : quand dormir en escale, s'il vaut mieux rester à l'heure de la base, quand faire une sieste avant un service de nuit, et combien de jours pour vous recaler au retour. Des conseils indicatifs, pas un avis médical.",
         "points": [
-          "Horloge du corps calée sur votre base, recalage d'environ 1 h par jour vers l'est et 1 h 30 vers l'ouest",
-          "Services dans le creux circadien (02:00–06:00) et débuts très tôt de la semaine",
-          "Rappels « heure de dormir » et « sieste » sur iPhone, désactivés par défaut"
+          "Horloge du corps calée sur votre base, recalage d'environ 1 h par jour vers l'est et 1 h 30 vers l'ouest.",
+          "Services dans le creux circadien (02:00–06:00) et débuts très tôt de la semaine.",
+          "Rappels « heure de dormir » et « sieste » sur iPhone, désactivés par défaut."
         ]
       }
     },
@@ -210,7 +210,7 @@
   },
   "pricing": {
     "title": "Des tarifs simples",
-    "subtitle": "%TRIAL% jours d'essai sans carte bancaire, avec toutes les fonctions. Ensuite, la formule qui vous convient, sans engagement.",
+    "subtitle": "Geardown est un carnet de vol électronique payé à l'année ou au mois. Essayez toutes les fonctions pendant %TRIAL% jours sans carte, puis choisissez la formule qui vous convient, sans engagement.",
     "monthly": "Mensuel",
     "yearly": "Annuel",
     "perMonth": "/mois",
@@ -364,7 +364,7 @@
   },
   "airlines": {
     "title": "Geardown pour les compagnies et écoles",
-    "subtitle": "Offrez à vos équipages un carnet de vol moderne, alimenté par l'import de vos rosters (calendrier iCal, PDF).",
+    "subtitle": "Geardown pour les compagnies est un carnet de vol que vos équipages tiennent eux-mêmes, alimenté par l'import de vos rosters (calendrier iCal, PDF).",
     "points": [
       {
         "t": "Import roster natif",
@@ -387,7 +387,7 @@
   },
   "blog": {
     "title": "Blog",
-    "subtitle": "Réglementation, conseils et nouveautés.",
+    "subtitle": "Le blog Geardown explique les règles derrière votre carnet de vol : réglementation, conseils et nouveautés.",
     "read": "Lire l'article",
     "back": "Tous les articles",
     "compare": "Comparatifs"
@@ -401,7 +401,18 @@
     "send": "Envoyer",
     "sent": "Message envoyé, merci ! Nous vous répondons par e-mail.",
     "sending": "Envoi…",
-    "error": "L'envoi a échoué. Réessayez, ou écrivez-nous à {email}."
+    "error": "L'envoi a échoué. Réessayez, ou écrivez-nous à {email}.",
+    "intro": [
+      "Écrivez-nous au sujet du carnet, d'un fichier de roster qui ne s'importe pas ou d'un abonnement. Une personne de l'équipe Geardown lit chaque message et répond sous 48 heures.",
+      "Si un fichier ne s'importe pas, joignez-le ou décrivez son format : nous l'utilisons pour ajouter ce format, et nous vous prévenons quand il est lu."
+    ],
+    "related": "Avant de nous écrire",
+    "links": {
+      "pricing": "Tarifs, essai gratuit et résiliation : les questions les plus fréquentes",
+      "yourData": "Comment exporter votre carnet ou supprimer votre compte vous-même",
+      "features": "Ce que fait le carnet, fonction par fonction",
+      "about": "Qui fait Geardown"
+    }
   },
   "auth": {
     "loginTitle": "Connexion",
@@ -449,7 +460,16 @@
     "mustAgree": "Pour créer votre compte, acceptez les conditions d'utilisation et la politique de confidentialité."
   },
   "legal": {
-    "updated": "Dernière mise à jour"
+    "updated": "Dernière mise à jour",
+    "related": {
+      "title": "Pages liées",
+      "yourData": "Comment exporter ou supprimer les données de votre carnet",
+      "notice": "Qui édite Geardown (mentions légales)",
+      "privacy": "Les données personnelles gardées par Geardown, et vos droits RGPD",
+      "terms": "Conditions d'utilisation et de vente : essai, prix, résiliation",
+      "cookies": "Les cookies utilisés par le site",
+      "contact": "Poser une question à l'équipe Geardown"
+    }
   },
   "common": {
     "save": "Enregistrer",

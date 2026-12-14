@@ -1,3 +1,5 @@
+import { PageLd } from "@/components/marketing/PageLd";
+import { seoMeta } from "@/content/seo-meta";
 import type { Locale } from "@/lib/seo";
 import { setRequestLocale } from "next-intl/server";
 import { maxDailyFdp } from "@cielo/core";
@@ -10,8 +12,8 @@ import { absolute, breadcrumbLd, faqLd, organizationLd, pageMeta, toolLd } from 
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
-  const c = FDP[locale];
-  return pageMeta(locale, "/outils/fdp-maximum", { title: c.metaTitle, description: c.description });
+  const m = seoMeta("/outils/fdp-maximum", locale);
+  return pageMeta(locale, "/outils/fdp-maximum", { title: m.title, description: m.description });
 }
 
 // ORO.FTL.205(b)(1) bands of reporting time, as shown in the regulation
@@ -30,6 +32,7 @@ export default async function FdpPage({ params }: { params: Promise<{ locale: Lo
   const fr = locale === "fr";
   return (
     <>
+      <PageLd route="/outils/fdp-maximum" locale={locale} />
       <JsonLd
         nodes={[
           organizationLd(),

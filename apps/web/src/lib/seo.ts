@@ -43,7 +43,23 @@ export function pageMeta(
   };
 }
 
+/**
+ * A page title before the " · Geardown" suffix the layout adds. Search results show 30-60 characters, so the
+ * page's own part should be 19-49: anything outside that range is reported at build time instead of cut silently.
+ */
+export function seoTitle(title: string, where: string) {
+  if (process.env.NODE_ENV !== "production" && (title.length < 19 || title.length > 49)) {
+    console.warn(`[seo] title of ${where} is ${title.length} characters (want 19-49 before " · Geardown"): ${title}`);
+  }
+  return title;
+}
+
 /* ---------- structured data (schema.org) ---------- */
+
+/** The person behind the articles (the site's publisher, named in the legal notice). */
+export function authorLd(locale: string) {
+  return { "@type": "Person", name: SITE.company.publisher, url: absolute("/a-propos", locale), worksFor: { "@id": `${SITE_URL}/#organization` } };
+}
 
 export function organizationLd() {
   return {
@@ -53,6 +69,26 @@ export function organizationLd() {
     url: SITE_URL,
     logo: `${SITE_URL}/icon.svg`,
     email: SITE.contactEmail,
+    // the company's own profiles only (LinkedIn page, Instagram account, App Store listing)
+    sameAs: SITE.sameAs,
+  };
+}
+
+/** The page itself: its headline is the title shown in search results. */
+export function webPageLd(locale: string, href: Href, title: string, description: string) {
+  const url = absolute(href, locale);
+  return {
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    name: title,
+    headline: title,
+    description,
+    url,
+    mainEntityOfPage: url,
+    image: ogImage(locale).url,
+    inLanguage: locale,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    publisher: { "@id": `${SITE_URL}/#organization` },
   };
 }
 

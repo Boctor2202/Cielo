@@ -1,3 +1,5 @@
+import { PageLd } from "@/components/marketing/PageLd";
+import { seoMeta } from "@/content/seo-meta";
 import type { Locale } from "@/lib/seo";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -8,8 +10,8 @@ import { absolute, breadcrumbLd, organizationLd, pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
-  const c = TOOLS_INDEX[locale];
-  return pageMeta(locale, "/outils", { title: c.metaTitle, description: c.description });
+  const m = seoMeta("/outils", locale);
+  return pageMeta(locale, "/outils", { title: m.title, description: m.description });
 }
 
 export default async function ToolsPage({ params }: { params: Promise<{ locale: Locale }> }) {
@@ -23,6 +25,7 @@ export default async function ToolsPage({ params }: { params: Promise<{ locale: 
   ];
   return (
     <>
+      <PageLd route="/outils" locale={locale} />
       <JsonLd nodes={[organizationLd(), breadcrumbLd([{ name: "Geardown", url: absolute("/", locale) }, { name: c.title, url: absolute("/outils", locale) }])]} />
       <PageHeader title={c.title} subtitle={c.intro} />
       <section className="mx-auto grid max-w-6xl gap-6 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-3">

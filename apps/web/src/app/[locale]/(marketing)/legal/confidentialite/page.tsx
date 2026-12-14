@@ -1,3 +1,4 @@
+import { seoMeta } from "@/content/seo-meta";
 import type { Locale } from "@/lib/seo";
 import { setRequestLocale } from "next-intl/server";
 import { LEGAL } from "@/content/legal";
@@ -6,7 +7,8 @@ import { LegalPage } from "../LegalPage";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const locale = (await params).locale;
-  return pageMeta(locale, "/legal/confidentialite", { title: LEGAL[locale].privacy.title });
+  const m = seoMeta("/legal/confidentialite", locale);
+  return pageMeta(locale, "/legal/confidentialite", { title: m.title, description: m.description });
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: Locale }> }) {

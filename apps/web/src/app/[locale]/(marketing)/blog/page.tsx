@@ -1,3 +1,5 @@
+import { PageLd } from "@/components/marketing/PageLd";
+import { seoMeta } from "@/content/seo-meta";
 import { pick, intlTag } from "@cielo/core";
 import type { Locale } from "@/lib/seo";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -9,8 +11,8 @@ import { pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "seo.blog" });
-  return pageMeta(locale, "/blog", { title: t("title"), description: t("description") });
+  const m = seoMeta("/blog", locale);
+  return pageMeta(locale, "/blog", { title: m.title, description: m.description });
 }
 
 export default async function BlogPage({ params }: { params: Promise<{ locale: Locale }> }) {
@@ -20,6 +22,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: L
   const df = new Intl.DateTimeFormat(intlTag(locale), { dateStyle: "long" });
   return (
     <>
+      <PageLd route="/blog" locale={locale} />
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <section className="mx-auto grid max-w-6xl gap-6 px-4 py-14 sm:px-6 md:grid-cols-2">
         {POSTS.map((p) => (

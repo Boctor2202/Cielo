@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { VS_PAGES } from "@/content/vs";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/marketing/sections";
-import { absolute, breadcrumbLd, faqLd, organizationLd, pageMeta } from "@/lib/seo";
+import { absolute, breadcrumbLd, faqLd, organizationLd, pageMeta, webPageLd } from "@/lib/seo";
 
 export function generateStaticParams() {
   return VS_PAGES.map((p) => ({ slug: p.slug }));
@@ -20,7 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   const { locale, slug } = await params;
   const b = body(slug, locale);
   if (!b) return {};
-  return pageMeta(locale, { pathname: "/vs/[slug]", params: { slug } }, { title: b.c.title, description: b.c.description });
+  // written in English and French only: the Spanish and German URLs show the English text, so they stay out of the index
+  return pageMeta(locale, { pathname: "/vs/[slug]", params: { slug } }, { title: b.c.title, description: b.c.description, noindex: locale !== "en" && locale !== "fr" });
 }
 
 export default async function VsPage({ params }: { params: Promise<{ locale: Locale; slug: string }> }) {
@@ -35,6 +36,7 @@ export default async function VsPage({ params }: { params: Promise<{ locale: Loc
       <JsonLd
         nodes={[
           organizationLd(),
+          webPageLd(locale, { pathname: "/vs/[slug]", params: { slug } }, `${c.title} · Geardown`, c.description),
           faqLd(c.faq),
           breadcrumbLd([
             { name: "Geardown", url: absolute("/", locale) },

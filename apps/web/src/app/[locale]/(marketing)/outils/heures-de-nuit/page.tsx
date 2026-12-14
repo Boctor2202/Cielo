@@ -1,3 +1,5 @@
+import { PageLd } from "@/components/marketing/PageLd";
+import { seoMeta } from "@/content/seo-meta";
 import type { Locale } from "@/lib/seo";
 import { setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/marketing/sections";
@@ -9,8 +11,8 @@ import { absolute, breadcrumbLd, faqLd, organizationLd, pageMeta, toolLd } from 
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
-  const c = NIGHT[locale];
-  return pageMeta(locale, "/outils/heures-de-nuit", { title: c.metaTitle, description: c.description });
+  const m = seoMeta("/outils/heures-de-nuit", locale);
+  return pageMeta(locale, "/outils/heures-de-nuit", { title: m.title, description: m.description });
 }
 
 export default async function NightPage({ params }: { params: Promise<{ locale: Locale }> }) {
@@ -19,6 +21,7 @@ export default async function NightPage({ params }: { params: Promise<{ locale: 
   const c = NIGHT[locale];
   return (
     <>
+      <PageLd route="/outils/heures-de-nuit" locale={locale} />
       <JsonLd
         nodes={[
           organizationLd(),

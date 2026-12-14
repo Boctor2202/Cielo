@@ -18,7 +18,7 @@
   "hero": {
     "eyebrow": "From gear up to gear down · EASA · FAA · CASA",
     "title": "Your logbook, without retyping.",
-    "subtitle": "For airline, business and private pilots: log a flight in seconds. Geardown works out night time, FTL limits, licences and medical, and keeps your CV up to date.",
+    "subtitle": "Geardown is an electronic logbook for airline, business and private pilots: log a flight in seconds. It works out night time, FTL limits, licences and medical, and keeps your CV up to date.",
     "ctaTrial": "Try %TRIAL% days",
     "ctaDemo": "See the demo",
     "note": "%TRIAL%-day trial with no card · No commitment · Your logbook is yours",
@@ -49,133 +49,133 @@
   },
   "features": {
     "title": "Everything a logbook should do",
-    "subtitle": "Thirteen tools, one source of truth for your flying experience.",
+    "subtitle": "Geardown is an electronic pilot logbook: thirteen tools, one source of truth for your flying experience.",
     "items": {
       "logbook": {
         "title": "Logbook and exports in authority formats",
         "text": "Your flights month by month with their totals, filtered by year, type or operator. Type the registration: Geardown finds the airports and times from the aircraft's ADS-B signals. PDF export in EASA, FAA and CASA formats, plus CSV and Excel.",
         "points": [
-          "Every AMC1 FCL.050 column, night time from civil twilight",
-          "SE / ME / multi-pilot derived from the aircraft, HUD takeoffs and landings",
-          "Carry your old logbooks' totals forward, offered as soon as you sign up"
+          "Every AMC1 FCL.050 column, night time from civil twilight.",
+          "SE / ME / multi-pilot derived from the aircraft, HUD takeoffs and landings.",
+          "Carry your old logbooks' totals forward, offered as soon as you sign up."
         ]
       },
       "import": {
         "title": "Import from every airline and every logbook app",
         "text": "Statements from any airline (Air France EP4 and EP5 are read directly), exports from every logbook and crew app (LogTen, Leon…), CSV or Excel files, an end-of-flight e-mail or photos of your paper pages, several PDFs at once. Known formats are read without AI, all the others by AI (Max plan). Nothing is saved until you have checked your totals.",
         "points": [
-          "Known formats read without AI and checked against their own totals, the others read by AI",
-          "“Check your totals” screen before saving",
-          "Any import can be undone without touching the rest"
+          "Known formats read without AI and checked against their own totals, the others read by AI.",
+          "“Check your totals” screen before saving.",
+          "Any import can be undone without touching the rest."
         ]
       },
       "audit": {
         "title": "Automatic audit",
         "text": "Geardown reads your logbook like an examiner: overlaps, inconsistent times, duplicates, night time above total, broken continuity. Every warning explains why it shows and what is normal.",
         "points": [
-          "17 consistency checks",
-          "“Explain” button and a direct link to the flight",
-          "Before every check ride or interview"
+          "17 consistency checks.",
+          "“Explain” button and a direct link to the flight.",
+          "Before every check ride or interview."
         ]
       },
       "licenses": {
         "title": "Licences, medical, ratings",
         "text": "Licences, medical certificate, SEP, MEP, TR, IR, FI, LPE… A photo of your licence or medical certificate fills in the entries (Max plan), which you check before saving. Alerts 90, 30 and 7 days before every expiry, by notification and e-mail.",
         "points": [
-          "FCL.060 recent experience, SEP revalidation by experience and MEP tracking (FCL.740.A)",
-          "HUD recency: 3 takeoffs and 3 landings in 90 days",
-          "Read a licence or medical certificate from a photo, with your consent"
+          "FCL.060 recent experience, SEP revalidation by experience and MEP tracking (FCL.740.A).",
+          "HUD recency: 3 takeoffs and 3 landings in 90 days.",
+          "Read a licence or medical certificate from a photo, with your consent."
         ]
       },
       "ftl": {
         "title": "Rest and FTL limits",
         "text": "An indicative calculation under EASA ORO.FTL or EU-OPS Subpart Q (business aviation), from your flights and your roster. An aid: it does not replace your operator's FTL monitoring.",
         "points": [
-          "Max FDP from reporting time, split duty if your operator applies it",
-          "7, 14, 28-day and 12-month totals",
-          "Minimum rest and weekly rest"
+          "Max FDP from reporting time, split duty if your operator applies it.",
+          "7, 14, 28-day and 12-month totals.",
+          "Minimum rest and weekly rest."
         ]
       },
       "stats": {
         "title": "Experience and statistics",
         "text": "Your hours by type, by function, at night and IFR, year by year, and every route on the world map. Your home screen is made of widgets you choose: goals, recent experience, reports.",
         "points": [
-          "Exact great circle across 19,000 aerodromes",
-          "7 / 30 / 90-day / 12-month periods",
-          "Goals computed from your logbook and FCL.060"
+          "Exact great circle across 19,000 aerodromes.",
+          "7 / 30 / 90-day / 12-month periods.",
+          "Goals computed from your logbook and FCL.060."
         ]
       },
       "signature": {
         "title": "Digital flight signature",
         "text": "Have a flight signed by your instructor or captain on the screen, or send them a signing link. The entry is locked and its fingerprint sealed.",
         "points": [
-          "SHA-256 fingerprint: any change after signing is detected",
-          "Sign in person or remotely by link",
-          "Shown in the PDF export"
+          "SHA-256 fingerprint: any change after signing is detected.",
+          "Sign in person or remotely by link.",
+          "Shown in the PDF export."
         ]
       },
       "offline": {
         "title": "Offline and in sync",
         "text": "Geardown works without a network, in flight or on a layover. Your data syncs as soon as you're back online, between the web and your phone.",
         "points": [
-          "Local database on each device",
-          "Hosted in Europe (London)",
-          "Automatic backup to your account"
+          "Local database on each device.",
+          "Hosted in Europe (London).",
+          "Automatic backup to your account."
         ]
       },
       "jobs": {
         "title": "Pilot jobs",
         "text": "Openings posted by airlines and operators on their own careers pages. For each one, Geardown checks the ad's criteria against your logbook: met, not met or to verify, with the quote from the ad. Coverage is first of all Europe and business aviation.",
         "points": [
-          "“My types only” filter, region, licence and right to work",
-          "Required hours, type rating and salary read from the posting",
-          "Match % computed on your device: your logbook is never sent"
+          "“My types only” filter, region, licence and right to work.",
+          "Required hours, type rating and salary read from the posting.",
+          "Match % computed on your device: your logbook is never sent."
         ]
       },
       "cv": {
         "title": "Pilot CV and application file",
         "text": "A CV built from your logbook, with your hours by category (total, PIC, multi-pilot, turbine, night, IFR, per type), tailored to a specific job ad, with a layout designed for the screening software airlines use.",
         "points": [
-          "Hours by category and by type, always up to date",
-          "Pre-send check for applicant tracking systems (ATS), with no guaranteed outcome",
-          "PDF, text and JSON Resume export, in English or French"
+          "Hours by category and by type, always up to date.",
+          "Pre-send check for applicant tracking systems (ATS), with no guaranteed outcome.",
+          "PDF, text and JSON Resume export, in English or French."
         ]
       },
       "roster": {
         "title": "Every roster, synced",
         "text": "Any airline's roster: paste your calendar link (iCloud, Google, Outlook or a crew portal such as Leon), import an .ics file or your roster as a PDF (Leon, AIMS, Netline, CAE…). The link updates by itself, when the app opens and every hour, and your flown flights are offered to the logbook, already filled in.",
         "points": [
-          "Flights, standby, rest, simulator and positioning recognised",
-          "Duplicates merged, even when the portal changes its identifiers",
-          "PDF rosters: Leon read without AI, other layouts by AI (Max plan)"
+          "Flights, standby, rest, simulator and positioning recognised.",
+          "Duplicates merged, even when the portal changes its identifiers.",
+          "PDF rosters: Leon read without AI, other layouts by AI (Max plan)."
         ]
       },
       "layovers": {
         "title": "Layovers",
         "text": "For each layover: METAR and TAF weather, local time, hotel, contacts and the best places around, with their photo and the walk from the hotel. Layovers are created by themselves from your roster.",
         "points": [
-          "Restaurants, bars, beaches, culture… ranked by rating or distance",
-          "Places recommended by Geardown pilots, from 2 recommendations on"
+          "Restaurants, bars, beaches, culture… ranked by rating or distance.",
+          "Places recommended by Geardown pilots, from 2 recommendations on."
         ]
       },
       "faa": {
         "title": "FAA endorsements and the 8710-1 report",
         "text": "The 96 official sample endorsements of AC 61-65K, filled in with your name and aircraft, signed by your instructor on your screen or in their own browser, without an account. And the \"Record of Pilot Time\" section of Form 8710-1, worked out from your logbook, ready to copy into IACRA.",
         "points": [
-          "Signed with the CFI number and the RE or expiration date, sealed with a fingerprint",
-          "Deadlines tracked: 90-day solo, flight review every 24 calendar months",
-          "Record of the endorsements given, for instructors (14 CFR 61.189)"
+          "Signed with the CFI number and the RE or expiration date, sealed with a fingerprint.",
+          "Deadlines tracked: 90-day solo, flight review every 24 calendar months.",
+          "Record of the endorsements given, for instructors (14 CFR 61.189)."
         ]
       },
       "roger": {
         "title": "Roger, your assistant",
         "text": "Ask in plain words, typed or spoken: Roger answers from your own logbook with the app's calculations, reads your roster and explains a METAR or TAF. On iPhone, ask with Siri or say “Hey Roger”. Say “add yesterday's flight” and the flight is filled in for you to check. Included with Max.",
         "points": [
-          "Totals, recency, FTL and your next flights, from your own data",
-          "Say “add yesterday's flight”: Roger fills it in from your roster and ADS-B times; you check it and save",
-          "Prepares a setting change for you to confirm",
-          "Reads its answers aloud, airports by name",
-          "Aviation and Geardown questions only; 50 questions a month"
+          "Totals, recency, FTL and your next flights, from your own data.",
+          "Say “add yesterday's flight”: Roger fills it in from your roster and ADS-B times; you check it and save.",
+          "Prepares a setting change for you to confirm.",
+          "Reads its answers aloud, airports by name.",
+          "Aviation and Geardown questions only; 50 questions a month."
         ],
         "demoQ": "Add yesterday's flight",
         "demoA": "Ready: Paris Charles de Gaulle → Nice on F-HGDN, 07:12–08:41 UTC from ADS-B. Check it, then save."
@@ -184,18 +184,18 @@
         "title": "Pre-briefing: NOTAMs and weather for your trip",
         "text": "For each trip in your roster: report time, maximum FDP, weather at departure and arrival, suggested alternates, and the NOTAMs in force during the leg, ranked by importance with a plain-language title. NOTAMs with a position show on the map.",
         "points": [
-          "Official NOTAMs (French SIA, SOFIA-Briefing), ranked: critical, important, to note",
-          "“Key points”: the three that matter for the leg",
-          "A reminder the evening before and 2 hours before report, if you turn it on"
+          "Official NOTAMs (French SIA, SOFIA-Briefing), ranked: critical, important, to note.",
+          "“Key points”: the three that matter for the leg.",
+          "A reminder the evening before and 2 hours before report, if you turn it on."
         ]
       },
       "sleep": {
         "title": "Sleep and fatigue on layovers",
         "text": "Geardown follows your body clock from your base and your trips: when to sleep on a layover, whether to stay on base time, when to nap before a night duty, and how many days to readjust once home. Guidance only, not medical advice.",
         "points": [
-          "Body clock set on your base, readjusting about 1 h a day eastward and 1 h 30 westward",
-          "Duties in the circadian low (02:00–06:00) and very early starts over the week",
-          "“Time to sleep” and nap reminders on iPhone, off by default"
+          "Body clock set on your base, readjusting about 1 h a day eastward and 1 h 30 westward.",
+          "Duties in the circadian low (02:00–06:00) and very early starts over the week.",
+          "“Time to sleep” and nap reminders on iPhone, off by default."
         ]
       }
     },
@@ -210,7 +210,7 @@
   },
   "pricing": {
     "title": "Simple pricing",
-    "subtitle": "%TRIAL%-day trial with no card, with every feature. Then the plan that suits you, no commitment.",
+    "subtitle": "Geardown is an electronic pilot logbook paid by the year or by the month. Try every feature for %TRIAL% days with no card, then pick the plan that suits you, with no commitment.",
     "monthly": "Monthly",
     "yearly": "Yearly",
     "perMonth": "/month",
@@ -364,7 +364,7 @@
   },
   "airlines": {
     "title": "Geardown for airlines and flight schools",
-    "subtitle": "Give your crews a modern logbook, fed by importing your rosters (iCal calendar, PDF).",
+    "subtitle": "Geardown for airlines is a logbook your crews keep themselves, fed by importing your rosters (iCal calendar, PDF).",
     "points": [
       {
         "t": "Native roster import",
@@ -387,7 +387,7 @@
   },
   "blog": {
     "title": "Blog",
-    "subtitle": "Regulations, tips and product news.",
+    "subtitle": "The Geardown blog explains the rules behind your logbook: regulations, tips and product news.",
     "read": "Read article",
     "back": "All articles",
     "compare": "Comparisons"
@@ -401,7 +401,18 @@
     "send": "Send",
     "sent": "Message sent, thank you! We'll reply by e-mail.",
     "sending": "Sending…",
-    "error": "Sending failed. Try again, or write to us at {email}."
+    "error": "Sending failed. Try again, or write to us at {email}.",
+    "intro": [
+      "Write to us about the logbook, a roster file that does not import, or a subscription. A person from the Geardown team reads every message and replies within 48 hours.",
+      "If a file does not import, attach it or describe its format: we use it to add the format, and we tell you when it reads."
+    ],
+    "related": "Before you write",
+    "links": {
+      "pricing": "Pricing, the free trial and cancelling: the questions pilots ask most",
+      "yourData": "How to export your logbook or delete your account yourself",
+      "features": "What the logbook does, feature by feature",
+      "about": "Who makes Geardown"
+    }
   },
   "auth": {
     "loginTitle": "Log in",
@@ -449,7 +460,16 @@
     "mustAgree": "To create your account, accept the terms of use and the privacy policy."
   },
   "legal": {
-    "updated": "Last updated"
+    "updated": "Last updated",
+    "related": {
+      "title": "Related pages",
+      "yourData": "How to export or delete your logbook data",
+      "notice": "Who publishes Geardown (legal notice)",
+      "privacy": "What personal data Geardown keeps, and your GDPR rights",
+      "terms": "Terms of use and sale: trial, prices, cancellation",
+      "cookies": "Which cookies the site uses",
+      "contact": "Ask the Geardown team a question"
+    }
   },
   "common": {
     "save": "Save",

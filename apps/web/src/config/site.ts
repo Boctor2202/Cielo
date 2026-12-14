@@ -49,6 +49,10 @@ export const SITE = {
    * Hidden while photo or bio is missing. e.g. { photo: "/founder.webp", role: { fr: "Pilote de ligne…", en: "…" }, bio: { fr: "…", en: "…" } }
    */
   founder: null as { photo: string; role: Record<string, string>; bio: Record<string, string> } | null,
+  /** profiles the company owns, for the Organization's sameAs (add X, YouTube, GitHub, Crunchbase… once they exist) */
+  get sameAs(): string[] {
+    return [this.social.linkedin, this.social.instagram, this.social.youtube, this.social.x, this.stores.appStoreUrl, this.stores.playStoreUrl].filter((u) => u && u !== "#");
+  },
   /** where the account's data is hosted, said on the site only once confirmed (e.g. "eu"); null = not stated */
   dataRegion: null as "eu" | null,
   company: {

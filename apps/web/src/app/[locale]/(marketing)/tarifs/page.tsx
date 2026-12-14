@@ -1,3 +1,5 @@
+import { PageLd } from "@/components/marketing/PageLd";
+import { seoMeta } from "@/content/seo-meta";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/JsonLd";
 import { Faq, OfferBox, OwnershipBlock, RosterFormats } from "@/components/marketing/sections";
@@ -7,8 +9,8 @@ import { faqLd, organizationLd, pageMeta, softwareLd } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "seo.pricing" });
-  return pageMeta(locale, "/tarifs", { title: t("title"), description: t("description") });
+  const m = seoMeta("/tarifs", locale);
+  return pageMeta(locale, "/tarifs", { title: m.title, description: m.description });
 }
 
 export default async function PricingPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -18,6 +20,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
   const m = (await getMessages()) as unknown as { faq: { items: { q: string; a: string }[] } };
   return (
     <>
+      <PageLd route="/tarifs" locale={locale} />
       <JsonLd nodes={[organizationLd(), softwareLd(locale, t("description")), faqLd(m.faq.items)]} />
       <OfferBox />
       <Pricing asPageTitle />

@@ -18,7 +18,7 @@
   "hero": {
     "eyebrow": "De tren arriba a tren abajo · EASA · FAA · CASA",
     "title": "Su libro de vuelo, sin volver a teclear.",
-    "subtitle": "Para pilotos de línea, de negocios y privados: registre un vuelo en segundos. Geardown calcula el tiempo nocturno, los límites FTL, las licencias y el certificado médico, y mantiene su CV al día.",
+    "subtitle": "Geardown es un libro de vuelo electrónico para pilotos de línea, de negocios y privados: registre un vuelo en segundos. Calcula el tiempo nocturno, los límites FTL, las licencias y el certificado médico, y mantiene su CV al día.",
     "ctaTrial": "Pruebe %TRIAL% días",
     "ctaDemo": "Ver la demo",
     "note": "Prueba de %TRIAL% días sin tarjeta · Sin compromiso · Su libro de vuelo es suyo",
@@ -49,133 +49,133 @@
   },
   "features": {
     "title": "Todo lo que debe hacer un libro de vuelo",
-    "subtitle": "Trece herramientas, una única fuente de verdad para su experiencia de vuelo.",
+    "subtitle": "Geardown es un libro de vuelo electrónico: trece herramientas, una única fuente de verdad para su experiencia de vuelo.",
     "items": {
       "logbook": {
         "title": "Libro de vuelo y exportación en los formatos de las autoridades",
         "text": "Sus vuelos mes a mes con sus totales, filtrados por año, tipo u operador. Escriba la matrícula: Geardown encuentra los aeropuertos y las horas a partir de las señales ADS-B de la aeronave. Exportación PDF en formato EASA, FAA y CASA, además de CSV y Excel.",
         "points": [
-          "Todas las columnas de AMC1 FCL.050, tiempo nocturno a partir del crepúsculo civil",
-          "SE / ME / multipiloto deducidos de la aeronave, despegues y aterrizajes HUD",
-          "Traslade los totales de sus antiguos libros de vuelo, propuesto desde el registro"
+          "Todas las columnas de AMC1 FCL.050, tiempo nocturno a partir del crepúsculo civil.",
+          "SE / ME / multipiloto deducidos de la aeronave, despegues y aterrizajes HUD.",
+          "Traslade los totales de sus antiguos libros de vuelo, propuesto desde el registro."
         ]
       },
       "import": {
         "title": "Importación desde cualquier aerolínea y cualquier app de libro de vuelo",
         "text": "Extractos de cualquier aerolínea (los EP4 y EP5 de Air France se leen directamente), exportaciones de todas las apps de libro de vuelo y de tripulación (LogTen, Leon…), archivos CSV o Excel, un correo de fin de vuelo o fotos de sus páginas en papel, varios PDF a la vez. Los formatos conocidos se leen sin IA, todos los demás mediante IA (plan Max). No se guarda nada hasta que usted haya comprobado sus totales.",
         "points": [
-          "Formatos conocidos leídos sin IA y cotejados con sus propios totales, los demás leídos por IA",
-          "Pantalla «Compruebe sus totales» antes de guardar",
-          "Cualquier importación puede deshacerse sin afectar al resto"
+          "Formatos conocidos leídos sin IA y cotejados con sus propios totales, los demás leídos por IA.",
+          "Pantalla «Compruebe sus totales» antes de guardar.",
+          "Cualquier importación puede deshacerse sin afectar al resto."
         ]
       },
       "audit": {
         "title": "Auditoría automática",
         "text": "Geardown lee su libro de vuelo como un examinador: solapamientos, horas incoherentes, duplicados, tiempo nocturno superior al total, continuidad rota. Cada aviso explica por qué aparece y qué es lo normal.",
         "points": [
-          "17 comprobaciones de coherencia",
-          "Botón «Explicar» y enlace directo al vuelo",
-          "Antes de cada chequeo o entrevista"
+          "17 comprobaciones de coherencia.",
+          "Botón «Explicar» y enlace directo al vuelo.",
+          "Antes de cada chequeo o entrevista."
         ]
       },
       "licenses": {
         "title": "Licencias, certificado médico, habilitaciones",
         "text": "Licencias, certificado médico, SEP, MEP, TR, IR, FI, LPE… Una foto de su licencia o certificado médico rellena los datos (plan Max), que usted comprueba antes de guardar. Avisos 90, 30 y 7 días antes de cada vencimiento, por notificación y correo electrónico.",
         "points": [
-          "Experiencia reciente FCL.060, revalidación SEP por experiencia y seguimiento MEP (FCL.740.A)",
-          "Experiencia reciente HUD: 3 despegues y 3 aterrizajes en 90 días",
-          "Lectura de una licencia o certificado médico a partir de una foto, con su consentimiento"
+          "Experiencia reciente FCL.060, revalidación SEP por experiencia y seguimiento MEP (FCL.740.A).",
+          "Experiencia reciente HUD: 3 despegues y 3 aterrizajes en 90 días.",
+          "Lectura de una licencia o certificado médico a partir de una foto, con su consentimiento."
         ]
       },
       "ftl": {
         "title": "Descanso y límites FTL",
         "text": "Un cálculo orientativo según EASA ORO.FTL o EU-OPS Subparte Q (aviación de negocios), a partir de sus vuelos y su programación. Una ayuda: no sustituye el seguimiento FTL de su operador.",
         "points": [
-          "FDP máximo desde la hora de presentación, actividad fraccionada si su operador la aplica",
-          "Totales de 7, 14, 28 días y 12 meses",
-          "Descanso mínimo y descanso semanal"
+          "FDP máximo desde la hora de presentación, actividad fraccionada si su operador la aplica.",
+          "Totales de 7, 14, 28 días y 12 meses.",
+          "Descanso mínimo y descanso semanal."
         ]
       },
       "stats": {
         "title": "Experiencia y estadísticas",
         "text": "Sus horas por tipo, por función, de noche e IFR, año a año, y todas sus rutas en el mapa mundial. Su pantalla de inicio está formada por los widgets que usted elige: objetivos, experiencia reciente, informes.",
         "points": [
-          "Ortodrómica exacta sobre 19.000 aeródromos",
-          "Periodos de 7 / 30 / 90 días / 12 meses",
-          "Objetivos calculados a partir de su libro de vuelo y de FCL.060"
+          "Ortodrómica exacta sobre 19.000 aeródromos.",
+          "Periodos de 7 / 30 / 90 días / 12 meses.",
+          "Objetivos calculados a partir de su libro de vuelo y de FCL.060."
         ]
       },
       "signature": {
         "title": "Firma digital de vuelos",
         "text": "Haga firmar un vuelo a su instructor o comandante en la pantalla, o envíele un enlace de firma. El registro queda bloqueado y su huella sellada.",
         "points": [
-          "Huella SHA-256: cualquier cambio posterior a la firma se detecta",
-          "Firma en persona o a distancia mediante enlace",
-          "Visible en la exportación PDF"
+          "Huella SHA-256: cualquier cambio posterior a la firma se detecta.",
+          "Firma en persona o a distancia mediante enlace.",
+          "Visible en la exportación PDF."
         ]
       },
       "offline": {
         "title": "Sin conexión y sincronizado",
         "text": "Geardown funciona sin red, en vuelo o en escala. Sus datos se sincronizan en cuanto vuelve a tener conexión, entre la web y su teléfono.",
         "points": [
-          "Base de datos local en cada dispositivo",
-          "Alojado en Europa (Londres)",
-          "Copia de seguridad automática en su cuenta"
+          "Base de datos local en cada dispositivo.",
+          "Alojado en Europa (Londres).",
+          "Copia de seguridad automática en su cuenta."
         ]
       },
       "jobs": {
         "title": "Empleo para pilotos",
         "text": "Ofertas publicadas por aerolíneas y operadores en sus propias páginas de empleo. Para cada una, Geardown compara los requisitos del anuncio con su libro de vuelo: cumplido, no cumplido o por verificar, con la cita del anuncio. La cobertura es ante todo Europa y la aviación de negocios.",
         "points": [
-          "Filtro «Solo mis tipos», región, licencia y derecho a trabajar",
-          "Horas requeridas, habilitación de tipo y salario leídos en la oferta",
-          "Porcentaje de coincidencia calculado en su dispositivo: su libro de vuelo nunca se envía"
+          "Filtro «Solo mis tipos», región, licencia y derecho a trabajar.",
+          "Horas requeridas, habilitación de tipo y salario leídos en la oferta.",
+          "Porcentaje de coincidencia calculado en su dispositivo: su libro de vuelo nunca se envía."
         ]
       },
       "cv": {
         "title": "CV de piloto y expediente de candidatura",
         "text": "Un CV generado a partir de su libro de vuelo, con sus horas por categoría (total, PIC, multipiloto, turbina, noche, IFR, por tipo), adaptado a una oferta concreta, con un diseño pensado para el software de selección que utilizan las aerolíneas.",
         "points": [
-          "Horas por categoría y por tipo, siempre al día",
-          "Comprobación previa al envío para los sistemas de seguimiento de candidatos (ATS), sin resultado garantizado",
-          "Exportación PDF, texto y JSON Resume, en inglés o en francés"
+          "Horas por categoría y por tipo, siempre al día.",
+          "Comprobación previa al envío para los sistemas de seguimiento de candidatos (ATS), sin resultado garantizado.",
+          "Exportación PDF, texto y JSON Resume, en inglés o en francés."
         ]
       },
       "roster": {
         "title": "Cualquier programación, sincronizada",
         "text": "La programación (roster) de cualquier aerolínea: pegue el enlace de su calendario (iCloud, Google, Outlook o un portal de tripulación como Leon), importe un archivo .ics o su programación en PDF (Leon, AIMS, Netline, CAE…). El enlace se actualiza solo, al abrir la app y cada hora, y sus vuelos realizados se proponen para el libro de vuelo, ya rellenados.",
         "points": [
-          "Vuelos, imaginarias, descansos, simulador y posicionamientos reconocidos",
-          "Duplicados fusionados, incluso cuando el portal cambia sus identificadores",
-          "Programaciones en PDF: Leon leído sin IA, otros formatos mediante IA (plan Max)"
+          "Vuelos, imaginarias, descansos, simulador y posicionamientos reconocidos.",
+          "Duplicados fusionados, incluso cuando el portal cambia sus identificadores.",
+          "Programaciones en PDF: Leon leído sin IA, otros formatos mediante IA (plan Max)."
         ]
       },
       "layovers": {
         "title": "Escalas",
         "text": "Para cada escala: meteorología METAR y TAF, hora local, hotel, contactos y los mejores lugares de los alrededores, con su foto y el trayecto a pie desde el hotel. Las escalas se crean solas a partir de su programación.",
         "points": [
-          "Restaurantes, bares, playas, cultura… ordenados por valoración o distancia",
-          "Lugares recomendados por pilotos de Geardown, a partir de 2 recomendaciones"
+          "Restaurantes, bares, playas, cultura… ordenados por valoración o distancia.",
+          "Lugares recomendados por pilotos de Geardown, a partir de 2 recomendaciones."
         ]
       },
       "faa": {
         "title": "Endorsements FAA y el informe 8710-1",
         "text": "Los 96 modelos oficiales de endorsement de la AC 61-65K, rellenados con su nombre y aeronave, firmados por su instructor en su pantalla o en su propio navegador, sin cuenta. Y la sección \"Record of Pilot Time\" del formulario 8710-1, calculada a partir de su libro de vuelo, lista para copiar en IACRA.",
         "points": [
-          "Firmado con el número de CFI y la fecha de RE o de vencimiento, sellado con una huella",
-          "Plazos controlados: solo de 90 días, flight review cada 24 meses naturales",
-          "Registro de los endorsements otorgados, para instructores (14 CFR 61.189)"
+          "Firmado con el número de CFI y la fecha de RE o de vencimiento, sellado con una huella.",
+          "Plazos controlados: solo de 90 días, flight review cada 24 meses naturales.",
+          "Registro de los endorsements otorgados, para instructores (14 CFR 61.189)."
         ]
       },
       "roger": {
         "title": "Roger, su asistente",
         "text": "Pregunte con sus palabras, por escrito o por voz: Roger responde a partir de su libro de vuelo, con los cálculos de la app, lee su roster y le explica un METAR o un TAF. En iPhone, pregunte con Siri o diga «Oye Roger». Diga «añade mi vuelo de ayer» y el vuelo se rellena, listo para revisar. Incluido en Max.",
         "points": [
-          "Totales, experiencia reciente, FTL y próximos vuelos, según sus datos",
-          "Diga «añade mi vuelo de ayer»: Roger lo rellena con su roster y las horas ADS-B; usted lo revisa y lo guarda",
-          "Prepara un cambio de ajuste que usted confirma",
-          "Lee sus respuestas en voz alta, con los aeropuertos por su nombre",
-          "Solo aviación y Geardown; 50 preguntas al mes"
+          "Totales, experiencia reciente, FTL y próximos vuelos, según sus datos.",
+          "Diga «añade mi vuelo de ayer»: Roger lo rellena con su roster y las horas ADS-B; usted lo revisa y lo guarda.",
+          "Prepara un cambio de ajuste que usted confirma.",
+          "Lee sus respuestas en voz alta, con los aeropuertos por su nombre.",
+          "Solo aviación y Geardown; 50 preguntas al mes."
         ],
         "demoQ": "Añade mi vuelo de ayer",
         "demoA": "Listo: París Charles de Gaulle → Niza en F-HGDN, 07:12–08:41 UTC según ADS-B. Revíselo y guárdelo."
@@ -184,18 +184,18 @@
         "title": "Prebriefing: NOTAM y meteorología de su rotación",
         "text": "Para cada rotación de su programación: presentación, FDP máximo, meteorología en la salida y la llegada, alternativos sugeridos y los NOTAM en vigor durante el tramo, ordenados por importancia con un título claro. Los NOTAM que tienen posición aparecen en el mapa.",
         "points": [
-          "NOTAM oficiales (SIA francés, SOFIA-Briefing), ordenados: críticos, importantes, a tener en cuenta",
-          "«Lo esencial»: los tres puntos que cuentan para el tramo",
-          "Aviso la víspera y 2 h antes de la presentación, si lo activa"
+          "NOTAM oficiales (SIA francés, SOFIA-Briefing), ordenados: críticos, importantes, a tener en cuenta.",
+          "«Lo esencial»: los tres puntos que cuentan para el tramo.",
+          "Aviso la víspera y 2 h antes de la presentación, si lo activa."
         ]
       },
       "sleep": {
         "title": "Sueño y fatiga en escala",
         "text": "Geardown sigue la hora de su cuerpo según su base y sus rotaciones: cuándo dormir en escala, si conviene quedarse en la hora de la base, cuándo hacer una siesta antes de un servicio nocturno y cuántos días necesita para reajustarse al volver. Consejos orientativos, no un consejo médico.",
         "points": [
-          "Reloj del cuerpo según su base, reajuste de 1 h al día hacia el este y 1 h 30 hacia el oeste",
-          "Servicios en el mínimo circadiano (02:00–06:00) y presentaciones muy tempranas de la semana",
-          "Recordatorios de sueño y siesta en iPhone, desactivados por defecto"
+          "Reloj del cuerpo según su base, reajuste de 1 h al día hacia el este y 1 h 30 hacia el oeste.",
+          "Servicios en el mínimo circadiano (02:00–06:00) y presentaciones muy tempranas de la semana.",
+          "Recordatorios de sueño y siesta en iPhone, desactivados por defecto."
         ]
       }
     },
@@ -210,7 +210,7 @@
   },
   "pricing": {
     "title": "Precios sencillos",
-    "subtitle": "Prueba de %TRIAL% días sin tarjeta, con todas las funciones. Después, el plan que más le convenga, sin compromiso.",
+    "subtitle": "Geardown es un libro de vuelo electrónico de pago anual o mensual. Pruebe todas las funciones durante %TRIAL% días sin tarjeta y elija después el plan que le convenga, sin compromiso.",
     "monthly": "Mensual",
     "yearly": "Anual",
     "perMonth": "/mes",
@@ -364,7 +364,7 @@
   },
   "airlines": {
     "title": "Geardown para aerolíneas y escuelas de vuelo",
-    "subtitle": "Ofrezca a sus tripulaciones un libro de vuelo moderno, alimentado con la importación de sus programaciones (calendario iCal, PDF).",
+    "subtitle": "Geardown para aerolíneas es un libro de vuelo que sus tripulaciones llevan ellas mismas, alimentado con la importación de sus programaciones (calendario iCal, PDF).",
     "points": [
       {
         "t": "Importación nativa de la programación",
@@ -387,7 +387,7 @@
   },
   "blog": {
     "title": "Blog",
-    "subtitle": "Normativa, consejos y novedades del producto.",
+    "subtitle": "El blog de Geardown explica las normas que hay detrás de su libro de vuelo: normativa, consejos y novedades del producto.",
     "read": "Leer el artículo",
     "back": "Todos los artículos",
     "compare": "Comparativas"
@@ -401,7 +401,18 @@
     "send": "Enviar",
     "sent": "Mensaje enviado, ¡gracias! Le responderemos por correo electrónico.",
     "sending": "Enviando…",
-    "error": "No se ha podido enviar. Inténtelo de nuevo o escríbanos a {email}."
+    "error": "No se ha podido enviar. Inténtelo de nuevo o escríbanos a {email}.",
+    "intro": [
+      "Escríbanos sobre el libro de vuelo, un archivo de roster que no se importa o una suscripción. Una persona del equipo de Geardown lee cada mensaje y responde en 48 horas.",
+      "Si un archivo no se importa, adjúntelo o describa su formato: lo usamos para añadir ese formato y le avisamos cuando se lea."
+    ],
+    "related": "Antes de escribirnos",
+    "links": {
+      "pricing": "Precios, prueba gratuita y cancelación: las preguntas más frecuentes",
+      "yourData": "Cómo exportar su libro de vuelo o borrar su cuenta usted mismo",
+      "features": "Lo que hace el libro de vuelo, función por función",
+      "about": "Quién hace Geardown"
+    }
   },
   "auth": {
     "loginTitle": "Iniciar sesión",
@@ -449,7 +460,16 @@
     "mustAgree": "Para crear su cuenta, acepte las condiciones de uso y la política de privacidad."
   },
   "legal": {
-    "updated": "Última actualización"
+    "updated": "Última actualización",
+    "related": {
+      "title": "Páginas relacionadas",
+      "yourData": "Cómo exportar o borrar los datos de su libro de vuelo",
+      "notice": "Quién publica Geardown (aviso legal)",
+      "privacy": "Qué datos personales guarda Geardown y sus derechos RGPD",
+      "terms": "Condiciones de uso y venta: prueba, precios, cancelación",
+      "cookies": "Qué cookies usa el sitio",
+      "contact": "Hacer una pregunta al equipo de Geardown"
+    }
   },
   "common": {
     "save": "Guardar",

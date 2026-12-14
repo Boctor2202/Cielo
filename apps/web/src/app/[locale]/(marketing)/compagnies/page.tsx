@@ -1,3 +1,5 @@
+import { PageLd } from "@/components/marketing/PageLd";
+import { seoMeta } from "@/content/seo-meta";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { Building2, CalendarClock, ShieldCheck, Users } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -7,8 +9,8 @@ import { pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "seo.airlines" });
-  return pageMeta(locale, "/compagnies", { title: t("title"), description: t("description") });
+  const m = seoMeta("/compagnies", locale);
+  return pageMeta(locale, "/compagnies", { title: m.title, description: m.description });
 }
 
 export default async function AirlinesPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -19,6 +21,7 @@ export default async function AirlinesPage({ params }: { params: Promise<{ local
   const icons = [CalendarClock, Users, ShieldCheck, Building2];
   return (
     <>
+      <PageLd route="/compagnies" locale={locale} />
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <section className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2">
         <div className="grid gap-6 sm:grid-cols-2">

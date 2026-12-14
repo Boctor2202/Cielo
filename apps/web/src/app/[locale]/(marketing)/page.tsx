@@ -1,3 +1,5 @@
+import { PageLd } from "@/components/marketing/PageLd";
+import { seoMeta } from "@/content/seo-meta";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/JsonLd";
 import { faqLd, organizationLd, pageMeta, SITE_URL, softwareLd } from "@/lib/seo";
@@ -8,8 +10,8 @@ import { FounderBlock, Testimonials, ThirdPartyProof } from "@/components/market
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "seo.home" });
-  return pageMeta(locale, "/", { title: t("title"), description: t("description"), absoluteTitle: true });
+  const m = seoMeta("/", locale);
+  return pageMeta(locale, "/", { title: m.title, description: m.description });
 }
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
@@ -19,6 +21,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const m = (await getMessages()) as unknown as { faq: { items: { q: string; a: string }[] } };
   return (
     <>
+      <PageLd route="/" locale={locale} />
       <JsonLd
         nodes={[
           organizationLd(),

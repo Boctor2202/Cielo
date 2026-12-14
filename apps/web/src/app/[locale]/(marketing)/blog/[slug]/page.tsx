@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { POSTS } from "@/content/blog";
+import type { StaticPathname } from "@/i18n/routing";
 import { JsonLd } from "@/components/JsonLd";
-import { absolute, breadcrumbLd, ogImage, organizationLd, pageMeta } from "@/lib/seo";
+import { absolute, authorLd, breadcrumbLd, ogImage, organizationLd, pageMeta, seoTitle } from "@/lib/seo";
 
 export function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }));
@@ -15,8 +16,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   const { locale, slug } = await params;
   const p = POSTS.find((x) => x.slug === slug);
   if (!p) return {};
-  const meta = pageMeta(locale, { pathname: "/blog/[slug]", params: { slug } }, { title: pick(p, locale).title, description: pick(p, locale).excerpt, type: "article" });
-  return { ...meta, openGraph: { ...meta.openGraph, type: "article", publishedTime: p.date } };
+  const c = pick(p, locale);
+  const meta = pageMeta(locale, { pathname: "/blog/[slug]", params: { slug } }, { title: seoTitle(c.seoTitle ?? c.title, `blog/${slug}`), description: c.description ?? c.excerpt, type: "article" });
+  return { ...meta, openGraph: { ...meta.openGraph, type: "article", publishedTime: p.date, modifiedTime: p.updated ?? p.date } };
 }
 
 export default async function PostPage({ params }: { params: Promise<{ locale: Locale; slug: string }> }) {
@@ -38,10 +40,11 @@ export default async function PostPage({ params }: { params: Promise<{ locale: L
             headline: c.title,
             description: c.excerpt,
             datePublished: post.date,
+            dateModified: post.updated ?? post.date,
             inLanguage: locale,
             mainEntityOfPage: url,
             image: ogImage(locale).url,
-            author: { "@id": organizationLd()["@id"] },
+            author: authorLd(locale),
             publisher: { "@id": organizationLd()["@id"] },
           },
           breadcrumbLd([
@@ -80,12 +83,23 @@ export default async function PostPage({ params }: { params: Promise<{ locale: L
   );
 }
 
-/** A paragraph with its sources: "[label](https://…)" becomes a link to the official text. */
+/** A paragraph with its links: "[label](https://…)" goes to the official text, "[label](/blog/…)" to another page of the site. */
 function Linked({ text }: { text: string }) {
-  const parts = text.split(/(\[[^\]]+\]\(https:\/\/[^)\s]+\))/g);
+  const parts = text.split(/(\[[^\]]+\]\((?:https:\/\/|\/)[^)\s]*\))/g);
   return (
     <>
       {parts.map((p, i) => {
+        const inner = /^\[([^\]]+)\]\((\/[^)\s]*)\)$/.exec(p);
+        if (inner) {
+          const [, label, path] = inner;
+          const blog = /^\/blog\/([\w-]+)$/.exec(path);
+          const href = blog ? { pathname: "/blog/[slug]" as const, params: { slug: blog[1] } } : (path as StaticPathname);
+          return (
+            <Link key={i} href={href} className="font-medium text-accent underline underline-offset-2">
+              {label}
+            </Link>
+          );
+        }
         const m = /^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/.exec(p);
         return m ? (
           <a key={i} href={m[2]} target="_blank" rel="noopener" className="font-medium text-accent underline underline-offset-2">

@@ -1,3 +1,5 @@
+import { PageLd } from "@/components/marketing/PageLd";
+import { seoMeta } from "@/content/seo-meta";
 import type { Locale } from "@/lib/seo";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CloudOff, Download, EyeOff, HardDrive, Trash2, UserCheck } from "lucide-react";
@@ -6,8 +8,8 @@ import { pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "yourData" });
-  return pageMeta(locale, "/vos-donnees", { title: t("title"), description: t("lead") });
+  const m = seoMeta("/vos-donnees", locale);
+  return pageMeta(locale, "/vos-donnees", { title: m.title, description: m.description });
 }
 
 const ICONS = [HardDrive, Download, Trash2, UserCheck, EyeOff, CloudOff];
@@ -21,6 +23,7 @@ export default async function Page({ params }: { params: Promise<{ locale: Local
   const thirdParties = t.raw("thirdParties") as string[];
   return (
     <article className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+      <PageLd route="/vos-donnees" locale={locale} />
       <h1 className="text-4xl font-bold tracking-tight">{t("title")}</h1>
       <p className="mt-4 text-lg text-muted">{t("lead")}</p>
       <div className="mt-10 grid gap-4 sm:grid-cols-2">

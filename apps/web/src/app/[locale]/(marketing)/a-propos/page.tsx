@@ -1,3 +1,5 @@
+import { PageLd } from "@/components/marketing/PageLd";
+import { seoMeta } from "@/content/seo-meta";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { PageHeader } from "@/components/marketing/sections";
@@ -8,8 +10,8 @@ import { organizationLd, pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "about" });
-  return pageMeta(locale, "/a-propos", { title: t("metaTitle"), description: t("metaDesc") });
+  const m = seoMeta("/a-propos", locale);
+  return pageMeta(locale, "/a-propos", { title: m.title, description: m.description });
 }
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -20,6 +22,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const c = SITE.company;
   return (
     <>
+      <PageLd route="/a-propos" locale={locale} />
       <JsonLd nodes={[organizationLd()]} />
       <PageHeader title={t("title")} subtitle={t("lead")} />
       <FounderBlock />
