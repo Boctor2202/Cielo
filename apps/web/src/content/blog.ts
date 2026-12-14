@@ -28,7 +28,7 @@ export const POSTS: Post[] = [
         "Un endossement FAA est une mention signée par un instructeur habilité dans le carnet de vol d'un pilote, qui certifie une formation ou une compétence exigée par un règlement.",
         "Aux États-Unis, une grande partie de la formation et des privilèges d'un pilote passe par ces endossements. Ils autorisent un vol solo, une présentation à un examen ou le pilotage d'un avion à train classique. Voici ce que disent les textes en vigueur, et comment ne pas en laisser expirer un.",
         "## Quel texte fixe la rédaction des endossements FAA ?",
-        "La rédaction vient de la circulaire FAA AC 61-65K, « Certification: Pilots and Flight and Ground Instructors », datée du 14 novembre 2025. Elle remplace la version J. Son annexe A regroupe 96 modèles d'endossement, numérotés de A.1 à A.96. Chacun porte sa référence réglementaire : 14 CFR part 61, SFAR 73 pour les R-22 et R-44, ou 49 CFR pour l'attestation de citoyenneté demandée par la TSA.",
+        "La rédaction vient de la circulaire FAA AC 61-65K, « Certification: Pilots and Flight and Ground Instructors », datée du 14 novembre 2025. Elle annule l'AC 61-65J, publiée le 30 octobre 2024 : si vous cherchez les modèles de la 61-65J, c'est désormais la 61-65K qui s'applique. Son annexe A regroupe 96 modèles d'endossement, numérotés de A.1 à A.96. Chacun porte sa référence réglementaire : 14 CFR part 61, SFAR 73 pour les R-22 et R-44, ou 49 CFR pour l'attestation de citoyenneté demandée par la TSA.",
         "La circulaire les présente comme des modèles recommandés (« recommended sample endorsements »). Le règlement fixe l'exigence, et le modèle propose une formulation qui y correspond. Reprendre cette formulation permet de vérifier vite chaque mention au regard de la règle citée.",
         "## Que doit contenir chaque endossement ?",
         "Chaque endossement doit être lisible et comporter quatre éléments : la signature de l'instructeur, la date de la signature, son numéro de certificat d'instructeur de vol (CFI) ou d'instructeur sol, et la date de fin d'expérience récente (RE) ou la date d'expiration de son certificat, selon le cas. Le nom en clair est facultatif. La circulaire donne la forme de la ligne de signature. Par exemple : « /s/ [date] J. J. Jones 987654321CFI RE 12-31-2026 » pour un certificat sans date d'expiration.",
@@ -77,8 +77,8 @@ export const POSTS: Post[] = [
         "- EASA, Easy Access Rules for Aircrew (règlement (UE) n° 1178/2011), FCL.020 et FCL.710.",
         "- Textes consultés le 27 novembre 2026."
       ],
-      "seoTitle": "Endossements FAA : l'AC 61-65K",
-      "description": "Les 96 modèles de l'AC 61-65K, le contenu obligatoire, la durée du solo (90 jours) et du flight review (24 mois civils), le registre 61.189."
+      "seoTitle": "Endossements FAA : l'AC 61-65K remplace la 61-65J",
+      "description": "L'AC 61-65K remplace l'AC 61-65J : les 96 modèles d'endossement, leur contenu obligatoire, la durée du solo (90 jours) et du flight review (24 mois civils)."
     },
     "en": {
       "title": "FAA endorsements: what AC 61-65K says, and how to keep them current",
@@ -87,7 +87,7 @@ export const POSTS: Post[] = [
         "An FAA endorsement is an entry signed by an authorized instructor in a pilot's logbook, certifying the training or proficiency that a regulation requires.",
         "In the United States, much of a pilot's training and privileges goes through endorsements. They allow a solo flight, a test, or flying a tailwheel airplane. Here is what the current texts say, and how not to let one lapse.",
         "## Which document sets the wording of FAA endorsements?",
-        "The wording comes from FAA Advisory Circular AC 61-65K, \"Certification: Pilots and Flight and Ground Instructors\", dated November 14, 2025. It replaces revision J. Its Appendix A holds 96 sample endorsements, numbered A.1 to A.96. Each one carries its regulation: 14 CFR part 61, SFAR 73 for the R-22 and R-44, or 49 CFR for the citizenship endorsement recommended by the TSA.",
+        "The wording comes from FAA Advisory Circular AC 61-65K, \"Certification: Pilots and Flight and Ground Instructors\", dated November 14, 2025. It cancels AC 61-65J, issued on October 30, 2024: if you are looking for the 61-65J samples, 61-65K is the version now in force. Its Appendix A holds 96 sample endorsements, numbered A.1 to A.96. Each one carries its regulation: 14 CFR part 61, SFAR 73 for the R-22 and R-44, or 49 CFR for the citizenship endorsement recommended by the TSA.",
         "The AC presents them as \"recommended sample endorsements\". The regulation sets the requirement, and the sample gives a wording that matches it. Using that wording makes each entry easy to check against the rule it refers to.",
         "## What must every endorsement contain?",
         "Every endorsement must be legible and carry four items: the instructor's signature, the date of signature, the CFI or ground instructor certificate number, and the recent experience (RE) end date or the certificate expiration date, as applicable. The printed name is optional. The AC gives the form of the signature line. An example is \"/s/ [date] J. J. Jones 987654321CFI RE 12-31-2026\" for a certificate without an expiration date.",
@@ -136,8 +136,8 @@ export const POSTS: Post[] = [
         "- EASA, Easy Access Rules for Aircrew (Regulation (EU) No 1178/2011), FCL.020 and FCL.710.",
         "- Texts consulted on November 27, 2026."
       ],
-      "seoTitle": "FAA endorsements: AC 61-65K guide",
-      "description": "The 96 AC 61-65K samples, what each endorsement must contain, how long solo (90 days) and flight review (24 calendar months) last, and 61.189."
+      "seoTitle": "FAA endorsements: AC 61-65K (replaces 61-65J)",
+      "description": "AC 61-65K replaced AC 61-65J: the 96 sample endorsements, what each must contain, how long solo (90 days) and flight review (24 calendar months) last."
     }
   },
   {
@@ -151,6 +151,8 @@ export const POSTS: Post[] = [
       "body": [
         "Le temps de vol est la durée qu'un pilote inscrit au carnet pour chaque vol, entre un début et une fin que chaque autorité de licences définit avec ses propres mots.",
         "Dans le cockpit, on parle de « temps bloc » : des cales retirées aux cales remises. Mais les règlements des licences ne parlent pas de temps bloc. Ils définissent un « temps de vol », et la formulation diffère entre l'EASA, la FAA et CASA. Voici les textes, cités tels qu'ils sont en vigueur, avec les cas où la différence se voit.",
+        "## Que veulent dire off-block, on-block et temps cales ?",
+        "L'heure off-block (heure bloc départ) est le moment où l'avion quitte son poste de stationnement au début du vol : cales retirées, ou début du repoussage. L'heure on-block (heure bloc arrivée) est le moment où il s'immobilise à son poste à la fin du vol : cales remises. Le temps bloc, ou temps cale à cale (chock time), est l'intervalle entre les deux. Ce sont des termes d'exploitation, employés par les compagnies et les aéroports. Le carnet de vol utilise le temps de vol, défini plus bas, et les sections suivantes montrent quand les deux diffèrent.",
         "## Quand commence et quand s'arrête le temps de vol selon l'EASA ?",
         "Selon l'EASA, le temps de vol court du premier mouvement de l'aéronef en vue du décollage jusqu'à son immobilisation définitive à la fin du vol. Pour les avions, les motoplaneurs et les aéronefs à sustentation motorisée, FCL.010 le définit comme « the total time from the moment an aircraft first moves for the purpose of taking off until the moment it finally comes to rest at the end of the flight ». Le règlement des licences (Part-FCL) ne définit pas de « block time ».",
         "Les hélicoptères ont leur propre déclencheur. Pour eux, FCL.010 compte à partir du moment où les pales du rotor commencent à tourner, jusqu'à l'immobilisation définitive de l'hélicoptère à la fin du vol, rotor arrêté.",
@@ -191,7 +193,7 @@ export const POSTS: Post[] = [
         "- Textes consultés le 24 novembre 2026."
       ],
       "seoTitle": "Temps de vol ou temps bloc : EASA, FAA, CASA",
-      "description": "Quand commence et finit le temps de vol à inscrire au carnet selon l'EASA, la FAA et CASA, avec un exemple chiffré, le repoussage et le temps Hobbs."
+      "description": "Heures off-block, on-block et temps cale à cale expliqués, et quand commence le temps de vol au carnet selon l'EASA, la FAA et CASA."
     },
     "en": {
       "title": "Flight time or block time: what EASA, the FAA and CASA say",
@@ -199,6 +201,8 @@ export const POSTS: Post[] = [
       "body": [
         "Flight time is the time a pilot logs for each flight, measured between a start and an end point that each licensing authority defines in its own words.",
         "In the cockpit we talk about \"block time\": chocks off to chocks on. Licensing rules, though, do not use the words block time. They define \"flight time\", and the wording differs between EASA, the FAA and CASA. Here are the texts as they currently stand, with the cases where the difference shows.",
+        "## What do off-block, on-block and chock time mean?",
+        "Off-block time is the moment the aircraft leaves its parking position at the start of the flight: chocks off, or the start of the pushback. On-block time is the moment it stops at its parking position at the end of the flight: chocks on. Block time, also called chock time or chock-to-chock time, is the interval between the two. These are operations terms, used by airlines and airports. The logbook uses flight time, defined below, and the sections that follow show when the two differ.",
         "## When does flight time start and stop under EASA?",
         "Under EASA, flight time runs from the aircraft's first movement for the purpose of taking off until it finally comes to rest at the end of the flight. For aeroplanes, touring motor gliders and powered-lift aircraft, FCL.010 defines it as \"the total time from the moment an aircraft first moves for the purpose of taking off until the moment it finally comes to rest at the end of the flight\". Part-FCL does not define \"block time\".",
         "Helicopters have their own trigger. For them, FCL.010 counts from the moment the rotor blades start turning until the helicopter finally comes to rest at the end of the flight and the rotor blades are stopped.",
@@ -239,7 +243,7 @@ export const POSTS: Post[] = [
         "- Texts read on 24 November 2026."
       ],
       "seoTitle": "Flight time vs block time: EASA, FAA, CASA",
-      "description": "When logbook flight time starts and stops under EASA, FAA and CASA rules, with a worked example, pushback, Hobbs time and the difference with airborne time."
+      "description": "Off-block, on-block and chock time explained, and when logbook flight time starts and stops under EASA, FAA and CASA rules, with a worked example."
     }
   },
   {
@@ -361,6 +365,11 @@ export const POSTS: Post[] = [
       "body": [
         "La nuit du carnet de vol est la période comprise entre la fin du crépuscule civil du soir et le début du crépuscule civil du matin.",
         "Sur notre compte Instagram, nous avons posé une question simple : pour le carnet de vol, à quel moment commence la nuit ? Au coucher du soleil, à la fin du crépuscule civil, ou trente minutes après le coucher ? La bonne réponse est la fin du crépuscule civil. Mais un pilote rencontre en réalité plusieurs « nuits », selon ce qu'il cherche à savoir.",
+        "## Quelles sont les trois définitions de la nuit pour un pilote ?",
+        "- Temps de nuit au carnet (EASA FCL.010, FAA 14 CFR 1.1) : de la fin du crépuscule civil du soir au début du crépuscule civil du matin.",
+        "- Expérience récente de nuit FAA pour emmener des passagers (14 CFR 61.57(b)) : d'une heure après le coucher du soleil à une heure avant son lever.",
+        "- Feux de position FAA (14 CFR 91.209) : du coucher au lever du soleil.",
+        "Par définition, le crépuscule civil du soir se termine quand le centre du soleil passe 6° sous l'horizon. Les sections suivantes citent les textes et donnent un exemple chiffré.",
         "## Quand commence la nuit pour le carnet de vol EASA ?",
         "Pour l'EASA, la nuit commence à la fin du crépuscule civil du soir. Le règlement européen des licences la définit comme la période comprise entre la fin du crépuscule civil du soir et le début du crépuscule civil du matin, ou toute autre période entre le coucher et le lever du soleil fixée par l'autorité compétente (FCL.010, règlement (UE) n° 1178/2011). En pratique, le crépuscule civil est la référence la plus courante.",
         "Cette définition reprend celle de l'OACI. La réserve sur « une autre période » vient du même texte. Elle laisse une marge à chaque autorité, d'où l'intérêt de vérifier les règles de la vôtre.",
@@ -402,8 +411,8 @@ export const POSTS: Post[] = [
         "- FAA, [14 CFR 1.1](https://www.ecfr.gov/current/title-14/chapter-I/subchapter-A/part-1/section-1.1), [14 CFR 61.57](https://www.ecfr.gov/current/title-14/chapter-I/subchapter-D/part-61/subpart-A/section-61.57) et [14 CFR 91.209](https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-91/subpart-C/section-91.209).",
         "- Textes consultés le 24 novembre 2026."
       ],
-      "seoTitle": "Nuit aéronautique : crépuscule civil ou coucher ?",
-      "description": "Quand commence la nuit pour le carnet de vol, l'expérience récente et les feux de position : règles EASA et FAA, avec un exemple chiffré."
+      "seoTitle": "Les 3 définitions de la nuit aéronautique",
+      "description": "Les trois définitions de la nuit pour un pilote : fin du crépuscule civil pour le carnet, une heure après le coucher pour la FAA, coucher pour les feux."
     },
     "en": {
       "title": "Sunset, civil twilight or one hour after: a pilot's three nights",
@@ -411,6 +420,11 @@ export const POSTS: Post[] = [
       "body": [
         "Logbook night is the period between the end of evening civil twilight and the beginning of morning civil twilight.",
         "On our Instagram account we asked a simple question: for your logbook, when does night start? At sunset, at the end of civil twilight, or thirty minutes after sunset? The right answer is the end of civil twilight. But a pilot actually meets several \"nights\", depending on what the question is.",
+        "## What are the three definitions of night for pilots?",
+        "- Logging night time (EASA FCL.010, FAA 14 CFR 1.1): from the end of evening civil twilight to the beginning of morning civil twilight.",
+        "- FAA night currency to carry passengers (14 CFR 61.57(b)): from one hour after sunset to one hour before sunrise.",
+        "- FAA position lights (14 CFR 91.209): from sunset to sunrise.",
+        "By definition, evening civil twilight ends when the centre of the sun is 6° below the horizon. The sections below give the texts and a worked example.",
         "## When does night start for an EASA logbook?",
         "Under EASA, night starts at the end of evening civil twilight. The European licensing rules define night as the period between the end of evening civil twilight and the beginning of morning civil twilight, or such other period between sunset and sunrise as the appropriate authority may prescribe (FCL.010, Regulation (EU) No 1178/2011). In practice, civil twilight is the usual reference.",
         "This definition follows ICAO's. The words \"such other period\" come from the same text. They leave each authority some room, so it is worth checking your own authority's rules.",
@@ -452,8 +466,8 @@ export const POSTS: Post[] = [
         "- FAA, [14 CFR 1.1](https://www.ecfr.gov/current/title-14/chapter-I/subchapter-A/part-1/section-1.1), [14 CFR 61.57](https://www.ecfr.gov/current/title-14/chapter-I/subchapter-D/part-61/subpart-A/section-61.57) and [14 CFR 91.209](https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-91/subpart-C/section-91.209).",
         "- Texts read on 24 November 2026."
       ],
-      "seoTitle": "Night for pilots: civil twilight or sunset?",
-      "description": "When night starts for your logbook, for night recency and for position lights: the EASA and FAA rules, with a worked example."
+      "seoTitle": "The 3 definitions of night for pilots",
+      "description": "The three definitions of night for pilots: end of evening civil twilight for the logbook, one hour after sunset for FAA recency, sunset for position lights."
     }
   },
   {
