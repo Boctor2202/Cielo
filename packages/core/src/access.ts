@@ -13,8 +13,6 @@ export const PRICES_EUR = { basic: 3.99, premium: 8.99 } as const;
 export const YEARLY_PRICES_EUR = { basic: 39.99, premium: 89.99 } as const;
 /** The first subscribers keep their price as long as they stay subscribed. */
 export const FOUNDER_SEATS = 500;
-/** Money-back guarantee after the first payment, in days. */
-export const REFUND_DAYS = 30;
 
 /** What paying yearly saves against twelve monthly payments (percent, rounded down; 0 without a monthly price). */
 export function yearlySaving(monthly: number | undefined, yearly: number): number {
