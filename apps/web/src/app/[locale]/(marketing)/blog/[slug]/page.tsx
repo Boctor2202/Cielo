@@ -8,6 +8,10 @@ import type { StaticPathname } from "@/i18n/routing";
 import { JsonLd } from "@/components/JsonLd";
 import { absolute, authorLd, breadcrumbLd, ogImage, organizationLd, pageMeta, seoTitle } from "@/lib/seo";
 
+/** Articles are written in English and French; the Spanish and German URLs show the English text, so they stay out of the index and out of hreflang (else Google sees duplicates of /en). */
+const WRITTEN = ["en", "fr"] as const;
+const writtenIn = (locale: string) => ({ locales: WRITTEN, noindex: !(WRITTEN as readonly string[]).includes(locale) });
+
 export function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }));
 }
@@ -17,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   const p = POSTS.find((x) => x.slug === slug);
   if (!p) return {};
   const c = pick(p, locale);
-  const meta = pageMeta(locale, { pathname: "/blog/[slug]", params: { slug } }, { title: seoTitle(c.seoTitle ?? c.title, `blog/${slug}`), description: c.description ?? c.excerpt, type: "article" });
+  const meta = pageMeta(locale, { pathname: "/blog/[slug]", params: { slug } }, { title: seoTitle(c.seoTitle ?? c.title, `blog/${slug}`), description: c.description ?? c.excerpt, type: "article", ...writtenIn(locale) });
   return { ...meta, openGraph: { ...meta.openGraph, type: "article", publishedTime: p.date, modifiedTime: p.updated ?? p.date } };
 }
 

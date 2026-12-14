@@ -4,6 +4,8 @@ export const routing = defineRouting({
   locales: ["en", "fr", "es", "de"],
   defaultLocale: "en",
   localePrefix: "always",
+  // hreflang is set per page in the HTML (pageMeta): the Link header next-intl adds would list every language for every page
+  alternateLinks: false,
   pathnames: {
     "/": "/",
     "/fonctionnalites": { fr: "/fonctionnalites", en: "/features", es: "/features", de: "/features" },

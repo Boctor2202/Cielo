@@ -11,12 +11,12 @@ type Href = Parameters<typeof getPathname>[0]["href"];
 
 export const absolute = (href: Href, locale: string) => SITE_URL + getPathname({ href, locale: locale as Locale });
 
-/** Canonical URL plus hreflang alternates (every language and x-default) for one page. */
-export function alternatesFor(href: Href, locale: string): Metadata["alternates"] {
+/** Canonical URL plus hreflang alternates (the page's languages, every one by default, and x-default) for one page. */
+export function alternatesFor(href: Href, locale: string, locales: readonly string[] = routing.locales): Metadata["alternates"] {
   return {
     canonical: absolute(href, locale),
     languages: {
-      ...Object.fromEntries(routing.locales.map((l) => [l, absolute(href, l)])),
+      ...Object.fromEntries(locales.map((l) => [l, absolute(href, l)])),
       "x-default": absolute(href, routing.defaultLocale),
     },
   };
@@ -30,13 +30,13 @@ export const ogImage = (locale: string) => ({ url: `${SITE_URL}/og/geardown-${lo
 export function pageMeta(
   locale: string,
   href: Href,
-  { title, description, noindex, type = "website", absoluteTitle }: { title: string; description?: string; noindex?: boolean; type?: "website" | "article"; absoluteTitle?: boolean },
+  { title, description, noindex, type = "website", absoluteTitle, locales }: { title: string; description?: string; noindex?: boolean; type?: "website" | "article"; absoluteTitle?: boolean; /** languages the page is really written in, for hreflang (default: all) */ locales?: readonly string[] },
 ): Metadata {
   const url = absolute(href, locale);
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: alternatesFor(href, locale),
+    alternates: alternatesFor(href, locale, locales),
     robots: noindex ? { index: false, follow: true } : undefined,
     openGraph: { title, description, url, siteName: SITE.name, type, locale: OG_LOCALE[locale] ?? "en_GB", images: [ogImage(locale)] },
     twitter: { card: "summary_large_image", title, description, images: [ogImage(locale).url] },

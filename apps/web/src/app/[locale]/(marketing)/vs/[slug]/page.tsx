@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   const b = body(slug, locale);
   if (!b) return {};
   // written in English and French only: the Spanish and German URLs show the English text, so they stay out of the index
-  return pageMeta(locale, { pathname: "/vs/[slug]", params: { slug } }, { title: b.c.title, description: b.c.description, noindex: locale !== "en" && locale !== "fr" });
+  return pageMeta(locale, { pathname: "/vs/[slug]", params: { slug } }, { title: b.c.title, description: b.c.description, noindex: locale !== "en" && locale !== "fr", locales: ["en", "fr"] });
 }
 
 export default async function VsPage({ params }: { params: Promise<{ locale: Locale; slug: string }> }) {
