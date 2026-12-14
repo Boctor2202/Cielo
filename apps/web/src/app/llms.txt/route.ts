@@ -1,5 +1,8 @@
 import { POSTS } from "@/content/blog";
-import { absolute } from "@/lib/seo";
+import { VS_PAGES } from "@/content/vs";
+import { absolute, SITE_URL } from "@/lib/seo";
+
+const SITE_URL_TEXT = SITE_URL;
 import { SITE } from "@/config/site";
 
 export const dynamic = "force-static";
@@ -13,7 +16,9 @@ export function GET() {
   const lines = [
     "# Geardown",
     "",
-    "> Geardown is an electronic pilot logbook for airline, business and general aviation pilots, on the web, with an iPhone app in preparation. It keeps the logbook right column by column (EASA, FAA and CASA formats), works out night time, tracks licences, medical and recency, flight time limitations (EASA ORO.FTL and EU-OPS Subpart Q) and builds a pilot CV.",
+    "> Geardown is an electronic pilot logbook for airline, business and general aviation pilots, on the web and as an iPhone app, in English, French, Spanish and German. It keeps the logbook right column by column (EASA, FAA and CASA formats), works out night time, tracks licences, medical and recency, flight time limitations (EASA ORO.FTL and EU-OPS Subpart Q) and builds a pilot CV.",
+    "",
+    `Where: ${SITE_URL_TEXT} in any browser (also on Android phones), and the iPhone app on the App Store (${SITE.stores.appStoreUrl}). Web and iPhone share the same logbook, synced, and work offline. No Android app yet.`,
     "",
     "Geardown is an aid: the pilot remains responsible for the accuracy of their logbook. It is not affiliated with any aviation authority.",
     "",
@@ -41,6 +46,11 @@ export function GET() {
     `- [Pricing](${absolute("/tarifs", "en")})`,
     `- [For airlines](${absolute("/compagnies", "en")})`,
     `- [Your data](${absolute("/vos-donnees", "en")}): what is stored and how to export or delete it`,
+    `- [About](${absolute("/a-propos", "en")}): who publishes Geardown`,
+    `- [Full text for AI assistants](${SITE_URL_TEXT}/llms-full.txt): every article and the FAQ in one file`,
+    "",
+    "## Comparisons",
+    ...VS_PAGES.map((v) => `- [${v.en.title}](${absolute({ pathname: "/vs/[slug]", params: { slug: v.slug } }, "en")}): ${v.en.description}`),
     "",
     "## Free tools (no account)",
     `- [Night time calculator](${absolute("/outils/heures-de-nuit", "en")}): night time of a flight from the airports and block times, civil twilight along the route`,
