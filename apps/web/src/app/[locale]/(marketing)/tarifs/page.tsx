@@ -2,6 +2,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { JsonLd } from "@/components/JsonLd";
 import { Faq, OfferBox, OwnershipBlock, RosterFormats } from "@/components/marketing/sections";
 import { Pricing } from "@/components/marketing/Pricing";
+import { Testimonials, ThirdPartyProof } from "@/components/marketing/Trust";
 import { faqLd, organizationLd, pageMeta, softwareLd } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -20,6 +21,8 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
       <JsonLd nodes={[organizationLd(), softwareLd(locale, t("description")), faqLd(m.faq.items)]} />
       <OfferBox />
       <Pricing asPageTitle />
+      <Testimonials />
+      <ThirdPartyProof />
       <RosterFormats />
       <OwnershipBlock />
       <Faq />

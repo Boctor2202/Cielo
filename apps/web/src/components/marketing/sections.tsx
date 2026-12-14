@@ -39,12 +39,12 @@ export function Hero() {
           <div className="hud-frame">
             <LaptopFrame>
               <div className="aspect-[16/10]">
-                <Shot name="dashboard" alt="" priority className="h-full w-full object-cover object-top" />
+                <Shot name="dashboard" alt={t("screenAlt")} priority className="h-full w-full object-cover object-top" />
               </div>
             </LaptopFrame>
           </div>
           <PhoneFrame className="absolute -bottom-2 right-[-2%] w-[27%] min-w-[108px] sm:-bottom-6">
-            <Shot name="mobile-logbook" alt="" priority className="w-full" />
+            <Shot name="mobile-logbook" alt={t("phoneAlt")} priority className="w-full" />
           </PhoneFrame>
           {/* Instrument readouts: what Geardown computes for you */}
           <div className="glass absolute -left-3 top-[58%] hidden rounded-xl border border-border px-4 py-3 shadow-xl sm:block" aria-hidden>
@@ -130,8 +130,9 @@ export function HowItWorks() {
 
 /** A store badge: a link once the app is published there, otherwise a plain label (no dead "#"). */
 function StoreLink({ href, className, label, children }: { href: string; className: string; label: string; children: React.ReactNode }) {
-  if (!href || href === "#") return <span className={`${className} cursor-default`} aria-label={label}>{children}</span>;
-  return <a href={href} className={className} aria-label={label}>{children}</a>;
+  // the badge image carries the label as its alt text, so the link's name comes from it
+  if (!href || href === "#") return <span className={`${className} cursor-default`} title={label}>{children}</span>;
+  return <a href={href} className={className}>{children}</a>;
 }
 
 /**
@@ -157,13 +158,13 @@ export function StoreBadges({ className = "" }: { className?: string }) {
     <div className={`flex flex-wrap items-center gap-3 ${className}`}>
       <StoreLink href={SITE.stores.appStoreUrl} className={badge} label={t("appStore")}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/badges/app-store-${lang}.svg`} alt="" className="h-full w-auto" />
+        <img src={`/badges/app-store-${lang}.svg`} alt={t("appStore")} className="h-full w-auto" />
       </StoreLink>
       {/* the Google Play badge only once the Android app is published; until then a plain line, never a dead badge */}
       {play ? (
         <StoreLink href={SITE.stores.playStoreUrl} className={badge} label={t("playStore")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/badges/google-play-${lang}.svg`} alt="" className="h-full w-auto" />
+          <img src={`/badges/google-play-${lang}.svg`} alt={t("playStore")} className="h-full w-auto" />
         </StoreLink>
       ) : (
         <span className="store-soon text-xs font-semibold uppercase tracking-wider text-muted">{t("androidSoon")}</span>
@@ -261,7 +262,7 @@ export function Faq() {
       <div className="mt-10 divide-y divide-border rounded-xl border border-border">
         {messages.faq.items.map((item) => (
           <details key={item.q} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-semibold">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-semibold">
               {item.q}
               <span className="text-xl text-accent transition-transform group-open:rotate-45">+</span>
             </summary>
@@ -313,7 +314,7 @@ export function OwnershipBlock() {
             <li key={p} className="flex gap-2.5 text-[15px]"><BadgeCheck size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden />{p}</li>
           ))}
         </ul>
-        <Link href="/vos-donnees" className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-accent">{t("more")} <ArrowRight size={14} aria-hidden /></Link>
+        <Link href="/vos-donnees" className="mt-5 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent">{t("more")} <ArrowRight size={14} aria-hidden /></Link>
       </div>
     </section>
   );

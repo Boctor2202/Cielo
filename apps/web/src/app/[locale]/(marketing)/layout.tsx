@@ -7,11 +7,12 @@ export default async function MarketingLayout({ children, params }: { children: 
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <>
+    // .site: marketing pages only (touch targets of at least 44 px on phones, see globals.css)
+    <div className="site">
       <Header />
       <main id="main">{children}</main>
       <Footer />
       <VisitBeacon />
-    </>
+    </div>
   );
 }

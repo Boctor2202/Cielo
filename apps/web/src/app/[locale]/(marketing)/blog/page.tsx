@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { PageHeader } from "@/components/marketing/sections";
 import { POSTS } from "@/content/blog";
+import { VS_PAGES } from "@/content/vs";
 import { pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -31,6 +32,19 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: L
             <span className="mt-4 inline-block text-sm font-semibold text-accent">{t("read")} →</span>
           </Link>
         ))}
+      </section>
+      {/* the comparison pages, also linked from the footer */}
+      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+        <h2 className="text-xl font-bold tracking-tight">{t("compare")}</h2>
+        <ul className="mt-4 flex flex-wrap gap-3">
+          {VS_PAGES.map((v) => (
+            <li key={v.slug}>
+              <Link href={{ pathname: "/vs/[slug]", params: { slug: v.slug } }} className="btn btn-secondary">
+                {locale === "fr" ? v.fr.title : v.en.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );

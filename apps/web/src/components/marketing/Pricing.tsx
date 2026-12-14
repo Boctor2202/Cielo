@@ -3,7 +3,7 @@
 import { Check, Minus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocale, useMessages, useTranslations } from "next-intl";
-import { FOUNDER_SEATS, REFUND_DAYS, yearlySaving, moneyTag } from "@cielo/core";
+import { FOUNDER_SEATS, yearlySaving, moneyTag } from "@cielo/core";
 import { Link } from "@/i18n/navigation";
 import { SITE } from "@/config/site";
 
@@ -70,7 +70,7 @@ export function Pricing({ showCompare = true, asPageTitle = false }: { showCompa
               type="button"
               aria-pressed={yearly === y}
               onClick={() => setYearly(y)}
-              className={`rounded-full px-5 py-1.5 text-sm font-semibold transition ${yearly === y ? "bg-accent text-accent-contrast" : "text-muted hover:text-text"}`}
+              className={`min-h-11 rounded-full px-5 py-1.5 text-sm font-semibold transition md:min-h-0 ${yearly === y ? "bg-accent text-accent-contrast" : "text-muted hover:text-text"}`}
             >
               {y ? t("yearly") : t("monthly")}
             </button>
@@ -116,6 +116,8 @@ export function Pricing({ showCompare = true, asPageTitle = false }: { showCompa
                   </p>
                 </>
               )}
+              {/* what the price buys over a career (anchors the number against something a pilot already pays for) */}
+              <p className="mt-3 text-sm text-muted">{t(`anchor.${p}`, { price: p === "basic" ? money(SITE.pricing.basic.yearly) : money(SITE.pricing.premium.monthly ?? SITE.pricing.premium.yearly / 12) })}</p>
               <ul className="mt-6 flex-1 space-y-2.5 text-[15px]">
                 {messages.pricing.highlights[p].map((h) => (
                   <li key={h} className="flex gap-2.5">
@@ -132,12 +134,9 @@ export function Pricing({ showCompare = true, asPageTitle = false }: { showCompa
         })}
       </div>
 
-      <div className="mx-auto mt-8 grid max-w-5xl gap-3 text-sm sm:grid-cols-2">
+      <div className="mx-auto mt-8 max-w-2xl text-sm">
         <p className="rounded-xl border border-border bg-surface px-4 py-3">
           <strong>{t("founderTitle")}</strong> {seats !== null ? t("founderSeats", { seats: FOUNDER_SEATS, left: seats }) : t("founder", { seats: FOUNDER_SEATS })}
-        </p>
-        <p className="rounded-xl border border-border bg-surface px-4 py-3">
-          <strong>{t("refundTitle", { days: REFUND_DAYS })}</strong> {t("refund", { days: REFUND_DAYS })}
         </p>
       </div>
       <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-muted">{t("trialNote")}</p>

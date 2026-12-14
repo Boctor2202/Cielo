@@ -18,7 +18,7 @@
   "hero": {
     "eyebrow": "De tren arriba a tren abajo · EASA · FAA · CASA",
     "title": "Su libro de vuelo, sin volver a teclear.",
-    "subtitle": "Registre un vuelo en segundos. Geardown calcula el tiempo nocturno, los límites FTL, las licencias y el certificado médico, y mantiene su CV al día.",
+    "subtitle": "Para pilotos de línea, de negocios y privados: registre un vuelo en segundos. Geardown calcula el tiempo nocturno, los límites FTL, las licencias y el certificado médico, y mantiene su CV al día.",
     "ctaTrial": "Pruebe %TRIAL% días",
     "ctaDemo": "Ver la demo",
     "note": "Prueba de %TRIAL% días sin tarjeta · Sin compromiso · Su libro de vuelo es suyo",
@@ -36,7 +36,10 @@
       "Exportación EASA · FAA · CASA"
     ],
     "betaJoin": "Unirse a la beta de iPhone",
-    "betaNote": "App de iPhone en beta (TestFlight), incluida en la prueba gratuita. Android: aún no disponible."
+    "betaNote": "App de iPhone en beta (TestFlight), incluida en la prueba gratuita. Android: aún no disponible.",
+    "screenAlt": "El panel de Geardown con el tiempo total, los objetivos y los últimos 12 meses",
+    "tabletAlt": "El libro de vuelo de Geardown en iPad, con sus totales de página",
+    "phoneAlt": "La app de Geardown para iPhone: el libro de vuelo"
   },
   "proof": {
     "hours": "horas registradas",
@@ -288,12 +291,14 @@
     "founderTitle": "Precio fundador.",
     "founder": "Los primeros {seats} suscriptores conservan su precio mientras sigan suscritos.",
     "founderSeats": "Los primeros {seats} suscriptores conservan su precio mientras sigan suscritos: quedan {left} plazas.",
-    "refundTitle": "Garantía de devolución de {days} días.",
-    "refund": "¿No le convence? Escríbanos en los {days} días siguientes a su primer pago en la web y le devolvemos el importe. Si se suscribió en el App Store: el reembolso se solicita a Apple (reportaproblem.apple.com), que decide.",
     "included": "Incluido",
     "notIncluded": "No incluido",
     "billedMonthly": "facturado cada mes",
-    "orYearly": "o {price}/año, facturado una vez al año"
+    "orYearly": "o {price}/año, facturado una vez al año",
+    "anchor": {
+      "basic": "{price} al año - para un registro que dura toda su carrera, y que puede exportar cuando quiera",
+      "premium": "{price} al mes - menos que una comida de escala, para el roster, los FTL y el CV de toda una carrera"
+    }
   },
   "faq": {
     "title": "Preguntas frecuentes",
@@ -303,8 +308,8 @@
         "a": "Sus datos se almacenan primero en su dispositivo y después se sincronizan con servidores ubicados en Londres (Reino Unido). El tráfico está cifrado (TLS), los archivos adjuntos se guardan en un espacio privado y cada cuenta solo puede acceder a sus propios datos. Nunca vendemos ni compartimos sus datos."
       },
       {
-        "q": "¿Las exportaciones de Geardown están en formato EASA?",
-        "a": "El libro de vuelo contiene la información que exige FCL.050, con la presentación de AMC1 FCL.050. El tiempo nocturno sigue la definición de EASA (crepúsculo civil). Puede imprimir o mostrar la exportación PDF en cualquier momento. El piloto sigue siendo responsable de la exactitud de su libro de vuelo, y Geardown no afirma que la exportación esté aceptada ni validada por una autoridad o una aerolínea."
+        "q": "¿Un examinador leerá mi exportación de Geardown como un libro de vuelo en papel?",
+        "a": "Sí, así está presentada: el PDF sigue las columnas de AMC1 FCL.050 página a página, con los totales de página, el total de páginas anteriores y su certificación al pie de cada página, la presentación que un examinador ya lee en un libro de vuelo en papel. El tiempo nocturno sigue la definición de EASA (crepúsculo civil). Puede imprimirla o mostrarla en cualquier momento. El piloto sigue siendo responsable de la exactitud de su libro de vuelo, y Geardown no afirma que la exportación esté aceptada ni validada por una autoridad o una aerolínea."
       },
       {
         "q": "¿Puedo exportar mi libro de vuelo?",
@@ -325,6 +330,10 @@
       {
         "q": "¿Qué es Roger?",
         "a": "Roger es el asistente integrado en Geardown, incluido en Max. Pregúntele sobre su libro de vuelo (totales, experiencia reciente, FTL, sus próximos vuelos según el roster), sobre Geardown o una cuestión de aviación como un METAR o un TAF, por escrito o por voz; en iPhone, también con Siri o diciendo «Oye Roger». Responde a partir de sus propios datos, con los cálculos de la app, y puede añadir un vuelo pedido por voz o por escrito («añade mi vuelo de ayer»), rellenado con su roster y las horas ADS-B, que usted revisa antes de guardarlo. Max incluye 50 preguntas al mes (5 durante la prueba gratuita). Roger puede equivocarse: consulte las fuentes oficiales; las decisiones corresponden al comandante."
+      },
+      {
+        "q": "¿Hay una app para Android?",
+        "a": "Todavía no: Android está en camino. Mientras tanto, Geardown funciona en el navegador de cualquier teléfono Android en geardown.app, con el mismo libro de vuelo que la app de iPhone y la web, sincronizado entre ellos."
       }
     ]
   },
@@ -348,7 +357,10 @@
     "yourData": "Sus datos",
     "nightTool": "Calculadora de tiempo nocturno",
     "fdpTool": "Calculadora de FDP máximo",
-    "recencyTool": "Calculadora de experiencia reciente"
+    "recencyTool": "Calculadora de experiencia reciente",
+    "about": "Acerca de",
+    "vsLogten": "Geardown vs LogTen Pro",
+    "vsFlightLog": "Geardown vs Flight Log"
   },
   "airlines": {
     "title": "Geardown para aerolíneas y escuelas de vuelo",
@@ -377,7 +389,8 @@
     "title": "Blog",
     "subtitle": "Normativa, consejos y novedades del producto.",
     "read": "Leer el artículo",
-    "back": "Todos los artículos"
+    "back": "Todos los artículos",
+    "compare": "Comparativas"
   },
   "contact": {
     "title": "Contacto",
@@ -3826,7 +3839,7 @@
       "PDF de programación impreso por Leon",
       "Otros PDF de programación: leídos automáticamente, para comprobar antes de guardar"
     ],
-    "note": "No se nombra ninguna aerolínea: una exportación puede variar entre aerolíneas y versiones. Pruebe su propio archivo durante la prueba gratuita."
+    "note": "La verdadera prueba es su propio archivo de roster: impórtelo durante la prueba gratuita, antes de pagar nada, y revise cada tramo antes de guardar. Si no se lee, envíenoslo a contact@geardown.app."
   },
   "offer": {
     "title": "Cambie sin riesgo",
@@ -3834,8 +3847,7 @@
       "Prueba de %TRIAL% días, sin tarjeta",
       "Importe su antiguo libro de vuelo y compare sus totales antes de pagar",
       "App de iPhone incluida, sincronizada con la web",
-      "Su libro de vuelo es suyo: exportación completa en cualquier momento",
-      "Garantía de devolución de 30 días"
+      "Su libro de vuelo es suyo: exportación completa en cualquier momento"
     ],
     "cta": "Empezar la prueba gratuita",
     "fine": "El libro de vuelo contiene la información que exige FCL.050; el piloto sigue siendo responsable de su exactitud."
@@ -3986,7 +3998,8 @@
       "ratings": {
         "tab": "Experiencia reciente y habilitaciones",
         "text": "Experiencia reciente con pasajeros y nocturna, revalidación SEP y MEP, despegues y aterrizajes HUD: qué caduca y cuándo."
-      }
+      },
+      "phoneAlt": "La app de Geardown para iPhone: {screen}"
     }
   },
   "gear": {
@@ -3996,5 +4009,20 @@
     "saved": "Guardado",
     "signedIn": "Sesión iniciada",
     "error": "No se ha podido guardar. Inténtelo de nuevo."
+  },
+  "trust": {
+    "testimonials": "Lo que dicen los pilotos",
+    "elsewhere": "En otros sitios",
+    "founder": "Por qué creé Geardown"
+  },
+  "about": {
+    "nav": "Acerca de",
+    "title": "Acerca de Geardown",
+    "metaTitle": "Acerca de Geardown · el libro de vuelo electrónico",
+    "metaDesc": "Quién hace Geardown, el libro de vuelo electrónico creado por y para pilotos, y cómo contactarnos.",
+    "lead": "Geardown es el libro de vuelo electrónico creado por y para pilotos: un libro que nunca vuelve a teclear, con el tiempo nocturno, los límites FTL, las licencias y el certificado médico calculados por usted.",
+    "who": "Quién publica Geardown",
+    "contact": "Escríbanos",
+    "contactText": "Una pregunta, un archivo de roster que no se lee, una idea: escriba a {email}. Le responde una persona."
   }
 }

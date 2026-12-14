@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { POSTS } from "@/content/blog";
+import { VS_PAGES } from "@/content/vs";
 import { absolute } from "@/lib/seo";
 import { routing } from "@/i18n/routing";
 
@@ -17,6 +18,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { href: "/outils/fdp-maximum", priority: 0.8, freq: "monthly" },
     { href: "/outils/experience-recente", priority: 0.8, freq: "monthly" },
     { href: "/contact", priority: 0.4, freq: "yearly" },
+    { href: "/a-propos", priority: 0.4, freq: "yearly" },
+    ...VS_PAGES.map((p) => ({ href: { pathname: "/vs/[slug]" as const, params: { slug: p.slug } }, priority: 0.6, freq: "monthly" as const, locales: ["fr", "en"] as const })),
     { href: "/vos-donnees", priority: 0.5, freq: "yearly" },
     { href: "/legal/mentions-legales", priority: 0.2, freq: "yearly" },
     { href: "/legal/confidentialite", priority: 0.2, freq: "yearly" },

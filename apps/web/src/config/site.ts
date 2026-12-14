@@ -34,6 +34,21 @@ export const SITE = {
     youtube: "#",
     x: "#",
   },
+  /**
+   * Real quotes from pilots, with their permission (TO FILL: none collected yet). The section stays hidden while empty.
+   * e.g. { quote: "…", name: "Marie L.", role: "A320 First Officer", since: "2026-11" }
+   */
+  testimonials: [] as { quote: string; name: string; role: string; since?: string; photo?: string }[],
+  /**
+   * Dated third-party proof (TO FILL): App Store rating once it exists, a press or pilot-forum mention, a school using it.
+   * Hidden while empty. e.g. { label: "App Store", value: "4.8 / 5 (42 ratings)", date: "2027-01", url: "https://…" }
+   */
+  thirdParty: [] as { label: string; value: string; date: string; url?: string }[],
+  /**
+   * The founder block on the about page and the home page (TO FILL: photo in /public and a short bio in each language).
+   * Hidden while photo or bio is missing. e.g. { photo: "/founder.webp", role: { fr: "Pilote de ligne…", en: "…" }, bio: { fr: "…", en: "…" } }
+   */
+  founder: null as { photo: string; role: Record<string, string>; bio: Record<string, string> } | null,
   /** where the account's data is hosted, said on the site only once confirmed (e.g. "eu"); null = not stated */
   dataRegion: null as "eu" | null,
   company: {

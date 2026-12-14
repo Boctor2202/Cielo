@@ -39,8 +39,11 @@ export function Footer() {
           <Link href="/outils/heures-de-nuit">{t("nightTool")}</Link>
           <Link href="/outils/fdp-maximum">{t("fdpTool")}</Link>
           <Link href="/outils/experience-recente">{t("recencyTool")}</Link>
+          <Link href={{ pathname: "/vs/[slug]", params: { slug: "logten-pro" } }}>{t("vsLogten")}</Link>
+          <Link href={{ pathname: "/vs/[slug]", params: { slug: "flight-log" } }}>{t("vsFlightLog")}</Link>
         </FooterCol>
         <FooterCol title={t("company")}>
+          <Link href="/a-propos">{t("about")}</Link>
           <Link href="/contact">{t("contact")}</Link>
           <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
         </FooterCol>

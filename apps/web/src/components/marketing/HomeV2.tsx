@@ -23,14 +23,31 @@ function HeroFilm() {
   const [i, setI] = useState(0);
   const [hd, setHd] = useState(true);
   const refs = useRef<(HTMLVideoElement | null)[]>([]);
+  // the poster is the first paint; the film starts only once the page has loaded (or on the first interaction)
+  const [go, setGo] = useState(false);
   useEffect(() => setHd(window.matchMedia("(min-width: 768px)").matches), []);
   useEffect(() => {
-    if (reduce) return;
+    const start = () => setGo(true);
+    if (document.readyState === "complete") {
+      const id = window.setTimeout(start, 300);
+      return () => window.clearTimeout(id);
+    }
+    window.addEventListener("load", start, { once: true });
+    window.addEventListener("pointerdown", start, { once: true });
+    window.addEventListener("scroll", start, { once: true, passive: true });
+    return () => {
+      window.removeEventListener("load", start);
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("scroll", start);
+    };
+  }, []);
+  useEffect(() => {
+    if (reduce || !go) return;
     const v = refs.current[i];
     if (!v) return;
     v.currentTime = 0;
     void v.play().catch(() => undefined);
-  }, [i, reduce, hd]);
+  }, [i, reduce, hd, go]);
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#02040b]" aria-hidden>
       {FILMS.map((f, k) => (
@@ -41,11 +58,11 @@ function HeroFilm() {
           }}
           className="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000"
           style={{ opacity: k === i ? 1 : 0 }}
-          src={reduce ? undefined : `/immersive/hero/${f}-${hd ? "1080" : "720"}.mp4`}
+          src={reduce || !go ? undefined : `/immersive/hero/${f}-${hd ? "1080" : "720"}.mp4`}
           poster={`/immersive/hero/${f}-poster.webp`}
           muted
           playsInline
-          preload={k === 0 ? "auto" : "metadata"}
+          preload="metadata"
           onEnded={() => setI((k + 1) % FILMS.length)}
         />
       ))}
@@ -77,6 +94,7 @@ function Headline({ text }: { text: string }) {
 /** The app screens over the film, tilting a little with the pointer. */
 function HeroScreens() {
   const lang = useLocale() === "fr" ? "fr" : "en";
+  const t = useTranslations("hero");
   const reduce = !!useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -103,13 +121,13 @@ function HeroScreens() {
             <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
             <span className="mx-auto rounded-md bg-white/5 px-10 py-0.5 text-[11px] text-white/45">geardown.app</span>
           </div>
-          <img src={`/immersive/screens/desk-dashboard-${lang}.webp`} alt="" width={1600} height={1000} className="block aspect-[1600/1000] w-full object-cover object-top" />
+          <img src={`/immersive/screens/desk-dashboard-${lang}.webp`} alt={t("screenAlt")} width={1600} height={1000} className="block aspect-[1600/1000] w-full object-cover object-top" />
         </div>
         {/* the iPad and the phone, at the same scale as the computer (iPad mini about twice an iPhone's width) */}
         <div className="absolute -bottom-3 left-[110px] w-[290px]" style={{ transform: "translateZ(20px)" }}>
           <div className="overflow-hidden rounded-[26px] border-[9px] border-[#0b0b0e] bg-[#0b0b0e] shadow-[0_40px_80px_-25px_rgba(0,0,0,.75)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/immersive/tablet-logbook-${lang}.webp`} alt="" width={800} height={1184} className="block h-auto w-full rounded-[17px]" />
+            <img src={`/immersive/tablet-logbook-${lang}.webp`} alt={t("tabletAlt")} width={800} height={1184} className="block h-auto w-full rounded-[17px]" />
           </div>
         </div>
         <div className="absolute -left-10 bottom-0 w-[150px]" style={{ transform: "translateZ(40px)" }}>
@@ -124,7 +142,7 @@ function FilmCredits() {
   const t = useTranslations("immersive.credits");
   return (
     <details className="group absolute left-4 top-3 z-20 text-[11px] text-white/70 lg:bottom-4 lg:left-auto lg:right-4 lg:top-auto">
-      <summary className="cursor-pointer list-none rounded-full border border-white/10 bg-[#02040b]/50 px-3 py-1.5 backdrop-blur-md hover:text-white [&::-webkit-details-marker]:hidden">{t("title")}</summary>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-full border border-white/10 bg-[#02040b]/50 px-3 py-1.5 lg:min-h-0 backdrop-blur-md hover:text-white [&::-webkit-details-marker]:hidden">{t("title")}</summary>
       <ul className="absolute left-0 top-9 w-[min(88vw,360px)] lg:bottom-9 lg:left-auto lg:right-0 lg:top-auto space-y-1.5 rounded-xl border border-white/10 bg-[#02040b]/85 p-3 backdrop-blur-xl">
         {FILM_CREDITS.map((c) => (
           <li key={c.subject}>
@@ -449,7 +467,7 @@ export function Showcase() {
               role="tab"
               aria-selected={j === i}
               onClick={() => (setI(j), setHeld(true))}
-              className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${j === i ? "border-accent bg-accent/12 text-accent" : "border-border text-muted hover:text-text"}`}
+              className={`min-h-11 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors md:min-h-0 ${j === i ? "border-accent bg-accent/12 text-accent" : "border-border text-muted hover:text-text"}`}
             >
               {t(`${k}.tab`)}
             </button>
@@ -492,7 +510,7 @@ export function Showcase() {
                   <motion.img
                     key={key}
                     src={`/immersive/screens/phone-${key}-${lang}.webp`}
-                    alt=""
+                    alt={t("phoneAlt", { screen: t(`${key}.tab`) })}
                     width={520}
                     height={1125}
                     loading="lazy"

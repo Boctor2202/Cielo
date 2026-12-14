@@ -377,6 +377,14 @@ select.input {
 .app-skin .input:focus {
   background: color-mix(in srgb, var(--bg) 80%, transparent);
 }
+/* marketing pages on phones: every button and link-button is at least 44 px high (Apple HIG / WCAG 2.5.5) */
+@media (max-width: 767px) {
+  .site .btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
 .app-skin .btn {
   border-radius: 12px;
 }

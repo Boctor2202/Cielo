@@ -18,7 +18,7 @@
   "hero": {
     "eyebrow": "From gear up to gear down · EASA · FAA · CASA",
     "title": "Your logbook, without retyping.",
-    "subtitle": "Log a flight in seconds. Geardown works out night time, FTL limits, licences and medical, and keeps your CV up to date.",
+    "subtitle": "For airline, business and private pilots: log a flight in seconds. Geardown works out night time, FTL limits, licences and medical, and keeps your CV up to date.",
     "ctaTrial": "Try %TRIAL% days",
     "ctaDemo": "See the demo",
     "note": "%TRIAL%-day trial with no card · No commitment · Your logbook is yours",
@@ -36,7 +36,10 @@
       "EASA · FAA · CASA export"
     ],
     "betaJoin": "Join the iPhone beta",
-    "betaNote": "iPhone app in beta (TestFlight), included in the free trial. Android: not available yet."
+    "betaNote": "iPhone app in beta (TestFlight), included in the free trial. Android: not available yet.",
+    "screenAlt": "The Geardown dashboard with total time, goals and the last 12 months",
+    "tabletAlt": "The Geardown logbook on iPad, with its page totals",
+    "phoneAlt": "The Geardown iPhone app: logbook"
   },
   "proof": {
     "hours": "hours logged",
@@ -288,12 +291,14 @@
     "founderTitle": "Founder price.",
     "founder": "The first {seats} subscribers keep their price as long as they stay subscribed.",
     "founderSeats": "The first {seats} subscribers keep their price as long as they stay subscribed: {left} seats left.",
-    "refundTitle": "{days}-day money-back guarantee.",
-    "refund": "Not convinced? Write to us within {days} days of your first payment on the website and we refund you. Subscribed on the App Store: refunds are requested from Apple (reportaproblem.apple.com), who decides.",
     "included": "Included",
     "notIncluded": "Not included",
     "billedMonthly": "billed every month",
-    "orYearly": "or {price}/year, billed once a year"
+    "orYearly": "or {price}/year, billed once a year",
+    "anchor": {
+      "basic": "{price} a year - for a record that lasts your whole career, and yours to export at any time",
+      "premium": "{price} a month - less than the cost of one crew meal, for the roster, FTL and CV work of a career"
+    }
   },
   "faq": {
     "title": "Frequently asked questions",
@@ -303,8 +308,8 @@
         "a": "Your data is stored on your device first, then synced to servers located in London (United Kingdom). Traffic is encrypted (TLS), attachments are kept in a private space and each account can only access its own data. We never sell or share your data."
       },
       {
-        "q": "Are Geardown exports in EASA format?",
-        "a": "The logbook holds the information FCL.050 requires, in the AMC1 FCL.050 layout. Night time follows the EASA definition (civil twilight). You can print or show the PDF export at any time. The pilot remains responsible for the accuracy of their logbook, and Geardown does not claim the export is accepted or validated by an authority or an airline."
+        "q": "Will an examiner read my Geardown export like a paper logbook?",
+        "a": "Yes, that is how it is laid out: the PDF follows the AMC1 FCL.050 columns page by page, with page totals, the total from previous pages and your certification at the bottom of each page, the layout examiners already read in a paper logbook. Night time follows the EASA definition (civil twilight). You can print or show it at any time. The pilot remains responsible for the accuracy of their logbook, and Geardown does not claim the export is accepted or validated by an authority or an airline."
       },
       {
         "q": "Can I export my logbook?",
@@ -325,6 +330,10 @@
       {
         "q": "What is Roger?",
         "a": "Roger is the assistant built into Geardown, included with Max. Ask it about your logbook (totals, recency, FTL, your next flights from the roster), about Geardown, or an aviation question such as a METAR or TAF, by typing or by voice; on iPhone also with Siri or by saying “Hey Roger”. It answers from your own data with the app's calculations and can add a flight you ask for by voice or text (“add yesterday's flight”), filled in from your roster and ADS-B times, for you to check before it is saved. Max includes 50 questions a month (5 during the free trial). Roger can make mistakes: check official sources; decisions stay with the pilot in command."
+      },
+      {
+        "q": "Is there an Android app?",
+        "a": "Not yet: Android is coming. Until then, Geardown works in the browser of any Android phone at geardown.app, with the same logbook as the iPhone app and the website, synced between them."
       }
     ]
   },
@@ -348,7 +357,10 @@
     "yourData": "Your data",
     "nightTool": "Night time calculator",
     "fdpTool": "Max FDP calculator",
-    "recencyTool": "Recency calculator"
+    "recencyTool": "Recency calculator",
+    "about": "About",
+    "vsLogten": "Geardown vs LogTen Pro",
+    "vsFlightLog": "Geardown vs Flight Log"
   },
   "airlines": {
     "title": "Geardown for airlines and flight schools",
@@ -377,7 +389,8 @@
     "title": "Blog",
     "subtitle": "Regulations, tips and product news.",
     "read": "Read article",
-    "back": "All articles"
+    "back": "All articles",
+    "compare": "Comparisons"
   },
   "contact": {
     "title": "Contact",
@@ -3826,7 +3839,7 @@
       "Roster PDF printed by Leon",
       "Other roster PDFs: read automatically, to check before saving"
     ],
-    "note": "No airline is named: an export can differ between airlines and versions. Try your own file during the free trial."
+    "note": "Your own roster file is the test: import it during the free trial, before you pay anything, and check every sector before saving. If it does not read, send it to us at contact@geardown.app."
   },
   "offer": {
     "title": "Switch without risk",
@@ -3834,8 +3847,7 @@
       "%TRIAL%-day trial, no card",
       "Import your old logbook and compare your totals before paying",
       "iPhone app included, in sync with the web",
-      "Your logbook is yours: full export at any time",
-      "30-day money-back guarantee"
+      "Your logbook is yours: full export at any time"
     ],
     "cta": "Start the free trial",
     "fine": "The logbook holds the information FCL.050 requires; the pilot remains responsible for its accuracy."
@@ -3986,7 +3998,8 @@
       "ratings": {
         "tab": "Recency and ratings",
         "text": "Passenger and night recency, SEP and MEP revalidation, HUD takeoffs and landings: what lapses, and when."
-      }
+      },
+      "phoneAlt": "The Geardown iPhone app: {screen}"
     }
   },
   "gear": {
@@ -3996,5 +4009,20 @@
     "saved": "Saved",
     "signedIn": "Signed in",
     "error": "Saving failed. Please try again."
+  },
+  "trust": {
+    "testimonials": "What pilots say",
+    "elsewhere": "Elsewhere",
+    "founder": "Why I built Geardown"
+  },
+  "about": {
+    "nav": "About",
+    "title": "About Geardown",
+    "metaTitle": "About Geardown · the electronic pilot logbook",
+    "metaDesc": "Who makes Geardown, the electronic pilot logbook built by and for pilots, and how to reach us.",
+    "lead": "Geardown is the electronic logbook built by and for pilots: a logbook you never retype, with night time, FTL limits, licences and medical worked out for you.",
+    "who": "Who publishes Geardown",
+    "contact": "Write to us",
+    "contactText": "A question, a roster file that does not read, an idea: write to {email}. A person answers."
   }
 }

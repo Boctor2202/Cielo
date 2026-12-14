@@ -18,7 +18,7 @@
   "hero": {
     "eyebrow": "Von Gear up bis Gear down · EASA · FAA · CASA",
     "title": "Ihr Flugbuch, ohne Abtippen.",
-    "subtitle": "Erfassen Sie einen Flug in Sekunden. Geardown berechnet Nachtflugzeit, FTL-Grenzen, Lizenzen und Tauglichkeit und hält Ihren Lebenslauf aktuell.",
+    "subtitle": "Für Linien-, Business- und Privatpiloten: Erfassen Sie einen Flug in Sekunden. Geardown berechnet Nachtflugzeit, FTL-Grenzen, Lizenzen und Tauglichkeit und hält Ihren Lebenslauf aktuell.",
     "ctaTrial": "%TRIAL% Tage testen",
     "ctaDemo": "Demo ansehen",
     "note": "%TRIAL% Tage testen ohne Karte · Keine Bindung · Ihr Flugbuch gehört Ihnen",
@@ -36,7 +36,10 @@
       "Export EASA · FAA · CASA"
     ],
     "betaJoin": "An der iPhone-Beta teilnehmen",
-    "betaNote": "iPhone-App in der Beta (TestFlight), im kostenlosen Testzeitraum enthalten. Android: noch nicht verfügbar."
+    "betaNote": "iPhone-App in der Beta (TestFlight), im kostenlosen Testzeitraum enthalten. Android: noch nicht verfügbar.",
+    "screenAlt": "Das Geardown-Dashboard mit Gesamtzeit, Zielen und den letzten 12 Monaten",
+    "tabletAlt": "Das Geardown-Flugbuch auf dem iPad, mit seinen Seitensummen",
+    "phoneAlt": "Die Geardown-iPhone-App: das Flugbuch"
   },
   "proof": {
     "hours": "erfasste Stunden",
@@ -288,12 +291,14 @@
     "founderTitle": "Gründerpreis.",
     "founder": "Die ersten {seats} Abonnenten behalten ihren Preis, solange sie abonniert bleiben.",
     "founderSeats": "Die ersten {seats} Abonnenten behalten ihren Preis, solange sie abonniert bleiben: noch {left} Plätze frei.",
-    "refundTitle": "{days} Tage Geld-zurück-Garantie.",
-    "refund": "Nicht überzeugt? Schreiben Sie uns innerhalb von {days} Tagen nach Ihrer ersten Zahlung auf der Website, und wir erstatten Ihnen den Betrag. Im App Store abonniert: Erstattungen werden bei Apple beantragt (reportaproblem.apple.com), das darüber entscheidet.",
     "included": "Enthalten",
     "notIncluded": "Nicht enthalten",
     "billedMonthly": "monatlich abgerechnet",
-    "orYearly": "oder {price}/Jahr, einmal jährlich abgerechnet"
+    "orYearly": "oder {price}/Jahr, einmal jährlich abgerechnet",
+    "anchor": {
+      "basic": "{price} im Jahr - für ein Flugbuch, das Ihre ganze Karriere hält und das Sie jederzeit exportieren können",
+      "premium": "{price} im Monat - weniger als ein Crew-Essen, für Roster, FTL und Lebenslauf einer ganzen Karriere"
+    }
   },
   "faq": {
     "title": "Häufige Fragen",
@@ -303,8 +308,8 @@
         "a": "Ihre Daten werden zuerst auf Ihrem Gerät gespeichert und dann mit Servern in London (Vereinigtes Königreich) synchronisiert. Die Übertragung ist verschlüsselt (TLS), Anhänge liegen in einem privaten Bereich, und jedes Konto hat nur Zugriff auf seine eigenen Daten. Wir verkaufen oder teilen Ihre Daten niemals."
       },
       {
-        "q": "Sind die Exporte von Geardown im EASA-Format?",
-        "a": "Das Flugbuch enthält die nach FCL.050 erforderlichen Angaben im Layout nach AMC1 FCL.050. Die Nachtzeit folgt der EASA-Definition (bürgerliche Dämmerung). Sie können den PDF-Export jederzeit drucken oder vorzeigen. Der Pilot bleibt für die Richtigkeit seines Flugbuchs verantwortlich, und Geardown behauptet nicht, dass der Export von einer Behörde oder Airline anerkannt oder validiert ist."
+        "q": "Liest ein Prüfer meinen Geardown-Export wie ein Papierflugbuch?",
+        "a": "Ja, so ist er aufgebaut: Das PDF folgt Seite für Seite den Spalten nach AMC1 FCL.050, mit Seitensummen, der Summe der Vorseiten und Ihrer Bestätigung unten auf jeder Seite, dem Layout, das ein Prüfer aus dem Papierflugbuch kennt. Die Nachtzeit folgt der EASA-Definition (bürgerliche Dämmerung). Sie können es jederzeit drucken oder vorzeigen. Der Pilot bleibt für die Richtigkeit seines Flugbuchs verantwortlich, und Geardown behauptet nicht, dass der Export von einer Behörde oder Airline anerkannt oder validiert ist."
       },
       {
         "q": "Kann ich mein Flugbuch exportieren?",
@@ -325,6 +330,10 @@
       {
         "q": "Was ist Roger?",
         "a": "Roger ist der in Geardown integrierte Assistent, enthalten in Max. Fragen Sie ihn zu Ihrem Flugbuch (Summen, fliegerische Erfahrung, FTL, Ihre nächsten Flüge laut Dienstplan), zu Geardown oder eine Luftfahrtfrage wie ein METAR oder TAF, schriftlich oder per Sprache; auf dem iPhone auch mit Siri oder mit „Hey Roger“. Er antwortet auf Basis Ihrer eigenen Daten mit den Berechnungen der App und kann einen per Sprache oder Text gewünschten Flug hinzufügen („Füge meinen Flug von gestern hinzu“), ausgefüllt aus Dienstplan und ADS-B-Zeiten, den Sie vor dem Speichern prüfen. Max enthält 50 Fragen pro Monat (5 während der kostenlosen Testphase). Roger kann sich irren: Prüfen Sie offizielle Quellen; die Entscheidungen trifft der verantwortliche Pilot."
+      },
+      {
+        "q": "Gibt es eine Android-App?",
+        "a": "Noch nicht: Android kommt. Bis dahin funktioniert Geardown im Browser jedes Android-Telefons unter geardown.app, mit demselben Flugbuch wie die iPhone-App und die Website, untereinander synchronisiert."
       }
     ]
   },
@@ -348,7 +357,10 @@
     "yourData": "Ihre Daten",
     "nightTool": "Nachtzeit-Rechner",
     "fdpTool": "Max.-FDP-Rechner",
-    "recencyTool": "Recency-Rechner"
+    "recencyTool": "Recency-Rechner",
+    "about": "Über uns",
+    "vsLogten": "Geardown vs. LogTen Pro",
+    "vsFlightLog": "Geardown vs. Flight Log"
   },
   "airlines": {
     "title": "Geardown für Airlines und Flugschulen",
@@ -377,7 +389,8 @@
     "title": "Blog",
     "subtitle": "Vorschriften, Tipps und Produktneuigkeiten.",
     "read": "Artikel lesen",
-    "back": "Alle Artikel"
+    "back": "Alle Artikel",
+    "compare": "Vergleiche"
   },
   "contact": {
     "title": "Kontakt",
@@ -3826,7 +3839,7 @@
       "Von Leon gedruckter Dienstplan als PDF",
       "Andere Dienstplan-PDFs: automatisch gelesen, vor dem Speichern zu prüfen"
     ],
-    "note": "Es wird keine Airline genannt: Ein Export kann sich zwischen Airlines und Versionen unterscheiden. Testen Sie Ihre eigene Datei im kostenlosen Testzeitraum."
+    "note": "Der echte Test ist Ihre eigene Roster-Datei: Importieren Sie sie während der kostenlosen Testphase, bevor Sie etwas bezahlen, und prüfen Sie jeden Sektor vor dem Speichern. Wird sie nicht gelesen, schicken Sie sie uns an contact@geardown.app."
   },
   "offer": {
     "title": "Wechseln ohne Risiko",
@@ -3834,8 +3847,7 @@
       "%TRIAL% Tage testen, ohne Karte",
       "Importieren Sie Ihr altes Flugbuch und vergleichen Sie Ihre Summen, bevor Sie zahlen",
       "iPhone-App inklusive, synchron mit der Website",
-      "Ihr Flugbuch gehört Ihnen: vollständiger Export jederzeit",
-      "30 Tage Geld-zurück-Garantie"
+      "Ihr Flugbuch gehört Ihnen: vollständiger Export jederzeit"
     ],
     "cta": "Kostenlos testen",
     "fine": "Das Flugbuch enthält die nach FCL.050 erforderlichen Angaben; der Pilot bleibt für deren Richtigkeit verantwortlich."
@@ -3986,7 +3998,8 @@
       "ratings": {
         "tab": "Recency und Berechtigungen",
         "text": "Recency für Fluggäste und Nacht, Verlängerung von SEP und MEP, HUD-Starts und -Landungen: was verfällt, und wann."
-      }
+      },
+      "phoneAlt": "Die Geardown-iPhone-App: {screen}"
     }
   },
   "gear": {
@@ -3996,5 +4009,20 @@
     "saved": "Gespeichert",
     "signedIn": "Angemeldet",
     "error": "Speichern fehlgeschlagen. Bitte versuchen Sie es erneut."
+  },
+  "trust": {
+    "testimonials": "Was Piloten sagen",
+    "elsewhere": "Anderswo",
+    "founder": "Warum ich Geardown gebaut habe"
+  },
+  "about": {
+    "nav": "Über uns",
+    "title": "Über Geardown",
+    "metaTitle": "Über Geardown · das elektronische Flugbuch",
+    "metaDesc": "Wer Geardown macht, das elektronische Flugbuch von und für Piloten, und wie Sie uns erreichen.",
+    "lead": "Geardown ist das elektronische Flugbuch von und für Piloten: ein Flugbuch, das Sie nie abtippen, mit Nachtzeit, FTL-Grenzen, Lizenzen und Tauglichkeit für Sie berechnet.",
+    "who": "Wer Geardown herausgibt",
+    "contact": "Schreiben Sie uns",
+    "contactText": "Eine Frage, eine Roster-Datei, die nicht gelesen wird, eine Idee: Schreiben Sie an {email}. Ein Mensch antwortet."
   }
 }

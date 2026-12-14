@@ -4,6 +4,7 @@ import { faqLd, organizationLd, pageMeta, SITE_URL, softwareLd } from "@/lib/seo
 import { CtaBand, Faq, HowItWorks, OfferBox, OwnershipBlock, ProofBand } from "@/components/marketing/sections";
 import { AppDemo, FeatureScroll, HomeHero, MobileApp, MoreFeatures, Showcase } from "@/components/marketing/HomeV2";
 import { Pricing } from "@/components/marketing/Pricing";
+import { FounderBlock, Testimonials, ThirdPartyProof } from "@/components/marketing/Trust";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -28,6 +29,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       />
       <HomeHero />
       <ProofBand />
+      <ThirdPartyProof />
       <AppDemo />
       <FeatureScroll />
       <Showcase />
@@ -35,10 +37,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <MobileApp />
       <OfferBox />
       <HowItWorks />
+      <Testimonials />
       <div className="border-t border-border bg-surface/50">
         <Pricing />
       </div>
       <OwnershipBlock />
+      <FounderBlock />
       <Faq />
       <CtaBand />
     </>
