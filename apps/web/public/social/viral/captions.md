@@ -53,7 +53,7 @@ How many hours are you missing? 👇
 
 Note: EASA ATPL(A) requirements simplified (FCL.610: PIC can be met in part with PICUS). Example profile is fictional.
 
-## 5. Your night hours are probably wrong (17 s)
+## 5. Your night hours are probably wrong (66 s, voice-over)
 Video: `night-wrong-reel.mp4` · cover: `night-wrong-cover.jpg`
 
 🚨 Pilots, your night hours are probably wrong.
