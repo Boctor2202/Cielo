@@ -53,6 +53,22 @@ How many hours are you missing? 👇
 
 Note: EASA ATPL(A) requirements simplified (FCL.610: PIC can be met in part with PICUS). Example profile is fictional.
 
+## 5. Your night hours are probably wrong (17 s)
+Video: `night-wrong-reel.mp4` · cover: `night-wrong-cover.jpg`
+
+🚨 Pilots, your night hours are probably wrong.
+
+Night doesn't start at sunset. For your logbook it starts at the end of civil twilight, when the sun is 6° below the horizon (EASA FCL.010, FAA 14 CFR 1.1).
+Log from sunset and you add 20 to 60+ minutes of fake night on every evening flight. Over 150 flights, that's 87 hours that never happened.
+
+Geardown works out night minute by minute along your route. Free night calculator: link in bio.
+
+Tag the pilot who logs night from sunset 👇
+
+#pilot #pilotlife #aviation #logbook #nightflying #airlinepilot #avgeek #easa #faa
+
+Note: example with sunset 17:00 and end of civil twilight 17:35 (35 min × 150 flights). The gap depends on latitude and season.
+
 ## Suggested order
 Launch reel on 10 Dec, then night quiz (12 Dec, comments), paper logbook (13 Dec, shares/tags), 1,500 hours (15 Dec, saves). 19:00 Paris.
 

@@ -1,0 +1,131 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+.red{color:#FF5A5A}
+.alarm{position:absolute;inset:0;background:radial-gradient(900px 900px at 50% 45%,rgba(255,60,60,.35),transparent 65%)}
+.hk{position:absolute;left:60px;right:60px;top:430px;text-align:center}
+.siren{font-size:190px;line-height:1}
+.pil{font-size:120px;font-weight:800;letter-spacing:.06em;margin-top:30px}
+.hk .h{font-size:116px;margin-top:40px}
+.stamp{display:inline-block;margin-top:70px;padding:10px 46px;border:8px solid #FF5A5A;border-radius:24px;color:#FF5A5A;font-size:150px;font-weight:800;letter-spacing:.06em;transform:rotate(-6deg)}
+/* sky scene */
+.title{position:absolute;left:60px;right:60px;top:170px;text-align:center}
+.title .h{font-size:84px}
+#sky{position:absolute;left:60px;top:560px;width:960px;height:760px;border-radius:48px;overflow:hidden}
+.lbl{position:absolute;font-size:46px;font-weight:800;white-space:nowrap}
+.cap{position:absolute;left:60px;right:60px;top:1400px;text-align:center;font-size:58px;font-weight:800;line-height:1.2}
+.cap small{display:block;font-size:40px;color:#93A6BC;font-weight:600;margin-top:18px}
+/* math */
+.math{position:absolute;left:60px;right:60px;top:380px;text-align:center}
+.row{font-size:96px;font-weight:800;margin:26px 0;font-variant-numeric:tabular-nums}
+.row small{display:block;font-size:44px;color:#93A6BC;font-weight:600;margin-top:6px}
+.big{font-size:250px;font-weight:800;line-height:1;color:#FF5A5A;font-variant-numeric:tabular-nums}
+.fake{font-size:64px;font-weight:800;margin-top:10px}
+.ex{position:absolute;left:80px;right:80px;top:1730px;font-size:30px;color:#93A6BC;text-align:center;line-height:1.4}
+</style></head><body>
+<div class="bg"></div><div class="alarm" id="al"></div><canvas id="fx" width="1080" height="1920"></canvas>
+
+<!-- 0: hook, fully visible on frame 0 -->
+<div class="scene" id="s0"><div class="hk" id="hk">
+  <div class="siren">🚨</div>
+  <div class="pil">PILOTS</div>
+  <div class="h">Your night hours are probably</div>
+  <div class="stamp" id="st">WRONG</div>
+</div></div>
+
+<!-- 1: sunset vs civil twilight -->
+<div class="scene" id="s1">
+  <div class="title"><div class="h" id="t1">You log night<br>from sunset 🌅</div></div>
+  <canvas id="sky" width="960" height="760"></canvas>
+  <div class="cap" id="c1"></div>
+</div>
+
+<!-- 2: the math -->
+<div class="scene" id="s2">
+  <div class="math">
+    <div class="row" id="r0"><span class="red">+35 min</span><small>of night that isn't night, on one flight</small></div>
+    <div class="row" id="r1">× 150 <small>evening flights</small></div>
+    <div class="big" id="tot">0 h</div>
+    <div class="fake" id="fk">of night in your logbook<br>that never happened 😬</div>
+  </div>
+  <div class="ex">Example: sunset 17:00, end of civil twilight 17:35.<br>The gap is 20 to 60+ min depending on latitude and season.</div>
+</div>
+
+<!-- 3: Geardown -->
+<div class="scene" id="s3">
+  <div class="title" style="top:150px"><div class="h" style="font-size:76px">Geardown computes night<br><span class="g">minute by minute, along your route.</span></div></div>
+  <div class="phone" id="ph" style="top:560px"><img src="../../apps/web/public/immersive/screens/phone-logbook-en.webp"></div>
+  <div class="chip" id="ch" style="left:50%;top:1500px;transform:translateX(-50%)"><b>✓</b>EASA · FAA · every flight</div>
+</div>
+
+<!-- 4: CTA -->
+<div class="scene" id="s4"><div class="center">
+  <span class="wm" style="font-size:80px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
+  <div class="ask" style="font-size:66px">Free night calculator<br><span class="g">link in bio</span></div>
+  <div class="ask" style="font-size:60px;margin-top:70px">Tag the pilot who logs<br>night from sunset 👇</div>
+</div></div>
+
+<script>
+const $=(i)=>document.getElementById(i);
+const sky=$('sky').getContext('2d');
+// sun path: t in [0,1] -> elevation from +8° to -9°
+function drawSky(p){
+  const W=960,H=760,hz=430; // horizon y
+  const el=8-14*p; // degrees, stops on the -6° line
+  // sky colour: day -> dusk -> night
+  const d=Math.max(0,Math.min(1,(el+6)/14)); // 1 = day, 0 = 6° below
+  const top=`rgb(${Math.round(10+40*d)},${Math.round(20+90*d)},${Math.round(45+140*d)})`;
+  const low=`rgb(${Math.round(30+200*d)},${Math.round(30+110*d)},${Math.round(60+60*d)})`;
+  const g=sky.createLinearGradient(0,0,0,hz);g.addColorStop(0,top);g.addColorStop(1,low);
+  sky.fillStyle=g;sky.fillRect(0,0,W,hz);
+  // stars once dark
+  const dark=1-d;for(let k=0;k<40;k++){sky.fillStyle=`rgba(255,255,255,${dark*(.3+.5*((k*37)%10)/10)})`;sky.fillRect((k*233)%W,(k*97)%(hz-40),3,3);}
+  // sun
+  const sy=hz-el*24;
+  // ground
+  sky.fillStyle='#0B1A2C';sky.fillRect(0,hz,W,H-hz);
+  // sun (ghosted once below the horizon, so you can watch it reach -6°)
+  sky.save();sky.globalAlpha=el>0?1:.5;sky.fillStyle='#FFC44D';sky.shadowColor='#FF9A3C';sky.shadowBlur=60;sky.beginPath();sky.arc(W/2,sy,58,0,7);sky.fill();sky.restore();
+  if(el<=0){sky.fillStyle='rgba(232,238,245,.85)';sky.font='800 34px Manrope';sky.textAlign='center';sky.fillText('sunset 17:00',W/2,hz-20);sky.textAlign='left';}
+  sky.strokeStyle='rgba(232,238,245,.5)';sky.lineWidth=4;sky.beginPath();sky.moveTo(0,hz);sky.lineTo(W,hz);sky.stroke();
+  // -6° line
+  const y6=hz+6*24;sky.setLineDash([18,14]);sky.strokeStyle='#22C55E';sky.beginPath();sky.moveTo(0,y6);sky.lineTo(W,y6);sky.stroke();sky.setLineDash([]);
+  sky.fillStyle='#22C55E';sky.font='800 36px Manrope';sky.fillText('sun 6° below horizon',30,y6+50);
+  sky.fillStyle='rgba(232,238,245,.8)';sky.font='800 36px Manrope';sky.fillText('horizon',30,hz-20);
+  // clock
+  const mins=Math.round(-el*35/6);const hh=17+Math.floor(mins/60),mm=((mins%60)+60)%60;
+  const clk=`${mins<0?16:hh}:${String(mins<0?60+mins:mm).padStart(2,'0')}`;
+  sky.fillStyle='#E8EEF5';sky.font='800 64px Manrope';sky.textAlign='right';sky.fillText(clk,W-36,80);sky.textAlign='left';
+  return el;
+}
+window.setT=(t)=>{
+  fx(t);
+  $('s0').style.opacity=win(t,0,2.4,.2);
+  $('s1').style.opacity=win(t,2.4,7.4,.25);
+  $('s2').style.opacity=win(t,7.4,11.6,.25);
+  $('s3').style.opacity=win(t,11.6,14.6,.25);
+  $('s4').style.opacity=win(t,14.6,99,.25);
+  // hook: alarm pulse + stamp slam
+  $('al').style.opacity=t<2.4?.55+.45*Math.sin(t*12):0;
+  const sp=t<.15?1.25:pop(cl((t-.15)/.35));
+  $('st').style.transform=`rotate(-6deg) scale(${t<.15?1.08:1+.08*Math.max(0,1-sp)})`;
+  $('hk').style.transform=`translateX(${t<.6?Math.sin(t*90)*14*(1-t/.6):0}px)`;
+  // sky: sunset at ~3.6 s, -6° at ~5.6 s
+  const p=cl((t-2.6)/2.8);const el=drawSky(p);
+  const c=$('c1');
+  if(el>0.3){c.innerHTML='';$('t1').innerHTML='You log night<br>from sunset 🌅';}
+  else if(el>-5.95){c.innerHTML='<span class="red">✗ Still not night.</span><small>Sunset is not the rule.</small>';}
+  else {$('t1').innerHTML='Night starts <span class="g">here</span> 🌙';c.innerHTML='<span class="g">End of civil twilight</span><small>EASA FCL.010 · FAA 14 CFR 1.1</small>';}
+  // math
+  $('r0').style.opacity=cl((t-7.6)/.3);$('r1').style.opacity=cl((t-8.4)/.3);
+  const k=ease((t-9.1)/1.2);$('tot').textContent=Math.floor(87.5*k)+' h';$('tot').style.opacity=cl((t-9)/.2);
+  $('tot').style.transform=`scale(${t<10.3?1:1+.08*Math.sin(Math.min(1,(t-10.3)/.4)*Math.PI)})`;
+  $('fk').style.opacity=cl((t-10.2)/.3);
+  // geardown
+  $('ph').style.transform=`translateY(${(1-ease((t-11.6)/.7))*120}px)`;
+  $('ch').style.opacity=cl((t-12.6)/.3);$('ch').style.transform=`translateX(-50%) scale(${t<12.6?0:pop((t-12.6)/.4)})`;
+};
+</script>
+<script src="common.js"></script>
+</body></html>

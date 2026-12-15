@@ -8,6 +8,7 @@
 | Night quiz (challenge) | `night-quiz.html` | 20 s | 8.3 s |
 | The race to 1,500 hours (career) | `race-1500.html` | 20 s | 12 s |
 | Launch: "Pilots, stop everything!" | `launch.html` | 36 s | 35.6 s |
+| Your night hours are probably wrong (hook) | `night-wrong.html` | 17.5 s | 1 s |
 
 Shared: `common.css`, `common.js` (wordmark, particles, timing helpers).
 
