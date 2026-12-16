@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   analyseTable, applyImportChoices, landingsFill, newOpenings, openingTakeoffsFill, operationFill, totalsAfterImport, type OpeningBalance, type TotalsAfterImport, checkMapping, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
-  type DateOrder, type DuplicateMatch, type ImportChoices, type ImportField, type ImportRowEdit, type ImportedRow, type LogbookLeg, type StoredMapping, ep5Legs, parseAirFranceEp5, parseLogTenEasa, hasOpening, openingBalanceOf, splitOpeningRows, type LogTenOpening } from "@cielo/core";
+  type DateOrder, type DuplicateMatch, type ImportChoices, type ImportField, type ImportRowEdit, type ImportedRow, type LogbookLeg, type StoredMapping, ep5Legs, functionForRole, parseAirFranceEp5, parseLogTenEasa, hasOpening, openingBalanceOf, splitOpeningRows, type LogTenOpening } from "@cielo/core";
 import { apiFetch } from "@/lib/report";
 import { Link } from "@/i18n/navigation";
 import { Card, Field, PageTitle, Segmented, useToast } from "@/components/app/ui";
@@ -209,9 +209,10 @@ function FileImport({ photos = false }: { photos?: boolean }) {
   // the flights a reader found (on the server, or here for a statement or a LogTen logbook), for review
   function showLegs(d: Awaited<ReturnType<typeof importAny>>) {
     if (d.error || !d.legs) return setPdfState(d.error ?? "error");
-    // an airline statement gives the role (CDB / OPL); a paper logbook or an e-mail does not: the pilot's usual function
+    // an airline statement gives the role (CDB / OPL); a paper logbook, an e-mail or a statement whose role could not
+    // be read does not: the pilot's default function
     const ep5 = d.reader === "airfrance-ep5";
-    const role = d.role === "CDB" || d.role === "CDT" ? "PIC" : ep5 || d.role ? "SIC" : pilot?.defaultFunction ?? "PIC";
+    const role = functionForRole(d.role, pilot?.defaultFunction);
     setPdfRows(legsToRows(d.legs, (c) => airports?.get(c)?.icao, { function: role, pilotFlying: false, airline: ep5 }));
     setOpening(d.opening ?? []);
     setApp(d.reader === "airfrance-ep5" ? "Air France · EP4 / EP5" : d.reader === "logten-pdf" ? "LogTen" : undefined);

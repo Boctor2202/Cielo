@@ -2,6 +2,7 @@ import { normalizeRegistration } from "./registration";
 import type { FlightFormInput } from "./flight";
 import type { ImportedRow } from "./import";
 import type { PdfTextItem } from "./leon";
+import type { PilotFunction } from "./types";
 
 /**
  * Air France's monthly "CARNET DE VOL - EP5" (PDF): one line per leg with the aircraft (type code, registration
@@ -368,4 +369,17 @@ export function legsToRows(legs: LogbookLeg[], toIcao: (code: string) => string 
       errors,
     };
   });
+}
+
+/**
+ * The function an imported flight is logged in, from the role a document gives (an airline statement: CDB / CDT,
+ * OPL) and the pilot's default function. With no role, the default. A captain's statement gives PIC unless the
+ * default is another function logged as pilot in command (FI, FE); a first officer's gives SIC unless the default is
+ * PICUS.
+ */
+export function functionForRole(role: string | null | undefined, defaultFunction: PilotFunction | undefined): PilotFunction {
+  const def = defaultFunction ?? "PIC";
+  if (!role) return def;
+  if (role === "CDB" || role === "CDT") return def === "FI" || def === "FE" ? def : "PIC";
+  return def === "PICUS" ? def : "SIC";
 }

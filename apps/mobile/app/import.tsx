@@ -16,7 +16,7 @@ import { API_URL } from "../src/api";
 import { lookupAirport, toIcao } from "../src/airports";
 import { prepareImportedRows, savePrepared, type PreparedImport } from "../src/importer";
 import { ImportReview } from "../src/components/ImportReview";
-import { checkImport, formatDuration, hasOpening, mergePageChecks, newOpenings, openingTakeoffsFill, totalsAfterImport, openingBalanceOf, splitOpeningRows, type ImportCheck, type LogTenOpening, type PageTotalsCheck } from "@cielo/core";
+import { checkImport, functionForRole, formatDuration, hasOpening, mergePageChecks, newOpenings, openingTakeoffsFill, totalsAfterImport, openingBalanceOf, splitOpeningRows, type ImportCheck, type LogTenOpening, type PageTotalsCheck } from "@cielo/core";
 import { Button, Card, Row, Screen, Segmented, Txt, tap } from "../src/components/ui";
 import { useApp } from "../src/state";
 import { useTheme } from "../src/theme";
@@ -95,7 +95,8 @@ export default function ImportScreen() {
   const fail = (code?: string) => Alert.alert(t("uimp.title"), t(`uimp.err.${["plan", "unauthorized", "rate_limited", "unsupported", "too_big", "busy", "xls", "unreadable"].includes(code ?? "") ? code : "error"}` as never));
   const show = (legs: LogbookLeg[], role?: string | null, src?: string | null, check: PageTotalsCheck | null = null) => {
     setPageCheck(check);
-    const fn = role === "CDB" || role === "CDT" ? "PIC" : role ? "SIC" : pilot.defaultFunction;
+    // the role a statement gives (CDB / OPL), else the pilot's default function
+    const fn = functionForRole(role, pilot.defaultFunction);
     setRows(legsToRows(legs, (code) => toIcao(code), { function: fn, pilotFlying: false, airline: src === "Air France · EP4 / EP5" }));
     setSource(src ?? null);
     setTable(null);

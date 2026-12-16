@@ -107,3 +107,16 @@ describe("EP5 before August 2025", () => {
     expect(legs[1]).toMatchObject({ takeoffs: 1, landings: 1, function: "PICUS", hudLandings: 0 });
   });
 });
+
+describe("the function of imported flights", () => {
+  it("follows the statement's role, and the pilot's default when it says nothing or agrees", async () => {
+    const { functionForRole } = await import("../src");
+    expect(functionForRole(undefined, "SIC")).toBe("SIC");
+    expect(functionForRole(null, "PIC")).toBe("PIC");
+    expect(functionForRole(undefined, undefined)).toBe("PIC");
+    expect(functionForRole("CDB", "SIC")).toBe("PIC");
+    expect(functionForRole("CDB", "FI")).toBe("FI");
+    expect(functionForRole("OPL", "PIC")).toBe("SIC");
+    expect(functionForRole("OPL", "PICUS")).toBe("PICUS");
+  });
+});
