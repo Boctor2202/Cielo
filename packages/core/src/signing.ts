@@ -63,3 +63,16 @@ export function ownSignature(pilot: Pick<Pilot, "id" | "fullName" | "displayName
     contentHash,
   } satisfies Omit<Signature, "id" | "createdAt" | "updatedAt" | "deletedAt">;
 }
+
+/**
+ * The flights signed only with the pilot's own saved signature (automatic signature, or "sign with my signature"):
+ * an airline statement may replace them, they are signed again afterwards. A signature drawn by a captain or an
+ * instructor, or one made with a signature the pilot has since replaced, is never counted.
+ */
+export function selfSignedIds(flights: Pick<Flight, "id" | "signatureId" | "deletedAt">[], signatures: Pick<Signature, "id" | "imageDataUrl" | "deletedAt">[], pilot: Pick<Pilot, "signatureDataUrl">): Set<string> {
+  const out = new Set<string>();
+  if (!pilot.signatureDataUrl) return out;
+  const own = new Set(signatures.filter((s) => !s.deletedAt && s.imageDataUrl === pilot.signatureDataUrl).map((s) => s.id));
+  for (const f of flights) if (!f.deletedAt && f.signatureId && own.has(f.signatureId)) out.add(f.id);
+  return out;
+}

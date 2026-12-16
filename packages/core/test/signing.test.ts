@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoSignDue, signedLabel, unsignedByHand, type Flight } from "../src";
+import { autoSignDue, signedLabel, unsignedByHand, selfSignedIds, type Flight } from "../src";
 
 const f = (id: string, date: string, extra: Partial<Flight> = {}) => ({ id, date, ...extra }) as Flight;
 
@@ -24,5 +24,11 @@ describe("signing", () => {
     const skip = unsignedByHand(flights, sigs);
     expect([...skip]).toEqual(["a"]);
     expect(autoSignDue(flights, pilot, "2026-11-21", skip).map((x) => x.id)).toEqual(["b", "c"]);
+  });
+  it("tells the flights signed only with the pilot's own saved signature", () => {
+    const flights = [f("a", "2026-11-10", { signatureId: "s1" }), f("b", "2026-11-11", { signatureId: "s2" }), f("c", "2026-11-12", { signatureId: "s3" }), f("d", "2026-11-13")];
+    const sigs = [{ id: "s1", imageDataUrl: "mine", deletedAt: null }, { id: "s2", imageDataUrl: "captain", deletedAt: null }, { id: "s3", imageDataUrl: "mine", deletedAt: "x" }];
+    expect([...selfSignedIds(flights, sigs, { signatureDataUrl: "mine" })]).toEqual(["a"]);
+    expect(selfSignedIds(flights, sigs, { signatureDataUrl: undefined }).size).toBe(0);
   });
 });

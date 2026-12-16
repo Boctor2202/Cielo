@@ -69,15 +69,15 @@ export function findDuplicate(f: F, logbook: F[]): DuplicateMatch | null {
  * The flights confirmed from the roster that an airline statement (Air France EP4/EP5) leaves without a match: in
  * the statement's period, matched by none of its rows. Most often a leg that did not fly as planned (cancelled,
  * swapped, diverted with another flight number): the pilot is offered to delete them, else the planned leg stays
- * next to the flown one. Signed or locked flights are left alone, like the statement leaves them alone.
+ * next to the flown one. Signed or locked flights are left alone, unless the only signature is the pilot's own.
  */
-export function rosterLeftovers<T extends Pick<Flight, "id" | "date" | "deletedAt" | "isFstd" | "signatureId" | "locked" | "source">>(statementDates: string[], matchedIds: Iterable<string>, logbook: T[]): T[] {
+export function rosterLeftovers<T extends Pick<Flight, "id" | "date" | "deletedAt" | "isFstd" | "signatureId" | "locked" | "source">>(statementDates: string[], matchedIds: Iterable<string>, logbook: T[], selfSigned: ReadonlySet<string> = new Set()): T[] {
   if (!statementDates.length) return [];
   const from = statementDates.reduce((a, b) => (b < a ? b : a));
   const to = statementDates.reduce((a, b) => (b > a ? b : a));
   const matched = new Set(matchedIds);
   return logbook
-    .filter((e) => e.source === "roster" && !e.deletedAt && !e.isFstd && !e.signatureId && !e.locked && e.date >= from && e.date <= to && !matched.has(e.id))
+    .filter((e) => e.source === "roster" && !e.deletedAt && !e.isFstd && ((!e.signatureId && !e.locked) || selfSigned.has(e.id)) && e.date >= from && e.date <= to && !matched.has(e.id))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -103,9 +103,12 @@ export function matchImported<T extends F>(rows: T[], logbook: F[]): (DuplicateM
  * one takeoff and one landing as pilot flying, a leg the pilot actually monitored). Without a SAB code, only
  * what the logged flight lacks is filled. A signed or locked flight is left as it is. Null when nothing changes.
  */
-export function landingsFill(imported: Flight, logged: Flight, now = new Date().toISOString(), fromSab = false): Flight | null {
+export function landingsFill(imported: Flight, logged: Flight, now = new Date().toISOString(), fromSab = false, selfSigned = false): Flight | null {
+  // a flight confirmed from the roster holds the planned times and no aircraft: the statement's flight replaces it,
+  // even signed when the only signature is the pilot's own (automatic signature): it is signed again afterwards,
+  // with the flown times
+  if (fromSab && logged.source === "roster" && selfSigned && !logged.deletedAt && !logged.isFstd) logged = { ...logged, signatureId: null, locked: false };
   if (logged.deletedAt || logged.signatureId || logged.locked || logged.isFstd) return null;
-  // a flight confirmed from the roster holds the planned times and no aircraft: the statement's flight replaces it
   if (fromSab && logged.source === "roster") {
     return { ...imported, id: logged.id, createdAt: logged.createdAt, rosterEventId: logged.rosterEventId, source: logged.source, flightNumber: imported.flightNumber ?? logged.flightNumber, operator: imported.operator ?? logged.operator, remarks: logged.remarks ?? imported.remarks, signatureId: null, locked: false, updatedAt: now };
   }

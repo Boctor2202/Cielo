@@ -8,7 +8,7 @@ import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import {
   findDuplicate,
-  landingsFill, rosterLeftovers,
+  landingsFill, rosterLeftovers, selfSignedIds,
   operationFill,
   typeFromText,
   type DuplicateMatch,
@@ -98,6 +98,8 @@ export async function prepareImportedRows(store: SqliteStore, pilot: Pilot, type
   const byId = new Map(existing.map((e) => [e.id, e]));
   const dates: string[] = [];
   const matched: string[] = [];
+  // roster legs signed only with the pilot's own signature: the statement may replace them
+  const self = opts.fillLandings ? selfSignedIds(existing, await store.all("signatures"), pilot) : new Set<string>();
   let skipped = 0;
   for (const r of parsed) {
     if (!r.input || r.errors.length) {
@@ -200,7 +202,7 @@ export async function prepareImportedRows(store: SqliteStore, pilot: Pilot, type
       duplicateOf[r.rowIndex] = m;
       const prev = byId.get(m.flight.id);
       // only an Air France EP4/EP5: its SAB code says who took off and landed
-      const landed = opts.fillLandings && prev ? landingsFill(f, prev, now, !!input.autoLandings) : null;
+      const landed = opts.fillLandings && prev ? landingsFill(f, prev, now, !!input.autoLandings, self.has(prev.id)) : null;
       // a file that writes the single-/multi-engine and multi-pilot split: kept over the one an earlier import worked out
       const hasSplit = (ex.multiPilot ?? 0) > 0 || (ex.singleEngine ?? 0) > 0 || (ex.multiEngine ?? 0) > 0;
       const next = (prev && hasSplit ? operationFill(f, landed ?? prev, now) : null) ?? landed;
@@ -210,6 +212,6 @@ export async function prepareImportedRows(store: SqliteStore, pilot: Pilot, type
     pairs.push({ rowIndex: r.rowIndex, flight: f });
   }
   // an Air France statement holds every leg of its period: the roster legs it does not hold did not fly as planned
-  const leftovers = opts.fillLandings ? rosterLeftovers(dates, matched, existing) : [];
+  const leftovers = opts.fillLandings ? rosterLeftovers(dates, matched, existing, self) : [];
   return { pairs, duplicates: dups, duplicateOf, fills, leftovers, skipped };
 }

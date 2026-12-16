@@ -49,5 +49,6 @@ describe("flights confirmed from the roster, against an airline statement", () =
     const logbook = [...roster, r("r4", "2026-11-20", "LFPG", "KJFK"), r("r5", "2026-11-04", "LFPG", "LFML", undefined, { signatureId: "s" }), { ...(f("m", "2026-11-04", "LFPG", "LFMN", "08:00", 90) as object), source: "manual" } as never];
     expect(rosterLeftovers(["2026-11-03", "2026-11-07"], ["r1", "r3"], logbook).map((x: { id: string }) => x.id)).toEqual(["r2"]);
     expect(rosterLeftovers([], [], logbook)).toEqual([]);
+    expect(rosterLeftovers(["2026-11-03", "2026-11-07"], ["r1", "r3"], logbook, new Set(["r5"])).map((x: { id: string }) => x.id)).toEqual(["r5", "r2"]);
   });
 });

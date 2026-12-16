@@ -13,11 +13,11 @@ import { Link } from "@/i18n/navigation";
 import { Card, Field, PageTitle, Segmented, useToast } from "@/components/app/ui";
 import { useAirports } from "@/lib/airports";
 import { useGear } from "@/components/app/GearButton";
-import { logImported, buildFlight, saveOpening, softDelete, deleteFlights } from "@/lib/repo";
+import { logImported, buildFlight, saveOpening, softDelete } from "@/lib/repo";
 import { db, localStore } from "@/lib/db";
 import { announceGains } from "@/lib/gains";
 import { useAirlineDirectory } from "@/lib/airlines";
-import { checkImport, rosterLeftovers, formatDuration, mergePageChecks, type PageTotalsCheck, operatorIndex, type Flight, type ImportCheck } from "@cielo/core";
+import { checkImport, rosterLeftovers, selfSignedIds, formatDuration, mergePageChecks, type PageTotalsCheck, operatorIndex, type Flight, type ImportCheck } from "@cielo/core";
 import { DropZone } from "@/components/app/DropZone";
 import { ImportReview } from "@/components/app/ImportReview";
 import { Paywall, useAccess } from "@/lib/access";
@@ -326,7 +326,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       clearTimeout(h);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ok, airports, reading]);
+  }, [ok, airports, reading, pilot?.signatureDataUrl]);
   async function prepare(): Promise<{ built: Flight[]; fills: Flight[]; leftovers: Flight[]; check: ImportCheck; after: TotalsAfterImport } | null> {
     if (!airports) return null;
     // flights already in the logbook (or twice in the file) are skipped: importing the same file again adds nothing
@@ -345,6 +345,9 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     // already in the logbook (one logbook flight per row): left out unless the pilot keeps it
     const matches = matchImported(built, existing);
     const byId = new Map(existing.map((f) => [f.id, f]));
+    const ep5 = !!pdfRows && app === "Air France · EP4 / EP5";
+    // roster legs signed only with the pilot's own signature: the statement may replace them
+    const self = ep5 && pilot ? selfSignedIds(existing, await db().t("signatures").toArray(), pilot) : new Set<string>();
     // a flight already logged without its takeoffs and landings gets them from the document read again
     const fills: Flight[] = [];
     ok.forEach((r, i) => {
@@ -354,7 +357,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
         dupOf[r.rowIndex] = m;
         const logged = byId.get(m.flight.id);
         // only an Air France EP4/EP5: its SAB code says who took off and landed
-        const fill = pdfRows && app === "Air France · EP4 / EP5" && logged ? landingsFill(built[i]!, logged, undefined, !!r.input?.autoLandings) : null;
+        const fill = ep5 && logged ? landingsFill(built[i]!, logged, undefined, !!r.input?.autoLandings, self.has(logged.id)) : null;
         // a file that writes the single-/multi-engine and multi-pilot split: kept over the one an earlier import worked out
         const ex = r.explicit;
         const split = logged && ((ex.multiPilot ?? 0) > 0 || (ex.singleEngine ?? 0) > 0 || (ex.multiEngine ?? 0) > 0) ? operationFill(built[i]!, fill ?? logged) : null;
@@ -365,8 +368,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     // the logbook's totals once saved (the carried totals the file brings are added on screen, they can change)
     const after = totalsAfterImport(existing, (await db().t("opening_balances").toArray()) as never, added, [], fills);
     // an Air France statement holds every leg of its period: the roster legs it does not hold did not fly as planned
-    const ep5 = pdfRows && app === "Air France · EP4 / EP5";
-    const leftovers = ep5 ? rosterLeftovers(built.filter((f) => !f.isFstd).map((f) => f.date), matches.flatMap((m) => (m ? [m.flight.id] : [])), existing) : [];
+    const leftovers = ep5 ? rosterLeftovers(built.filter((f) => !f.isFstd).map((f) => f.date), matches.flatMap((m) => (m ? [m.flight.id] : [])), existing, self) : [];
     return { built: added, fills, leftovers, check: checkImport(parsed, pairs, dups, pdfRows ? 1 : 2, dupOf), after };
   }
 
@@ -386,7 +388,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     if (review.fills.length) await db().t("flights").bulkPut(review.fills);
     // to the bin (they can be restored from it)
     const dropped = review.leftovers.filter((f) => !keep.has(f.id)).map((f) => f.id);
-    if (dropped.length) await deleteFlights(dropped);
+    for (const id of dropped) await softDelete("flights", id);
     await logImported(built);
     // against what the logbook holds now (not what this screen last saw), and each line once
     const held = (await db().t("opening_balances").toArray()) as { asOfDate: string; totalMin: number; deletedAt?: string | null }[];

@@ -67,6 +67,9 @@ describe("Air France aircraft codes and flights confirmed from the roster", () =
     const actual = { id: "n", date: "2026-11-20", depIcao: "LEMG", arrIcao: "LFPG", outUtc: "2026-11-20T12:40:00.000Z", totalMin: 151, isFstd: false, registration: "F-HZUA", aircraftTypeIcao: "BCS3", takeoffsDay: 0, takeoffsNight: 0, landingsDay: 0, landingsNight: 0, pilotFlying: false, hudTakeoffs: 0, hudLandings: 0 } as never;
     expect(findDuplicate(actual, [planned])?.flight.id).toBe("r");
     expect(landingsFill(actual, planned, "now", true)).toMatchObject({ id: "r", createdAt: "c", rosterEventId: "e", registration: "F-HZUA", aircraftTypeIcao: "BCS3", totalMin: 151, pilotFlying: false, landingsDay: 0 });
+    // signed: left alone, unless the only signature is the pilot's own (automatic signature)
+    expect(landingsFill(actual, { ...(planned as object), signatureId: "s", locked: true } as never, "now", true)).toBeNull();
+    expect(landingsFill(actual, { ...(planned as object), signatureId: "s", locked: true } as never, "now", true, true)).toMatchObject({ id: "r", registration: "F-HZUA", signatureId: null, locked: false });
   });
 });
 
