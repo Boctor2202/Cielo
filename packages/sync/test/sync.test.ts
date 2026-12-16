@@ -248,6 +248,26 @@ describe("profile from several devices", () => {
   });
 });
 
+describe("profile on a new device", () => {
+  it("keeps the account's settings over the app's starting values, and fills in what the account lacks", async () => {
+    const fake = new FakeSupabase(ME);
+    fake.seed("pilots", { id: ME, full_name: "Pierre M", default_function: "SIC", default_pilot_flying: "alternate", licence_number: null, created_at: "2026-10-01T00:00:00.000Z", updated_at: "2026-11-01T00:00:00.000Z" });
+    const store = new MemoryStore();
+    const sync = createSupabaseSync({ supabase: fake as unknown as SupabaseClient, store, pilotId: ME, tables: ["pilots"] });
+    // a fresh install: the starting profile, re-keyed to the account just now
+    await store.bulkPut("pilots", [{ id: ME, email: "", fullName: "", locale: "fr", regulatoryFramework: "EASA", defaultFunction: "PIC", defaultIfr: "ask", defaultPilotFlying: "always", timeDisplay: "hhmm", licenceNumber: "FRA.FCL.123", createdAt: "2026-12-16T08:00:00.000Z", updatedAt: "2026-12-16T08:00:00.000Z" } as unknown as Pilot]);
+    await sync.syncNow();
+    const row = fake.table("pilots").get(ME)!;
+    expect(row.default_function).toBe("SIC");
+    expect(row.default_pilot_flying).toBe("alternate");
+    expect(row.full_name).toBe("Pierre M");
+    expect(row.licence_number).toBe("FRA.FCL.123");
+    const local = (await store.get("pilots", ME)) as Pilot;
+    expect(local.defaultFunction).toBe("SIC");
+    expect(local.fullName).toBe("Pierre M");
+  });
+});
+
 describe("full comparison with the server", () => {
   it("sends a row the watermark had already passed, and brings back one the device lacks", async () => {
     const { store, fake, sync } = setup();

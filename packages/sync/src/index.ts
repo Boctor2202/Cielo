@@ -129,13 +129,24 @@ export function createSupabaseSync(options: SupabaseSyncOptions): SupabaseSync {
     let pushed = 0;
     if (!fields || fields.length) {
       const full = rowToDb(row);
-      // without a list (first push from this device), empty values are left out so they cannot wipe the server's
-      const payload = fields
-        ? Object.fromEntries(Object.entries(full).filter(([k]) => k === "id" || k === "updated_at" || fields.some((f) => rowToDb({ [f]: null })[k] !== undefined)))
-        : Object.fromEntries(Object.entries(full).filter(([, v]) => v !== null && v !== ""));
-      const { error } = await supabase.from("pilots").upsert([payload], { onConflict: "id" });
-      if (error) throw error;
-      pushed = 1;
+      let payload: Record<string, unknown>;
+      if (fields) payload = Object.fromEntries(Object.entries(full).filter(([k]) => k === "id" || k === "updated_at" || fields.some((f) => rowToDb({ [f]: null })[k] !== undefined)));
+      else {
+        // without a list (first push from this device: a new install, a new browser, first sign-in) the local row
+        // holds the app's starting values (PIC by default, ...): the account's own settings are kept, only what the
+        // account lacks is filled in, and empty values never wipe the server's
+        const { data: held } = await supabase.from("pilots").select("*").eq("id", pilotId).limit(1);
+        const server = Array.isArray(held) && held[0] ? (held[0] as Record<string, unknown>) : undefined;
+        const empty = (v: unknown) => v === null || v === undefined || v === "";
+        payload = Object.fromEntries(Object.entries(full).filter(([k, v]) => k === "id" || (!empty(v) && (!server || empty(server[k])))));
+        if (server && Object.keys(payload).length > 1) payload.updated_at = full.updated_at;
+        if (server && Object.keys(payload).length <= 1) payload = {};
+      }
+      if (Object.keys(payload).length) {
+        const { error } = await supabase.from("pilots").upsert([payload], { onConflict: "id" });
+        if (error) throw error;
+        pushed = 1;
+      }
     }
     // fields changed while the push was in flight stay listed
     const now = await store.getMeta(PILOT_DIRTY_KEY);
