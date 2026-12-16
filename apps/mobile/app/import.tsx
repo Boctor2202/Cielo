@@ -20,7 +20,7 @@ import { checkImport, formatDuration, hasOpening, mergePageChecks, newOpenings, 
 import { Button, Card, Row, Screen, Segmented, Txt, tap } from "../src/components/ui";
 import { useApp } from "../src/state";
 import { useTheme } from "../src/theme";
-import type { I18nKey } from "../src/i18n";
+import { formatDate, type I18nKey } from "../src/i18n";
 
 /** A request stays under the server's 4.5 MB body limit: photos go in batches. */
 const BATCH_BYTES = 3_300_000;
@@ -66,6 +66,8 @@ export default function ImportScreen() {
   const [table, setTable] = useState<{ header: string[]; mapping: Record<ImportField, number> } | null>(null);
   // « Check your totals »: the flights as they would be saved, compared with the file, before anything is stored
   const [review, setReview] = useState<{ prepared: PreparedImport; check: ImportCheck } | null>(null);
+  // roster legs an Air France statement leaves without a match go to the bin with the import, unless switched off here
+  const [keep, setKeep] = useState<Set<string>>(new Set());
   // the last imports on this phone, each can be undone as a whole
   const [batches, setBatches] = useState<{ id: string; at: string; ids: string[] }[]>([]);
   useEffect(() => {
@@ -276,6 +278,8 @@ export default function ImportScreen() {
     gear.busy();
     try {
       const r = await savePrepared(store, review.prepared);
+      // to the bin (they can be restored from it)
+      for (const f of review.prepared.leftovers) if (!keep.has(f.id)) await app.remove("flights", f.id);
       for (const o of newOpenings(app.balances, opening)) await app.put("opening_balances", openingBalanceOf(o) as never);
       // carried totals imported before their takeoffs were kept get them now
       for (const b of openingTakeoffsFill(app.balances, opening)) await app.put("opening_balances", b);
@@ -336,6 +340,20 @@ export default function ImportScreen() {
             </Txt>
           </Card>
         ))}
+        {review?.prepared.leftovers.length ? (
+          <Card>
+            <Txt style={{ fontWeight: "600" }} color={c.warning}>{t("uimp.leftovers", { n: review.prepared.leftovers.length })}</Txt>
+            <Txt variant="small">{t("uimp.leftoversHint")}</Txt>
+            {review.prepared.leftovers.map((f) => (
+              <Row key={f.id} style={{ justifyContent: "space-between" }}>
+                <Txt variant="small" mono style={{ flex: 1 }}>
+                  {formatDate(f.date, app.locale)} · {f.flightNumber ? `${f.flightNumber} · ` : ""}{f.depIcao} → {f.arrIcao}
+                </Txt>
+                <Switch value={!keep.has(f.id)} onValueChange={(v) => setKeep((s) => { const n = new Set(s); if (v) n.delete(f.id); else n.add(f.id); return n; })} />
+              </Row>
+            ))}
+          </Card>
+        ) : null}
         <ImportReview
           rows={rows}
           check={review?.check ?? null}

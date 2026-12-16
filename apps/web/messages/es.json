@@ -949,6 +949,7 @@
       "invalid": "El vuelo se modificó después de la firma",
       "signedBy": "Firmado por {name} ({role}) el {date}",
       "remove": "Quitar la firma",
+      "removeConfirm": "¿Quitar esta firma? El vuelo se desbloquea y puede editarse. La firma de un comandante o instructor no se puede recuperar: habría que volver a firmarlo.",
       "sendLink": "O envíe un enlace de firma",
       "sendLinkHint": "Para un comandante, instructor o examinador que no esté en Geardown: abre el enlace, comprueba el vuelo y firma en su navegador. Válido 14 días, de un solo uso.",
       "email": "Su correo electrónico (opcional)",
@@ -977,6 +978,10 @@
       "errors": "Errores",
       "importN": "Comprobar los totales ({count, plural, one {# vuelo} other {# vuelos}})",
       "skipped": "{count, plural, one {# ya en el libro de vuelo, omitido} other {# ya en el libro de vuelo, omitidos}}",
+      "leftovers": {
+        "title": "{count, plural, one {# vuelo de la programación no está en el extracto} other {# vuelos de la programación no están en el extracto}}",
+        "hint": "Vuelos previstos que el extracto no contiene en su periodo (cancelados, cambiados o desviados). Los marcados van a la papelera con esta importación, para que el vuelo previsto no quede junto al realizado."
+      },
       "done": "{count, plural, one {# vuelo importado} other {# vuelos importados}}",
       "rosterHelp": "Importe su programación en iCal (.ics) o CSV desde la página Programación: los vuelos realizados podrán registrarse con un clic.",
       "goRoster": "Ir a la programación",

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as Crypto from "expo-crypto";
-import { autoSignDue, canonicalFlightContent, newId, ownSignature, type Flight, type Pilot, type SignedInfo, type Signature } from "@cielo/core";
+import { autoSignDue, unsignedByHand, canonicalFlightContent, newId, ownSignature, type Flight, type Pilot, type SignedInfo, type Signature } from "@cielo/core";
 import { todayUtc, useApp, type AppState } from "./state";
 
 export const flightHash = (f: Flight) => Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, canonicalFlightContent(f));
@@ -46,10 +46,15 @@ export function useAutoSign(): void {
   const { flights, pilot, access } = app;
   useEffect(() => {
     if (busy.current || !access.canWrite || !access.has("signature")) return;
-    const due = autoSignDue(flights, pilot as Pilot, todayUtc());
-    if (!due.length) return;
+    if (!autoSignDue(flights, pilot as Pilot, todayUtc()).length) return;
     busy.current = true;
-    void signWithSaved(app, due)
+    // a flight whose signature the pilot just removed is not signed again until it is changed
+    void app.store
+      .all("signatures")
+      .then((sigs) => {
+        const due = autoSignDue(flights, pilot as Pilot, todayUtc(), unsignedByHand(flights, sigs));
+        return due.length ? signWithSaved(app, due) : 0;
+      })
       .catch(() => 0)
       .finally(() => (busy.current = false));
     // eslint-disable-next-line react-hooks/exhaustive-deps

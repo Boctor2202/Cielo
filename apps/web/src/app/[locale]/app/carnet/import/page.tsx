@@ -13,11 +13,11 @@ import { Link } from "@/i18n/navigation";
 import { Card, Field, PageTitle, Segmented, useToast } from "@/components/app/ui";
 import { useAirports } from "@/lib/airports";
 import { useGear } from "@/components/app/GearButton";
-import { logImported, buildFlight, saveOpening, softDelete } from "@/lib/repo";
+import { logImported, buildFlight, saveOpening, softDelete, deleteFlights } from "@/lib/repo";
 import { db, localStore } from "@/lib/db";
 import { announceGains } from "@/lib/gains";
 import { useAirlineDirectory } from "@/lib/airlines";
-import { checkImport, formatDuration, mergePageChecks, type PageTotalsCheck, operatorIndex, type Flight, type ImportCheck } from "@cielo/core";
+import { checkImport, rosterLeftovers, formatDuration, mergePageChecks, type PageTotalsCheck, operatorIndex, type Flight, type ImportCheck } from "@cielo/core";
 import { DropZone } from "@/components/app/DropZone";
 import { ImportReview } from "@/components/app/ImportReview";
 import { Paywall, useAccess } from "@/lib/access";
@@ -114,6 +114,7 @@ async function readTable(file: File): Promise<string[][]> {
 function FileImport({ photos = false }: { photos?: boolean }) {
   const t = useTranslations("app.import");
   const pilot = usePilot();
+  const fd = useFormatDate();
   const airports = useAirports();
   const airlines = useAirlineDirectory();
   const { toast, toastNode } = useToast();
@@ -312,7 +313,9 @@ function FileImport({ photos = false }: { photos?: boolean }) {
   }
 
   // the flights as they would be saved, compared with what was read: worked out again after every change
-  const [review, setReview] = useState<{ built: Flight[]; fills: Flight[]; check: ImportCheck; after: TotalsAfterImport } | null>(null);
+  // roster legs an Air France statement leaves without a match go to the bin with the import, unless unticked here
+  const [keep, setKeep] = useState<Set<string>>(new Set());
+  const [review, setReview] = useState<{ built: Flight[]; fills: Flight[]; leftovers: Flight[]; check: ImportCheck; after: TotalsAfterImport } | null>(null);
   const reading = !!pdfRows || !!(rows && mapping);
   useEffect(() => {
     if (!reading || !airports) return;
@@ -324,7 +327,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ok, airports, reading]);
-  async function prepare(): Promise<{ built: Flight[]; fills: Flight[]; check: ImportCheck; after: TotalsAfterImport } | null> {
+  async function prepare(): Promise<{ built: Flight[]; fills: Flight[]; leftovers: Flight[]; check: ImportCheck; after: TotalsAfterImport } | null> {
     if (!airports) return null;
     // flights already in the logbook (or twice in the file) are skipped: importing the same file again adds nothing
     const existing = (await db().t("flights").toArray()).filter((f) => !f.deletedAt);
@@ -361,7 +364,10 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     const added = pairs.map((p) => p.flight);
     // the logbook's totals once saved (the carried totals the file brings are added on screen, they can change)
     const after = totalsAfterImport(existing, (await db().t("opening_balances").toArray()) as never, added, [], fills);
-    return { built: added, fills, check: checkImport(parsed, pairs, dups, pdfRows ? 1 : 2, dupOf), after };
+    // an Air France statement holds every leg of its period: the roster legs it does not hold did not fly as planned
+    const ep5 = pdfRows && app === "Air France · EP4 / EP5";
+    const leftovers = ep5 ? rosterLeftovers(built.filter((f) => !f.isFstd).map((f) => f.date), matches.flatMap((m) => (m ? [m.flight.id] : [])), existing) : [];
+    return { built: added, fills, leftovers, check: checkImport(parsed, pairs, dups, pdfRows ? 1 : 2, dupOf), after };
   }
 
   // the carried totals the file brings (those not in the logbook yet), added to the totals after the import
@@ -378,6 +384,9 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     const built = review.built;
     await db().t("flights").bulkPut(built);
     if (review.fills.length) await db().t("flights").bulkPut(review.fills);
+    // to the bin (they can be restored from it)
+    const dropped = review.leftovers.filter((f) => !keep.has(f.id)).map((f) => f.id);
+    if (dropped.length) await deleteFlights(dropped);
     await logImported(built);
     // against what the logbook holds now (not what this screen last saw), and each line once
     const held = (await db().t("opening_balances").toArray()) as { asOfDate: string; totalMin: number; deletedAt?: string | null }[];
@@ -450,6 +459,22 @@ function FileImport({ photos = false }: { photos?: boolean }) {
   }, [reviewing]);
   const reviewNode = (
     <>
+    {review?.leftovers.length ? (
+      <div className="mb-4 rounded-2xl border border-[var(--warning)]/40 bg-[var(--warning)]/10 px-4 py-3 text-sm">
+        <p className="font-semibold">{t("leftovers.title", { count: review.leftovers.length })}</p>
+        <p className="mt-1 text-xs text-muted">{t("leftovers.hint")}</p>
+        <ul className="mt-2 space-y-1">
+          {review.leftovers.map((f) => (
+            <li key={f.id}>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={!keep.has(f.id)} onChange={(e) => setKeep((s) => { const n = new Set(s); if (e.target.checked) n.delete(f.id); else n.add(f.id); return n; })} />
+                <span className="num">{fd(f.date)} · {f.flightNumber ? `${f.flightNumber} · ` : ""}{f.depIcao} → {f.arrIcao}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : null}
     {openingAll.length ? (
       <div className="mb-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm">
         {openingAll.map((o, i) => (

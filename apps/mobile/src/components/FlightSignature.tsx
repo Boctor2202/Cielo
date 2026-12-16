@@ -85,10 +85,19 @@ export function FlightSignature({ flight }: { flight: Flight }) {
       setLinkBusy(false);
     }
   };
-  const unsign = async () => {
-    if (sig) await remove("signatures", sig.s.id);
-    await put("flights", { ...flight, signatureId: null, locked: false });
-  };
+  const unsign = () =>
+    Alert.alert(t("sig.remove"), t("sig.removeConfirm"), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("sig.remove"),
+        style: "destructive",
+        onPress: () =>
+          void (async () => {
+            if (sig) await remove("signatures", sig.s.id);
+            await put("flights", { ...flight, signatureId: null, locked: false });
+          })(),
+      },
+    ]);
 
   return (
     <Card>
@@ -106,7 +115,7 @@ export function FlightSignature({ flight }: { flight: Flight }) {
             <SignatureImage dataUrl={sig.s.imageDataUrl} />
           </View>
           <Txt variant="small" mono numberOfLines={1}>SHA-256 {sig.s.contentHash.slice(0, 24)}…</Txt>
-          <Button kind="ghost" small title={t("sig.remove")} onPress={() => void unsign()} />
+          <Button kind="ghost" small title={t("sig.remove")} onPress={unsign} />
         </View>
       ) : (
         <>

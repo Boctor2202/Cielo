@@ -949,6 +949,7 @@
       "invalid": "The flight was changed after signing",
       "signedBy": "Signed by {name} ({role}) on {date}",
       "remove": "Remove signature",
+      "removeConfirm": "Remove this signature? The flight is unlocked and can be edited. A captain's or instructor's signature cannot be put back: it would have to be signed again.",
       "sendLink": "Or send a signing link",
       "sendLinkHint": "For a captain, instructor or examiner who is not on Geardown: they open the link, check the flight and sign in their browser. Valid 14 days, works once.",
       "email": "Their e-mail (optional)",
@@ -977,6 +978,10 @@
       "errors": "Errors",
       "importN": "Check the totals ({count, plural, one {# flight} other {# flights}})",
       "skipped": "{count, plural, one {# already in the logbook, skipped} other {# already in the logbook, skipped}}",
+      "leftovers": {
+        "title": "{count, plural, one {# roster flight is not on the statement} other {# roster flights are not on the statement}}",
+        "hint": "Planned legs the statement does not hold for its period (cancelled, swapped or diverted). Ticked ones go to the bin with this import, so the planned leg does not stay next to the flown one."
+      },
       "done": "{count, plural, one {# flight imported} other {# flights imported}}",
       "rosterHelp": "Import your schedule as iCal (.ics) or CSV from the Roster page: completed flights can then be logged in one click.",
       "goRoster": "Go to roster",

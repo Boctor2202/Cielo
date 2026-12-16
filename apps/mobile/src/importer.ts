@@ -8,7 +8,7 @@ import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import {
   findDuplicate,
-  landingsFill,
+  landingsFill, rosterLeftovers,
   operationFill,
   typeFromText,
   type DuplicateMatch,
@@ -47,6 +47,8 @@ export interface PreparedImport {
   duplicateOf: Record<number, DuplicateMatch>;
   /** flights already logged without takeoffs and landings, completed from the document read again */
   fills: { prev: Flight; next: Flight }[];
+  /** roster legs an Air France statement leaves without a match in its period (not flown as planned) */
+  leftovers: Flight[];
   skipped: number;
 }
 
@@ -94,6 +96,8 @@ export async function prepareImportedRows(store: SqliteStore, pilot: Pilot, type
   const duplicateOf: Record<number, DuplicateMatch> = {};
   const fills: PreparedImport["fills"] = [];
   const byId = new Map(existing.map((e) => [e.id, e]));
+  const dates: string[] = [];
+  const matched: string[] = [];
   let skipped = 0;
   for (const r of parsed) {
     if (!r.input || r.errors.length) {
@@ -189,6 +193,8 @@ export async function prepareImportedRows(store: SqliteStore, pilot: Pilot, type
     // left out unless the pilot keeps it
     const m = findDuplicate(f, pool);
     if (m) pool = pool.filter((e) => e.id !== m.flight.id);
+    if (m) matched.push(m.flight.id);
+    if (!f.isFstd) dates.push(f.date);
     if (m && !("keepDuplicate" in r && (r as { keepDuplicate?: boolean }).keepDuplicate)) {
       dups.push(r.rowIndex);
       duplicateOf[r.rowIndex] = m;
@@ -203,5 +209,7 @@ export async function prepareImportedRows(store: SqliteStore, pilot: Pilot, type
     }
     pairs.push({ rowIndex: r.rowIndex, flight: f });
   }
-  return { pairs, duplicates: dups, duplicateOf, fills, skipped };
+  // an Air France statement holds every leg of its period: the roster legs it does not hold did not fly as planned
+  const leftovers = opts.fillLandings ? rosterLeftovers(dates, matched, existing) : [];
+  return { pairs, duplicates: dups, duplicateOf, fills, leftovers, skipped };
 }

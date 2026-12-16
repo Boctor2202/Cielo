@@ -1,6 +1,6 @@
 "use client";
 
-import { aircraftFromFlights, canonicalEndorsement, endorsementValidUntil, type Endorsement, misreadOperators, retypeLogbook, typeFromText,
+import { aircraftFromFlights, unsignedByHand, canonicalEndorsement, endorsementValidUntil, type Endorsement, misreadOperators, retypeLogbook, typeFromText,
   markPilotFields, planBulkEdit, type BulkEdit, type BulkEditPlan,
   operatorIndex,
   canonicalFlightContent, ownSignature, type SignedInfo, deriveFlightTimes, extraFlightFields, flightRevision, newId, stamp, SYNC_TABLES, type Aircraft, type AircraftType, type Flight,
@@ -561,6 +561,11 @@ export async function verifySignature(f: Flight): Promise<{ sig?: Signature; val
   const sig = await db().t("signatures").get(f.signatureId);
   if (!sig) return { valid: false };
   return { sig, valid: sig.contentHash === (await sha256(canonicalFlightContent(f))) };
+}
+
+/** The flights automatic signature leaves alone: their signature was removed and they are unchanged since. */
+export async function unsignedByHandIds(flights: Flight[]): Promise<Set<string>> {
+  return unsignedByHand(flights, await db().t("signatures").toArray());
 }
 
 export async function removeSignature(f: Flight) {

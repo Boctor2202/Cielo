@@ -25,9 +25,29 @@ export function signedLabel(s: SignedInfo): string {
  * The pilot's own flights to sign automatically: from the day the option was turned on, unsigned, and dated
  * before today (the day after the flight, so that day's corrections come first).
  */
-export function autoSignDue(flights: Flight[], pilot: Pick<Pilot, "autoSignFrom" | "signatureDataUrl">, today: string): Flight[] {
+export function autoSignDue(flights: Flight[], pilot: Pick<Pilot, "autoSignFrom" | "signatureDataUrl">, today: string, skip: ReadonlySet<string> = new Set()): Flight[] {
   if (!pilot.autoSignFrom || !pilot.signatureDataUrl) return [];
-  return flights.filter((f) => !f.deletedAt && !f.signatureId && f.date >= pilot.autoSignFrom! && f.date < today);
+  return flights.filter((f) => !f.deletedAt && !f.signatureId && !skip.has(f.id) && f.date >= pilot.autoSignFrom! && f.date < today);
+}
+
+/**
+ * The flights whose signature the pilot removed and that have not changed since (the removal itself writes the
+ * flight, so a minute's margin): automatic signature leaves them alone, else it signs them again at once. Once the
+ * flight is corrected (by hand, or by an Air France EP5 import), it is signed again the usual way.
+ */
+export function unsignedByHand(flights: Pick<Flight, "id" | "updatedAt" | "signatureId">[], signatures: Pick<Signature, "flightId" | "deletedAt">[]): Set<string> {
+  const removedAt = new Map<string, number>();
+  for (const s of signatures) {
+    if (!s.deletedAt || !s.flightId) continue;
+    const t = Date.parse(s.deletedAt);
+    if (t > (removedAt.get(s.flightId) ?? 0)) removedAt.set(s.flightId, t);
+  }
+  const out = new Set<string>();
+  for (const f of flights) {
+    const t = removedAt.get(f.id);
+    if (t !== undefined && !f.signatureId && Date.parse(f.updatedAt) - t < 60_000) out.add(f.id);
+  }
+  return out;
 }
 
 /** The signature record of a flight signed with the pilot's saved signature (the hash is computed by the caller). */

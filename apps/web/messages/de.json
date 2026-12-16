@@ -949,6 +949,7 @@
       "invalid": "Der Flug wurde nach der Unterschrift geändert",
       "signedBy": "Unterschrieben von {name} ({role}) am {date}",
       "remove": "Unterschrift entfernen",
+      "removeConfirm": "Diese Unterschrift entfernen? Der Flug wird entsperrt und kann bearbeitet werden. Die Unterschrift eines Kapitäns oder Lehrers lässt sich nicht wiederherstellen: Der Flug müsste neu unterschrieben werden.",
       "sendLink": "Oder einen Signaturlink senden",
       "sendLinkHint": "Für einen Kapitän, Lehrberechtigten oder Prüfer, der Geardown nicht nutzt: Er öffnet den Link, prüft den Flug und unterschreibt im Browser. 14 Tage gültig, einmal verwendbar.",
       "email": "Seine E-Mail-Adresse (optional)",
@@ -977,6 +978,10 @@
       "errors": "Fehler",
       "importN": "Summen prüfen ({count, plural, one {# Flug} other {# Flüge}})",
       "skipped": "{count, plural, one {# bereits im Flugbuch, übersprungen} other {# bereits im Flugbuch, übersprungen}}",
+      "leftovers": {
+        "title": "{count, plural, one {# Flug aus dem Dienstplan fehlt in der Abrechnung} other {# Flüge aus dem Dienstplan fehlen in der Abrechnung}}",
+        "hint": "Geplante Flüge, die die Abrechnung für ihren Zeitraum nicht enthält (gestrichen, getauscht oder umgeleitet). Angehakte Flüge kommen mit diesem Import in den Papierkorb, damit der geplante Flug nicht neben dem geflogenen bleibt."
+      },
       "done": "{count, plural, one {# Flug importiert} other {# Flüge importiert}}",
       "rosterHelp": "Importieren Sie Ihren Plan als iCal (.ics) oder CSV auf der Seite Dienstplan: Durchgeführte Flüge lassen sich dann mit einem Klick erfassen.",
       "goRoster": "Zum Dienstplan",

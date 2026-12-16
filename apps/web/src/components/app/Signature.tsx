@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import { autoSignDue, type Flight, type Signature } from "@cielo/core";
-import { removeSignature, signFlight, signWithSaved, updatePilot, verifySignature } from "@/lib/repo";
+import { removeSignature, unsignedByHandIds, signFlight, signWithSaved, updatePilot, verifySignature } from "@/lib/repo";
 import { useDuration, useFlights, useFormatDate, usePilot } from "@/lib/hooks";
 import { useAccess } from "@/lib/access";
 import { Link } from "@/i18n/navigation";
@@ -32,7 +32,7 @@ export function SignatureStatus({ flight }: { flight: Flight }) {
       <p className="num mt-1 truncate text-[10px] text-muted" title={s.contentHash}>
         SHA-256 {s.contentHash.slice(0, 24)}…
       </p>
-      <button type="button" className="mt-2 text-xs font-semibold text-muted underline" onClick={() => removeSignature(flight)}>
+      <button type="button" className="mt-2 text-xs font-semibold text-muted underline" onClick={() => confirm(t("removeConfirm")) && void removeSignature(flight)}>
         {t("remove")}
       </button>
     </div>
@@ -431,9 +431,14 @@ export function useAutoSign() {
   const busy = useRef(false);
   useEffect(() => {
     if (!pilot || !flights || busy.current || !access.canWrite || !access.has("signature")) return;
-    const due = autoSignDue(flights, pilot, new Date().toISOString().slice(0, 10));
-    if (!due.length) return;
+    if (!autoSignDue(flights, pilot, new Date().toISOString().slice(0, 10)).length) return;
     busy.current = true;
-    void signWithSaved(due.map((f) => f.id)).finally(() => (busy.current = false));
+    // a flight whose signature the pilot just removed is not signed again until it is changed
+    void unsignedByHandIds(flights)
+      .then((skip) => {
+        const due = autoSignDue(flights, pilot, new Date().toISOString().slice(0, 10), skip);
+        return due.length ? signWithSaved(due.map((f) => f.id)) : undefined;
+      })
+      .finally(() => (busy.current = false));
   }, [pilot, flights, access]);
 }

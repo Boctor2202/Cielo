@@ -7,7 +7,13 @@ export interface DuplicateMatch {
   flight: Pick<Flight, "id" | "date" | "depIcao" | "arrIcao" | "outUtc" | "offUtc" | "totalMin">;
 }
 
-type F = Pick<Flight, "id" | "date" | "depIcao" | "arrIcao" | "outUtc" | "offUtc" | "totalMin" | "isFstd" | "fstdMin" | "deletedAt"> & { source?: Flight["source"]; registration?: string };
+type F = Pick<Flight, "id" | "date" | "depIcao" | "arrIcao" | "outUtc" | "offUtc" | "totalMin" | "isFstd" | "fstdMin" | "deletedAt"> & { source?: Flight["source"]; registration?: string; flightNumber?: string | null };
+
+/** A flight number without its airline prefix, spaces or leading zeros ("AF 0123", "AFR123" and "123" are one leg). */
+const legNumber = (n?: string | null) => {
+  const m = n?.toUpperCase().replace(/\s+/g, "").match(/(\d{1,4})([A-Z]?)$/);
+  return m ? `${Number(m[1])}${m[2]}` : null;
+};
 
 const start = (f: F) => f.outUtc ?? f.offUtc ?? null;
 const minutes = (iso: string) => Math.round(Date.parse(iso) / 60_000);
@@ -20,6 +26,10 @@ const minutes = (iso: string) => Math.round(Date.parse(iso) / 60_000);
  */
 export function findDuplicate(f: F, logbook: F[]): DuplicateMatch | null {
   let probable: DuplicateMatch | null = null;
+  // a flight confirmed from the roster with the same day and flight number and one airport in common: the leg was
+  // diverted, or left from another airport than planned (used when nothing closer matches)
+  let sameLeg: DuplicateMatch | null = null;
+  const num = legNumber(f.flightNumber);
   const s = start(f);
   for (const e of logbook) {
     if (e.deletedAt || e.id === f.id) continue;
@@ -34,7 +44,10 @@ export function findDuplicate(f: F, logbook: F[]): DuplicateMatch | null {
       if (e.date === f.date && Math.abs((e.fstdMin || 0) - (f.fstdMin || 0)) <= 5) return { kind: (e.fstdMin || 0) === (f.fstdMin || 0) ? "exact" : "probable", flight: e };
       continue;
     }
-    if (e.depIcao !== f.depIcao || e.arrIcao !== f.arrIcao) continue;
+    if (e.depIcao !== f.depIcao || e.arrIcao !== f.arrIcao) {
+      if (!sameLeg && num && e.source === "roster" && e.date === f.date && (e.depIcao === f.depIcao || e.arrIcao === f.arrIcao) && legNumber(e.flightNumber) === num) sameLeg = { kind: "probable", flight: e };
+      continue;
+    }
     // a flight confirmed from the roster carries the planned times: the same day and airports is the same leg
     if (e.source === "roster" && e.date === f.date && !probable) probable = { kind: "probable", flight: e };
     const es = start(e);
@@ -49,7 +62,23 @@ export function findDuplicate(f: F, logbook: F[]): DuplicateMatch | null {
     if (!s && !es && dt === 0) return { kind: "exact", flight: e };
     if (dt <= 5 && !probable) probable = { kind: "probable", flight: e };
   }
-  return probable;
+  return probable ?? sameLeg;
+}
+
+/**
+ * The flights confirmed from the roster that an airline statement (Air France EP4/EP5) leaves without a match: in
+ * the statement's period, matched by none of its rows. Most often a leg that did not fly as planned (cancelled,
+ * swapped, diverted with another flight number): the pilot is offered to delete them, else the planned leg stays
+ * next to the flown one. Signed or locked flights are left alone, like the statement leaves them alone.
+ */
+export function rosterLeftovers<T extends Pick<Flight, "id" | "date" | "deletedAt" | "isFstd" | "signatureId" | "locked" | "source">>(statementDates: string[], matchedIds: Iterable<string>, logbook: T[]): T[] {
+  if (!statementDates.length) return [];
+  const from = statementDates.reduce((a, b) => (b < a ? b : a));
+  const to = statementDates.reduce((a, b) => (b > a ? b : a));
+  const matched = new Set(matchedIds);
+  return logbook
+    .filter((e) => e.source === "roster" && !e.deletedAt && !e.isFstd && !e.signatureId && !e.locked && e.date >= from && e.date <= to && !matched.has(e.id))
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /**

@@ -949,6 +949,7 @@
       "invalid": "Le vol a été modifié après signature",
       "signedBy": "Signé par {name} ({role}) le {date}",
       "remove": "Retirer la signature",
+      "removeConfirm": "Retirer cette signature ? Le vol est déverrouillé et redevient modifiable. La signature d'un commandant ou d'un instructeur ne peut pas être remise : il faudrait la refaire signer.",
       "sendLink": "Ou envoyer un lien de signature",
       "sendLinkHint": "Pour un commandant de bord, instructeur ou examinateur qui n'est pas sur Geardown : il ouvre le lien, vérifie le vol et signe dans son navigateur. Valable 14 jours, utilisable une fois.",
       "email": "Son e-mail (facultatif)",
@@ -977,6 +978,10 @@
       "errors": "Erreurs",
       "importN": "Vérifier les totaux ({count, plural, one {# vol} other {# vols}})",
       "skipped": "{count, plural, one {# déjà présent ignoré} other {# déjà présents ignorés}}",
+      "leftovers": {
+        "title": "{count, plural, one {# vol du planning absent du relevé} other {# vols du planning absents du relevé}}",
+        "hint": "Des vols prévus que le relevé ne contient pas sur sa période (annulés, échangés ou déroutés). Les vols cochés partent à la corbeille avec cet import : le vol prévu ne reste pas à côté du vol réalisé."
+      },
       "done": "{count, plural, one {# vol importé} other {# vols importés}}",
       "rosterHelp": "Importez votre planning au format iCal (.ics) ou CSV depuis la page Roster : les vols effectués peuvent ensuite être créés en un clic.",
       "goRoster": "Aller au roster",
