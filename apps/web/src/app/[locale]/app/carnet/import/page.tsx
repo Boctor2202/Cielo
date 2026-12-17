@@ -82,6 +82,8 @@ async function importAny(body: Record<string, unknown>) {
     legs?: LogbookLeg[];
     role?: string | null;
     reader?: string;
+    /** an airline statement (EP5 or any airline's, read by Claude): its flights replace the roster's */
+    statement?: boolean;
     source?: string;
     mapping?: StoredMapping;
     mappingIndex?: Record<string, number>;
@@ -122,6 +124,8 @@ function FileImport({ photos = false }: { photos?: boolean }) {
   const [mapping, setMapping] = useState<Record<ImportField, number> | null>(null);
   const [order, setOrder] = useState<DateOrder>("dmy");
   const [app, setApp] = useState<string | undefined>();
+  // the document is an airline statement: the actual times replace the roster's, the roster legs it lacks are listed
+  const [statement, setStatement] = useState(false);
   const [busy, setBusy] = useState(false);
 
   // a logbook statement in PDF (Air France EP5…): legs read on the server
@@ -161,6 +165,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
   const fresh = () => {
     // the carried totals of the file read before are not this file's
     setOpening([]);
+    setStatement(false);
     setEdits({});
     setChoices({ rules: "doc", function: "doc", xc: "doc" });
     setReview(null);
@@ -184,10 +189,12 @@ function FileImport({ photos = false }: { photos?: boolean }) {
         let batch: typeof images = [];
         let size = 0;
         let last: typeof d = {};
+        let stmt = false;
         const flush = async () => {
           if (!batch.length) return;
           last = await importAny({ ...body, images: batch, share });
           if (last.error) throw new Error(last.error);
+          stmt ||= !!last.statement;
           legs.push(...(last.legs ?? []));
           checks.push(last.pageCheck);
           batch = [];
@@ -199,7 +206,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
           size += im.data.length;
         }
         await flush();
-        d = { ...last, legs, pageCheck: mergePageChecks(checks) };
+        d = { ...last, statement: stmt, legs, pageCheck: mergePageChecks(checks) };
       } else d = await importAny({ ...body, share });
       showLegs(d);
     } catch (e) {
@@ -211,9 +218,10 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     if (d.error || !d.legs) return setPdfState(d.error ?? "error");
     // an airline statement gives the role (CDB / OPL); a paper logbook, an e-mail or a statement whose role could not
     // be read does not: the pilot's default function
-    const ep5 = d.reader === "airfrance-ep5";
+    const st = !!d.statement || d.reader === "airfrance-ep5";
+    setStatement(st);
     const role = functionForRole(d.role, pilot?.defaultFunction);
-    setPdfRows(legsToRows(d.legs, (c) => airports?.get(c)?.icao, { function: role, pilotFlying: false, airline: ep5 }));
+    setPdfRows(legsToRows(d.legs, (c) => airports?.get(c)?.icao, { function: role, pilotFlying: false, airline: st }));
     setOpening(d.opening ?? []);
     setApp(d.reader === "airfrance-ep5" ? "Air France · EP4 / EP5" : d.reader === "logten-pdf" ? "LogTen" : undefined);
     setSource(d.reader === "ai" ? d.source ?? "?" : d.reader === "report" ? "report" : null);
@@ -227,7 +235,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       const { pdfText } = await import("@/lib/pdfPages");
       const pages = await pdfText(new Uint8Array(await file.arrayBuffer()), 1500);
       const ep5 = parseAirFranceEp5(pages);
-      if (ep5) return { reader: "airfrance-ep5", role: ep5.role ?? null, legs: ep5Legs(ep5) };
+      if (ep5) return { reader: "airfrance-ep5", statement: true, role: ep5.role ?? null, legs: ep5Legs(ep5) };
       const logten = parseLogTenEasa(pages);
       if (logten) return { reader: "logten-pdf", legs: logten.legs, opening: logten.opening };
     } catch {
@@ -263,7 +271,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       if (!all.length) return setPdfState("none");
       const first = all[0]!;
       const sameReader = all.every((d) => d.reader === first.reader);
-      showLegs({ ...first, reader: sameReader ? first.reader : undefined, role: all.find((d) => d.role)?.role ?? null, legs: all.flatMap((d) => d.legs ?? []), opening: all.flatMap((d) => d.opening ?? []), pageCheck: mergePageChecks(all.map((d) => d.pageCheck)) });
+      showLegs({ ...first, reader: sameReader ? first.reader : undefined, statement: all.every((d) => d.statement), role: all.find((d) => d.role)?.role ?? null, legs: all.flatMap((d) => d.legs ?? []), opening: all.flatMap((d) => d.opening ?? []), pageCheck: mergePageChecks(all.map((d) => d.pageCheck)) });
     } catch (e) {
       setPdfState((e as Error).message || "error");
     }
@@ -327,7 +335,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       clearTimeout(h);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ok, airports, reading, pilot?.signatureDataUrl]);
+  }, [ok, airports, reading, statement, pilot?.signatureDataUrl]);
   async function prepare(): Promise<{ built: Flight[]; fills: Flight[]; leftovers: Flight[]; check: ImportCheck; after: TotalsAfterImport } | null> {
     if (!airports) return null;
     // flights already in the logbook (or twice in the file) are skipped: importing the same file again adds nothing
@@ -346,7 +354,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     // already in the logbook (one logbook flight per row): left out unless the pilot keeps it
     const matches = matchImported(built, existing);
     const byId = new Map(existing.map((f) => [f.id, f]));
-    const ep5 = !!pdfRows && app === "Air France · EP4 / EP5";
+    const ep5 = !!pdfRows && statement;
     // roster legs signed only with the pilot's own signature: the statement may replace them
     const self = ep5 && pilot ? selfSignedIds(existing, await db().t("signatures").toArray(), pilot) : new Set<string>();
     // a flight already logged without its takeoffs and landings gets them from the document read again
@@ -357,8 +365,8 @@ function FileImport({ photos = false }: { photos?: boolean }) {
         dups.push(r.rowIndex);
         dupOf[r.rowIndex] = m;
         const logged = byId.get(m.flight.id);
-        // only an Air France EP4/EP5: its SAB code says who took off and landed
-        const fill = ep5 && logged ? landingsFill(built[i]!, logged, undefined, !!r.input?.autoLandings, self.has(logged.id)) : null;
+        // only an airline statement (EP4/EP5 and its SAB code, or any airline's): it says what was flown
+        const fill = ep5 && logged ? landingsFill(built[i]!, logged, undefined, !!r.input?.autoLandings, self.has(logged.id), true) : null;
         // a file that writes the single-/multi-engine and multi-pilot split: kept over the one an earlier import worked out
         const ex = r.explicit;
         const split = logged && ((ex.multiPilot ?? 0) > 0 || (ex.singleEngine ?? 0) > 0 || (ex.multiEngine ?? 0) > 0) ? operationFill(built[i]!, fill ?? logged) : null;
@@ -368,7 +376,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     const added = pairs.map((p) => p.flight);
     // the logbook's totals once saved (the carried totals the file brings are added on screen, they can change)
     const after = totalsAfterImport(existing, (await db().t("opening_balances").toArray()) as never, added, [], fills);
-    // an Air France statement holds every leg of its period: the roster legs it does not hold did not fly as planned
+    // an airline statement holds every leg of its period: the roster legs it does not hold did not fly as planned
     const leftovers = ep5 ? rosterLeftovers(built.filter((f) => !f.isFstd).map((f) => f.date), matches.flatMap((m) => (m ? [m.flight.id] : [])), existing, self) : [];
     return { built: added, fills, leftovers, check: checkImport(parsed, pairs, dups, pdfRows ? 1 : 2, dupOf), after };
   }

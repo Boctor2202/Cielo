@@ -120,3 +120,28 @@ describe("the function of imported flights", () => {
     expect(functionForRole("OPL", "PICUS")).toBe("PICUS");
   });
 });
+
+describe("any airline's statement, read by Claude", () => {
+  it("logs one takeoff and landing for the pilot flying, none for the pilot monitoring", () => {
+    const base = { date: "2026-09-02", dep: "LFPG", arr: "EGCC", out: "10:00", in: "11:30", totalMin: 90 };
+    const [pf, pm, none] = legsToRows([{ ...base, pilotFlying: true }, { ...base, pilotFlying: false }, base], (c) => c, { function: "SIC", pilotFlying: false, airline: true });
+    expect(pf!.input).toMatchObject({ pilotFlying: true, autoLandings: true, takeoffs: 1, landings: 1, ifr: true, operation: "multi_pilot" });
+    expect(pm!.input).toMatchObject({ pilotFlying: false, autoLandings: true, takeoffs: 0, landings: 0 });
+    expect(none!.input).toMatchObject({ pilotFlying: false, autoLandings: false });
+    // counts written on the statement win over PF / PM
+    const [counted] = legsToRows([{ ...base, pilotFlying: true, takeoffs: 0, landings: 1 }], (c) => c, { function: "SIC", pilotFlying: false, airline: true });
+    expect(counted!.input).toMatchObject({ takeoffs: 0, landings: 1 });
+  });
+  it("replaces a roster flight with the flown times, keeping its landings when the statement has none", () => {
+    const planned = { id: "r", date: "2026-11-20", depIcao: "EDDF", arrIcao: "LFPG", totalMin: 70, source: "roster", isFstd: false, takeoffsDay: 1, takeoffsNight: 0, landingsDay: 1, landingsNight: 0, pilotFlying: true, createdAt: "c", rosterEventId: "e", signatureId: null, locked: false } as never;
+    const actual = { id: "n", date: "2026-11-20", depIcao: "EDDF", arrIcao: "LFPG", totalMin: 78, isFstd: false, registration: "D-AIZA", takeoffsDay: 0, takeoffsNight: 0, landingsDay: 0, landingsNight: 0, pilotFlying: false } as never;
+    expect(landingsFill(actual, planned, "now", false, false, true)).toMatchObject({ id: "r", rosterEventId: "e", registration: "D-AIZA", totalMin: 78, takeoffsDay: 1, landingsDay: 1, pilotFlying: true });
+    // with PF / PM on the statement, its counts win
+    expect(landingsFill(actual, planned, "now", true, false, true)).toMatchObject({ id: "r", landingsDay: 0, pilotFlying: false });
+    // self-signed: replaced too; signed by someone else: left alone
+    expect(landingsFill(actual, { ...(planned as object), signatureId: "s", locked: true } as never, "now", false, true, true)).toMatchObject({ id: "r", signatureId: null, locked: false });
+    expect(landingsFill(actual, { ...(planned as object), signatureId: "s", locked: true } as never, "now", false, false, true)).toBeNull();
+    // a flight logged by hand is not replaced: only the aircraft it lacks is added
+    expect(landingsFill(actual, { ...(planned as object), source: "manual" } as never, "now", false, false, true)).toMatchObject({ id: "r", totalMin: 70, registration: "D-AIZA" });
+  });
+});

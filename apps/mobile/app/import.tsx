@@ -26,7 +26,7 @@ import { formatDate, type I18nKey } from "../src/i18n";
 const BATCH_BYTES = 3_300_000;
 const PHOTO_BATCH_BYTES = 4_200_000;
 
-type Result = { table?: string[][]; legs?: LogbookLeg[]; opening?: LogTenOpening[]; role?: string | null; reader?: string; source?: string; mapping?: StoredMapping; mappingIndex?: Record<string, number>; pageCheck?: PageTotalsCheck | null; error?: string };
+type Result = { table?: string[][]; legs?: LogbookLeg[]; opening?: LogTenOpening[]; role?: string | null; reader?: string; statement?: boolean; source?: string; mapping?: StoredMapping; mappingIndex?: Record<string, number>; pageCheck?: PageTotalsCheck | null; error?: string };
 
 /**
  * The universal import, as on the website: photos of paper logbook pages, a PDF statement, a CSV or a pasted
@@ -60,6 +60,8 @@ export default function ImportScreen() {
     setReview(null);
   };
   const [source, setSource] = useState<string | null>(null);
+  // the document is an airline statement: its flights replace the roster's, the roster legs it lacks are listed
+  const [statement, setStatement] = useState(false);
   const [share, setShare] = useState(false);
   const [photos, setPhotos] = useState<{ data: string; type: string }[]>([]);
   // a table read here: kept to teach its layout once imported
@@ -93,11 +95,14 @@ export default function ImportScreen() {
     return r.ok ? d : { ...d, error: d.error ?? (r.status === 413 ? "too_big" : "error") };
   };
   const fail = (code?: string) => Alert.alert(t("uimp.title"), t(`uimp.err.${["plan", "unauthorized", "rate_limited", "unsupported", "too_big", "busy", "xls", "unreadable"].includes(code ?? "") ? code : "error"}` as never));
-  const show = (legs: LogbookLeg[], role?: string | null, src?: string | null, check: PageTotalsCheck | null = null) => {
+  const show = (legs: LogbookLeg[], role?: string | null, src?: string | null, check: PageTotalsCheck | null = null, isStatement = false) => {
     setPageCheck(check);
+    // an airline statement (EP5 or any airline's): the actual times replace the roster's
+    const st = isStatement || src === "Air France · EP4 / EP5";
+    setStatement(st);
     // the role a statement gives (CDB / OPL), else the pilot's default function
     const fn = functionForRole(role, pilot.defaultFunction);
-    setRows(legsToRows(legs, (code) => toIcao(code), { function: fn, pilotFlying: false, airline: src === "Air France · EP4 / EP5" }));
+    setRows(legsToRows(legs, (code) => toIcao(code), { function: fn, pilotFlying: false, airline: st }));
     setSource(src ?? null);
     setTable(null);
     if (!legs.length) Alert.alert(t("uimp.title"), t("uimp.none"));
@@ -113,10 +118,12 @@ export default function ImportScreen() {
       let batch: typeof list = [];
       let size = 0;
       let src: string | undefined;
+      let stmt = false;
       const flush = async () => {
         if (!batch.length) return;
         const d = await call({ kind: "images", images: batch });
         if (d.error) throw new Error(d.error);
+        stmt ||= !!d.statement;
         legs.push(...(d.legs ?? []));
         checks.push(d.pageCheck);
         src = d.source ?? src;
@@ -131,7 +138,7 @@ export default function ImportScreen() {
       }
       await flush();
       setPhotos([]);
-      show(legs, null, src ?? "ai", mergePageChecks(checks));
+      show(legs, null, src ?? "ai", mergePageChecks(checks), stmt);
     } catch (e) {
       fail((e as Error).message);
     } finally {
@@ -183,7 +190,7 @@ export default function ImportScreen() {
         if (!all.length) return fail("error");
         const reader = all.every((d) => d.reader === all[0]!.reader) ? all[0]!.reader : undefined;
         readerOpening.current = all.flatMap((d) => d.opening ?? []);
-        return show(all.flatMap((d) => d.legs ?? []), all.find((d) => d.role)?.role ?? null, reader === "airfrance-ep5" ? "Air France · EP4 / EP5" : reader === "logten-pdf" ? "LogTen" : all[0]!.source ?? "ai", mergePageChecks(all.map((d) => d.pageCheck)));
+        return show(all.flatMap((d) => d.legs ?? []), all.find((d) => d.role)?.role ?? null, reader === "airfrance-ep5" ? "Air France · EP4 / EP5" : reader === "logten-pdf" ? "LogTen" : all[0]!.source ?? "ai", mergePageChecks(all.map((d) => d.pageCheck)), all.every((d) => d.statement));
       }
       // Excel 97-2003 (.xls) cannot be read: ask for .xlsx or CSV
       if (/\.xls$/i.test(a.name) || a.mimeType === "application/vnd.ms-excel") return fail("xls");
@@ -212,6 +219,7 @@ export default function ImportScreen() {
       }
       setRows(rowsToFlights(an.rows, mapping, { dateOrder: an.dateOrder, defaultFunction: pilot.defaultFunction, timezoneOf: (c) => lookupAirport(toIcao(c))?.timezone }));
       setTable({ header: an.header, mapping });
+      setStatement(false);
       setSource(src);
     } catch {
       fail();
@@ -229,7 +237,7 @@ export default function ImportScreen() {
       const d = await call({ kind: "text", text });
       if (d.error || !d.legs) return fail(d.error);
       readerOpening.current = d.opening ?? [];
-      show(d.legs, null, d.reader === "report" ? "report" : d.source ?? "ai");
+      show(d.legs, d.role ?? null, d.reader === "report" ? "report" : d.source ?? "ai", null, !!d.statement);
     } finally {
       setBusy(null);
     }
@@ -241,7 +249,7 @@ export default function ImportScreen() {
     if (!rows) return;
     let stale = false;
     const h = setTimeout(() => {
-      void prepareImportedRows(store, pilot, app.aircraftTypes, flights, ok, "import", { fillLandings: source === "Air France · EP4 / EP5" }).then((prepared) => {
+      void prepareImportedRows(store, pilot, app.aircraftTypes, flights, ok, "import", { fillLandings: statement }).then((prepared) => {
         if (!stale) setReview({ prepared, check: checkImport(rows, prepared.pairs, prepared.duplicates, table ? 2 : 1, prepared.duplicateOf) });
       });
     }, 250);

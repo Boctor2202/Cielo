@@ -103,14 +103,16 @@ export function matchImported<T extends F>(rows: T[], logbook: F[]): (DuplicateM
  * one takeoff and one landing as pilot flying, a leg the pilot actually monitored). Without a SAB code, only
  * what the logged flight lacks is filled. A signed or locked flight is left as it is. Null when nothing changes.
  */
-export function landingsFill(imported: Flight, logged: Flight, now = new Date().toISOString(), fromSab = false, selfSigned = false): Flight | null {
+export function landingsFill(imported: Flight, logged: Flight, now = new Date().toISOString(), fromSab = false, selfSigned = false, statement = false): Flight | null {
   // a flight confirmed from the roster holds the planned times and no aircraft: the statement's flight replaces it,
   // even signed when the only signature is the pilot's own (automatic signature): it is signed again afterwards,
-  // with the flown times
-  if (fromSab && logged.source === "roster" && selfSigned && !logged.deletedAt && !logged.isFstd) logged = { ...logged, signatureId: null, locked: false };
+  // with the flown times. Any airline statement does so; one without takeoffs / landings keeps those logged.
+  const replace = (fromSab || statement) && logged.source === "roster";
+  if (replace && selfSigned && !logged.deletedAt && !logged.isFstd) logged = { ...logged, signatureId: null, locked: false };
   if (logged.deletedAt || logged.signatureId || logged.locked || logged.isFstd) return null;
-  if (fromSab && logged.source === "roster") {
-    return { ...imported, id: logged.id, createdAt: logged.createdAt, rosterEventId: logged.rosterEventId, source: logged.source, flightNumber: imported.flightNumber ?? logged.flightNumber, operator: imported.operator ?? logged.operator, remarks: logged.remarks ?? imported.remarks, signatureId: null, locked: false, updatedAt: now };
+  if (replace) {
+    const kept = fromSab ? {} : { takeoffsDay: logged.takeoffsDay, takeoffsNight: logged.takeoffsNight, landingsDay: logged.landingsDay, landingsNight: logged.landingsNight, pilotFlying: logged.pilotFlying, hudTakeoffs: logged.hudTakeoffs, hudLandings: logged.hudLandings };
+    return { ...imported, ...kept, id: logged.id, createdAt: logged.createdAt, rosterEventId: logged.rosterEventId, source: logged.source, flightNumber: imported.flightNumber ?? logged.flightNumber, operator: imported.operator ?? logged.operator, remarks: logged.remarks ?? imported.remarks, signatureId: null, locked: false, updatedAt: now };
   }
   // the aircraft the logged flight lacks
   const aircraft = !logged.registration && imported.registration ? { registration: imported.registration, aircraftTypeIcao: logged.aircraftTypeIcao ?? imported.aircraftTypeIcao, aircraftId: logged.aircraftId ?? imported.aircraftId } : null;

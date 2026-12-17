@@ -16,8 +16,20 @@ const hhmm = { type: "string", pattern: "^(([01]\\d|2[0-3]):[0-5]\\d)?$" };
 const LEGS_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["source", "timeBasis", "legs", "pages"],
+  required: ["source", "documentKind", "pilotRole", "timeBasis", "legs", "pages"],
   properties: {
+    documentKind: {
+      type: "string",
+      enum: ["airline_statement", "paper_logbook", "logbook_export", "flight_report", "other"],
+      description:
+        "airline_statement: what an airline gives its crew for a period, listing the sectors actually flown with their block times (flight-hour statement, crew logbook printout, 'Flugstundennachweis', 'relevé d'heures', 'carnet de vol' of a company, AIMS / Netline / Sabre / Leon 'flight log' or 'crew logbook' report), whatever the airline. paper_logbook: the pilot's own handwritten pages. logbook_export: a pilot logbook app's printout. flight_report: a single flight's post-flight summary or e-mail.",
+    },
+    pilotRole: {
+      type: "string",
+      enum: ["captain", "first_officer", ""],
+      description:
+        "Airline statement only: the rank of the pilot the statement belongs to, when printed (CPT, CDB, CDT, Captain, Kapitän, Commandante, Comandante → captain; FO, F/O, SFO, OPL, Copilot, Co-pilote, Erster Offizier, Primer oficial → first_officer); \"\" when absent or for any other document",
+    },
     pages: {
       type: "array",
       description: "Paper logbook only (else []): one entry per page spread, in order, with the totals printed at its foot, to check the flights read against them",
@@ -39,7 +51,7 @@ const LEGS_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["date", "dep", "arr", "out", "off", "on", "in", "totalMin", "nightMin", "ifrMin", "picMin", "copilotMin", "dualMin", "instructorMin", "multiPilotMin", "xcMin", "landingsDay", "landingsNight", "registration", "aircraftType", "flightNumber", "function", "picName", "remarks", "fstdType", "fstdMin"],
+        required: ["date", "dep", "arr", "out", "off", "on", "in", "totalMin", "nightMin", "ifrMin", "picMin", "copilotMin", "dualMin", "instructorMin", "multiPilotMin", "xcMin", "landingsDay", "landingsNight", "takeoffs", "landings", "pilotFlying", "registration", "aircraftType", "flightNumber", "function", "picName", "remarks", "fstdType", "fstdMin"],
         properties: {
           date: { type: "string", description: "YYYY-MM-DD, day of departure" },
           dep: { type: "string", description: "Departure airport code as written (ICAO or IATA)" },
@@ -62,7 +74,10 @@ const LEGS_SCHEMA = {
           registration: s,
           aircraftType: { ...s, description: "ICAO type designator when you can tell it (A320, C172, DA42…), else as written; \"\" when absent" },
           flightNumber: s,
-          function: { type: "string", enum: ["PIC", "PICUS", "SIC", "DUAL", "FI", "FE", ""], description: "From the function-time columns or the role printed; \"\" when unknown" },
+          function: { type: "string", enum: ["PIC", "PICUS", "SIC", "DUAL", "FI", "FE", ""], description: "From the function-time columns or the role printed on that row; \"\" when unknown" },
+          pilotFlying: { type: "string", enum: ["PF", "PM", ""], description: "Whether the pilot was pilot flying or pilot monitoring on that sector, when the document says (a PF / PM column, a mark in a 'PF' column, takeoff and landing columns); \"\" when it does not" },
+          takeoffs: { ...n, description: "Takeoffs made by the pilot on that sector, when the document says (T/O, TKOF, DEC, 'Starts' column), not split day / night; -1 when absent" },
+          landings: { ...n, description: "Landings made by the pilot on that sector, when the document says (LDG, ATT, 'Landungen' column), not split day / night; -1 when absent. Leave landingsDay / landingsNight at -1 then, unless the document splits them" },
           picName: { ...s, description: "Name of the pilot in command as written ('SELF' when the pilot is PIC); \"\" when absent" },
           remarks: s,
           fstdType: { ...s, description: "Simulator session only: the device type (FNPT II, FFS, FTD…); \"\" for a flight" },
@@ -89,10 +104,19 @@ Rules:
   - Times are written "0h54", "1h", "1.20", "1:00" (= 54, 60, 80, 60 minutes). Each flight time sits in one column: "Double" is instruction received (dualMin and function "DUAL"), "Cdt de bord" is pilot in command (picMin and function "PIC"), "Co-pilote" is copilotMin (function "SIC"); the "Nuit" columns are night time as well (nightMin); "Vols aux instruments" is ifrMin (already included in the flight time). totalMin is the sum of the flight time of the row. When a row has time in both "Double" and "Cdt de bord", give both.
   - "Fonction à bord" codes: EP (élève pilote) = student pilot, P = pilot, CdB = commandant de bord, P+I or EP/I = with an instructor on board, I = instructor. The time column decides the function, as above; the code alone only when the time column is unclear (EP → DUAL, P or CdB → PIC).
   - "Nature du vol" holds the route and the kind of flight: "LFPN-LFPN", "LFXA → LFLM", "LFXA LFHI LFXA" (departure = first airport, arrival = last), "A/R LFPN/LFOP" (a return trip from the first airport: departure and arrival LFPN), "LFXA 3TDP" or "LFMH autour de St Étienne" (a local flight: the one airport is both the departure and the arrival). Put the rest of the text in remarks ("tours de piste", "mania", "navigation", "survol de la Dombes"). When no airport is written at all ("vol de mania", "tours de piste", "Test PPL"), give dep and arr "" — the pilot fills them in; never guess the airfield.
+- Airline statements and crew-software reports, from any airline and in any language (English, French, German, Spanish, Italian, Dutch, Portuguese…):
+  - One leg per sector the pilot flew as operating crew. Leave out deadheading / positioning sectors (DH, DHD, MEP, PAX, POS, "mise en place", "Dienstreise") and duties that are not flights (standby, reserve, office, training on ground, rest, leave); keep simulator sessions as simulator legs.
+  - Use the actual times (block off / ATD / "off-block" / "Abblock", block on / ATA / "on-block" / "Anblock"), never the scheduled ones (STD / STA, "prévu", "geplant") when both are given; give the scheduled ones only when nothing else is printed, and say so in remarks ("scheduled times").
+  - The flight number with its airline code ("LH 1234" → "LH1234", "U2 4711" → "U24711"); a number printed without a code keeps the airline's code when the document names the airline.
+  - Block time is totalMin; a separate "flight time" / "airborne" column is not the block time. Night, IFR, PIC / co-pilot columns go to their fields when present.
+  - Takeoffs, landings and PF / PM only when the document gives them for that sector; never derive them from the rank.
 - Never invent: when a value is absent or unreadable, write "" for text and times, -1 for numbers.`;
 
 export interface LegsResult {
   source: string;
+  documentKind?: string;
+  /** an airline statement: the rank of its pilot ("captain", "first_officer"), "" when not printed */
+  pilotRole?: string;
   timeBasis: string;
   legs: LogbookLeg[];
   /** paper logbook: the totals printed at the foot of each spread, with the number of legs read on it */
@@ -117,8 +141,12 @@ export async function extractLegs(content: Block[], today: string, effort: "medi
   if (msg.stop_reason === "refusal") throw new ImportAiError("refused");
   if (msg.stop_reason === "max_tokens") throw new ImportAiError("too_long");
   const out = JSON.parse(msg.content.map((c) => (c.type === "text" ? c.text : "")).join("")) as LegsResult;
-  // "" / -1 → undefined, as the import expects
-  out.legs = out.legs.map((l) => Object.fromEntries(Object.entries(l).filter(([, v]) => v !== null && v !== "" && v !== -1)) as unknown as LogbookLeg);
+  // "" / -1 → undefined, as the import expects; PF / PM → pilot flying or not
+  out.legs = out.legs.map((l) => {
+    const leg = Object.fromEntries(Object.entries(l).filter(([, v]) => v !== null && v !== "" && v !== -1)) as Record<string, unknown>;
+    if (leg.pilotFlying !== undefined) leg.pilotFlying = leg.pilotFlying === "PF";
+    return leg as unknown as LogbookLeg;
+  });
   return out;
 }
 

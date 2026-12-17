@@ -126,7 +126,7 @@ export async function POST(req: Request) {
       // a LogTen logbook prints its flights on two facing pages: a year is easily over a hundred pages
       const pages = await pdfText(Uint8Array.from(Buffer.from(pdf, "base64")), 1500);
       const ep5 = parseAirFranceEp5(pages);
-      if (ep5) return Response.json({ reader: "airfrance-ep5", role: ep5.role ?? null, legs: ep5Legs(ep5) });
+      if (ep5) return Response.json({ reader: "airfrance-ep5", statement: true, role: ep5.role ?? null, legs: ep5Legs(ep5) });
       // LogTen's "EASA-FCL Compliant" PDF: read without AI, checked against the page totals it prints
       const logten = parseLogTenEasa(pages);
       if (logten) return Response.json({ reader: "logten-pdf", legs: logten.legs, opening: logten.opening, previous: logten.previous ?? null, checked: logten.checked });
@@ -190,7 +190,10 @@ export async function POST(req: Request) {
     await keep(`ai:${r.source}`, r.legs.length);
     if (!r.legs.length) await logImport("none", { reader: r.source });
     // a paper logbook: the flights read against the totals printed at the foot of its pages
-    return Response.json({ reader: "ai", source: r.source, timeBasis: r.timeBasis, legs: r.legs, pageCheck: checkPageTotals(r.legs, r.pages) }, { headers: { "Cache-Control": "no-store" } });
+    // an airline statement, whatever the airline: its flights replace the roster's planned ones, like an EP5
+    const statement = r.documentKind === "airline_statement";
+    const role = !statement ? null : r.pilotRole === "captain" ? "CDB" : r.pilotRole === "first_officer" ? "OPL" : null;
+    return Response.json({ reader: "ai", source: r.source, timeBasis: r.timeBasis, statement, role, legs: r.legs, pageCheck: checkPageTotals(r.legs, r.pages) }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     if (e instanceof ImportAiError) {
       await logImport(e.code);
@@ -230,7 +233,7 @@ async function extractPdfLegs(bytes: Uint8Array, today: string): Promise<Awaited
       const pages = await splitPdf(part, 1);
       if (pages.length < 2) throw e;
       const halves = await Promise.all(pages.map(read));
-      return { source: halves[0]!.source, timeBasis: halves[0]!.timeBasis, legs: halves.flatMap((h) => h.legs), pages: halves.flatMap((h) => h.pages ?? []) };
+      return { ...joinParts(halves), legs: halves.flatMap((h) => h.legs), pages: halves.flatMap((h) => h.pages ?? []) };
     }
   };
   // four parts at a time, results kept in page order
@@ -241,6 +244,11 @@ async function extractPdfLegs(bytes: Uint8Array, today: string): Promise<Awaited
       for (let k = next++; k < parts.length; k = next++) results[k] = await read(parts[k]!);
     }),
   );
-  const first = results.find((r) => r.legs.length) ?? results[0]!;
-  return { source: first.source, timeBasis: first.timeBasis, legs: results.flatMap((r) => r.legs), pages: results.flatMap((r) => r.pages ?? []) };
+  return { ...joinParts(results), legs: results.flatMap((r) => r.legs), pages: results.flatMap((r) => r.pages ?? []) };
+}
+
+/** What the parts of one document say about it as a whole: the first part with flights, the rank wherever printed. */
+function joinParts(parts: Awaited<ReturnType<typeof extractLegs>>[]): Pick<Awaited<ReturnType<typeof extractLegs>>, "source" | "timeBasis" | "documentKind" | "pilotRole"> {
+  const first = parts.find((r) => r.legs.length) ?? parts[0]!;
+  return { source: first.source, timeBasis: first.timeBasis, documentKind: first.documentKind, pilotRole: parts.find((r) => r.pilotRole)?.pilotRole ?? "" };
 }

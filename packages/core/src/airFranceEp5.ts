@@ -240,6 +240,8 @@ export interface LogbookLeg {
   /** of those, flown with the head-up display */
   hudTakeoffs?: number;
   hudLandings?: number;
+  /** pilot flying (true) or pilot monitoring (false) on that sector, when the document says */
+  pilotFlying?: boolean;
   registration?: string;
   aircraftType?: string;
   flightNumber?: string;
@@ -343,7 +345,7 @@ export function legsToRows(legs: LogbookLeg[], toIcao: (code: string) => string 
       function: fn,
       picName: l.picName,
       // the SAB code says the pilot took off or landed: pilot flying
-      pilotFlying: l.takeoffs || l.landings ? true : base.pilotFlying,
+      pilotFlying: l.pilotFlying ?? (l.takeoffs || l.landings ? true : base.pilotFlying),
       ifr: base.airline ? true : (l.ifrMin ?? 0) > 0,
       xcMin: l.xcMin,
       isFstd: sim,
@@ -351,9 +353,10 @@ export function legsToRows(legs: LogbookLeg[], toIcao: (code: string) => string 
       fstdMin: sim ? l.fstdMin : undefined,
       operation: l.multiPilotMin !== undefined ? (l.multiPilotMin > 0 ? "multi_pilot" : "single_pilot") : base.airline ? "multi_pilot" : undefined,
       // counted takeoffs and landings, split day and night by the sun at each end
-      autoLandings: l.takeoffs !== undefined || l.landings !== undefined,
-      takeoffs: l.takeoffs,
-      landings: l.landings,
+      // (a statement that only says PF / PM: one takeoff and one landing for the pilot flying, none for the other)
+      autoLandings: l.takeoffs !== undefined || l.landings !== undefined || (l.pilotFlying !== undefined && !sim && l.landingsDay === undefined && l.landingsNight === undefined),
+      takeoffs: l.takeoffs ?? (l.pilotFlying !== undefined && l.landingsDay === undefined && l.landingsNight === undefined ? (l.pilotFlying ? 1 : 0) : undefined),
+      landings: l.landings ?? (l.pilotFlying !== undefined && l.landingsDay === undefined && l.landingsNight === undefined ? (l.pilotFlying ? 1 : 0) : undefined),
       hudTakeoffs: l.hudTakeoffs || undefined,
       hudLandings: l.hudLandings || undefined,
       takeoffsDay: l.takeoffsDay ?? l.landingsDay ?? 0,
