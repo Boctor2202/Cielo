@@ -99,7 +99,10 @@ export function lifecycleEmail(e: LifecycleEmail, appUrl: string): { subject: st
             "Subscribe Geardown to your airline's or crew portal's calendar (Leon, AIMS, Netline…): it stays up to date on its own.",
           ),
           L("Ou importez votre planning en PDF ou en fichier .ics.", "Or import your roster as a PDF or an .ics file."),
-          L("Chaque vol reste modifiable : heures réelles, immatriculation, atterrissages.", "Every flight stays editable: actual times, registration, landings."),
+          L(
+            "Le planning donne les horaires prévus. En fin de mois, importez le relevé d'heures que vous envoie votre compagnie : Geardown remplace les horaires prévus par vos heures réelles et vous signale les vols qui n'ont pas eu lieu.",
+            "Your roster gives the planned times. At the end of the month, import the hours statement your airline sends you: Geardown replaces the planned times with your actual hours and points out the flights that did not happen.",
+          ),
         ],
         cta: { label: L("Connecter mon planning", "Connect my roster"), url: `${appUrl}/${e.locale}/app/roster` },
         after: reply,
