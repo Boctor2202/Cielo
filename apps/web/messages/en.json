@@ -4049,5 +4049,17 @@
     "who": "Who publishes Geardown",
     "contact": "Write to us",
     "contactText": "A question, a roster file that does not read, an idea: write to {email}. A person answers."
+  },
+  "emails": {
+    "title": "Your Geardown e-mails",
+    "off": "Done, no more tips by e-mail",
+    "offBody": "You won't receive our getting-started tips anymore. E-mails about your account (trial end, licence and medical expiry, signing links) still come.",
+    "invalid": "This link is no longer valid",
+    "invalidBody": "You can choose the e-mails you receive in the app's settings.",
+    "settingsLink": "Open settings",
+    "cardTitle": "E-mails",
+    "tips": "Getting-started tips",
+    "tipsHint": "Welcome, help importing your logbook, connecting your roster. E-mails about your account (trial end, licence expiry, signatures) are always sent.",
+    "saveError": "The setting could not be saved. Check your connection and try again."
   }
 }

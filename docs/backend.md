@@ -218,6 +218,30 @@ On peut aussi utiliser l'écran **Integrations → Cron** du dashboard (même m�
 Rejouer un jour manqué : `POST /functions/v1/license-alerts?date=2026-11-10` avec le même en-tête.
 Suivi : `select * from cron.job_run_details order by start_time desc limit 10;`.
 
+### E-mails de démarrage (`lifecycle-emails`)
+
+Bienvenue (jour 0), puis tant que le carnet est vide une aide à l'import aux jours 2, 10 et 18, et au jour 5
+la connexion du planning pour un pilote qui n'en a pas (logique dans `supabase/functions/lifecycle-emails/plan.ts`,
+textes dans `email.ts`). Un seul e-mail par passage et par pilote ; `lifecycle_email_log` empêche tout doublon ;
+un pilote qui a coupé ces conseils (`email_preferences.tips = false`, réglages ou lien de désinscription) n'en
+reçoit plus. Le lien de désinscription (`email-unsubscribe`, en-têtes `List-Unsubscribe` en un clic) est signé
+avec une clé dérivée de la clé service role : aucun secret à ajouter.
+
+Mise en route : migration `0043_lifecycle_emails.sql`, déploiement des deux fonctions
+(`supabase functions deploy lifecycle-emails email-unsubscribe`), puis un essai à blanc qui n'envoie rien :
+`POST /functions/v1/lifecycle-emails?dry=1` (même en-tête que plus haut) renvoie combien d'e-mails partiraient.
+Enfin la tâche, toutes les heures (un e-mail part dans l'heure qui suit son jour) :
+
+```sql
+select cron.schedule('cielo-lifecycle-emails', '17 * * * *', $$
+  select net.http_post(
+    url     := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/lifecycle-emails',
+    headers := jsonb_build_object('Content-Type', 'application/json',
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')),
+    body    := '{}'::jsonb, timeout_milliseconds := 60000);
+$$);
+```
+
 ## 9. Synchronisation : pourquoi un LWW maison plutôt que PowerSync
 
 `@cielo/sync` (`packages/sync`) implémente une synchronisation hors-ligne *last-write-wins* :

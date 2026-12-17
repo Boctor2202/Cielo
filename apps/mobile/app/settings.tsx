@@ -19,6 +19,7 @@ import { useApp } from "../src/state";
 import type { I18nKey } from "../src/i18n";
 import { setThemePref, useThemePref, type ThemePref } from "../src/appearance";
 import { AppearancePicker } from "../src/components/AppearancePicker";
+import { EmailTipsRow } from "../src/components/EmailTips";
 
 type Section = "entry" | "display" | "roger" | "export" | "feedback" | "data";
 const TITLES: Record<Section, I18nKey> = { entry: "more.entry", display: "more.display", roger: "more.roger", export: "more.export", feedback: "report.title", data: "more.privacy" };
@@ -224,6 +225,7 @@ export default function SettingsScreen() {
           ]}
         />
         <AppearancePicker theme={theme} />
+        <EmailTipsRow />
         {Platform.OS === "ios" && WIDGETS_IN_BUILD ? (
           <ToggleRow
             label={t("more.liveActivity")}

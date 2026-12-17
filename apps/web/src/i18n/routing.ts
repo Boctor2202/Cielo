@@ -18,6 +18,7 @@ export const routing = defineRouting({
     "/outils/experience-recente": { fr: "/outils/experience-recente", en: "/tools/recency-calculator", es: "/tools/recency-calculator", de: "/tools/recency-calculator" },
     "/blog/[slug]": "/blog/[slug]",
     "/contact": "/contact",
+    "/emails": "/emails",
     "/a-propos": { fr: "/a-propos", en: "/about", es: "/about", de: "/about" },
     "/vs/[slug]": "/vs/[slug]",
     "/connexion": { fr: "/connexion", en: "/login", es: "/login", de: "/login" },

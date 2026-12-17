@@ -4,6 +4,7 @@ import { CalendarX, CreditCard, Download, ExternalLink, LogOut, NotebookPen, Pal
 import { useSearchParams } from "next/navigation";
 import { LookCard } from "@/components/app/LookCard";
 import { AccountCard } from "@/components/app/AccountCard";
+import { EmailPrefsCard } from "@/components/app/EmailPrefsCard";
 import { useSubscriptionStatus } from "@/lib/subscriptionStatus";
 import { AirportInput } from "@/components/app/AirportInput";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -160,6 +161,7 @@ function SettingsPage() {
             </div>
           )}
         </Card>
+        <EmailPrefsCard />
 
             </>
           )}

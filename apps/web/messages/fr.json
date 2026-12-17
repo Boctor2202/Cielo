@@ -4049,5 +4049,17 @@
     "who": "Qui édite Geardown",
     "contact": "Nous écrire",
     "contactText": "Une question, un fichier de roster qui n'est pas lu, une idée : écrivez à {email}. Une personne vous répond."
+  },
+  "emails": {
+    "title": "Vos e-mails Geardown",
+    "off": "C'est noté, plus de conseils par e-mail",
+    "offBody": "Vous ne recevrez plus nos conseils pour démarrer. Les e-mails liés à votre compte (fin d'essai, échéances de licence et de médical, liens de signature) continuent.",
+    "invalid": "Ce lien n'est plus valable",
+    "invalidBody": "Vous pouvez choisir les e-mails que vous recevez dans les réglages de l'application.",
+    "settingsLink": "Ouvrir les réglages",
+    "cardTitle": "E-mails",
+    "tips": "Conseils pour bien démarrer",
+    "tipsHint": "Bienvenue, aide à l'import de votre carnet, connexion du planning. Les e-mails liés à votre compte (fin d'essai, échéances de licence, signatures) sont toujours envoyés.",
+    "saveError": "Le réglage n'a pas pu être enregistré. Vérifiez votre connexion et réessayez."
   }
 }

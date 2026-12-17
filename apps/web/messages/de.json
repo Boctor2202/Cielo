@@ -4049,5 +4049,17 @@
     "who": "Wer Geardown herausgibt",
     "contact": "Schreiben Sie uns",
     "contactText": "Eine Frage, eine Roster-Datei, die nicht gelesen wird, eine Idee: Schreiben Sie an {email}. Ein Mensch antwortet."
+  },
+  "emails": {
+    "title": "Ihre Geardown-E-Mails",
+    "off": "Erledigt, keine Tipps mehr per E-Mail",
+    "offBody": "Sie erhalten keine Tipps für den Einstieg mehr. E-Mails zu Ihrem Konto (Ende der Testphase, Ablauf von Lizenz und Tauglichkeit, Signaturlinks) kommen weiterhin.",
+    "invalid": "Dieser Link ist nicht mehr gültig",
+    "invalidBody": "Welche E-Mails Sie erhalten, wählen Sie in den Einstellungen der App.",
+    "settingsLink": "Einstellungen öffnen",
+    "cardTitle": "E-Mails",
+    "tips": "Tipps für den Einstieg",
+    "tipsHint": "Willkommen, Hilfe beim Import Ihres Flugbuchs, Verbindung des Dienstplans. E-Mails zu Ihrem Konto (Ende der Testphase, Lizenzablauf, Signaturen) werden immer gesendet.",
+    "saveError": "Die Einstellung konnte nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
   }
 }

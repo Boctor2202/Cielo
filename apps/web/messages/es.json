@@ -4049,5 +4049,17 @@
     "who": "Quién publica Geardown",
     "contact": "Escríbanos",
     "contactText": "Una pregunta, un archivo de roster que no se lee, una idea: escriba a {email}. Le responde una persona."
+  },
+  "emails": {
+    "title": "Sus e-mails de Geardown",
+    "off": "Hecho, no más consejos por e-mail",
+    "offBody": "Ya no recibirá nuestros consejos para empezar. Los e-mails sobre su cuenta (fin de la prueba, vencimiento de licencia y médico, enlaces de firma) siguen llegando.",
+    "invalid": "Este enlace ya no es válido",
+    "invalidBody": "Puede elegir los e-mails que recibe en los ajustes de la aplicación.",
+    "settingsLink": "Abrir ajustes",
+    "cardTitle": "E-mails",
+    "tips": "Consejos para empezar",
+    "tipsHint": "Bienvenida, ayuda para importar su libro, conexión de la programación. Los e-mails sobre su cuenta (fin de la prueba, vencimiento de licencia, firmas) se envían siempre.",
+    "saveError": "No se pudo guardar el ajuste. Compruebe su conexión e inténtelo de nuevo."
   }
 }

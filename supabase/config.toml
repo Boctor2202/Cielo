@@ -74,3 +74,11 @@ verify_jwt = true
 # Called by pg_cron; the function checks CRON_SECRET itself.
 [functions.trial-reminders]
 verify_jwt = false
+
+# Called by pg_cron; the function checks CRON_SECRET itself.
+[functions.lifecycle-emails]
+verify_jwt = false
+
+# The unsubscribe link of the e-mails: opened without signing in, checked by its signature.
+[functions.email-unsubscribe]
+verify_jwt = false
