@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
       .eq("id", pilotId)
       .maybeSingle();
     if (!pilot || pilot.deleted_at) continue;
-    const locale: Locale = pilot.locale === "en" ? "en" : "fr";
+    const locale: Locale = pilot.locale === "fr" ? "fr" : "en";
 
     const mailOk = pilot.email ? await sendEmail(pilot.email as string, locale, alerts) : false;
     if (mailOk) emails++;
