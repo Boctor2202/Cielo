@@ -15,12 +15,12 @@ export interface LifecycleEmail {
 const IMPORT_FORMATS = {
   fr: [
     "Un fichier : LogTen, Flylog, CrewLounge, mccPILOTLOG, Excel ou CSV.",
-    "Un relevé de compagnie : EP4 / EP5 Air France.",
+    "Un relevé d'heures de votre compagnie, en PDF.",
     "Un carnet papier : quelques photos des pages suffisent.",
   ],
   en: [
     "A file: LogTen, Flylog, CrewLounge, mccPILOTLOG, Excel or CSV.",
-    "An airline statement: Air France EP4 / EP5.",
+    "Your airline's flight-hours statement, as a PDF.",
     "A paper logbook: a few photos of its pages are enough.",
   ],
 };
@@ -50,8 +50,8 @@ export function lifecycleEmail(e: LifecycleEmail, appUrl: string): { subject: st
         paragraphs: [L("Votre carnet de vol est prêt. Trois gestes pour qu'il travaille pour vous dès aujourd'hui :", "Your logbook is ready. Three steps to make it work for you today:")],
         bullets: [
           L(
-            "Importez votre carnet actuel : LogTen, Flylog, CrewLounge, Excel, relevé EP4 / EP5 Air France ou photos d'un carnet papier.",
-            "Import your current logbook: LogTen, Flylog, CrewLounge, Excel, an Air France EP4 / EP5 statement or photos of a paper logbook.",
+            "Importez votre carnet actuel : LogTen, Flylog, CrewLounge, Excel, relevé d'heures de votre compagnie ou photos d'un carnet papier.",
+            "Import your current logbook: LogTen, Flylog, CrewLounge, Excel, your airline's hours statement or photos of a paper logbook.",
           ),
           L("Connectez votre planning : vos vols arrivent tout seuls, prêts à valider.", "Connect your roster: your flights arrive on their own, ready to confirm."),
           L("Enregistrez votre signature : vos vols peuvent se signer automatiquement le lendemain.", "Save your signature: your flights can be signed automatically the day after."),
@@ -94,12 +94,12 @@ export function lifecycleEmail(e: LifecycleEmail, appUrl: string): { subject: st
           ),
         ],
         bullets: [
-          L("Abonnez Geardown au calendrier de votre compagnie : il se met à jour tout seul.", "Subscribe Geardown to your airline's calendar: it stays up to date on its own."),
-          L("Ou importez votre planning en PDF ou en fichier.", "Or import your roster as a PDF or a file."),
           L(
-            "En fin de mois, importez votre relevé (EP5 Air France) : les heures réelles remplacent les horaires prévus.",
-            "At the end of the month, import your statement (Air France EP5): the actual times replace the planned ones.",
+            "Abonnez Geardown au calendrier de votre compagnie ou de votre portail équipage (Leon, AIMS, Netline…) : il se met à jour tout seul.",
+            "Subscribe Geardown to your airline's or crew portal's calendar (Leon, AIMS, Netline…): it stays up to date on its own.",
           ),
+          L("Ou importez votre planning en PDF ou en fichier .ics.", "Or import your roster as a PDF or an .ics file."),
+          L("Chaque vol reste modifiable : heures réelles, immatriculation, atterrissages.", "Every flight stays editable: actual times, registration, landings."),
         ],
         cta: { label: L("Connecter mon planning", "Connect my roster"), url: `${appUrl}/${e.locale}/app/roster` },
         after: reply,
