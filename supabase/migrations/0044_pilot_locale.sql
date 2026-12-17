@@ -2,6 +2,7 @@
 -- Until now the profile was created in French whatever the language of the sign-up, and only the app's first push
 -- could change it (German and Spanish were refused). It now follows the language the pilot signs up and signs in
 -- with (auth metadata "locale", written by the website and the app).
+-- Applied to production on 2026-12-17.
 
 alter table public.pilots drop constraint if exists pilots_locale_check;
 alter table public.pilots add constraint pilots_locale_check check (locale in ('fr', 'en', 'es', 'de'));
