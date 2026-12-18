@@ -40,7 +40,19 @@ export function GET(req: Request) {
       if (d in perDay) perDay[d]!++;
     }
     // visitors of the website (one per browser and day, the admin's browsers left out), last 30 days
-    const { data: visits } = await db.from("site_visits").select("day, ref_host, first_path").gte("day", daysAgo(29).slice(0, 10)).limit(50_000);
+    // read in pages: the database returns at most 1,000 rows per request
+    const visits: { day: string; ref_host: string | null; first_path: string | null }[] = [];
+    for (let from = 0; from < 50_000; from += 1000) {
+      const { data: page } = await db
+        .from("site_visits")
+        .select("day, ref_host, first_path")
+        .gte("day", daysAgo(29).slice(0, 10))
+        .order("day")
+        .order("visitor")
+        .range(from, from + 999);
+      visits.push(...(page ?? []));
+      if (!page || page.length < 1000) break;
+    }
     const visitsPerDay: Record<string, number> = {};
     for (let i = 29; i >= 0; i--) visitsPerDay[daysAgo(i).slice(0, 10)] = 0;
     const sources: Record<string, number> = {};
