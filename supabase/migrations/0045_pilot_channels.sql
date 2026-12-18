@@ -2,6 +2,7 @@
 -- Read from the sign-in sessions the server already keeps (auth.sessions): the app identifies itself as
 -- "Geardown/<build> CFNetwork…", a browser as "Mozilla/…". A session is deleted on sign-out, so the channel of the
 -- sign-up is also kept in pilot_channels, written by the first session of a new account. Admin only.
+-- Applied to production on 2026-12-18.
 
 create table if not exists public.pilot_channels (
   pilot_id        uuid primary key references public.pilots (id) on delete cascade,
