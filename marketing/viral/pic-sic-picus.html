@@ -1,0 +1,168 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+:root{--pic:#22C55E;--sic:#4EA8FF;--picus:#FFC44D;--red:#FF5A5A}
+.red{color:var(--red)}
+.hk{position:absolute;left:60px;right:60px;top:300px;text-align:center}
+.trio{display:flex;flex-direction:column;align-items:center;gap:40px;margin-top:10px}
+.tag{display:inline-block;padding:18px 64px;border-radius:36px;font-size:150px;font-weight:800;letter-spacing:.04em;line-height:1.05;border:8px solid}
+.tag.pic{color:var(--pic);border-color:var(--pic);background:rgba(34,197,94,.1)}
+.tag.sic{color:var(--sic);border-color:var(--sic);background:rgba(78,168,255,.1)}
+.tag.picus{color:var(--picus);border-color:var(--picus);background:rgba(255,196,77,.1)}
+.q{font-size:220px;font-weight:800;line-height:1;margin-top:20px}
+.hk .h{font-size:84px;margin-top:40px}
+.hk .sub{margin-top:24px;font-size:56px}
+.card{position:absolute;left:60px;right:60px;top:220px;text-align:center}
+.card .tag{font-size:190px}
+.full{font-size:70px;font-weight:800;margin-top:44px;line-height:1.15}
+.full small{display:block;font-size:46px;color:#93A6BC;font-weight:600;margin-top:16px;line-height:1.35}
+.lb{position:absolute;left:70px;right:70px;top:1040px;border-radius:36px;background:rgba(14,28,46,.92);border:3px solid rgba(147,166,188,.25);padding:34px 40px}
+.lb .hd,.lb .rw{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:10px;text-align:center}
+.lb .hd{font-size:36px;font-weight:800;color:#93A6BC;letter-spacing:.06em;text-transform:uppercase}
+.lb .rw{font-size:64px;font-weight:800;margin-top:22px;font-variant-numeric:tabular-nums}
+.lb .rw span{border-radius:22px;padding:14px 0;color:#3B4C61}
+.lb .rw span.on{color:#07111F}
+.lb .route{font-size:42px;color:#B9C8D8;text-align:left;margin-bottom:18px;font-weight:700}
+.note{position:absolute;left:60px;right:60px;top:1500px;text-align:center;font-size:56px;font-weight:800;line-height:1.25}
+.note small{display:block;font-size:40px;color:#93A6BC;font-weight:600;margin-top:14px}
+.seats{position:absolute;left:60px;right:60px;top:1000px;display:flex;gap:30px}
+.seat{flex:1;border-radius:36px;padding:40px 26px;text-align:center;background:rgba(14,28,46,.92);border:3px solid rgba(147,166,188,.25)}
+.seat .e{font-size:120px;line-height:1}
+.seat .r{font-size:44px;font-weight:800;color:#93A6BC;margin-top:16px;letter-spacing:.06em;text-transform:uppercase}
+.seat .d{font-size:54px;font-weight:800;margin-top:18px;line-height:1.2}
+.title{position:absolute;left:60px;right:60px;top:200px;text-align:center}
+.title .h{font-size:86px}
+.title .sub{font-size:48px;margin-top:26px}
+.req{position:absolute;left:80px;right:80px;top:700px}
+.req .lab{font-size:50px;font-weight:800;margin-bottom:22px}
+.req .bar{position:relative;height:110px;border-radius:55px;background:rgba(147,166,188,.16);overflow:hidden}
+.req .s{position:absolute;top:0;bottom:0}
+.req .t{display:flex;justify-content:space-between;font-size:42px;font-weight:800;margin-top:20px;font-variant-numeric:tabular-nums}
+.or{position:absolute;left:0;right:0;top:1000px;text-align:center;font-size:60px;font-weight:800;color:#93A6BC}
+.req2{top:1110px}
+.x{position:absolute;left:60px;right:60px;top:1500px;text-align:center;font-size:62px;font-weight:800;line-height:1.25}
+.x small{display:block;font-size:40px;color:#93A6BC;font-weight:600;margin-top:16px}
+.ex{position:absolute;left:80px;right:80px;top:1760px;font-size:30px;color:#93A6BC;text-align:center;line-height:1.4}
+</style></head><body>
+<div class="bg"></div><canvas id="fx" width="1080" height="1920"></canvas>
+
+<!-- 0 hook -->
+<div class="scene" id="s0"><div class="hk">
+  <div class="trio"><span class="tag pic" id="h0">PIC</span><span class="tag sic" id="h1">SIC</span><span class="tag picus" id="h2">PICUS</span></div>
+  <div class="h" id="h3">Same flight.<br><span class="g">3 ways to log it.</span></div>
+  <div class="sub" id="h4">And they don't count the same 👇</div>
+</div></div>
+
+<!-- 1 PIC -->
+<div class="scene" id="s1">
+  <div class="card"><span class="tag pic">PIC</span>
+    <div class="full">Pilot in command<small>You're responsible for the flight</small></div></div>
+  <div class="lb" id="lb1"><div class="route">LFPG → LEMD · 2:05</div>
+    <div class="hd"><span>Total</span><span>PIC</span><span>Co-pilot</span><span>PICUS</span></div>
+    <div class="rw"><span class="on" style="background:#E8EEF5">2:05</span><span id="p1" style="background:var(--pic)">2:05</span><span>—</span><span>—</span></div></div>
+  <div class="note" id="n1">Every minute goes in<br><span class="g">your PIC column</span></div>
+</div>
+
+<!-- 2 SIC -->
+<div class="scene" id="s2">
+  <div class="card"><span class="tag sic">SIC</span>
+    <div class="full">Co-pilot<small>Second in command on a multi-pilot aircraft</small></div></div>
+  <div class="lb" id="lb2"><div class="route">LFPG → LEMD · 2:05</div>
+    <div class="hd"><span>Total</span><span>PIC</span><span>Co-pilot</span><span>PICUS</span></div>
+    <div class="rw"><span class="on" style="background:#E8EEF5">2:05</span><span>—</span><span id="p2" style="background:var(--sic)">2:05</span><span>—</span></div></div>
+  <div class="note" id="n2">✓ Builds your total time<br><span class="red">✗ Not PIC time</span></div>
+</div>
+
+<!-- 3 PICUS -->
+<div class="scene" id="s3">
+  <div class="card"><span class="tag picus">PICUS</span>
+    <div class="full">PIC under supervision<small>A step on the way to command</small></div></div>
+  <div class="seats">
+    <div class="seat" id="se1"><div class="e">🧑‍✈️</div><div class="r">Co-pilot</div><div class="d">does the<br>captain's job</div></div>
+    <div class="seat" id="se2"><div class="e">👨‍✈️</div><div class="r">Captain</div><div class="d">supervises<br>and signs ✍️</div></div>
+  </div>
+  <div class="note" id="n3" style="top:1560px">Logged in its own<br><span style="color:var(--picus)">PICUS column</span></div>
+</div>
+
+<!-- 4 why it matters: EASA ATPL -->
+<div class="scene" id="s4">
+  <div class="title"><div class="h">Why it matters</div><div class="sub">EASA ATPL(A): hours of command</div></div>
+  <div class="req" id="rq1"><div class="lab">250 h as PIC</div>
+    <div class="bar"><div class="s" id="b1" style="left:0;background:var(--pic)"></div></div>
+    <div class="t"><span>0</span><span>250 h</span></div></div>
+  <div class="or" id="or">or</div>
+  <div class="req req2" id="rq2"><div class="lab">70 h PIC + 180 h PICUS</div>
+    <div class="bar"><div class="s" id="b2" style="left:0;background:var(--pic)"></div><div class="s" id="b3" style="left:28%;background:var(--picus)"></div></div>
+    <div class="t"><span>0</span><span id="t3">250 h</span></div></div>
+  <div class="x" id="x4">PICUS logged as plain co-pilot time?<br><span class="red">It doesn't count here.</span></div>
+  <div class="ex">EASA FCL.510.A: 1,500 h total, incl. 250 h PIC or 70 h PIC + PICUS (or 500 h PICUS).<br>Co-pilot time counts in full towards your total (FCL.035).</div>
+</div>
+
+<!-- 5 Geardown -->
+<div class="scene" id="s5">
+  <div class="title" style="top:150px"><div class="h" style="font-size:76px">Geardown keeps <span class="g">PIC</span>,<br><span style="color:var(--sic);white-space:nowrap">co-pilot</span> and <span style="color:var(--picus)">PICUS</span> apart</div></div>
+  <div class="phone" id="ph" style="top:500px;width:600px;margin-left:-300px"><img src="../../apps/web/public/immersive/screens/phone-logbook-en.webp"></div>
+  <div class="chip" id="c1" style="left:50%;top:1330px;transform:translateX(-50%)"><b>✓</b>Role read from your airline statement</div>
+  <div class="chip" id="c2" style="left:50%;top:1470px;transform:translateX(-50%)"><b>✓</b>Your default: PIC, SIC or PICUS</div>
+  <div class="chip" id="c3" style="left:50%;top:1610px;transform:translateX(-50%)"><b>✍️</b>Captain signs in the app</div>
+</div>
+
+<!-- 6 CTA -->
+<div class="scene" id="s6"><div class="center">
+  <span class="wm" style="font-size:80px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
+  <div class="ask" style="font-size:76px" id="e1">Which one do you<br>log the most?</div>
+  <div class="trio" style="flex-direction:row;gap:24px;margin-top:50px" id="e2"><span class="tag pic" style="font-size:64px;padding:10px 30px;border-width:5px">PIC</span><span class="tag sic" style="font-size:64px;padding:10px 30px;border-width:5px">SIC</span><span class="tag picus" style="font-size:64px;padding:10px 30px;border-width:5px">PICUS</span></div>
+  <div class="ask" style="font-size:58px;margin-top:60px" id="e3">Tell me in the comments 👇</div>
+  <div class="sub" id="e4">30 days free · link in bio</div>
+</div></div>
+
+<script>
+// narration cues [start, duration] in seconds: replaced by the measured voice-over clips
+const C=[[0.15,5.2],[5.85,6.2],[12.55,6.0],[19.05,6.8],[26.35,11.0],[37.85,8.6],[46.95,5.6]];
+const S=(i)=>C[i][0];
+const $=(i)=>document.getElementById(i);
+const N=C.length, END=C[N-1][0]+C[N-1][1]+1.2;
+window.DURATION=END;
+window.setT=(t)=>{
+  fx(t);
+  for(let i=0;i<N;i++) $('s'+i).style.opacity=win(t,i?S(i):0,i<N-1?S(i+1):999,.3);
+  // hook: the three tags pop one after the other, then the line
+  ['h0','h1','h2'].forEach((id,k)=>{const x=(t-.1-k*.35)/.35;$(id).style.opacity=cl(x*3);$(id).style.transform=`scale(${t<.1+k*.35?0:pop(x)})`;});
+  $('h3').style.opacity=cl((t-1.6)/.3);$('h4').style.opacity=cl((t-3.4)/.3);
+  // PIC
+  const a=t-S(1);
+  $('lb1').style.opacity=cl((a-1.2)/.3);$('lb1').style.transform=`translateY(${(1-ease((a-1.2)/.6))*60}px)`;
+  $('p1').style.transform=`scale(${a<2.6?1:1+.12*Math.max(0,1-pop((a-2.6)/.4))})`;
+  $('n1').style.opacity=cl((a-3.2)/.3);
+  // SIC
+  const b=t-S(2);
+  $('lb2').style.opacity=cl((b-1.2)/.3);$('lb2').style.transform=`translateY(${(1-ease((b-1.2)/.6))*60}px)`;
+  $('n2').innerHTML=b>4?'✓ Builds your total time<br><span class="red">✗ Not PIC time</span>':b>2.8?'✓ Builds your total time<br>&nbsp;':'';
+  // PICUS
+  const c=t-S(3);
+  $('se1').style.opacity=cl((c-1.6)/.3);$('se1').style.transform=`translateY(${(1-ease((c-1.6)/.5))*50}px)`;
+  $('se2').style.opacity=cl((c-3.4)/.3);$('se2').style.transform=`translateY(${(1-ease((c-3.4)/.5))*50}px)`;
+  $('n3').style.opacity=cl((c-5.2)/.3);
+  // ATPL bars
+  const d=t-S(4);
+  $('b1').style.width=(100*ease((d-1.5)/1.4))+'%';
+  $('or').style.opacity=cl((d-3.2)/.3);$('rq2').style.opacity=cl((d-3.4)/.3);
+  $('b2').style.width=(28*ease((d-4)/.8))+'%';
+  // the PICUS segment fills, then greys out when logged as co-pilot
+  const lost=d>8;
+  $('b3').style.width=(72*ease((d-4.8)/1.2))+'%';
+  $('b3').style.background=lost?'repeating-linear-gradient(135deg,rgba(255,90,90,.55) 0 18px,rgba(255,90,90,.2) 18px 36px)':'var(--picus)';
+  $('t3').innerHTML=lost?'<span class="red">70 h ✗</span>':'250 h';
+  $('x4').style.opacity=cl((d-7.6)/.3);
+  // Geardown
+  const e=t-S(5);
+  $('ph').style.transform=`translateY(${(1-ease(e/.8))*120}px)`;
+  [['c1',2.4],['c2',4.2],['c3',6.0]].forEach(([id,at])=>{$(id).style.opacity=cl((e-at)/.3);$(id).style.transform=`translateX(-50%) scale(${e<at?0:pop((e-at)/.4)})`;});
+  // CTA
+  const z=t-S(6);
+  $('e2').style.opacity=cl((z-1.4)/.3);$('e3').style.opacity=cl((z-2.8)/.3);$('e4').style.opacity=cl((z-3.8)/.3);
+};
+</script>
+<script src="common.js"></script>
+</body></html>

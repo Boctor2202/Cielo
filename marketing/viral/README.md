@@ -8,6 +8,7 @@
 | Night quiz (challenge) | `night-quiz.html` | 20 s | 8.3 s |
 | The race to 1,500 hours (career) | `race-1500.html` | 20 s | 12 s |
 | Launch: "Pilots, stop everything!" | `launch.html` | 36 s | 35.6 s |
+| PIC, SIC or PICUS? (explainer, voice-over) | `pic-sic-picus.html` | ~54 s | 1.2 s |
 
 Shared: `common.css`, `common.js` (wordmark, particles, timing helpers).
 
