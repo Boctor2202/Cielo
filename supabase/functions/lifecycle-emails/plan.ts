@@ -23,7 +23,8 @@ const DAY = 86_400_000;
 /**
  * Each e-mail has a window, in days since the account started: it goes once, on the first run inside its window.
  * The windows are two days long, so a day the job did not run is caught up the next day, and an account that
- * started before these e-mails existed never gets the early ones late.
+ * started before these e-mails existed never gets the early ones late. The last one stays open until the trial's
+ * last days, as it is the only reminder left after day 20.
  */
 const WINDOWS: { kind: LifecycleKind; from: number; to: number; when: (f: PilotFacts) => boolean }[] = [
   { kind: "welcome", from: 0, to: 2, when: () => true },
@@ -31,7 +32,9 @@ const WINDOWS: { kind: LifecycleKind; from: number; to: number; when: (f: PilotF
   { kind: "import_d2", from: 2, to: 4, when: (f) => f.flights === 0 },
   { kind: "roster_d5", from: 5, to: 7, when: (f) => !f.hasRoster },
   { kind: "import_d10", from: 10, to: 12, when: (f) => f.flights === 0 },
-  { kind: "import_d18", from: 18, to: 20, when: (f) => f.flights === 0 },
+  // the last nudge: from day 18 and, if the job missed it or the account is older than these e-mails, until the day
+  // before the trial ends, so a pilot who never imported still hears from us before the trial is over
+  { kind: "import_d18", from: 18, to: TRIAL_DAYS - 1, when: (f) => f.flights === 0 },
 ];
 
 /** The e-mail due now (at most one a run, so a pilot never gets two at once), or null. */

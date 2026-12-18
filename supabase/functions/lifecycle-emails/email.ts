@@ -137,13 +137,13 @@ export function lifecycleEmail(e: LifecycleEmail, appUrl: string): { subject: st
       const n = e.trialDaysLeft;
       const onTrial = n !== null && n > 0;
       subject = onTrial
-        ? L(`${who}${n} jours d'essai restants : voyez ce que Geardown fait de vos heures`, `${who}${n} trial days left: see what Geardown does with your hours`)
+        ? L(`${who}${n} ${n === 1 ? "jour" : "jours"} d'essai restant${n === 1 ? "" : "s"} : voyez ce que Geardown fait de vos heures`, `${who}${n} trial ${n === 1 ? "day" : "days"} left: see what Geardown does with your hours`)
         : lead("voyez ce que Geardown fait de vos heures", "see what Geardown does with your hours");
       content = {
         preheader: L("Totaux, expérience récente, échéances et export PDF, dès vos vols importés.", "Totals, recency, expiry dates and a PDF export, as soon as your flights are in."),
         paragraphs: [
           onTrial
-            ? L(`Il vous reste ${n} jours d'essai et votre carnet est encore vide. Une fois vos vols importés, Geardown vous montre tout de suite :`, `You have ${n} trial days left and your logbook is still empty. Once your flights are in, Geardown shows you right away:`)
+            ? L(`Il vous reste ${n} ${n === 1 ? "jour" : "jours"} d'essai et votre carnet est encore vide. Une fois vos vols importés, Geardown vous montre tout de suite :`, `You have ${n} trial ${n === 1 ? "day" : "days"} left and your logbook is still empty. Once your flights are in, Geardown shows you right away:`)
             : L("Votre carnet est encore vide. Une fois vos vols importés, Geardown vous montre tout de suite :", "Your logbook is still empty. Once your flights are in, Geardown shows you right away:"),
         ],
         bullets: [

@@ -21,6 +21,14 @@ describe("getting-started e-mails", () => {
     expect(dueEmail(facts({ sent, flights: 1 }), at(18.2))).toBeNull();
     expect(dueEmail(facts({ sent }), at(14))).toBeNull();
   });
+  it("keeps the last import nudge open until the end of the trial, once", () => {
+    const sent = new Set(["welcome", "import_d2", "import_d10"] as const);
+    expect(dueEmail(facts({ sent }), at(24))).toBe("import_d18");
+    expect(dueEmail(facts({ sent }), at(28.5))).toBe("import_d18");
+    expect(dueEmail(facts({ sent: new Set([...sent, "import_d18"]) }), at(28.5))).toBeNull();
+    expect(dueEmail(facts({ sent, flights: 2 }), at(28.5))).toBeNull();
+    expect(dueEmail(facts({ sent }), at(30.5))).toBeNull();
+  });
   it("suggests the roster on day 5 to a pilot without one", () => {
     expect(dueEmail(facts({ flights: 4 }), at(5.5))).toBe("roster_d5");
     expect(dueEmail(facts({ flights: 4, hasRoster: true }), at(5.5))).toBeNull();
