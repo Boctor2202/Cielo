@@ -39,7 +39,8 @@
     "betaNote": "iPhone-App in der Beta (TestFlight), im kostenlosen Testzeitraum enthalten. Android: noch nicht verfügbar.",
     "screenAlt": "Das Geardown-Dashboard mit Gesamtzeit, Zielen und den letzten 12 Monaten",
     "tabletAlt": "Das Geardown-Flugbuch auf dem iPad, mit seinen Seitensummen",
-    "phoneAlt": "Die Geardown-iPhone-App: das Flugbuch"
+    "phoneAlt": "Die Geardown-iPhone-App: das Flugbuch",
+    "iosNote": "%TRIAL% Tage kostenlos auf iPhone und iPad."
   },
   "proof": {
     "hours": "erfasste Stunden",
@@ -2432,6 +2433,14 @@
           "unknown": "{n} unbekannt",
           "both": "{n} auf beiden",
           "note": "Aus den vom Server gespeicherten Anmeldesitzungen. Eine Sitzung wird beim Abmelden gelöscht: Bei älteren Konten ohne Sitzung ist die Herkunft unbekannt."
+        },
+        "clicks": {
+          "title": "Was Besucher klicken (30 Tage)",
+          "appstore": "App Store",
+          "signup": "Registrierung",
+          "demo": "Demo",
+          "rate": "{n} % der Besucher",
+          "note": "Ein Klick pro Besucher, Tag und Button. Installationen zählt Apple (App Store Connect)."
         }
       },
       "users": {
@@ -4081,5 +4090,21 @@
     "tips": "Tipps für den Einstieg",
     "tipsHint": "Willkommen, Hilfe beim Import Ihres Flugbuchs, Verbindung des Dienstplans. E-Mails zu Ihrem Konto (Ende der Testphase, Lizenzablauf, Signaturen) werden immer gesendet.",
     "saveError": "Die Einstellung konnte nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+  },
+  "ig": {
+    "metaTitle": "Willkommen von Instagram",
+    "eyebrow": "Gesehen auf Instagram",
+    "title": "Dein Flugbuch rechnet für dich.",
+    "lead": "Geardown ist das Flugbuch für Berufspiloten: was du in unseren Reels gesehen hast, in deiner Tasche.",
+    "points": [
+      "Nachtzeit für jeden Flug berechnet, EASA und FAA",
+      "PIC, SIC und PICUS getrennt, so wie deine Behörde sie zählt",
+      "Die Abrechnung deiner Airline für dich gelesen: echte Blockzeiten, ohne Abtippen",
+      "Dein Kapitän signiert deine Flüge in der App"
+    ],
+    "ctaWeb": "Im Web starten",
+    "ctaDemo": "Demo ansehen",
+    "note": "%TRIAL% Tage kostenlos · Keine Bindung · Dein Flugbuch gehört dir",
+    "more": "Alles, was Geardown kann →"
   }
 }

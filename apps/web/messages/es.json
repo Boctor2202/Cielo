@@ -39,7 +39,8 @@
     "betaNote": "App de iPhone en beta (TestFlight), incluida en la prueba gratuita. Android: aún no disponible.",
     "screenAlt": "El panel de Geardown con el tiempo total, los objetivos y los últimos 12 meses",
     "tabletAlt": "El libro de vuelo de Geardown en iPad, con sus totales de página",
-    "phoneAlt": "La app de Geardown para iPhone: el libro de vuelo"
+    "phoneAlt": "La app de Geardown para iPhone: el libro de vuelo",
+    "iosNote": "Gratis %TRIAL% días en iPhone y iPad."
   },
   "proof": {
     "hours": "horas registradas",
@@ -2432,6 +2433,14 @@
           "unknown": "{n} desconocido(s)",
           "both": "{n} en ambos",
           "note": "Leído de las sesiones que guarda el servidor. Una sesión se borra al cerrar sesión: el origen de las cuentas antiguas sin sesión es desconocido."
+        },
+        "clicks": {
+          "title": "Lo que pulsan los visitantes (30 d)",
+          "appstore": "App Store",
+          "signup": "Registro",
+          "demo": "Demo",
+          "rate": "{n} % de los visitantes",
+          "note": "Un clic por visitante, día y botón. Las instalaciones las cuenta Apple (App Store Connect)."
         }
       },
       "users": {
@@ -4081,5 +4090,21 @@
     "tips": "Consejos para empezar",
     "tipsHint": "Bienvenida, ayuda para importar su libro, conexión de la programación. Los e-mails sobre su cuenta (fin de la prueba, vencimiento de licencia, firmas) se envían siempre.",
     "saveError": "No se pudo guardar el ajuste. Compruebe su conexión e inténtelo de nuevo."
+  },
+  "ig": {
+    "metaTitle": "Bienvenido desde Instagram",
+    "eyebrow": "Visto en Instagram",
+    "title": "Tu libro de vuelo hace las cuentas por ti.",
+    "lead": "Geardown es el libro de vuelo pensado para pilotos profesionales: lo que viste en nuestros reels, en tu bolsillo.",
+    "points": [
+      "Las horas nocturnas calculadas en cada vuelo, EASA y FAA",
+      "PIC, SIC y PICUS separados, como los cuenta tu autoridad",
+      "El informe de tu aerolínea leído por ti: horas bloque reales, sin volver a teclear",
+      "Tu comandante firma tus vuelos en la app"
+    ],
+    "ctaWeb": "Empezar en la web",
+    "ctaDemo": "Ver la demo",
+    "note": "%TRIAL% días gratis · Sin compromiso · Tu libro de vuelo es tuyo",
+    "more": "Todo lo que hace Geardown →"
   }
 }

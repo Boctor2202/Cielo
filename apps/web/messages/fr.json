@@ -39,7 +39,8 @@
     "betaNote": "Application iPhone en bêta (TestFlight), incluse pendant l'essai gratuit. Android : pas encore disponible.",
     "screenAlt": "Le tableau de bord Geardown avec le temps total, les objectifs et les 12 derniers mois",
     "tabletAlt": "Le carnet Geardown sur iPad, avec ses totaux de page",
-    "phoneAlt": "L'app iPhone Geardown : le carnet"
+    "phoneAlt": "L'app iPhone Geardown : le carnet",
+    "iosNote": "Gratuit %TRIAL% jours sur iPhone et iPad."
   },
   "proof": {
     "hours": "heures loggées",
@@ -2432,6 +2433,14 @@
           "unknown": "{n} inconnu(s)",
           "both": "{n} sur les deux",
           "note": "Lu dans les connexions gardées par le serveur. Une connexion est effacée à la déconnexion : l'origine des comptes anciens sans connexion est inconnue."
+        },
+        "clicks": {
+          "title": "Ce que les visiteurs cliquent (30 j)",
+          "appstore": "App Store",
+          "signup": "Inscription",
+          "demo": "Démo",
+          "rate": "{n} % des visiteurs",
+          "note": "Un clic par visiteur, jour et bouton. Les installations elles-mêmes sont comptées par Apple (App Store Connect)."
         }
       },
       "users": {
@@ -4081,5 +4090,21 @@
     "tips": "Conseils pour bien démarrer",
     "tipsHint": "Bienvenue, aide à l'import de votre carnet, connexion du planning. Les e-mails liés à votre compte (fin d'essai, échéances de licence, signatures) sont toujours envoyés.",
     "saveError": "Le réglage n'a pas pu être enregistré. Vérifiez votre connexion et réessayez."
+  },
+  "ig": {
+    "metaTitle": "Bienvenue depuis Instagram",
+    "eyebrow": "Vu sur Instagram",
+    "title": "Votre carnet de vol fait les calculs pour vous.",
+    "lead": "Geardown est le carnet de vol pensé pour les pilotes professionnels : ce que vous avez vu dans nos reels, dans votre poche.",
+    "points": [
+      "Les heures de nuit calculées pour chaque vol, EASA et FAA",
+      "PIC, SIC et PICUS bien séparés, comme les compte votre autorité",
+      "Le relevé de votre compagnie lu pour vous : les vraies heures bloc, sans ressaisie",
+      "Votre commandant signe vos vols dans l'app"
+    ],
+    "ctaWeb": "Commencer sur le site",
+    "ctaDemo": "Voir la démo",
+    "note": "%TRIAL% jours gratuits · Sans engagement · Votre carnet reste à vous",
+    "more": "Tout ce que fait Geardown →"
   }
 }

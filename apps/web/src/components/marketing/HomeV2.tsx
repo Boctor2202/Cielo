@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { FILM_CREDITS } from "@/lib/aircraft-visuals";
 import { StoreBadges } from "./sections";
+import { IosAppCta } from "./IosAppCta";
 import { LogbookLive } from "./live/screens";
 import { Shot } from "./Shot";
 import { ClipFrame, type ClipName } from "./DemoClip";
@@ -169,6 +170,8 @@ export function HomeHero() {
                 <li key={f} className="rounded-full border border-white/15 bg-[#02040b]/40 px-3 py-1 text-[13px] text-white/85 backdrop-blur-md">{f}</li>
               ))}
             </ul>
+            {/* on an iPhone or iPad the App Store comes first */}
+            <IosAppCta className="mt-7" />
             <div className="mt-7 flex gap-3 [&>a]:flex-1 sm:[&>a]:flex-none">
               <Link href="/inscription" className="btn min-h-12 !bg-[#22c55e] !px-6 text-base !text-[#0a1626] hover:!bg-[#86efac]">
                 {th("ctaTrial")} <ArrowRight size={18} aria-hidden />

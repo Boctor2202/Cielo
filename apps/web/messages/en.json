@@ -39,7 +39,8 @@
     "betaNote": "iPhone app in beta (TestFlight), included in the free trial. Android: not available yet.",
     "screenAlt": "The Geardown dashboard with total time, goals and the last 12 months",
     "tabletAlt": "The Geardown logbook on iPad, with its page totals",
-    "phoneAlt": "The Geardown iPhone app: logbook"
+    "phoneAlt": "The Geardown iPhone app: logbook",
+    "iosNote": "Free for %TRIAL% days on iPhone and iPad."
   },
   "proof": {
     "hours": "hours logged",
@@ -2432,6 +2433,14 @@
           "unknown": "{n} unknown",
           "both": "{n} on both",
           "note": "Read from the sign-in sessions the server keeps. A session is deleted on sign-out: older accounts without one have an unknown origin."
+        },
+        "clicks": {
+          "title": "What visitors click (30 days)",
+          "appstore": "App Store",
+          "signup": "Sign-up",
+          "demo": "Demo",
+          "rate": "{n} % of visitors",
+          "note": "One click per visitor, day and button. App Store installs themselves are counted by Apple (App Store Connect)."
         }
       },
       "users": {
@@ -4081,5 +4090,21 @@
     "tips": "Getting-started tips",
     "tipsHint": "Welcome, help importing your logbook, connecting your roster. E-mails about your account (trial end, licence expiry, signatures) are always sent.",
     "saveError": "The setting could not be saved. Check your connection and try again."
+  },
+  "ig": {
+    "metaTitle": "Welcome from Instagram",
+    "eyebrow": "Seen on Instagram",
+    "title": "Your logbook does the maths for you.",
+    "lead": "Geardown is the logbook built for professional pilots: what you saw in our reels, in your pocket.",
+    "points": [
+      "Night time worked out for every flight, EASA and FAA",
+      "PIC, SIC and PICUS kept apart, the way your authority counts them",
+      "Your airline's statement read for you: real block times, no retyping",
+      "Your captain signs your flights in the app"
+    ],
+    "ctaWeb": "Start on the web",
+    "ctaDemo": "See the demo",
+    "note": "%TRIAL% days free · No commitment · Your logbook stays yours",
+    "more": "Everything Geardown does →"
   }
 }

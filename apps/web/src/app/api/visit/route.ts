@@ -1,6 +1,6 @@
-import { createHash } from "node:crypto";
 import { adminDb } from "@/lib/server/admin";
 import { rateLimited } from "@/lib/places";
+import { BOT, dailyVisitor } from "@/lib/server/visitor";
 
 export const dynamic = "force-dynamic";
 
@@ -10,18 +10,13 @@ export const dynamic = "force-dynamic";
  * secret (another value every day, never the address itself). Robots are left out; the admin's own browsers
  * do not call this (see VisitBeacon).
  */
-const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|pingdom|uptime|monitor|curl|wget|python|node-fetch|axios/i;
-
 export async function POST(req: Request) {
   const db = adminDb();
   const ua = req.headers.get("user-agent") ?? "";
   if (!db || !ua || BOT.test(ua)) return new Response(null, { status: 204 });
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  const { day, ip, visitor } = dailyVisitor(req);
   if (rateLimited(`visit:${ip}`, 60)) return new Response(null, { status: 204 });
   const body = (await req.json().catch(() => null)) as { path?: unknown; ref?: unknown } | null;
-  const day = new Date().toISOString().slice(0, 10);
-  const secret = process.env.VISIT_SALT ?? process.env.SUPABASE_SECRET_KEY ?? "";
-  const visitor = createHash("sha256").update(`${secret}|${day}|${ip}|${ua}`).digest("hex").slice(0, 20);
   const path = typeof body?.path === "string" ? body.path.slice(0, 200) : null;
   let refHost: string | null = null;
   try {

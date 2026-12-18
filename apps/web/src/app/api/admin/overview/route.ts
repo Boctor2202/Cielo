@@ -63,6 +63,10 @@ export function GET(req: Request) {
       sources[src] = (sources[src] ?? 0) + 1;
       if (v.first_path) pages[v.first_path] = (pages[v.first_path] ?? 0) + 1;
     }
+    // clicks on the website's main buttons, 30 days (migration 0046; nothing until it is applied)
+    const { data: clickRows, error: clickErr } = await db.from("site_clicks").select("target").gte("day", daysAgo(29).slice(0, 10)).limit(1000);
+    const clicks = clickErr ? null : { appstore: 0, signup: 0, demo: 0 };
+    if (clicks) for (const c of clickRows ?? []) if (c.target in clicks) clicks[c.target as keyof typeof clicks]++;
     // where pilots signed up (iPhone app or website) and which they used lately (migration 0045)
     const { data: chRows } = await notAdmin(db.from("admin_pilot_channels").select("pilot_id, signup_channel, app_seen_at, web_seen_at"), "pilot_id");
     const chOf = new Map((chRows ?? []).map((c) => [c.pilot_id as string, c]));
@@ -100,6 +104,7 @@ export function GET(req: Request) {
       mrr: Math.round(mrr * 100) / 100,
       active7,
       channels,
+      clicks,
       flights: flights ?? 0,
       openReports: openReports ?? 0,
       thresholds: thresholdStatus((revenue ?? []) as Revenue[]),

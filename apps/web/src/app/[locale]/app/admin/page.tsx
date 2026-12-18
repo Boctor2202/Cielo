@@ -32,6 +32,7 @@ interface Overview {
   flights: number;
   openReports: number;
   thresholds: Thresholds;
+  clicks: { appstore: number; signup: number; demo: number } | null;
   visitors: { perDay: { date: string; n: number }[]; today: number; d7: number; d30: number; sources: { key: string; n: number }[]; pages: { key: string; n: number }[] };
 }
 interface Thresholds {
@@ -176,6 +177,7 @@ function OverviewTab() {
       </div>
       <ChannelsCard c={data.channels} />
       <VisitorsCard v={data.visitors} />
+      {data.clicks && <ClicksCard c={data.clicks} visitors={data.visitors.d30} />}
       <ThresholdsCard data={data.thresholds} eur={eur} />
       <Card title={t("signupsChart")}>
         <div className="flex h-36 items-end gap-1">
@@ -280,6 +282,25 @@ function VisitorsCard({ v }: { v: Overview["visitors"] }) {
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         {list(t("sources"), v.sources, (k) => (k === "direct" ? t("direct") : k))}
         {list(t("pages"), v.pages, (k) => k)}
+      </div>
+      <p className="mt-4 text-xs text-muted">{t("note")}</p>
+    </Card>
+  );
+}
+
+/** Clicks on the website's App Store, sign-up and demo buttons over 30 days, against the visitors of the same days. */
+function ClicksCard({ c, visitors }: { c: NonNullable<Overview["clicks"]>; visitors: number }) {
+  const t = useTranslations("app.admin.overview.clicks");
+  const pct = (n: number) => (visitors ? Math.round((n / visitors) * 1000) / 10 : 0);
+  return (
+    <Card title={t("title")}>
+      <div className="grid gap-4 sm:grid-cols-3">
+        {(["appstore", "signup", "demo"] as const).map((k) => (
+          <div key={k}>
+            <Readout label={t(k)} value={c[k]} level="neutral" />
+            <p className="mt-1 text-xs text-muted">{t("rate", { n: pct(c[k]) })}</p>
+          </div>
+        ))}
       </div>
       <p className="mt-4 text-xs text-muted">{t("note")}</p>
     </Card>
