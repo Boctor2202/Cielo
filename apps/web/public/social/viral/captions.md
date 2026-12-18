@@ -79,7 +79,9 @@ Tag the pilot who still fills in their logbook by hand 👇
 
 ## PIC, SIC or PICUS? (`pic-sic-picus-reel.mp4`, cover `pic-sic-picus-cover.jpg`)
 
-Same flight. 3 ways to log it. ✈️ And they don't count the same.
+Nobody tells new first officers this about their logbook. ✈️
+
+Same flight. 3 ways to log it. And they don't count the same.
 
 🟢 PIC: you're in command.
 🔵 SIC / co-pilot: builds your total time, but it's not PIC time.

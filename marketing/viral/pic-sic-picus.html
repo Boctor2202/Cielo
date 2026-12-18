@@ -4,7 +4,8 @@
 <style>
 :root{--pic:#22C55E;--sic:#4EA8FF;--picus:#FFC44D;--red:#FF5A5A}
 .red{color:var(--red)}
-.hk{position:absolute;left:60px;right:60px;top:300px;text-align:center}
+.hk{position:absolute;left:60px;right:60px;top:150px;text-align:center}
+.hk .hook{font-size:80px;font-weight:800;line-height:1.1;margin:0 0 48px}
 .trio{display:flex;flex-direction:column;align-items:center;gap:40px;margin-top:10px}
 .tag{display:inline-block;padding:18px 64px;border-radius:36px;font-size:150px;font-weight:800;letter-spacing:.04em;line-height:1.05;border:8px solid}
 .tag.pic{color:var(--pic);border-color:var(--pic);background:rgba(34,197,94,.1)}
@@ -49,6 +50,7 @@
 
 <!-- 0 hook -->
 <div class="scene" id="s0"><div class="hk">
+  <div class="h hook" id="h5">Nobody tells<br>new first officers<br><span class="g">this about<br>their logbook.</span></div>
   <div class="trio"><span class="tag pic" id="h0">PIC</span><span class="tag sic" id="h1">SIC</span><span class="tag picus" id="h2">PICUS</span></div>
   <div class="h" id="h3">Same flight.<br><span class="g">3 ways to log it.</span></div>
   <div class="sub" id="h4">And they don't count the same 👇</div>
@@ -139,8 +141,9 @@ window.setT=(t)=>{
   fx(t);
   for(let i=0;i<N;i++) $('s'+i).style.opacity=win(t,i?S(i):0,i<N-1?S(i+1):999,.3);
   // hook: the three tags pop one after the other, then the line
-  ['h0','h1','h2'].forEach((id,k)=>{const x=(t-.1-k*.35)/.35;$(id).style.opacity=cl(x*3);$(id).style.transform=`scale(${t<.1+k*.35?0:pop(x)})`;});
-  $('h3').style.opacity=cl((t-2.2)/.3);$('h4').style.opacity=cl((t-4.9)/.3);
+  ['h0','h1','h2'].forEach((id,k)=>{const x=(t-1.3-k*.35)/.35;$(id).style.opacity=cl(x*3);$(id).style.transform=`scale(${t<1.3+k*.35?0:pop(x)})`;});
+  $('h5').style.opacity=cl(t/.25);$('h5').style.transform=`translateY(${(1-ease(t/.5))*40}px)`;
+  $('h3').style.opacity=cl((t-3.1)/.3);$('h4').style.opacity=cl((t-5.3)/.3);
   // PIC
   const a=t-S(1);
   $('lb1').style.opacity=cl((a-1.2)/.3);$('lb1').style.transform=`translateY(${(1-ease((a-1.2)/.6))*60}px)`;
