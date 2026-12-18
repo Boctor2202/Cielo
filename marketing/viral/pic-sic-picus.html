@@ -130,7 +130,7 @@
 
 <script>
 // narration cues [start, duration] in seconds: replaced by the measured voice-over clips
-const C=[[0.15,5.2],[5.85,6.2],[12.55,6.0],[19.05,6.8],[26.35,11.0],[37.85,9.0],[47.35,9.2],[57.05,5.6]];
+const C=[[0.15,7.376576],[8.077,6.047506],[14.674,7.533129],[22.757,7.285828],[30.593,12.010204],[43.153,11.275351],[54.979,11.801701],[67.33,6.682018]];
 const S=(i)=>C[i][0];
 const $=(i)=>document.getElementById(i);
 const N=C.length, END=C[N-1][0]+C[N-1][1]+1.2;
@@ -140,7 +140,7 @@ window.setT=(t)=>{
   for(let i=0;i<N;i++) $('s'+i).style.opacity=win(t,i?S(i):0,i<N-1?S(i+1):999,.3);
   // hook: the three tags pop one after the other, then the line
   ['h0','h1','h2'].forEach((id,k)=>{const x=(t-.1-k*.35)/.35;$(id).style.opacity=cl(x*3);$(id).style.transform=`scale(${t<.1+k*.35?0:pop(x)})`;});
-  $('h3').style.opacity=cl((t-1.6)/.3);$('h4').style.opacity=cl((t-3.4)/.3);
+  $('h3').style.opacity=cl((t-2.2)/.3);$('h4').style.opacity=cl((t-4.9)/.3);
   // PIC
   const a=t-S(1);
   $('lb1').style.opacity=cl((a-1.2)/.3);$('lb1').style.transform=`translateY(${(1-ease((a-1.2)/.6))*60}px)`;

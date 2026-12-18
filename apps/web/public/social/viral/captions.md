@@ -76,3 +76,23 @@ Geardown is live: the logbook built for professional pilots.
 Tag the pilot who still fills in their logbook by hand 👇
 
 #pilot #pilotlife #aviation #logbook #airlinepilot #avgeek #easa #faa #cockpit #flightdeck #geardown
+
+## PIC, SIC or PICUS? (`pic-sic-picus-reel.mp4`, cover `pic-sic-picus-cover.jpg`)
+
+Same flight. 3 ways to log it. ✈️ And they don't count the same.
+
+🟢 PIC: you're in command.
+🔵 SIC / co-pilot: builds your total time, but it's not PIC time.
+🟡 PICUS (EASA/ICAO): you act as captain, the captain supervises and signs.
+
+🇪🇺 EASA ATPL(A): 250 h PIC, or 70 h PIC + the rest as PICUS. Logged as plain co-pilot, those hours don't count there.
+🇺🇸 FAA: no PICUS column. SIC performing PIC duties under supervision counts towards the 250 h of the ATP (61.159).
+
+Geardown keeps PIC, SIC and PICUS apart, under EASA or FAA rules, and your captain can sign in the app.
+
+Which one do you log the most? 👇
+30 days free · link in bio
+
+#pilot #pilotlife #airlinepilot #firstofficer #atpl #easa #faa #logbook #aviation #avgeek
+
+Note: simplified; check FCL.510.A / FCL.035 and 14 CFR 61.51 and 61.159 for the full rules.
