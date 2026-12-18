@@ -2419,6 +2419,19 @@
           "pages": "Landing page (30 d)",
           "direct": "Direct or app",
           "note": "One visitor = one browser per day, without cookies. Robots and your own browsers (where you opened the admin) are not counted, nor visitors asking not to be tracked."
+        },
+        "channels": {
+          "title": "Sign-ups and use: app or website",
+          "app": "iPhone app",
+          "web": "Website",
+          "signups7": "Sign-ups · 7 days",
+          "signups30": "Sign-ups · 30 days",
+          "signupsAll": "Sign-ups · all time",
+          "active7": "Active · 7 days",
+          "active30": "Active · 30 days",
+          "unknown": "{n} unknown",
+          "both": "{n} on both",
+          "note": "Read from the sign-in sessions the server keeps. A session is deleted on sign-out: older accounts without one have an unknown origin."
         }
       },
       "users": {
@@ -2484,7 +2497,14 @@
         "viewTitle": "Sign-in link to “{who}”",
         "viewHelp": "The link is copied. Open it in a private window (or another browser): you will see the app exactly as this account does, without losing your admin session here. The link works once and expires in 1 hour.",
         "viewCopy": "Copy",
-        "viewDone": "Close"
+        "viewDone": "Close",
+        "channel": {
+          "title": "Channel",
+          "app": "iPhone app",
+          "web": "Website",
+          "usedApp": "App: {ago}",
+          "usedWeb": "Website: {ago}"
+        }
       },
       "reports": {
         "open": "To handle",

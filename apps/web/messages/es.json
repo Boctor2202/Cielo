@@ -2419,6 +2419,19 @@
           "pages": "Página de entrada (30 d)",
           "direct": "Directo o app",
           "note": "Un visitante = un navegador por día, sin cookies. No se cuentan los robots ni sus propios navegadores (donde abrió la administración), ni los visitantes que piden no ser rastreados."
+        },
+        "channels": {
+          "title": "Registros y uso: app o web",
+          "app": "App iPhone",
+          "web": "Web",
+          "signups7": "Registros · 7 días",
+          "signups30": "Registros · 30 días",
+          "signupsAll": "Registros · total",
+          "active7": "Activos · 7 días",
+          "active30": "Activos · 30 días",
+          "unknown": "{n} desconocido(s)",
+          "both": "{n} en ambos",
+          "note": "Leído de las sesiones que guarda el servidor. Una sesión se borra al cerrar sesión: el origen de las cuentas antiguas sin sesión es desconocido."
         }
       },
       "users": {
@@ -2484,7 +2497,14 @@
         "viewTitle": "Enlace de acceso a «{who}»",
         "viewHelp": "El enlace se ha copiado. Ábralo en una ventana privada (u otro navegador): verá la app exactamente como la ve esta cuenta, sin perder aquí su sesión de administrador. El enlace funciona una sola vez y caduca en 1 hora.",
         "viewCopy": "Copiar",
-        "viewDone": "Cerrar"
+        "viewDone": "Cerrar",
+        "channel": {
+          "title": "Canal",
+          "app": "App iPhone",
+          "web": "Web",
+          "usedApp": "App: {ago}",
+          "usedWeb": "Web: {ago}"
+        }
       },
       "reports": {
         "open": "Por tratar",

@@ -22,6 +22,13 @@ interface Overview {
   canceled30: number;
   mrr: number;
   active7: number;
+  channels: {
+    signups7: { app: number; web: number; unknown: number };
+    signups30: { app: number; web: number; unknown: number };
+    signupsAll: { app: number; web: number; unknown: number };
+    active7: { app: number; web: number; both: number };
+    active30: { app: number; web: number; both: number };
+  };
   flights: number;
   openReports: number;
   thresholds: Thresholds;
@@ -48,6 +55,8 @@ interface User {
   subscription?: { source: string; tier: string; status: string } | null;
   stage: Stage;
   test?: boolean;
+  /** where the pilot signed up (iPhone app or website) and when they last used each */
+  channel?: { signup: "app" | "web" | null; app: string | null; web: string | null };
   since: string;
   trialEndsAt?: string;
   renewsAt?: string | null;
@@ -165,6 +174,7 @@ function OverviewTab() {
         <Readout label={t("flights")} value={data.flights.toLocaleString(locale)} level="neutral" />
         <Readout label={t("openReports")} value={data.openReports} sub={t("canceled", { n: data.canceled30 })} level={data.openReports ? "warning" : "neutral"} />
       </div>
+      <ChannelsCard c={data.channels} />
       <VisitorsCard v={data.visitors} />
       <ThresholdsCard data={data.thresholds} eur={eur} />
       <Card title={t("signupsChart")}>
@@ -181,6 +191,55 @@ function OverviewTab() {
         </div>
       </Card>
     </div>
+  );
+}
+
+/** Where a pilot signed up, and when they last used the app and the website. */
+function ChannelCell({ c, ago }: { c?: User["channel"]; ago: (d?: string | null) => string }) {
+  const t = useTranslations("app.admin.users.channel");
+  return (
+    <>
+      <p className="font-medium">{c?.signup === "app" ? `📱 ${t("app")}` : c?.signup === "web" ? `🌐 ${t("web")}` : "—"}</p>
+      {c?.app ? <p className="text-muted">{t("usedApp", { ago: ago(c.app) })}</p> : null}
+      {c?.web ? <p className="text-muted">{t("usedWeb", { ago: ago(c.web) })}</p> : null}
+    </>
+  );
+}
+
+/** Where the pilots signed up (iPhone app or website) and which of the two they use. */
+function ChannelsCard({ c }: { c: Overview["channels"] }) {
+  const t = useTranslations("app.admin.overview.channels");
+  const row = (label: string, a: number, w: number, extra: string) => (
+    <tr className="border-t border-border/50">
+      <td className="py-1.5 pr-3">{label}</td>
+      <td className="num py-1.5 pr-3 text-right">{a}</td>
+      <td className="num py-1.5 pr-3 text-right">{w}</td>
+      <td className="py-1.5 text-right text-xs text-muted">{extra}</td>
+    </tr>
+  );
+  return (
+    <Card title={t("title")}>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[420px] text-sm">
+          <thead>
+            <tr className="text-left text-muted">
+              <th className="pb-1.5 font-medium" />
+              <th className="pb-1.5 pr-3 text-right font-medium">📱 {t("app")}</th>
+              <th className="pb-1.5 pr-3 text-right font-medium">🌐 {t("web")}</th>
+              <th className="pb-1.5" />
+            </tr>
+          </thead>
+          <tbody>
+            {row(t("signups7"), c.signups7.app, c.signups7.web, c.signups7.unknown ? t("unknown", { n: c.signups7.unknown }) : "")}
+            {row(t("signups30"), c.signups30.app, c.signups30.web, c.signups30.unknown ? t("unknown", { n: c.signups30.unknown }) : "")}
+            {row(t("signupsAll"), c.signupsAll.app, c.signupsAll.web, c.signupsAll.unknown ? t("unknown", { n: c.signupsAll.unknown }) : "")}
+            {row(t("active7"), c.active7.app, c.active7.web, t("both", { n: c.active7.both }))}
+            {row(t("active30"), c.active30.app, c.active30.web, t("both", { n: c.active30.both }))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs text-muted">{t("note")}</p>
+    </Card>
   );
 }
 
@@ -381,6 +440,7 @@ function UsersTab() {
                     <th className="px-4 py-2 font-medium">{t("since")}</th>
                     <th className="px-4 py-2 font-medium">{t("next")}</th>
                     <th className="px-4 py-2 font-medium">{t("lastActivity")}</th>
+                    <th className="px-4 py-2 font-medium">{t("channel.title")}</th>
                     <th className="px-4 py-2 text-right font-medium">{t("flights")}</th>
                     <th className="px-4 py-2" />
                   </tr>
@@ -422,6 +482,7 @@ function UsersTab() {
                         <p>{ago(u.lastActivity)}</p>
                         <p className="text-muted">{date(u.lastActivity)}</p>
                       </td>
+                      <td className="px-4 py-2.5 text-xs"><ChannelCell c={u.channel} ago={ago} /></td>
                       <td className="num px-4 py-2.5 text-right">{u.flights}</td>
                       <td className="px-4 py-2.5"><PlanAction u={u} busy={busy === u.id} grant={(x, tier) => void grant(x, tier)} /></td>
                     </tr>
@@ -446,6 +507,7 @@ function UsersTab() {
                     <th className="px-4 py-2 font-medium">{t("plan")}</th>
                     <th className="px-4 py-2 font-medium">{t("signedUp")}</th>
                     <th className="px-4 py-2 font-medium">{t("lastActivity")}</th>
+                    <th className="px-4 py-2 font-medium">{t("channel.title")}</th>
                     <th className="px-4 py-2 text-right font-medium">{t("flights")}</th>
                     <th className="px-4 py-2" />
                   </tr>
@@ -463,6 +525,7 @@ function UsersTab() {
                         <p>{ago(u.lastActivity)}</p>
                         <p className="text-muted">{date(u.lastActivity)}</p>
                       </td>
+                      <td className="px-4 py-2.5 text-xs"><ChannelCell c={u.channel} ago={ago} /></td>
                       <td className="num px-4 py-2.5 text-right">{u.flights}</td>
                       <td className="px-4 py-2.5"><PlanAction u={u} busy={busy === u.id} grant={(x, tier) => void grant(x, tier)} /></td>
                     </tr>

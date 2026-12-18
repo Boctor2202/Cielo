@@ -38,12 +38,15 @@ export function GET(req: Request) {
     const { data: pilots, error } = await query;
     if (error) throw error;
     const ids = (pilots ?? []).map((p) => p.id);
-    const [{ data: stats }, { data: subs }, signIns, tests] = await Promise.all([
+    const [{ data: stats }, { data: subs }, signIns, tests, { data: channels }] = await Promise.all([
       db.from("admin_pilot_stats").select("pilot_id, flights, last_flight_change").in("pilot_id", ids),
       db.from("subscriptions").select("pilot_id, source, tier, status, created_at, current_period_end").in("pilot_id", ids),
       lastSignIns(db),
       testIds(db).then((t) => new Set(t)),
+      // where the pilot signed up (iPhone app or website) and when they last used each (migration 0045)
+      db.from("admin_pilot_channels").select("pilot_id, signup_channel, app_seen_at, web_seen_at").in("pilot_id", ids),
     ]);
+    const ch = new Map((channels ?? []).map((c) => [c.pilot_id as string, c]));
     const st = new Map((stats ?? []).map((s) => [s.pilot_id, s]));
     const sub = latestSubs(subs as SubRow[]);
     const users = (pilots ?? []).map((p) => {
@@ -59,6 +62,7 @@ export function GET(req: Request) {
         lastActivity: latest(signIns.get(p.id), st.get(p.id)?.last_flight_change, p.updated_at),
         subscription: s ? { source: s.source, tier: s.tier, status: s.status } : null,
         test: tests.has(p.id),
+        channel: { signup: ch.get(p.id)?.signup_channel ?? null, app: ch.get(p.id)?.app_seen_at ?? null, web: ch.get(p.id)?.web_seen_at ?? null },
         ...stageOf(p as PilotRow, s),
       };
     });

@@ -51,6 +51,27 @@ export function GET(req: Request) {
       sources[src] = (sources[src] ?? 0) + 1;
       if (v.first_path) pages[v.first_path] = (pages[v.first_path] ?? 0) + 1;
     }
+    // where pilots signed up (iPhone app or website) and which they used lately (migration 0045)
+    const { data: chRows } = await notAdmin(db.from("admin_pilot_channels").select("pilot_id, signup_channel, app_seen_at, web_seen_at"), "pilot_id");
+    const chOf = new Map((chRows ?? []).map((c) => [c.pilot_id as string, c]));
+    const signupBy = (since: string) => {
+      const r = { app: 0, web: 0, unknown: 0 };
+      for (const p of P) if (p.created_at >= since) r[(chOf.get(p.id)?.signup_channel as "app" | "web" | undefined) ?? "unknown"]++;
+      return r;
+    };
+    const activeBy = (since: string) => {
+      const r = { app: 0, web: 0, both: 0 };
+      for (const p of P) {
+        const c = chOf.get(p.id);
+        const a = !!c?.app_seen_at && c.app_seen_at >= since;
+        const w = !!c?.web_seen_at && c.web_seen_at >= since;
+        if (a) r.app++;
+        if (w) r.web++;
+        if (a && w) r.both++;
+      }
+      return r;
+    };
+    const channels = { signups7: signupBy(daysAgo(7)), signups30: signupBy(daysAgo(30)), signupsAll: signupBy(""), active7: activeBy(daysAgo(7)), active30: activeBy(daysAgo(30)) };
     const top = (o: Record<string, number>) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([key, n]) => ({ key, n }));
     const days = Object.values(visitsPerDay);
     const active7 = (stats ?? []).filter((s) => s.last_flight_change && Date.parse(s.last_flight_change) > now - 7 * 86400_000).length;
@@ -66,6 +87,7 @@ export function GET(req: Request) {
       canceled30: S.filter((s) => ["canceled", "expired"].includes(s.status) && s.current_period_end && s.current_period_end >= daysAgo(30)).length,
       mrr: Math.round(mrr * 100) / 100,
       active7,
+      channels,
       flights: flights ?? 0,
       openReports: openReports ?? 0,
       thresholds: thresholdStatus((revenue ?? []) as Revenue[]),

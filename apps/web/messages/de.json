@@ -2419,6 +2419,19 @@
           "pages": "Einstiegsseite (30 T)",
           "direct": "Direkt oder App",
           "note": "Ein Besucher = ein Browser pro Tag, ohne Cookies. Bots und Ihre eigenen Browser (in denen Sie den Admin geöffnet haben) werden nicht gezählt, ebenso wenig Besucher, die kein Tracking wünschen."
+        },
+        "channels": {
+          "title": "Registrierungen und Nutzung: App oder Website",
+          "app": "iPhone-App",
+          "web": "Website",
+          "signups7": "Registriert · 7 Tage",
+          "signups30": "Registriert · 30 Tage",
+          "signupsAll": "Registriert · gesamt",
+          "active7": "Aktiv · 7 Tage",
+          "active30": "Aktiv · 30 Tage",
+          "unknown": "{n} unbekannt",
+          "both": "{n} auf beiden",
+          "note": "Aus den vom Server gespeicherten Anmeldesitzungen. Eine Sitzung wird beim Abmelden gelöscht: Bei älteren Konten ohne Sitzung ist die Herkunft unbekannt."
         }
       },
       "users": {
@@ -2484,7 +2497,14 @@
         "viewTitle": "Anmeldelink für „{who}“",
         "viewHelp": "Der Link ist kopiert. Öffnen Sie ihn in einem privaten Fenster (oder einem anderen Browser): Sie sehen die App genau so wie dieses Konto, ohne Ihre Admin-Sitzung hier zu verlieren. Der Link funktioniert einmal und läuft nach 1 Stunde ab.",
         "viewCopy": "Kopieren",
-        "viewDone": "Schließen"
+        "viewDone": "Schließen",
+        "channel": {
+          "title": "Kanal",
+          "app": "iPhone-App",
+          "web": "Website",
+          "usedApp": "App: {ago}",
+          "usedWeb": "Website: {ago}"
+        }
       },
       "reports": {
         "open": "Zu bearbeiten",
