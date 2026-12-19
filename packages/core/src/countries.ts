@@ -1,3 +1,5 @@
+import { COUNTRY_NAMES_DE, COUNTRY_NAMES_ES, COUNTRY_NAMES_FR } from "./countryNamesLocal";
+
 /** Countries (ISO 3166-1 alpha-2), for nationality and country fields. English names, localised with Intl when available. */
 export const COUNTRY_NAMES_EN: Record<string, string> = {
   AF: "Afghanistan",
@@ -253,8 +255,13 @@ export const COUNTRY_CODES = Object.keys(COUNTRY_NAMES_EN);
 
 const cache = new Map<string, Intl.DisplayNames | null>();
 /** Country name in the user's language ("France", "Royaume-Uni"), English if Intl.DisplayNames is missing. */
+const LOCAL_NAMES: Record<string, Record<string, string>> = { fr: COUNTRY_NAMES_FR, es: COUNTRY_NAMES_ES, de: COUNTRY_NAMES_DE };
+
 export function countryName(code: string, locale = "en"): string {
   const c = code.toUpperCase();
+  // the app's own languages first: Intl.DisplayNames is missing on some devices (Hermes), which fell back to English
+  const local = LOCAL_NAMES[locale.slice(0, 2).toLowerCase()]?.[c];
+  if (local) return local;
   if (!cache.has(locale)) {
     try {
       cache.set(locale, new Intl.DisplayNames([locale], { type: "region" }));

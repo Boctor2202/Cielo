@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layoverStays, nightsByCountry, type Flight } from "../src";
+import { countryName, layoverStays, nightsByCountry, nightsByMonth, nightsYears, type Flight } from "../src";
 
 const leg = (dep: string, arr: string, out: string, inn: string) => ({ id: out, date: out.slice(0, 10), depIcao: dep, arrIcao: arr, outUtc: out, inUtc: inn, isFstd: false }) as unknown as Flight;
 const country = (i: string) => ({ LFPB: "FR", LFBZ: "FR", LEVT: "ES", LEMD: "ES", EGLF: "GB", KTEB: "US" })[i];
@@ -25,5 +25,22 @@ describe("layover nights", () => {
     ]);
     expect(r.total).toBe(6);
     expect(nightsByCountry(layoverStays(flights, "LFPB", country), 2027).total).toBe(1);
+  });
+  it("splits by month, and lists the years with nights", () => {
+    const stays = layoverStays(flights, "LFPB", country);
+    expect(nightsByCountry(stays, 2026, 11).total).toBe(5);
+    expect(nightsByCountry(stays, 2026, 12).countries).toEqual([{ country: "GB", nights: 1, stays: 1, airports: ["EGLF"] }]);
+    expect(nightsByCountry(stays, 2026, 10).total).toBe(0);
+    const months = nightsByMonth(stays, 2026);
+    expect(months[10]).toBe(5);
+    expect(months[11]).toBe(1);
+    expect(months.reduce((a, b) => a + b, 0)).toBe(6);
+    expect(nightsYears(stays)).toEqual([2027, 2026]);
+  });
+
+  it("names countries in the app's language without Intl", () => {
+    expect(countryName("ES", "fr")).toBe("Espagne");
+    expect(countryName("GB", "fr")).toBe("Royaume-Uni");
+    expect(countryName("IT", "es")).toBe("Italia");
   });
 });

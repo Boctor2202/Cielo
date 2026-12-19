@@ -45,15 +45,19 @@ export function layoverStays(flights: Flight[], homeBase: string | undefined, co
   return out;
 }
 
-/** Nights per country for one calendar year (a stay across New Year is split by night). */
-export function nightsByCountry(stays: LayoverStay[], year: number): { total: number; countries: CountryNights[]; stays: LayoverStay[] } {
+/**
+ * Nights per country for one calendar year, or one month of it (month 1-12): a stay across New Year or across the
+ * end of a month is split by night.
+ */
+export function nightsByCountry(stays: LayoverStay[], year: number, month?: number): { total: number; countries: CountryNights[]; stays: LayoverStay[] } {
+  const prefix = month ? `${year}-${String(month).padStart(2, "0")}` : String(year);
   const by = new Map<string, CountryNights>();
   const kept: LayoverStay[] = [];
   let total = 0;
   for (const s of stays) {
     // night n is the night starting on from + n days
     let n = 0;
-    for (let k = 0; k < s.nights; k++) if (addDays(s.from, k).startsWith(String(year))) n++;
+    for (let k = 0; k < s.nights; k++) if (addDays(s.from, k).startsWith(prefix)) n++;
     if (!n) continue;
     kept.push({ ...s, nights: n });
     total += n;
@@ -64,4 +68,23 @@ export function nightsByCountry(stays: LayoverStay[], year: number): { total: nu
     by.set(s.country, c);
   }
   return { total, countries: [...by.values()].sort((a, b) => b.nights - a.nights || a.country.localeCompare(b.country)), stays: kept };
+}
+
+/** Nights away per month of a year (12 numbers, January first), by the date of each night. */
+export function nightsByMonth(stays: LayoverStay[], year: number): number[] {
+  const out = Array.from({ length: 12 }, () => 0);
+  for (const s of stays) {
+    for (let k = 0; k < s.nights; k++) {
+      const d = addDays(s.from, k);
+      if (d.startsWith(String(year))) out[Number(d.slice(5, 7)) - 1]!++;
+    }
+  }
+  return out;
+}
+
+/** The years with at least one night away, newest first. */
+export function nightsYears(stays: LayoverStay[]): number[] {
+  const years = new Set<number>();
+  for (const s of stays) for (let k = 0; k < s.nights; k++) years.add(Number(addDays(s.from, k).slice(0, 4)));
+  return [...years].sort((a, b) => b - a);
 }
