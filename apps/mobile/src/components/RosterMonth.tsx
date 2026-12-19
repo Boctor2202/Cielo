@@ -8,8 +8,8 @@ import { Glass, tap } from "./ui";
 import type { I18nKey } from "../i18n";
 
 /**
- * Roster › Month: the month's figures, then a calendar (a coloured line per day for its main duty, and where it
- * ends or what it is); touching a day shows its duties below, in the usual cards.
+ * Roster › Month: the month's figures, then a calendar (a day with a flight: tinted, with a plane and where it ends;
+ * any other duty: a coloured line and what it is); touching a day shows its duties below, in the usual cards.
  */
 export function RosterMonth({
   events,
@@ -92,6 +92,8 @@ export function RosterMonth({
                   const sel = d === selected;
                   const label = main ? (main.arrIcao && (main.kind === "FLIGHT" || main.kind === "DEADHEAD") ? main.arrIcao : t(`roster.short.${main.kind as Exclude<RosterEventKind, "FLIGHT" | "DEADHEAD">}` as I18nKey)) : "";
                   const rest = main && (main.kind === "OFF" || main.kind === "REST" || main.kind === "LEAVE");
+                  const flying = !!main && (main.kind === "FLIGHT" || main.kind === "DEADHEAD");
+                  const legs = flying ? (byDay.get(d) ?? []).filter((e) => e.kind === "FLIGHT" || e.kind === "DEADHEAD").length : 0;
                   return (
                     <Pressable
                       key={d}
@@ -115,7 +117,20 @@ export function RosterMonth({
                       <View style={d === today ? { backgroundColor: c.accent, borderRadius: 9, paddingHorizontal: 5 } : null}>
                         <Text style={{ fontSize: 12, ...font.semibold, color: d === today ? "#06230F" : inMonth ? c.text : c.muted, opacity: inMonth ? 1 : 0.4 }}>{+d.slice(8)}</Text>
                       </View>
-                      {main ? (
+                      {main && flying ? (
+                        <>
+                          {/* a day with a flight stands out: tinted cell, a plane, and where it ends */}
+                          <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: kindColor(main.kind), opacity: 0.12 }} />
+                          {!sel ? <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 8, borderWidth: 1.5, borderColor: kindColor(main.kind), opacity: 0.55 }} /> : null}
+                          <View style={{ position: "absolute", bottom: 15, flexDirection: "row", alignItems: "center", gap: 1 }}>
+                            <Ionicons name={main.kind === "DEADHEAD" ? "airplane-outline" : "airplane"} size={13} color={kindColor(main.kind)} style={{ transform: [{ rotate: "-45deg" }] }} />
+                            {legs > 1 ? <Text style={{ fontSize: 9, ...font.semibold, color: kindColor(main.kind) }}>{legs}</Text> : null}
+                          </View>
+                          <Text numberOfLines={1} style={{ position: "absolute", bottom: 2, fontSize: 9.5, ...font.semibold, fontVariant: ["tabular-nums"], color: c.text, letterSpacing: 0.2 }}>
+                            {label}
+                          </Text>
+                        </>
+                      ) : main ? (
                         <>
                           <View style={{ position: "absolute", left: 4, right: 4, bottom: 16, height: 3, borderRadius: 2, backgroundColor: kindColor(main.kind) }} />
                           <Text numberOfLines={1} style={{ position: "absolute", bottom: 2, fontSize: 9.5, fontVariant: ["tabular-nums"], color: rest ? c.muted : c.text, letterSpacing: 0.2 }}>
