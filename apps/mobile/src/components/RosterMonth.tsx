@@ -9,7 +9,7 @@ import type { I18nKey } from "../i18n";
 
 /**
  * Roster › Month: the month's figures, then a calendar (a day with a flight: tinted, with a plane and where it ends;
- * any other duty: a coloured line and what it is); touching a day shows its duties below, in the usual cards.
+ * a standby: dashed outline and an hourglass; a day off: a plain, faded cell; any other duty: a coloured line); touching a day shows its duties below, in the usual cards.
  */
 export function RosterMonth({
   events,
@@ -108,7 +108,8 @@ export function RosterMonth({
                         borderRadius: 8,
                         alignItems: "center",
                         paddingTop: 3,
-                        backgroundColor: inMonth ? glass(c).input : "transparent",
+                        // days off fade back so the working days stand out
+                        backgroundColor: inMonth && !rest ? glass(c).input : "transparent",
                         borderWidth: sel ? 2 : 0,
                         borderColor: c.accent,
                         overflow: "hidden",
@@ -130,6 +131,20 @@ export function RosterMonth({
                             {label}
                           </Text>
                         </>
+                      ) : main && main.kind === "STANDBY" ? (
+                        <>
+                          {/* a standby: dashed outline and an hourglass, so it never reads as a flight or a day off */}
+                          {!sel ? <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 8, borderWidth: 1.5, borderStyle: "dashed", borderColor: kindColor(main.kind), opacity: 0.7 }} /> : null}
+                          <Ionicons name="hourglass-outline" size={12} color={kindColor(main.kind)} style={{ position: "absolute", bottom: 16 }} />
+                          <Text numberOfLines={1} style={{ position: "absolute", bottom: 2, fontSize: 9.5, ...font.semibold, color: kindColor(main.kind), letterSpacing: 0.2 }}>
+                            {label}
+                          </Text>
+                        </>
+                      ) : main && rest ? (
+                        // a day off, rest or leave: a quiet cell, nothing to draw the eye
+                        <Text numberOfLines={1} style={{ position: "absolute", bottom: 2, fontSize: 9.5, color: c.muted, letterSpacing: 0.2 }}>
+                          {label}
+                        </Text>
                       ) : main ? (
                         <>
                           <View style={{ position: "absolute", left: 4, right: 4, bottom: 16, height: 3, borderRadius: 2, backgroundColor: kindColor(main.kind) }} />
