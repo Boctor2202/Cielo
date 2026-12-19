@@ -41,7 +41,7 @@ export interface SupabaseSyncOptions {
   pilotId: string;
   /** Tables to sync, in order. Defaults to SYNC_TABLES. */
   tables?: TableName[];
-  /** Rows per upsert request (rows can carry data URLs). Default 200. */
+  /** Rows per upsert request (rows can carry data URLs). Default 100. */
   pushBatchSize?: number;
   /** Rows per pull page. Default 500. */
   pullPageSize?: number;
@@ -108,7 +108,7 @@ const pgrstQuote = (v: string) => `"${v.replace(/\\/g, "\\\\").replace(/"/g, '\\
 export function createSupabaseSync(options: SupabaseSyncOptions): SupabaseSync {
   const { supabase, store, pilotId, onResult } = options;
   const tables = options.tables ?? SYNC_TABLES;
-  const pushBatchSize = options.pushBatchSize ?? 200;
+  const pushBatchSize = options.pushBatchSize ?? 100;
   const pullPageSize = options.pullPageSize ?? 500;
   const reconcileEveryMs = options.reconcileEveryMs ?? 6 * 3600_000;
   const reconcilePageSize = 1000;
@@ -182,17 +182,19 @@ export function createSupabaseSync(options: SupabaseSyncOptions): SupabaseSync {
         // One bad row must not keep the others on the device: send the batch row by row, then report the failure.
         // The watermark stays before the first failed row, so it is retried next run (with the rows after it, which
         // the server takes again as the same version).
-        let firstFailure: unknown = null;
+        let firstFailure: { error: unknown; id: string } | null = null;
         for (let j = 0; j < payload.length; j++) {
           const one = await supabase.from(table).upsert([payload[j]!], { onConflict: "id", defaultToNull: false });
-          if (one.error) firstFailure ??= one.error;
+          if (one.error) firstFailure ??= { error: one.error, id: String(batch[j]!.id) };
           else {
             pushed++;
             if (!firstFailure) watermark = batch[j]!.updatedAt;
           }
         }
         if (watermark && time(watermark) > time(since)) await store.setMeta(lastPushKey(table), watermark);
-        throw firstFailure ?? error;
+        // every row went through one by one (the batch alone failed: too big, too slow): carry on with the next batch
+        if (!firstFailure) continue;
+        throw new Error(`${errorMessage(firstFailure.error)} (row ${firstFailure.id})`);
       }
       pushed += batch.length;
       watermark = batch[batch.length - 1]!.updatedAt;

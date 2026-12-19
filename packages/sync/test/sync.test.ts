@@ -169,9 +169,25 @@ describe("failures", () => {
     await store.bulkPut("licenses", [{ id: "l1", createdAt: "2026-11-10T08:00:00.000Z", updatedAt: "2026-11-10T08:00:00.000Z", pilotId: ME, kind: "medical", code: "Class 1", alertDays: [90, 30] }]);
     fake.failUpsertFor.add("flights");
     const res = await sync.syncNow();
-    expect(res.errors).toEqual([{ table: "flights", phase: "push", message: "boom flights" }]);
+    expect(res.errors).toEqual([{ table: "flights", phase: "push", message: "boom flights (row f1)" }]);
     expect(res.pushed.licenses).toBe(1);
     expect(fake.table("licenses").get("l1")!.alert_days).toEqual([90, 30]);
+  });
+});
+
+describe("large imports", () => {
+  it("a batch the server cannot take is sent row by row, and the run succeeds when every row went through", async () => {
+    const { store, fake, sync } = setup(["flights"]);
+    await store.bulkPut("flights", Array.from({ length: 250 }, (_, i) => flight(`f${i}`, new Date(Date.UTC(2026, 10, 10, 8, 0, i)).toISOString())));
+    fake.failBatchFor.add("flights");
+    const res = await sync.syncNow();
+    expect(res.errors).toEqual([]);
+    expect(res.ok).toBe(true);
+    expect(fake.table("flights").size).toBe(250);
+    // nothing left to send on the next run
+    fake.failBatchFor.clear();
+    const again = await sync.syncNow();
+    expect(again.pushed.flights).toBe(0);
   });
 });
 

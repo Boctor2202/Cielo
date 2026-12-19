@@ -75,6 +75,18 @@ export interface Track {
 
 export const fmtDistance = (m?: number) => (m == null ? "" : m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} km`);
 
+/**
+ * A sync failure that is not a missing network, sent once per session to the admin's reports (kind "error"), with
+ * the table and the server's message, so a refused row can be found without the pilot's phone.
+ */
+export async function reportSyncError(message: string, context: Record<string, unknown>, platform: "ios" | "android", appVersion: string, token?: string) {
+  await fetch(`${API_URL}/api/report`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ kind: "error", message: `Sync: ${message}`.slice(0, 4000), page: "mobile/sync", platform, appVersion, context }),
+  }).catch(() => undefined);
+}
+
 /** "Report a problem / idea" from the app, to the Geardown admin back office (signed-in reporter when possible). */
 export async function sendReport(kind: "bug" | "idea", message: string, platform: "ios" | "android", appVersion: string, token?: string) {
   const r = await fetch(`${API_URL}/api/report`, {

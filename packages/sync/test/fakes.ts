@@ -60,6 +60,8 @@ export class FakeSupabase {
   /** Throw instead of returning { error } (some fetch polyfills do). */
   throwWhenOffline = false;
   failUpsertFor = new Set<string>();
+  /** tables whose multi-row upserts fail (too big, too slow) while single rows go through */
+  failBatchFor = new Set<string>();
   requests: { table: string; op: string }[] = [];
 
   constructor(public uid: string) {}
@@ -163,6 +165,7 @@ export class FakeSupabase {
           fake.requests.push({ table: name, op: "upsert" });
           if (fake.offline) return fake.offlineResult();
           if (fake.failUpsertFor.has(name)) return { data: null, error: { message: `boom ${name}` } };
+          if (fake.failBatchFor.has(name) && rows.length > 1) return { data: null, error: { message: "canceling statement due to statement timeout" } };
           for (const r of rows) {
             if (fake.owner(name, r) !== fake.uid) return { data: null, error: { message: "new row violates row-level security policy" } };
           }

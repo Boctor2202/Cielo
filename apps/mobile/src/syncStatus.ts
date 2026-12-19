@@ -13,6 +13,8 @@ export interface SyncStatus {
   pending: number;
   /** flights among them, to mark them in the logbook */
   pendingFlightIds: ReadonlySet<string>;
+  /** the last failure's message, when the server refused something (not a missing network) */
+  lastError?: string;
 }
 
 let status: SyncStatus = { mode: "local", pending: 0, pendingFlightIds: new Set() };
@@ -48,5 +50,7 @@ export function requestSync(): void {
 
 /** A failed request with no answer from the server: no network, not a server-side refusal. */
 export function isNetworkError(message: string): boolean {
+  // a statement timeout or a refused row is the server answering, not the network missing
+  if (/statement timeout|violates|constraint|permission denied|row-level security|\(row [0-9a-f-]+\)/i.test(message)) return false;
   return /network|fetch|timed? ?out|offline|internet|connection|abort/i.test(message);
 }

@@ -9,7 +9,13 @@ import { SYNC_TABLES, type LocalStore } from "@cielo/core";
 import { createSupabaseSync, lastPushKey, restoreLogbook, snapshotLogbook, unsyncedCount } from "@cielo/sync";
 import { dropRescue, saveRescue, takeRescue } from "./rescue";
 import { ensureLocalPilot, PILOT_ID_KEY, seedReferenceData } from "./db/seed";
+import { Platform } from "react-native";
+import Constants from "expo-constants";
 import { isNetworkError, setSyncRequester, setSyncStatus } from "./syncStatus";
+import { reportSyncError } from "./api";
+
+/** Failures already reported in this session (one report per message). */
+const reported = new Set<string>();
 
 /** Rows changed on this phone since the last successful push, per the sync watermarks. */
 export async function refreshPending(store: LocalStore, pilotId: string): Promise<void> {
@@ -146,11 +152,20 @@ export async function startSync({ supabase, store, pilotId, onChange }: StartSyn
           });
         }
         void store.setMeta(OWNER_KEY, accountId).catch(() => undefined);
-        setSyncStatus({ mode: "idle", lastOkAt: r.finishedAt });
+        setSyncStatus({ mode: "idle", lastOkAt: r.finishedAt, lastError: undefined });
       } else {
         failures++;
-        const offline = r.errors.every((e) => isNetworkError(e.message));
-        setSyncStatus({ mode: offline ? "offline" : "error" });
+        const refused = r.errors.filter((e) => !isNetworkError(e.message));
+        setSyncStatus({ mode: refused.length ? "error" : "offline", lastError: refused[0]?.message });
+        // what the server refused reaches the admin's reports, once per message and session
+        for (const e of refused) {
+          const key = `${e.table}:${e.phase}:${e.message.replace(/[0-9a-f-]{36}/g, ":id")}`;
+          if (reported.has(key)) continue;
+          reported.add(key);
+          void supabase.auth.getSession().then(({ data: s }) =>
+            reportSyncError(`${e.table} ${e.phase}: ${e.message}`, { table: e.table, phase: e.phase, failures }, Platform.OS === "android" ? "android" : "ios", Constants.expoConfig?.version ?? "", s.session?.access_token),
+          );
+        }
         scheduleRetry();
       }
       void refreshPending(store, accountId).catch(() => undefined);

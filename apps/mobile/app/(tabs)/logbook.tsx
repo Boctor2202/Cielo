@@ -580,7 +580,7 @@ export default function Logbook() {
                   {pendingIds.has(f.id) ? (
                     <Row gap={4} style={{ alignItems: "center" }}>
                       <Ionicons name="cloud-upload-outline" size={12} color={c.scheme === "dark" ? "#FBBF24" : "#B45309"} />
-                      <Txt variant="small" style={{ fontSize: 11 }} color={c.scheme === "dark" ? "#FBBF24" : "#B45309"}>{t("sync.flightPending")}</Txt>
+                      <Txt variant="small" style={{ fontSize: 11 }} color={c.scheme === "dark" ? "#FBBF24" : "#B45309"}>{t(sync.mode === "error" ? "sync.flightRefused" : "sync.flightPending")}</Txt>
                     </Row>
                   ) : null}
                 </View>

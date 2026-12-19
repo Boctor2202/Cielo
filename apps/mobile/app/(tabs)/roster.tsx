@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Alert, Pressable, SectionList, View } from "react-native";
 import { router } from "expo-router";
-import { formatClock, formatDuration, minutesBetween, intlTag, rosterByDay, rosterCoverage, impliedOffDay } from "@cielo/core";
+import { Ionicons } from "@expo/vector-icons";
+import { formatClock, formatDuration, minutesBetween, intlTag, rosterByDay, rosterCoverage, rosterDayKey, impliedOffDay } from "@cielo/core";
 import { RosterMonth } from "../../src/components/RosterMonth";
 import { useWide, Button, EmptyState, Fab, Glass, Row, Segmented, Txt } from "../../src/components/ui";
 import { type I18nKey } from "../../src/i18n";
@@ -11,6 +12,19 @@ import { Requires } from "../../src/components/Access";
 import { CalendarFeedsCard } from "../../src/components/CalendarFeedsCard";
 import { feedRosters, syncFeed } from "../../src/calendarFeeds";
 import { space, useTheme } from "../../src/theme";
+
+/** The icon of each kind of duty, in the list and its cards. */
+const KIND_ICON: Record<string, React.ComponentProps<typeof Ionicons>["name"]> = {
+  FLIGHT: "airplane",
+  DEADHEAD: "airplane-outline",
+  SIM: "desktop-outline",
+  STANDBY: "hourglass-outline",
+  GROUND: "business-outline",
+  OFF: "moon-outline",
+  REST: "bed-outline",
+  LEAVE: "sunny-outline",
+  OTHER: "ellipse-outline",
+};
 
 export default function Roster() {
   return (
@@ -97,7 +111,8 @@ function RosterScreen() {
         ? rosterEvents.filter((x) => !x.deletedAt && x.endUtc >= now).sort((x, y) => x.startUtc.localeCompare(y.startUtc))
         : rosterEvents.filter((x) => !x.deletedAt && x.endUtc < now && x.startUtc >= from).sort((x, y) => y.startUtc.localeCompare(x.startUtc));
     for (const e of list) {
-      const k = e.startUtc.slice(0, 10);
+      // the same day as the month view (a whole-day standby from 23:00 UTC belongs to the next day)
+      const k = rosterDayKey(e);
       by.set(k, [...(by.get(k) ?? []), e]);
     }
     return [...by.entries()].map(([day, data]) => ({ day, data }));
@@ -153,41 +168,67 @@ function RosterScreen() {
           const color = kindColor(e.kind);
           const rest = e.kind === "OFF" || e.kind === "REST" || e.kind === "LEAVE";
           const option = !!e.tentative;
+          const moving = (e.kind === "FLIGHT" || e.kind === "DEADHEAD") && !!e.depIcao && !!e.arrIcao;
+          const minutes = minutesBetween(e.startUtc, e.endUtc);
+          const allDay = minutes >= 20 * 60;
+          const kindLabel = t(`roster.kind.${e.kind}` as I18nKey);
+          // the report time when it comes before the departure, then the flight number, the type and the registration
+          const report = e.reportUtc && e.reportUtc < e.startUtc ? `${t("roster.report")} ${formatClock(e.reportUtc)}` : null;
+          const details = [report, e.flightNumber, e.aircraftTypeIcao, e.aircraftReg].filter(Boolean).join(" · ");
+          const toLog = !option && (e.kind === "FLIGHT" || e.kind === "SIM") && !(e.flightId && liveFlights.has(e.flightId)) && e.startUtc < new Date().toISOString();
           return (
             <Pressable
               disabled={!access.canWrite}
               onPress={() => router.push({ pathname: "/roster/[id]", params: { id: e.id } })}
-              style={({ pressed }) => ({ opacity: pressed ? 0.7 : option ? 0.6 : 1 })}
+              style={({ pressed }) => ({ opacity: pressed ? 0.7 : option ? 0.6 : rest ? 0.75 : 1 })}
             >
               <Glass>
-                <Row style={{ alignItems: "stretch", gap: 0 }}>
-                  {/* coloured rail: what kind of duty */}
-                  <View style={{ width: 5, backgroundColor: option ? "transparent" : color, borderLeftWidth: option ? 2 : 0, borderStyle: "dashed", borderColor: color }} />
-                  <View style={{ width: 64, paddingVertical: 12, alignItems: "center" }}>
-                    <Txt mono style={{ fontWeight: "700" }}>{formatClock(e.reportUtc ?? e.startUtc)}</Txt>
-                    {!rest ? <Txt mono variant="small">{formatClock(e.endUtc)}</Txt> : null}
-                  </View>
-                  <View style={{ flex: 1, paddingVertical: 12, paddingRight: 14, gap: 3 }}>
-                    <Row style={{ justifyContent: "space-between" }}>
-                      <Txt style={{ fontSize: rest ? 15 : 17, fontWeight: rest ? "500" : "700", letterSpacing: 0.3 }} numberOfLines={1}>
-                        {e.depIcao && e.arrIcao ? `${e.depIcao}  →  ${e.arrIcao}` : (e.title ?? t(`roster.kind.${e.kind}` as I18nKey))}
-                      </Txt>
-                      <Txt variant="small" color={color} style={{ fontWeight: "700" }}>{option ? t("roster.option") : t(`roster.kind.${e.kind}` as I18nKey)}</Txt>
-                    </Row>
-                    {!rest ? (
-                      <Txt variant="small" mono numberOfLines={1}>
-                        {[e.flightNumber, e.aircraftTypeIcao, e.aircraftReg].filter(Boolean).join(" · ")}
-                        {[e.flightNumber, e.aircraftTypeIcao, e.aircraftReg].some(Boolean) ? " · " : ""}
-                        {formatDuration(minutesBetween(e.startUtc, e.endUtc))} · UTC
-                      </Txt>
+                <View style={{ padding: 14, gap: 10 }}>
+                  <Row style={{ gap: 12, alignItems: "center" }}>
+                    {/* what kind of duty, at a glance: a plane, an hourglass, a moon... */}
+                    <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", borderWidth: option ? 1.5 : 0, borderStyle: "dashed", borderColor: color }}>
+                      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 20, backgroundColor: color, opacity: 0.16 }} />
+                      <Ionicons name={KIND_ICON[e.kind] ?? "ellipse-outline"} size={20} color={color} style={e.kind === "FLIGHT" || e.kind === "DEADHEAD" ? { transform: [{ rotate: "-45deg" }] } : undefined} />
+                    </View>
+                    {moving ? (
+                      // a flight: departure and arrival face to face, each with its time, the block time between
+                      <Row style={{ flex: 1, alignItems: "center", gap: 8 }}>
+                        <View>
+                          <Txt style={{ fontSize: 18, fontWeight: "700", letterSpacing: 0.5 }}>{e.depIcao}</Txt>
+                          <Txt mono variant="small">{formatClock(e.startUtc)}</Txt>
+                        </View>
+                        <View style={{ flex: 1, alignItems: "center", gap: 2 }}>
+                          <Txt mono variant="small" style={{ fontSize: 11 }}>{formatDuration(minutes)}</Txt>
+                          <View style={{ alignSelf: "stretch", height: 1.5, borderRadius: 1, backgroundColor: color, opacity: 0.5 }} />
+                          <Txt variant="small" style={{ fontSize: 10 }}>UTC</Txt>
+                        </View>
+                        <View style={{ alignItems: "flex-end" }}>
+                          <Txt style={{ fontSize: 18, fontWeight: "700", letterSpacing: 0.5 }}>{e.arrIcao}</Txt>
+                          <Txt mono variant="small">{formatClock(e.endUtc)}</Txt>
+                        </View>
+                      </Row>
+                    ) : (
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Row style={{ gap: 8, alignItems: "baseline" }}>
+                          <Txt style={{ fontSize: 17, fontWeight: rest ? "500" : "700" }} color={rest ? c.muted : undefined} numberOfLines={1}>{kindLabel}</Txt>
+                          {e.title && e.title !== kindLabel ? <Txt variant="small" mono numberOfLines={1} style={{ flexShrink: 1 }}>{e.title}</Txt> : null}
+                        </Row>
+                        {!rest ? (
+                          <Txt variant="small" mono>{allDay ? t("roster.allDay") : `${formatClock(e.reportUtc ?? e.startUtc)} – ${formatClock(e.endUtc)} UTC · ${formatDuration(minutes)}`}</Txt>
+                        ) : null}
+                      </View>
+                    )}
+                    {option || e.kind === "DEADHEAD" ? (
+                      <Txt variant="small" color={color} style={{ fontWeight: "700" }}>{option ? t("roster.option") : kindLabel}</Txt>
                     ) : null}
-                    {!option && (e.kind === "FLIGHT" || e.kind === "SIM") && !(e.flightId && liveFlights.has(e.flightId)) && e.startUtc < new Date().toISOString() ? (
-                      <Button kind="secondary" small title={t("roster.log")} onPress={() => router.push({ pathname: "/flight/[id]", params: { id: "new", rosterEventId: e.id } })} />
-                    ) : null}
-                  </View>
-                </Row>
+                  </Row>
+                  {moving && details ? (
+                    <Txt variant="small" mono numberOfLines={1} style={{ marginLeft: 52 }}>{details}</Txt>
+                  ) : null}
+                  {toLog ? <Button kind="secondary" small title={t("roster.log")} onPress={() => router.push({ pathname: "/flight/[id]", params: { id: "new", rosterEventId: e.id } })} /> : null}
+                </View>
               </Glass>
-              </Pressable>
+            </Pressable>
           );
         }}
       />
