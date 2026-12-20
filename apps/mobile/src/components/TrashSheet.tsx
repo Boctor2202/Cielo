@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, View } from "react-native";
+import { Alert, Modal, Pressable, ScrollView, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { formatDuration, type Flight } from "@cielo/core";
+import { formatDuration, inTrash, purgedFlight, type Flight } from "@cielo/core";
 import { formatDate } from "../i18n";
 import { useApp } from "../state";
 import { space, useTheme } from "../theme";
@@ -13,7 +13,7 @@ export function useDeletedFlights(): Flight[] {
   const [deleted, setDeleted] = useState<Flight[]>([]);
   const load = useCallback(async () => {
     const all = await store.all("flights");
-    setDeleted(all.filter((f) => !!f.deletedAt).sort((a, b) => (b.deletedAt ?? "").localeCompare(a.deletedAt ?? "")));
+    setDeleted(all.filter(inTrash).sort((a, b) => (b.deletedAt ?? "").localeCompare(a.deletedAt ?? "")));
   }, [store]);
   // read again whenever the logbook changes (a deletion or a restore)
   useEffect(() => void load(), [load, flights]);
@@ -36,6 +36,25 @@ export function TrashSheet({ open, onClose }: { open: boolean; onClose: () => vo
       setBusy(false);
     }
   };
+  // deleted for good: asked first, it cannot be undone
+  const purge = (fs: Flight[]) =>
+    Alert.alert(t(fs.length > 1 ? "trash.purgeAllTitle" : "trash.purgeTitle", { n: fs.length }), t("trash.purgeBody"), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("trash.purge"),
+        style: "destructive",
+        onPress: async () => {
+          setBusy(true);
+          try {
+            const now = new Date().toISOString();
+            await app.putMany("flights", fs.map((f) => purgedFlight(f, now)));
+            tap("success");
+          } finally {
+            setBusy(false);
+          }
+        },
+      },
+    ]);
   return (
     <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={{ padding: space.lg, gap: space.sm, paddingBottom: 60 }}>
@@ -57,9 +76,13 @@ export function TrashSheet({ open, onClose }: { open: boolean; onClose: () => vo
               <Ionicons name="arrow-undo" size={14} color={c.accent} />
               <Txt variant="small" color={c.accent} style={{ fontWeight: "700" }}>{t("trash.restore")}</Txt>
             </Pressable>
+            <Pressable disabled={busy} onPress={() => purge([f])} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("trash.purge")} style={{ padding: 6 }}>
+              <Ionicons name="trash-outline" size={18} color={c.warning} />
+            </Pressable>
           </Row>
         ))}
         {deleted.length > 1 ? <Button kind="secondary" title={t("trash.restoreAll", { n: deleted.length })} loading={busy} onPress={() => void back(deleted)} /> : null}
+        {deleted.length ? <Button kind="ghost" title={t("trash.purgeAll", { n: deleted.length })} disabled={busy} onPress={() => purge(deleted)} /> : null}
       </ScrollView>
     </Modal>
   );

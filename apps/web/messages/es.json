@@ -3069,7 +3069,12 @@
       "deletedOn": "eliminado el {date}",
       "restore": "Restaurar",
       "restoreAll": "Restaurar todos ({n})",
-      "empty": "Ningún vuelo eliminado."
+      "empty": "Ningún vuelo eliminado.",
+      "purge": "Eliminar definitivamente",
+      "purgeAll": "Vaciar la papelera ({n})",
+      "purgeTitle": "¿Eliminar este vuelo definitivamente?",
+      "purgeAllTitle": "¿Eliminar {n} vuelos definitivamente?",
+      "purgeBody": "Ya no aparecerá en ningún sitio: ni en la web, ni en la app, ni en sus otros dispositivos. No se puede deshacer."
     },
     "openingPrompt": {
       "title": "¿Ya tiene horas de vuelo?",

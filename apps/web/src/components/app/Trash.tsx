@@ -1,11 +1,12 @@
 "use client";
 
-import { RotateCcw, Trash2 } from "lucide-react";
+import { RotateCcw, Trash2, X } from "lucide-react";
+import { inTrash } from "@cielo/core";
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useTranslations } from "next-intl";
 import { db } from "@/lib/db";
-import { restore } from "@/lib/repo";
+import { purgeFlights, restore } from "@/lib/repo";
 import { useDuration, useFormatDate } from "@/lib/hooks";
 import { Modal } from "./ui";
 
@@ -13,7 +14,7 @@ import { Modal } from "./ui";
 export function useDeletedFlights() {
   return useLiveQuery(async () => {
     const all = await db().t("flights").toArray();
-    return all.filter((f) => !!f.deletedAt).sort((a, b) => (b.deletedAt ?? "").localeCompare(a.deletedAt ?? ""));
+    return all.filter(inTrash).sort((a, b) => (b.deletedAt ?? "").localeCompare(a.deletedAt ?? ""));
   }, []);
 }
 
@@ -47,6 +48,16 @@ export function TrashModal({ open, onClose }: { open: boolean; onClose: () => vo
       setBusy(false);
     }
   };
+  // deleted for good: asked first, it cannot be undone
+  const purge = async (ids: string[]) => {
+    if (!window.confirm(`${t(ids.length > 1 ? "purgeAllTitle" : "purgeTitle", { n: ids.length })}\n\n${t("purgeBody")}`)) return;
+    setBusy(true);
+    try {
+      await purgeFlights(ids);
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <Modal open={open} onClose={onClose} title={t("title")}>
       <div className="space-y-3">
@@ -67,6 +78,9 @@ export function TrashModal({ open, onClose }: { open: boolean; onClose: () => vo
                   <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => void back([f.id])}>
                     <RotateCcw size={14} /> {t("restore")}
                   </button>
+                  <button type="button" className="btn btn-ghost btn-sm text-red-400" disabled={busy} title={t("purge")} aria-label={t("purge")} onClick={() => void purge([f.id])}>
+                    <X size={14} />
+                  </button>
                 </li>
               ))}
             </ul>
@@ -75,6 +89,9 @@ export function TrashModal({ open, onClose }: { open: boolean; onClose: () => vo
                 <RotateCcw size={15} /> {t("restoreAll", { n: deleted.length })}
               </button>
             ) : null}
+            <button type="button" className="btn btn-ghost w-full text-red-400" disabled={busy} onClick={() => void purge(deleted.map((f) => f.id))}>
+              <Trash2 size={15} /> {t("purgeAll", { n: deleted.length })}
+            </button>
           </>
         ) : (
           <p className="text-sm">{t("empty")}</p>

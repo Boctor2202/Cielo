@@ -8,6 +8,7 @@ import { aircraftFromFlights, unsignedByHand, canonicalEndorsement, endorsementV
   type Signature, type TableMap, type TableName, type FlightRevision,
   applyExplicitOperation,
   type ExplicitTimes,
+  purgedFlight,
 } from "@cielo/core";
 import { AIRCRAFT_TYPES, type AirportIndex } from "@cielo/reference-data";
 import { db, localStore } from "./db";
@@ -444,6 +445,16 @@ export async function deleteAllFlights(): Promise<number> {
   const live = (await db().t("flights").toArray()).filter((f) => !f.deletedAt);
   await db().t("flights").bulkPut(live.map((f) => ({ ...f, deletedAt: at, updatedAt: at })));
   return live.length;
+}
+
+/** Flights of the trash deleted for good (kept as a cleared marker so another device does not send them back). */
+export async function purgeFlights(ids: string[]) {
+  guard();
+  const at = now();
+  for (const id of ids) {
+    const rec = await db().t("flights").get(id);
+    if (rec?.deletedAt) await db().t("flights").put(purgedFlight(rec, at));
+  }
 }
 
 export async function restore<T extends TableName>(table: T, id: string) {

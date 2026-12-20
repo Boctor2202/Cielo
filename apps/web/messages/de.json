@@ -3069,7 +3069,12 @@
       "deletedOn": "gelöscht am {date}",
       "restore": "Wiederherstellen",
       "restoreAll": "Alle wiederherstellen ({n})",
-      "empty": "Kein gelöschter Flug."
+      "empty": "Kein gelöschter Flug.",
+      "purge": "Endgültig löschen",
+      "purgeAll": "Papierkorb leeren ({n})",
+      "purgeTitle": "Diesen Flug endgültig löschen?",
+      "purgeAllTitle": "{n} Flüge endgültig löschen?",
+      "purgeBody": "Er erscheint nirgends mehr, weder auf der Website noch in der App noch auf Ihren anderen Geräten. Das lässt sich nicht rückgängig machen."
     },
     "openingPrompt": {
       "title": "Sie haben bereits Flugstunden?",

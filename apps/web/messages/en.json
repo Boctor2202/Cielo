@@ -3069,7 +3069,12 @@
       "deletedOn": "deleted on {date}",
       "restore": "Restore",
       "restoreAll": "Restore all ({n})",
-      "empty": "No deleted flight."
+      "empty": "No deleted flight.",
+      "purge": "Delete for good",
+      "purgeAll": "Empty the trash ({n})",
+      "purgeTitle": "Delete this flight for good?",
+      "purgeAllTitle": "Delete {n} flights for good?",
+      "purgeBody": "It will no longer appear anywhere, on the website, the app or your other devices. This cannot be undone."
     },
     "openingPrompt": {
       "title": "Already have flight hours?",

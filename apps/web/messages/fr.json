@@ -3069,7 +3069,12 @@
       "deletedOn": "supprimé le {date}",
       "restore": "Restaurer",
       "restoreAll": "Tout restaurer ({n})",
-      "empty": "Aucun vol supprimé."
+      "empty": "Aucun vol supprimé.",
+      "purge": "Supprimer définitivement",
+      "purgeAll": "Vider la corbeille ({n})",
+      "purgeTitle": "Supprimer ce vol définitivement ?",
+      "purgeAllTitle": "Supprimer {n} vols définitivement ?",
+      "purgeBody": "Il n'apparaîtra plus nulle part, ni sur le site, ni dans l'app, ni sur vos autres appareils. C'est irréversible."
     },
     "openingPrompt": {
       "title": "Vous avez déjà des heures de vol ?",
