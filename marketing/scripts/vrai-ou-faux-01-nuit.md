@@ -62,3 +62,18 @@ Parce que la nuit se compte là où se trouve l'avion, <#0.2#> pas là où il pa
 EASA : du crépuscule civil du soir à celui du matin. <#0.4#> FAA : pareil pour le carnet. <#0.2#> Mais pour emmener des passagers de nuit, ta récence se compte d'une heure après le coucher à une heure avant le lever. <#0.4#> L'Australie et le Canada utilisent aussi le crépuscule civil. <#0.6#>
 Le piège : regarder seulement les heures de départ et d'arrivée. <#0.3#> Et ton carnet est faux. <#0.6#>
 Calcule la nuit de tes vols gratuitement sur geardown point app. <#0.4#> Épisode deux : inscrire du PIC sans être commandant de bord. <#0.3#> Abonne-toi pour ne pas le rater.
+
+## Voice-over in English (generated, voice English_Trustworthy_Man, 1 min 26 s)
+
+File: `marketing/audio/true-false-01-night-en.mp3`. The reel is produced in English, like the earlier ones.
+
+True or false? A flight that takes off in daylight and lands in daylight can still have night time.
+Paris, one p.m. Tokyo, eight forty the next morning. Sun at departure. Sun at arrival. How much night do you log?
+True. Seven hours and forty-three minutes of night. In January, the aircraft flies east, into the night, and back
+out of it before Tokyo. The same flight in June? Zero minutes. Dubai to Los Angeles. Morning departure, midday
+arrival: five hours of night. Because night is counted where the aircraft is, not where it leaves or lands.
+EASA: from the end of evening civil twilight to the start of morning civil twilight. The FAA: same for your
+logbook. But to carry passengers at night, your currency counts from one hour after sunset to one hour before
+sunrise. Australia and Canada use civil twilight too. The trap: only looking at departure and arrival times. And
+your logbook is wrong. Work out the night time of your flights for free at geardown dot app. Episode two: logging
+PIC without being the captain. Follow so you don't miss it.
