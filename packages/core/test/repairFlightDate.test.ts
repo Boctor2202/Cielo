@@ -12,6 +12,7 @@ describe("repairFlightDate", () => {
   it("reads a written date when there is no time", () => {
     expect(repairFlightDate({ date: "04/01/2019" })).toBe("2019-01-04");
     expect(repairFlightDate({ date: "nonsense" })).toBeUndefined();
+    expect(repairFlightDate({ date: "19-01-04" })).toBe("2019-01-04");
   });
 });
 
@@ -21,5 +22,6 @@ describe("parseFlexibleDate in the European order", () => {
     expect(parseFlexibleDate("04/01/2019", "dmy")).toBe("2019-01-04");
     expect(parseFlexibleDate("31/02/2024", "dmy")).toBeNull();
     expect(parseFlexibleDate("29/02/2024", "dmy")).toBe("2024-02-29");
+    expect(parseFlexibleDate("19-01-04", "ymd")).toBe("2019-01-04");
   });
 });

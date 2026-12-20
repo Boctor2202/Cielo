@@ -2,12 +2,15 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { SYNC_TABLES } from "@cielo/core";
+import { repairFlightDate, SYNC_TABLES, type Flight } from "@cielo/core";
 import { createSupabaseSync, lastPushKey, restoreLogbook, snapshotLogbook, unsyncedCount, type SupabaseSync, type SyncResult } from "@cielo/sync";
 import { dropRescue, saveRescue, takeRescue } from "./rescue";
 import { DEMO_META, localStore } from "./db";
 import { adoptPilotId, dedupeAircraft, dedupeFlights, deleteAllLocal } from "./repo";
 import { supabase } from "./supabase";
+
+/** Sync failures already sent to the admin in this session. */
+const reported = new Set<string>();
 
 interface CloudState {
   enabled: boolean;
@@ -88,6 +91,18 @@ export function CloudProvider({ children }: { children: ReactNode }) {
       if (stopped) return;
       let cleaned = !merged;
       let rescued = false;
+      // flights whose date the server refuses (stored in another shape than YYYY-MM-DD): worked out again first
+      try {
+        const now = new Date().toISOString();
+        const fixed = ((await localStore.all("flights")) as Flight[]).flatMap((f) => {
+          const date = repairFlightDate(f);
+          return date ? [{ ...f, date, updatedAt: now }] : [];
+        });
+        if (fixed.length) await localStore.bulkPut("flights", fixed);
+      } catch {
+        // a repair that fails leaves the sync as it was
+      }
+      if (stopped) return;
       engine.current = createSupabaseSync({
         supabase: sb,
         store: localStore,
@@ -95,6 +110,17 @@ export function CloudProvider({ children }: { children: ReactNode }) {
         onResult: (r) => {
           setLastSync(r);
           setSyncing(false);
+          // a row the server refuses, sent to the admin once per message and session (not a network failure)
+          for (const e of r.errors) {
+            const msg = `${e.table} ${e.phase}: ${e.message}`;
+            if (reported.has(msg) || /fetch|network|offline|timeout|Load failed/i.test(e.message)) continue;
+            reported.add(msg);
+            void fetch("/api/report", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+              body: JSON.stringify({ kind: "error", message: `Sync: ${msg}`.slice(0, 4000), page: "web/sync", platform: "web", context: { table: e.table, phase: e.phase } }),
+            }).catch(() => undefined);
+          }
           if (r.ok) void localStore.setMeta(OWNER_KEY, session.user.id);
           // a copy of this account's logbook kept on this browser when it was signed out before everything was sent
           if (r.ok && !rescued) {

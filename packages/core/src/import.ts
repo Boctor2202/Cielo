@@ -481,6 +481,8 @@ export function parseFlexibleDate(input: string, order: DateOrder = "dmy"): stri
   if (m) {
     const y = fullYear(+m[3]!);
     const [a, b] = [+m[1]!, +m[2]!];
+    // a file whose dates are year first, the year on two digits ("19-01-04" = 4 January 2019)
+    if (order === "ymd" && m[1]!.length === 2) return iso(fullYear(a), b, +m[3]!);
     return order === "mdy" ? iso(y, a, b) : iso(y, b, a);
   }
   // 15-Mar-2024, 15 mars 2024, Mar 15, 2024
@@ -850,6 +852,8 @@ export function repairFlightDate(f: { date: string; outUtc?: string | null; offU
     const d = t && !Number.isNaN(Date.parse(t)) ? new Date(t).toISOString().slice(0, 10) : undefined;
     if (ok(d)) return d;
   }
-  const d = parseFlexibleDate(f.date ?? "");
+  // "19-01-04": two-digit groups with dashes are the short form of YYYY-MM-DD, year first
+  const short = (f.date ?? "").trim().match(/^(\d{2})-(\d{2})-(\d{2})$/);
+  const d = short ? parseFlexibleDate(short[0], "ymd") : parseFlexibleDate(f.date ?? "");
   return ok(d) ? d! : undefined;
 }

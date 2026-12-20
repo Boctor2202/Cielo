@@ -319,4 +319,20 @@ describe("full comparison with the server", () => {
     expect(fake.table("flights").has("a")).toBe(true);
     expect(fake.table("flights").has("bad")).toBe(false);
   });
+
+  it("a refused row in the first batch does not hold back the batches after it (a 948-flight import)", async () => {
+    const { store, fake, sync } = setup(["flights"]);
+    const rows = Array.from({ length: 948 }, (_, i) => flight(`f${String(i).padStart(3, "0")}`, new Date(Date.UTC(2026, 11, 20, 10, 37, 0, i)).toISOString(), i === 5 ? { pilotId: ME, depIcao: "BAD" } : {}));
+    await store.bulkPut("flights", rows);
+    const orig = fake.from.bind(fake);
+    fake.from = ((name: string) => {
+      const b = orig(name);
+      const up = b.upsert;
+      return { ...b, upsert: (r: Record<string, unknown>[], o?: { onConflict?: string }) => r.some((x) => x.dep_icao === "BAD") ? Promise.resolve({ data: null, error: { message: "date/time field value out of range" } }) : up(r, o) };
+    }) as typeof fake.from;
+    const res = await sync.syncNow();
+    expect(res.ok).toBe(false);
+    expect(res.errors[0]?.message).toContain("row f005");
+    expect(fake.table("flights").size).toBe(947);
+  });
 });

@@ -173,6 +173,8 @@ export function createSupabaseSync(options: SupabaseSyncOptions): SupabaseSync {
 
     let pushed = 0;
     let watermark: string | undefined;
+    // the first row the server refused: the batches after it are still sent, the run reports it at the end
+    let refused: { error: unknown; id: string } | null = null;
     for (let i = 0; i < rows.length; i += pushBatchSize) {
       const batch = rows.slice(i, i + pushBatchSize);
       // columns the server requires (NOT NULL with a default) that older local rows may lack
@@ -188,19 +190,20 @@ export function createSupabaseSync(options: SupabaseSyncOptions): SupabaseSync {
           if (one.error) firstFailure ??= { error: one.error, id: String(batch[j]!.id) };
           else {
             pushed++;
-            if (!firstFailure) watermark = batch[j]!.updatedAt;
+            if (!firstFailure && !refused) watermark = batch[j]!.updatedAt;
           }
         }
         if (watermark && time(watermark) > time(since)) await store.setMeta(lastPushKey(table), watermark);
-        // every row went through one by one (the batch alone failed: too big, too slow): carry on with the next batch
-        if (!firstFailure) continue;
-        throw new Error(`${errorMessage(firstFailure.error)} (row ${firstFailure.id})`);
+        // the next batches are sent all the same: one refused row must not hold back the hundreds after it
+        refused ??= firstFailure;
+        continue;
       }
       pushed += batch.length;
-      watermark = batch[batch.length - 1]!.updatedAt;
+      if (!refused) watermark = batch[batch.length - 1]!.updatedAt;
     }
     // Only move forward (changedSince may return rows we filtered out).
     if (watermark && time(watermark) > time(since)) await store.setMeta(lastPushKey(table), watermark);
+    if (refused) throw new Error(`${errorMessage(refused.error)} (row ${refused.id})`);
     return pushed;
   }
 
