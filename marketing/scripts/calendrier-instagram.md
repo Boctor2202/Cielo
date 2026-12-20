@@ -7,7 +7,7 @@ est prévenu. Un épisode publié passe en **publié** avec la date et le lien.
 
 | # | Date prévue | Sujet | Vidéo | Statut |
 |---|---|---|---|---|
-| 1 | 21 déc. | Night on a day flight (CDG–HND 7:43, June 0:00, DXB–LAX 5:00) | `night-day-flight` | à valider |
+| 1 | 21 déc. | Night on a day flight (CDG–HND, 15 January: 7:43; June: 0:00) | `social/viral/true-false-01-night-short.mp4` (19 s, sans voix) | à valider |
 | 2 | 22 déc. | FAA: logging PIC without being the captain (61.51(e)) | — | à produire |
 | 3 | 23 déc. | Medical renewed early: no days lost within 45 days (MED.A.045) | — | à produire |
 | Noël | 24 déc., 20:00 | Reel de Noël (Santa's flight: night, logbook) | — | à produire |

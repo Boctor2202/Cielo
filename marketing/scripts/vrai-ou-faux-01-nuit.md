@@ -77,3 +77,29 @@ logbook. But to carry passengers at night, your currency counts from one hour af
 sunrise. Australia and Canada use civil twilight too. The trap: only looking at departure and arrival times. And
 your logbook is wrong. Work out the night time of your flights for free at geardown dot app. Episode two: logging
 PIC without being the captain. Follow so you don't miss it.
+
+## Version retenue : courte, sans voix (19 s)
+
+Source `marketing/viral/night-day-flight-short.html`, musique `marketing/audio/true-false-short-music.mp3` (drop à 8 s,
+sur « TRUE »), rendu `node render.cjs night-day-flight-short 19 12.8`. Vidéo :
+`apps/web/public/social/viral/true-false-01-night-short.mp4`, couverture `true-false-01-short-cover.jpg`.
+La date (15 janvier) est affichée en grand : le même vol en juin donne 0:00.
+
+### Légende (anglais)
+
+Takes off in daylight ☀️ Lands in daylight ☀️ … and 7:43 of night in your logbook. 🌙
+
+Paris → Tokyo on 15 January: flying east, the aircraft runs into the night and back out before landing.
+Same flight in June? 0:00. The date changes everything.
+
+Night is counted where the aircraft is, not at the airports:
+• EASA: end of evening civil twilight → start of morning civil twilight (sun 6° below the horizon)
+• FAA: same for your logbook (14 CFR 1.1), but night passenger currency runs from 1 h after sunset to 1 h before sunrise (61.57(b))
+• Australia (CASA) and Canada (TC): civil twilight too
+
+Great-circle route, worked out with Geardown's night engine. Real routing changes the result.
+Check your own flights with the free night time calculator: link in bio.
+
+Did you get it right? 👇 Episode 2 tomorrow: logging PIC without being the captain.
+
+#pilot #pilotlife #aviation #logbook #airlinepilot #EASA #FAA #nightflying #avgeek #truefalse
