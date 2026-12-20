@@ -14,3 +14,12 @@ describe("repairFlightDate", () => {
     expect(repairFlightDate({ date: "nonsense" })).toBeUndefined();
   });
 });
+
+describe("parseFlexibleDate in the European order", () => {
+  it("reads DD/MM/YYYY and refuses a day the month does not have", async () => {
+    const { parseFlexibleDate } = await import("../src");
+    expect(parseFlexibleDate("04/01/2019", "dmy")).toBe("2019-01-04");
+    expect(parseFlexibleDate("31/02/2024", "dmy")).toBeNull();
+    expect(parseFlexibleDate("29/02/2024", "dmy")).toBe("2024-02-29");
+  });
+});

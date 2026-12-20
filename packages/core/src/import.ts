@@ -501,6 +501,8 @@ const fullYear = (y: number) => (y < 100 ? y + (y > 70 ? 1900 : 2000) : y);
 
 function iso(y: number, mo: number, d: number): string | null {
   if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  // a day the month does not have (31/02) is not a date
+  if (new Date(Date.UTC(y, mo - 1, d)).getUTCDate() !== d) return null;
   return `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 

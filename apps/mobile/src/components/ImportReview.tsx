@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Pressable, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { formatDuration, localAirportSuggestion, missingAirport, parseDuration, rowMinutes, sameAircraftMissing, type CheckField, type ImportCheck, type TotalsAfterImport, type ImportChoices, type ImportedRow, type ImportRowEdit, type PageTotalsCheck } from "@cielo/core";
+import { formatDuration, parseFlexibleDate, localAirportSuggestion, missingAirport, parseDuration, rowMinutes, sameAircraftMissing, type CheckField, type ImportCheck, type TotalsAfterImport, type ImportChoices, type ImportedRow, type ImportRowEdit, type PageTotalsCheck } from "@cielo/core";
 import { useApp } from "../state";
 import { useTheme } from "../theme";
 import type { I18nKey } from "../i18n";
@@ -13,16 +13,10 @@ type ImportRow = ImportedRow & { excluded?: boolean; keepDuplicate?: boolean };
 const TOTALS: CheckField[] = ["total", "pic", "dual", "copilot", "picus", "instructor", "multiPilot", "xc", "vfr", "ifr", "night", "landings", "fstd"];
 const ALWAYS: CheckField[] = ["total", "pic", "dual", "copilot", "picus", "xc", "vfr", "ifr", "night", "landings"];
 const fmt = (f: CheckField, n: number | undefined) => (n === undefined ? "—" : f === "landings" ? String(n) : formatDuration(n));
-const dmy = (d?: string) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(2, 4)}` : d ?? "");
+const dmy = (d?: string) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : d ?? "");
 /** "03/08/21", "3/8/2021", "2021-08-03" -> "2021-08-03" */
-const toIso = (v: string) => {
-  const s = v.trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-  const m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/);
-  if (!m) return s;
-  const y = m[3]!.length === 2 ? `20${m[3]}` : m[3]!;
-  return `${y}-${m[2]!.padStart(2, "0")}-${m[1]!.padStart(2, "0")}`;
-};
+/** A date typed in the European order (31/12/2024, 31.12.24) as YYYY-MM-DD; anything unreadable kept as typed (flagged). */
+const toIso = (v: string) => parseFlexibleDate(v, "dmy") ?? v.trim();
 const dur = (v: string) => (v.trim() === "" ? 0 : parseDuration(v.replace(/h/i, ":")) ?? undefined);
 
 /**
@@ -251,10 +245,11 @@ function RowEditor({ row, edit, onEdit, onClose }: { row: ImportRow; edit: Impor
   const i = row.input!;
   const set = (patch: ImportRowEdit) => onEdit({ ...edit, ...patch });
   const half = { flexBasis: "47%", flexGrow: 1 } as const;
-  const text = (label: string, value: string | undefined, apply: (v: string) => ImportRowEdit, kb: "default" | "numbers-and-punctuation" = "default") => (
+  const text = (label: string, value: string | undefined, apply: (v: string) => ImportRowEdit, kb: "default" | "numbers-and-punctuation" = "default", placeholder?: string) => (
     <Field
       style={half}
       label={label}
+      placeholder={placeholder}
       monoValue
       defaultValue={value ?? ""}
       autoCapitalize="characters"
@@ -273,7 +268,7 @@ function RowEditor({ row, edit, onEdit, onClose }: { row: ImportRow; edit: Impor
   return (
     <View style={{ gap: 10, borderTopWidth: 1, borderTopColor: `${c.text}1A`, paddingTop: 10 }}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {text(t("irv.fld.date"), dmy(i.date), (v) => ({ date: toIso(v) }), "numbers-and-punctuation")}
+        {text(t("irv.fld.date"), dmy(i.date), (v) => ({ date: toIso(v) }), "numbers-and-punctuation", t("date.dayPh"))}
         {i.isFstd ? (
           <>
             {text(t("irv.fld.fstdType"), i.fstdType, (v) => ({ fstdType: v.toUpperCase() }))}
