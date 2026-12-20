@@ -49,3 +49,16 @@ Calculateur de nuit gratuit : lien en bio.
 - Les définitions CASA (CASR Part 1, dictionnaire) et Transports Canada (RAC 101.01) : crépuscule civil.
 - FAA : 14 CFR 1.1 (nuit, crépuscule civil) et 61.57(b) (récence passagers, 1 h après le coucher / avant le lever).
 - Que le calculateur gratuit du site donne bien les mêmes chiffres pour ces trois vols.
+
+## Texte de la voix off (prêt pour Buzzy, voix MiniMax speech-2.8-hd)
+
+Vrai ou faux ? <#0.4#> Un vol qui décolle de jour et atterrit de jour peut contenir de la nuit. <#0.8#>
+Paris, treize heures. <#0.3#> Tokyo, huit heures quarante le lendemain. <#0.3#> Soleil au départ, soleil à l'arrivée. <#0.6#>
+Combien d'heures de nuit tu inscris ? <#1.2#>
+Vrai. <#0.3#> Sept heures quarante-trois de nuit. <#0.4#> En janvier, l'avion vole vers l'est, entre dans la nuit, puis en ressort avant Tokyo. <#0.6#>
+Le même vol en juin ? <#0.3#> Zéro minute. <#0.6#>
+Dubaï – Los Angeles, départ le matin, arrivée à midi : <#0.2#> cinq heures de nuit. <#0.6#>
+Parce que la nuit se compte là où se trouve l'avion, <#0.2#> pas là où il part ou arrive. <#0.6#>
+EASA : du crépuscule civil du soir à celui du matin. <#0.4#> FAA : pareil pour le carnet. <#0.2#> Mais pour emmener des passagers de nuit, ta récence se compte d'une heure après le coucher à une heure avant le lever. <#0.4#> L'Australie et le Canada utilisent aussi le crépuscule civil. <#0.6#>
+Le piège : regarder seulement les heures de départ et d'arrivée. <#0.3#> Et ton carnet est faux. <#0.6#>
+Calcule la nuit de tes vols gratuitement sur geardown point app. <#0.4#> Épisode deux : inscrire du PIC sans être commandant de bord. <#0.3#> Abonne-toi pour ne pas le rater.
