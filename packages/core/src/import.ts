@@ -835,3 +835,19 @@ export function editImportedRow(r: ImportedRow, e: ImportRowEdit | undefined): I
   const warnings = e.dep !== undefined || e.arr !== undefined ? r.warnings?.filter((w) => w !== "airport") : r.warnings;
   return { ...r, input, explicit, errors, warnings, ...(e.excluded ? { excluded: true } : {}), ...(e.keepDuplicate ? { keepDuplicate: true } : {}) };
 }
+
+/**
+ * The date of a flight stored in another shape than YYYY-MM-DD ("19-01-04"), which the server refuses: taken from
+ * its block or flight times when they are known (the UTC day of the first one), else read as a written date.
+ * undefined when the date is already well formed or cannot be worked out.
+ */
+export function repairFlightDate(f: { date: string; outUtc?: string | null; offUtc?: string | null; onUtc?: string | null; inUtc?: string | null }): string | undefined {
+  const ok = (d: string | null | undefined) => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));
+  if (ok(f.date)) return undefined;
+  for (const t of [f.outUtc, f.offUtc, f.onUtc, f.inUtc]) {
+    const d = t && !Number.isNaN(Date.parse(t)) ? new Date(t).toISOString().slice(0, 10) : undefined;
+    if (ok(d)) return d;
+  }
+  const d = parseFlexibleDate(f.date ?? "");
+  return ok(d) ? d! : undefined;
+}

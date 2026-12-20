@@ -5,7 +5,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AppState as RNAppState } from "react-native";
-import { SYNC_TABLES, type LocalStore } from "@cielo/core";
+import { repairFlightDate, SYNC_TABLES, type Flight, type LocalStore } from "@cielo/core";
 import { createSupabaseSync, lastPushKey, restoreLogbook, snapshotLogbook, unsyncedCount } from "@cielo/sync";
 import { dropRescue, saveRescue, takeRescue } from "./rescue";
 import { ensureLocalPilot, PILOT_ID_KEY, seedReferenceData } from "./db/seed";
@@ -13,6 +13,20 @@ import { Platform } from "react-native";
 import Constants from "expo-constants";
 import { isNetworkError, setSyncRequester, setSyncStatus } from "./syncStatus";
 import { reportSyncError } from "./api";
+
+/**
+ * Flights whose date was stored in another shape than YYYY-MM-DD ("19-01-04"): the server refuses them, so they
+ * would never leave the phone. Their date is worked out again (from their block times when known) and saved.
+ */
+async function repairFlightDates(store: LocalStore): Promise<void> {
+  const flights = (await store.all("flights")) as Flight[];
+  const now = new Date().toISOString();
+  const fixed = flights.flatMap((f) => {
+    const date = repairFlightDate(f);
+    return date ? [{ ...f, date, updatedAt: now }] : [];
+  });
+  if (fixed.length) await store.bulkPut("flights", fixed);
+}
 
 /** Failures already reported in this session (one report per message). */
 const reported = new Set<string>();
@@ -116,6 +130,7 @@ export async function startSync({ supabase, store, pilotId, onChange }: StartSyn
     onChange?.();
     return { async syncNow() {}, async refresh() {}, stop() {} };
   }
+  await repairFlightDates(store).catch(() => undefined);
   // A failed run is retried soon (10 s, 20 s, 40 s, then every minute) so flights logged without
   // network leave the phone as soon as it is back, without waiting for the next minute tick.
   let retry: ReturnType<typeof setTimeout> | null = null;
