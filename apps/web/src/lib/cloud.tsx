@@ -99,6 +99,9 @@ export function CloudProvider({ children }: { children: ReactNode }) {
           return date ? [{ ...f, date, updatedAt: now }] : [];
         });
         if (fixed.length) await localStore.bulkPut("flights", fixed);
+        // rosters saved with the feeds list's display field "last" (refused by the server): stored again without it
+        const rosters = ((await localStore.all("rosters")) as unknown as Record<string, unknown>[]).filter((r) => "last" in r);
+        if (rosters.length) await localStore.bulkPut("rosters", rosters.map(({ last: _last, ...r }) => ({ ...r, updatedAt: now })) as never);
       } catch {
         // a repair that fails leaves the sync as it was
       }

@@ -53,7 +53,9 @@ export async function unsubscribeFeed(roster: Roster): Promise<void> {
   const now = new Date().toISOString();
   const events = (await db().t("roster_events").toArray()).filter((e) => e.rosterId === roster.id && !e.deletedAt && !e.flightId);
   if (events.length) await db().t("roster_events").bulkPut(events.map((e) => ({ ...e, deletedAt: now, updatedAt: now })));
-  await db().t("rosters").put({ ...roster, deletedAt: now, updatedAt: now });
+  // only the roster's own fields: the feeds list adds display fields (last read) the server has no column for
+  const { id, pilotId, source, fileName, periodStart, periodEnd, importedAt, createdAt } = roster;
+  await db().t("rosters").put({ id, pilotId, source, fileName, periodStart, periodEnd, importedAt, createdAt, deletedAt: now, updatedAt: now });
 }
 
 /** At launch: every subscription older than an hour is read again (quietly: an error waits for the next time). */

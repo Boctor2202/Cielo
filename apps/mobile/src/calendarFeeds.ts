@@ -50,7 +50,9 @@ export async function unsubscribeFeed(store: SqliteStore, roster: Roster): Promi
   const now = new Date().toISOString();
   const events = (await store.all("roster_events")).filter((e) => e.rosterId === roster.id && !e.deletedAt && !e.flightId);
   if (events.length) await store.bulkPut("roster_events", events.map((e) => stamp({ ...e, deletedAt: now }, now) as RosterEvent));
-  await store.bulkPut("rosters", [stamp({ ...roster, deletedAt: now }, now) as Roster]);
+  // only the roster's own fields: the feeds card adds display fields (last read) the server has no column for
+  const { id, pilotId, source, fileName, periodStart, periodEnd, importedAt, createdAt, updatedAt } = roster;
+  await store.bulkPut("rosters", [stamp({ id, pilotId, source, fileName, periodStart, periodEnd, importedAt, createdAt, updatedAt, deletedAt: now }, now) as Roster]);
 }
 
 export async function syncFeedsIfStale(store: SqliteStore, pilot: Pilot, token?: string): Promise<number> {

@@ -28,6 +28,13 @@ async function repairFlightDates(store: LocalStore): Promise<void> {
   if (fixed.length) await store.bulkPut("flights", fixed);
 }
 
+/** Rosters saved with the feeds card's display field "last" (refused by the server): stored again without it. */
+async function repairRosters(store: LocalStore): Promise<void> {
+  const now = new Date().toISOString();
+  const bad = ((await store.all("rosters")) as unknown as Record<string, unknown>[]).filter((r) => "last" in r);
+  if (bad.length) await store.bulkPut("rosters", bad.map(({ last: _last, ...r }) => ({ ...r, updatedAt: now })) as never);
+}
+
 /**
  * A profile photo saved at the phone's full resolution (before photos were made small): the server refuses it,
  * which kept the whole profile from syncing. Made 512 × 512 by the website and saved again.
@@ -145,6 +152,7 @@ export async function startSync({ supabase, store, pilotId, onChange }: StartSyn
   }
   await repairFlightDates(store).catch(() => undefined);
   await repairProfilePhoto(store).catch(() => undefined);
+  await repairRosters(store).catch(() => undefined);
   // A failed run is retried soon (10 s, 20 s, 40 s, then every minute) so flights logged without
   // network leave the phone as soon as it is back, without waiting for the next minute tick.
   let retry: ReturnType<typeof setTimeout> | null = null;
