@@ -3,7 +3,6 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, Switch, View } from "react-native";
 import { router, useNavigation, usePreventRemove } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
-import * as ImagePicker from "expo-image-picker";
 import * as Clipboard from "expo-clipboard";
 import { File } from "expo-file-system";
 import { uploadImportPdf } from "../src/importUpload";
@@ -18,6 +17,7 @@ import { prepareImportedRows, savePrepared, type PreparedImport } from "../src/i
 import { ImportReview } from "../src/components/ImportReview";
 import { checkImport, functionForRole, formatDuration, hasOpening, mergePageChecks, newOpenings, openingTakeoffsFill, totalsAfterImport, openingBalanceOf, splitOpeningRows, type ImportCheck, type LogTenOpening, type PageTotalsCheck } from "@cielo/core";
 import { Button, Card, Row, Screen, Segmented, Txt, tap } from "../src/components/ui";
+import { pickImages } from "../src/pickImage";
 import { useApp } from "../src/state";
 import { useTheme } from "../src/theme";
 import { formatDate, type I18nKey } from "../src/i18n";
@@ -148,12 +148,9 @@ export default function ImportScreen() {
 
   const pickPhotos = async (camera: boolean) => {
     tap();
-    const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) return;
-    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 0.35, base64: true, allowsMultipleSelection: !camera, selectionLimit: 12 };
-    const r = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
-    if (r.canceled) return;
-    const next = [...photos, ...r.assets.filter((a) => a.base64).map((a) => ({ data: a.base64!, type: "image/jpeg" }))].slice(0, 12);
+    const assets = await pickImages(camera, { mediaTypes: ["images"], quality: 0.35, base64: true, allowsMultipleSelection: !camera, selectionLimit: 12 }, t);
+    if (!assets) return;
+    const next = [...photos, ...assets.filter((a) => a.base64).map((a) => ({ data: a.base64!, type: "image/jpeg" }))].slice(0, 12);
     setPhotos(next);
   };
 

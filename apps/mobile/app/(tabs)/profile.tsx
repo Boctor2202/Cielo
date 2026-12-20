@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, View } from "react-native";
-import * as ImagePicker from "expo-image-picker";
+import { pickImages } from "../../src/pickImage";
 import { formatPhoneIntl, AUTHORITIES, RANKS, ageOn, countryName, flagEmoji, licenseStatus, pilotCredentials, regulatorById, suggestedCurrentTypes, type License, type Pilot } from "@cielo/core";
 import { DateField, isValidDate } from "../../src/components/DateField";
 import { CountryField } from "../../src/components/CountryField";
@@ -75,11 +75,7 @@ export default function Profile() {
   /** Square photo, compressed JPEG so it stays light to sync. */
   const [shrinking, setShrinking] = useState(false);
   const pickPhoto = async (camera: boolean) => {
-    const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) return;
-    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.35, base64: true };
-    const r = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
-    const a = r.canceled ? undefined : r.assets[0];
+    const a = (await pickImages(camera, { mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.35, base64: true }, t))?.[0];
     if (!a?.base64) return;
     const raw = `data:image/jpeg;base64,${a.base64}`;
     if (raw.length < PHOTO_MAX) return void (await app.savePilot({ photoDataUrl: raw }));

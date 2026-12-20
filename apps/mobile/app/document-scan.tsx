@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Platform, ScrollView, Switch, View } from "react-native";
 import { router } from "expo-router";
-import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -11,6 +10,7 @@ import { Button, Card, Field, Row, Txt, tap } from "../src/components/ui";
 import { Paywall } from "../src/components/Access";
 import { DateField, isValidDate } from "../src/components/DateField";
 import type { I18nKey } from "../src/i18n";
+import { pickImages } from "../src/pickImage";
 import { useApp } from "../src/state";
 import { space, useTheme } from "../src/theme";
 
@@ -65,12 +65,9 @@ export default function DocumentScanScreen() {
 
   const photos = async (camera: boolean) => {
     tap();
-    const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) return;
-    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 0.6, base64: true, allowsMultipleSelection: !camera, selectionLimit: 4 };
-    const r = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
-    if (r.canceled) return;
-    const images = r.assets.filter((a) => a.base64).slice(0, 4).map((a) => ({ data: a.base64!, type: "image/jpeg" }));
+    const assets = await pickImages(camera, { mediaTypes: ["images"], quality: 0.6, base64: true, allowsMultipleSelection: !camera, selectionLimit: 4 }, t);
+    if (!assets) return;
+    const images = assets.filter((a) => a.base64).slice(0, 4).map((a) => ({ data: a.base64!, type: "image/jpeg" }));
     if (images.length) await send({ images });
   };
   const pdf = async () => {
