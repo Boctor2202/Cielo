@@ -5,14 +5,14 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AppState as RNAppState } from "react-native";
-import { repairFlightDate, SYNC_TABLES, type Flight, type LocalStore } from "@cielo/core";
+import { repairFlightDate, SYNC_TABLES, type Flight, type LocalStore, type Pilot } from "@cielo/core";
 import { createSupabaseSync, lastPushKey, restoreLogbook, snapshotLogbook, unsyncedCount } from "@cielo/sync";
 import { dropRescue, saveRescue, takeRescue } from "./rescue";
 import { ensureLocalPilot, PILOT_ID_KEY, seedReferenceData } from "./db/seed";
 import { Platform } from "react-native";
 import Constants from "expo-constants";
 import { isNetworkError, setSyncRequester, setSyncStatus } from "./syncStatus";
-import { reportSyncError } from "./api";
+import { PHOTO_MAX, reportSyncError, shrinkProfilePhoto } from "./api";
 
 /**
  * Flights whose date was stored in another shape than YYYY-MM-DD ("19-01-04"): the server refuses them, so they
@@ -26,6 +26,19 @@ async function repairFlightDates(store: LocalStore): Promise<void> {
     return date ? [{ ...f, date, updatedAt: now }] : [];
   });
   if (fixed.length) await store.bulkPut("flights", fixed);
+}
+
+/**
+ * A profile photo saved at the phone's full resolution (before photos were made small): the server refuses it,
+ * which kept the whole profile from syncing. Made 512 × 512 by the website and saved again.
+ */
+async function repairProfilePhoto(store: LocalStore): Promise<void> {
+  const pilots = (await store.all("pilots")) as Pilot[];
+  for (const p of pilots) {
+    if (!p.photoDataUrl || p.photoDataUrl.length < PHOTO_MAX) continue;
+    const photoDataUrl = await shrinkProfilePhoto(p.photoDataUrl);
+    await store.bulkPut("pilots", [{ ...p, photoDataUrl, updatedAt: new Date().toISOString() }]);
+  }
 }
 
 /** Failures already reported in this session (one report per message). */
@@ -131,6 +144,7 @@ export async function startSync({ supabase, store, pilotId, onChange }: StartSyn
     return { async syncNow() {}, async refresh() {}, stop() {} };
   }
   await repairFlightDates(store).catch(() => undefined);
+  await repairProfilePhoto(store).catch(() => undefined);
   // A failed run is retried soon (10 s, 20 s, 40 s, then every minute) so flights logged without
   // network leave the phone as soon as it is back, without waiting for the next minute tick.
   let retry: ReturnType<typeof setTimeout> | null = null;

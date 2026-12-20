@@ -831,6 +831,7 @@
   "profile.validUntil": "Válida hasta el {date}",
   "profile.noExpiry": "Sin caducidad",
   "profile.photoHint": "Añada una foto: también aparece en su CV.",
+  "profile.photoFailed": "No se pudo preparar la foto. Compruebe su conexión e inténtelo de nuevo.",
   "profile.rank": "Cargo",
   "profile.rankPh": "Comandante, primer oficial…",
   "profile.employer": "Empleador",

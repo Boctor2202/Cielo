@@ -96,3 +96,19 @@ export async function sendReport(kind: "bug" | "idea", message: string, platform
   });
   if (!r.ok) throw new ApiError("report", r.status);
 }
+
+/** Photos the server accepts on the profile (it refuses 400,000 characters and more). */
+export const PHOTO_MAX = 380_000;
+
+/** A picked photo as a 512 × 512 JPEG data URL light enough to sync, made by the website (the app has no resizer). */
+export async function shrinkProfilePhoto(base64: string): Promise<string> {
+  const token = (await supabase?.auth.getSession())?.data.session?.access_token;
+  const r = await fetch(`${API_URL}/api/profile-photo`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ data: base64 }),
+  });
+  const d = (await r.json().catch(() => ({}))) as { dataUrl?: string; error?: string };
+  if (!r.ok || !d.dataUrl) throw new ApiError(d.error ?? "upstream", r.status);
+  return d.dataUrl;
+}

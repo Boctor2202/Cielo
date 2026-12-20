@@ -831,6 +831,7 @@
   "profile.validUntil": "Gültig bis {date}",
   "profile.noExpiry": "Kein Ablauf",
   "profile.photoHint": "Fügen Sie ein Foto hinzu: Es erscheint auch in Ihrem Lebenslauf.",
+  "profile.photoFailed": "Das Foto konnte nicht vorbereitet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
   "profile.rank": "Dienstgrad",
   "profile.rankPh": "Kapitän, Erster Offizier…",
   "profile.employer": "Arbeitgeber",

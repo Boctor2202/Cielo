@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Pressable, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { formatPhoneIntl, AUTHORITIES, RANKS, ageOn, countryName, flagEmoji, licenseStatus, pilotCredentials, regulatorById, suggestedCurrentTypes, type License, type Pilot } from "@cielo/core";
 import { DateField, isValidDate } from "../../src/components/DateField";
@@ -13,6 +13,7 @@ import { router } from "expo-router";
 import { CrewHero, Honours } from "../../src/components/Honours";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTheme } from "../../src/theme";
+import { PHOTO_MAX, shrinkProfilePhoto } from "../../src/api";
 
 type Draft = Pick<Pilot, "fullName" | "rank" | "employer" | "homeBaseIcao" | "licenceNumber" | "nationality" | "phone" | "bio"> & { birthDate: string; types: string };
 const draftOf = (p: Pilot): Draft => ({ fullName: p.fullName, rank: p.rank, employer: p.employer, homeBaseIcao: p.homeBaseIcao, licenceNumber: p.licenceNumber, nationality: p.nationality, phone: p.phone, bio: p.bio, birthDate: p.birthDate ?? "", types: (p.currentTypes ?? []).join(" ") });
@@ -72,6 +73,7 @@ export default function Profile() {
   );
 
   /** Square photo, compressed JPEG so it stays light to sync. */
+  const [shrinking, setShrinking] = useState(false);
   const pickPhoto = async (camera: boolean) => {
     const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) return;
@@ -79,7 +81,17 @@ export default function Profile() {
     const r = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
     const a = r.canceled ? undefined : r.assets[0];
     if (!a?.base64) return;
-    await app.savePilot({ photoDataUrl: `data:image/jpeg;base64,${a.base64}` });
+    const raw = `data:image/jpeg;base64,${a.base64}`;
+    if (raw.length < PHOTO_MAX) return void (await app.savePilot({ photoDataUrl: raw }));
+    // a photo at the phone's full resolution is too heavy for the server: made 512 × 512 first (needs the network)
+    setShrinking(true);
+    try {
+      await app.savePilot({ photoDataUrl: await shrinkProfilePhoto(a.base64) });
+    } catch {
+      Alert.alert(t("profile.photoFailed"));
+    } finally {
+      setShrinking(false);
+    }
   };
 
   const save = async () => {
@@ -105,6 +117,7 @@ export default function Profile() {
     <Screen>
       <CrewHero pilot={pilot} />
       <Row style={{ flexWrap: "wrap" }} gap={8}>
+        {shrinking ? <ActivityIndicator /> : null}
         <Button kind="secondary" small title={t("profile.pickPhoto")} onPress={() => void pickPhoto(false)} />
         <Button kind="secondary" small title={t("profile.takePhoto")} onPress={() => void pickPhoto(true)} />
         {pilot.photoDataUrl ? <Button kind="ghost" small title={t("profile.removePhoto")} onPress={() => void app.savePilot({ photoDataUrl: undefined })} /> : null}
