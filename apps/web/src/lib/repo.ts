@@ -9,6 +9,7 @@ import { aircraftFromFlights, unsignedByHand, canonicalEndorsement, endorsementV
   applyExplicitOperation,
   type ExplicitTimes,
   purgedFlight,
+  purgedRevision,
 } from "@cielo/core";
 import { AIRCRAFT_TYPES, type AirportIndex } from "@cielo/reference-data";
 import { db, localStore } from "./db";
@@ -455,6 +456,10 @@ export async function purgeFlights(ids: string[]) {
     const rec = await db().t("flights").get(id);
     if (rec?.deletedAt) await db().t("flights").put(purgedFlight(rec, at));
   }
+  // their change history too, which holds what the flights contained
+  const gone = new Set(ids);
+  const revs = (await db().t("flight_revisions").toArray()).filter((r) => gone.has(r.flightId) && r.changes.length);
+  if (revs.length) await db().t("flight_revisions").bulkPut(revs.map((r) => purgedRevision(r, at)));
 }
 
 export async function restore<T extends TableName>(table: T, id: string) {

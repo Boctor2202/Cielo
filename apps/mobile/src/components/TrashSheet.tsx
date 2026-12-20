@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Alert, Modal, Pressable, ScrollView, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { formatDuration, inTrash, purgedFlight, type Flight } from "@cielo/core";
+import { formatDuration, inTrash, purgedFlight, purgedRevision, type Flight } from "@cielo/core";
 import { formatDate } from "../i18n";
 import { useApp } from "../state";
 import { space, useTheme } from "../theme";
@@ -48,6 +48,10 @@ export function TrashSheet({ open, onClose }: { open: boolean; onClose: () => vo
           try {
             const now = new Date().toISOString();
             await app.putMany("flights", fs.map((f) => purgedFlight(f, now)));
+            // their change history too, which holds what the flights contained
+            const gone = new Set(fs.map((f) => f.id));
+            const revs = (await app.store.all("flight_revisions")).filter((r) => gone.has(r.flightId) && r.changes.length);
+            if (revs.length) await app.store.bulkPut("flight_revisions", revs.map((r) => purgedRevision(r, now)));
             tap("success");
           } finally {
             setBusy(false);

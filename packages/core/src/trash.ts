@@ -1,4 +1,4 @@
-import type { Flight } from "./types";
+import type { Flight, FlightRevision } from "./types";
 
 /**
  * A flight deleted for good from the trash. It cannot be erased from the account outright: another phone or
@@ -15,4 +15,9 @@ export const inTrash = (f: Pick<Flight, "deletedAt">) => !!f.deletedAt && !isPur
 /** The flight as kept once deleted for good. */
 export function purgedFlight<F extends Flight>(f: F, now: string): F {
   return { ...f, deletedAt: PURGED_AT, updatedAt: now, remarks: undefined, picName: undefined, crew: [] };
+}
+
+/** A change history entry of a flight deleted for good: emptied and deleted with it. */
+export function purgedRevision<R extends FlightRevision>(r: R, now: string): R {
+  return { ...r, changes: [], deletedAt: r.deletedAt ?? now, updatedAt: now };
 }
