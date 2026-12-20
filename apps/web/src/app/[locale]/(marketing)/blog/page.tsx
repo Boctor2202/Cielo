@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { PageHeader } from "@/components/marketing/sections";
 import { POSTS } from "@/content/blog";
 import { VS_PAGES } from "@/content/vs";
+import { IMPORT_PAGES } from "@/content/imports";
 import { pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -44,6 +45,13 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: L
             <li key={v.slug}>
               <Link href={{ pathname: "/vs/[slug]", params: { slug: v.slug } }} className="btn btn-secondary">
                 {locale === "fr" ? v.fr.title : v.en.title}
+              </Link>
+            </li>
+          ))}
+          {IMPORT_PAGES.map((v) => (
+            <li key={v.slug}>
+              <Link href={{ pathname: "/importer/[slug]", params: { slug: v.slug } }} className="btn btn-secondary">
+                {locale === "fr" ? `Importer depuis ${v.app}` : `Import from ${v.app}`}
               </Link>
             </li>
           ))}

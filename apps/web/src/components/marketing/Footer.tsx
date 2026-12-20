@@ -41,6 +41,7 @@ export function Footer() {
           <Link href="/outils/experience-recente">{t("recencyTool")}</Link>
           <Link href={{ pathname: "/vs/[slug]", params: { slug: "logten-pro" } }}>{t("vsLogten")}</Link>
           <Link href={{ pathname: "/vs/[slug]", params: { slug: "flight-log" } }}>{t("vsFlightLog")}</Link>
+          <Link href="/importer">{t("importFrom")}</Link>
         </FooterCol>
         <FooterCol title={t("company")}>
           <Link href="/a-propos">{t("about")}</Link>

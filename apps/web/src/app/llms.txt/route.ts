@@ -1,5 +1,6 @@
 import { POSTS } from "@/content/blog";
 import { VS_PAGES } from "@/content/vs";
+import { IMPORT_PAGES } from "@/content/imports";
 import { absolute, SITE_URL } from "@/lib/seo";
 
 const SITE_URL_TEXT = SITE_URL;
@@ -23,7 +24,7 @@ export function GET() {
     "Geardown is an aid: the pilot remains responsible for the accuracy of their logbook. It is not affiliated with any aviation authority.",
     "",
     "## Features",
-    "- Import an existing logbook: Excel and CSV exports, LogTen, Safelog, CrewLounge, roster PDFs, or photos of paper logbook pages; the totals are checked before import.",
+    "- Import an existing logbook: Excel and CSV exports, ForeFlight, LogTen, mccPILOTLOG, Flylog, CrewLounge, MyFlightbook, Safelog, roster PDFs, or photos of paper logbook pages; the totals are checked before import.",
     "- Logbook columns filled for each flight: night time from civil twilight along the route, IFR, single-pilot or multi-pilot, PIC, PICUS, SIC, page totals and carry-forward.",
     "- Exports in EASA, FAA and CASA layouts, as PDF, CSV or Excel, at any time, including after the subscription ends.",
     "- Flight time limitations: flight and duty time over 7 days, 14 days, 28 days, the calendar year and 12 months, from the logbook and roster.",
@@ -51,6 +52,10 @@ export function GET() {
     "",
     "## Comparisons",
     ...VS_PAGES.map((v) => `- [${v.en.title}](${absolute({ pathname: "/vs/[slug]", params: { slug: v.slug } }, "en")}): ${v.en.description}`),
+    "",
+    "## Import from another logbook app",
+    `- [Import your logbook from another app](${absolute("/importer", "en")}): ForeFlight, LogTen Pro, mccPILOTLOG, Flylog, CrewLounge, MyFlightbook, Safelog, Logbook Pro, APDL, or any CSV/Excel file`,
+    ...IMPORT_PAGES.map((v) => `- [${v.en.title}](${absolute({ pathname: "/importer/[slug]", params: { slug: v.slug } }, "en")}): ${v.en.description}`),
     "",
     "## Free tools (no account)",
     `- [Night time calculator](${absolute("/outils/heures-de-nuit", "en")}): night time of a flight from the airports and block times, civil twilight along the route`,

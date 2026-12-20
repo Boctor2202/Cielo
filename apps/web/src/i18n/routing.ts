@@ -22,6 +22,8 @@ export const routing = defineRouting({
     "/ig": "/ig",
     "/a-propos": { fr: "/a-propos", en: "/about", es: "/about", de: "/about" },
     "/vs/[slug]": "/vs/[slug]",
+    "/importer": { fr: "/importer", en: "/import", es: "/import", de: "/import" },
+    "/importer/[slug]": { fr: "/importer/[slug]", en: "/import/[slug]", es: "/import/[slug]", de: "/import/[slug]" },
     "/connexion": { fr: "/connexion", en: "/login", es: "/login", de: "/login" },
     "/inscription": { fr: "/inscription", en: "/signup", es: "/signup", de: "/signup" },
     "/legal/mentions-legales": { fr: "/legal/mentions-legales", en: "/legal/legal-notice", es: "/legal/legal-notice", de: "/legal/legal-notice" },
