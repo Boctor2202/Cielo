@@ -14,6 +14,7 @@ import { CrewHero, Honours } from "../../src/components/Honours";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTheme } from "../../src/theme";
 import { PHOTO_MAX, shrinkProfilePhoto } from "../../src/api";
+import { formatDayNumeric } from "../../src/i18n";
 
 type Draft = Pick<Pilot, "fullName" | "rank" | "employer" | "homeBaseIcao" | "licenceNumber" | "nationality" | "phone" | "bio"> & { birthDate: string; types: string };
 const draftOf = (p: Pilot): Draft => ({ fullName: p.fullName, rank: p.rank, employer: p.employer, homeBaseIcao: p.homeBaseIcao, licenceNumber: p.licenceNumber, nationality: p.nationality, phone: p.phone, bio: p.bio, birthDate: p.birthDate ?? "", types: (p.currentTypes ?? []).join(" ") });
@@ -54,7 +55,7 @@ export default function Profile() {
   };
   const validity = (l: License) => {
     const st = licenseStatus(l, today);
-    return { text: st.state === "expired" ? t("profile.expired") : l.validUntil ? t("profile.validUntil", { date: l.validUntil }) : t("profile.noExpiry"), color: st.state === "expired" ? c.warning : st.state === "expiring" ? c.caution : c.success };
+    return { text: st.state === "expired" ? t("profile.expired") : l.validUntil ? t("profile.validUntil", { date: formatDayNumeric(l.validUntil, locale) }) : t("profile.noExpiry"), color: st.state === "expired" ? c.warning : st.state === "expiring" ? c.caution : c.success };
   };
   const Detail = ({ icon, label, value, sub, badge }: { icon: keyof typeof Ionicons.glyphMap; label: string; value?: string; sub?: string; badge?: { text: string; color: string } }) => (
     <Row style={{ alignItems: "center", gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: `${c.text}12` }}>
@@ -122,7 +123,7 @@ export default function Profile() {
       <Honours flights={flights} opening={app.balances} />
       <Card>
         <Txt variant="label">{t("profile.details")}</Txt>
-        <Detail icon="gift-outline" label={t("profile.birthDate")} value={pilot.birthDate ? `${pilot.birthDate} · ${t("profile.age", { n: ageOn(pilot.birthDate, today) })}` : undefined} />
+        <Detail icon="gift-outline" label={t("profile.birthDate")} value={pilot.birthDate ? `${formatDayNumeric(pilot.birthDate, locale)} · ${t("profile.age", { n: ageOn(pilot.birthDate, today) })}` : undefined} />
         <Detail icon="flag-outline" label={t("profile.nationality")} value={pilot.nationality ? `${flagEmoji(pilot.nationality)}  ${countryName(pilot.nationality, locale)}` : undefined} />
         <Pressable onPress={() => router.push("/account")}>
           <Detail icon="mail-outline" label={t("profile.email")} value={app.session?.user.email ?? pilot.email} sub={t("profile.emailChange")} />

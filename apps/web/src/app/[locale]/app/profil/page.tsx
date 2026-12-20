@@ -310,7 +310,7 @@ export default function ProfilePage() {
                   </span>
                 </span>
                 {l.validUntil ? (
-                  <Badge level={level(s)}>{s.state === "expired" ? t("expired") : t("validUntil", { date: l.validUntil })}</Badge>
+                  <Badge level={level(s)}>{s.state === "expired" ? t("expired") : t("validUntil", { date: l.validUntil.replace(/^(\d{4})-(\d{2})-(\d{2}).*/, "$3/$2/$1") })}</Badge>
                 ) : (
                   <Badge level="ok">{t("noExpiry")}</Badge>
                 )}

@@ -4892,6 +4892,13 @@ export function formatDate(date: string, locale: Locale): string {
   }
 }
 
+/** "1987-10-30" → "30/10/1987" (in German "30.10.1987"): the numeric date European pilots write. */
+export function formatDayNumeric(date: string, locale: Locale): string {
+  const m = date.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return date;
+  return locale === "de" ? `${m[3]}.${m[2]}.${m[1]}` : `${m[3]}/${m[2]}/${m[1]}`;
+}
+
 export function formatMonth(yyyymm: string, locale: Locale): string {
   try {
     const s = formatter(locale, "month").format(new Date(`${yyyymm}-01T00:00:00Z`));
