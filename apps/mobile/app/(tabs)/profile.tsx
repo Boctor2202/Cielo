@@ -132,7 +132,9 @@ export default function Profile() {
         <Detail icon="card-outline" label={t("profile.licence")} value={creds.licence?.code} sub={pilot.licenceNumber || creds.licence?.number} />
         {/* the medical and the languages are documents: a tap opens Documents, where they are added */}
         <Pressable onPress={() => router.push("/documents")}>
-          <Detail icon="pulse-outline" label={t("profile.medical")} value={creds.medical?.code ?? t("profile.addInDocs")} badge={creds.medical ? validity(creds.medical) : undefined} />
+          {(creds.medicals.length ? creds.medicals : [undefined]).map((m, i) => (
+            <Detail key={m?.id ?? "none"} icon="pulse-outline" label={i ? "" : t("profile.medical")} value={m?.code ?? t("profile.addInDocs")} badge={m ? validity(m) : undefined} />
+          ))}
         </Pressable>
         <Pressable onPress={() => router.push("/documents")}>
           {(creds.languages?.length ? [...creds.languages].sort((a, b) => Number(b === creds.language) - Number(a === creds.language)) : [undefined]).map((l, i) => (

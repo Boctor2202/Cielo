@@ -57,7 +57,7 @@ export function PilotDetails({
   flag: string;
   country?: string;
   regulator?: Regulator;
-  creds: { licence?: License; medical?: License; language?: License; languages?: License[] };
+  creds: { licence?: License; medical?: License; medicals?: License[]; language?: License; languages?: License[] };
   types: string[];
   typesAuto: boolean;
   today: string;
@@ -98,12 +98,14 @@ export function PilotDetails({
           {licenceNumber && <p className="num truncate text-xs text-muted">{licenceNumber}</p>}
         </Item>
         <Item icon={HeartPulse} label={t("medical")} empty={!creds.medical} onEdit={toDocs}>
-          {creds.medical && (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold">{creds.medical.code}</span>
-              {validity(creds.medical)}
-            </div>
-          )}
+          <div className="flex flex-col gap-1">
+            {(creds.medicals ?? (creds.medical ? [creds.medical] : [])).map((m) => (
+              <div key={m.id} className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold">{m.code}</span>
+                {validity(m)}
+              </div>
+            ))}
+          </div>
         </Item>
         <Item icon={Languages} label={t("language")} empty={!langs.length} onEdit={toDocs}>
           <div className="flex flex-col gap-1">

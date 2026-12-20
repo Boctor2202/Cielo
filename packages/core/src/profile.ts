@@ -45,7 +45,10 @@ const latest = <D extends Doc>(docs: D[], kind: (k: string) => boolean, today: s
 const LICENCE_RANK = ["ATPL", "MPL", "CPL", "PPL", "LAPL", "SPL", "BPL"];
 
 /** The pilot's main documents, from the Licences page: the highest licence, the medical, the language proficiency. */
-export function pilotCredentials<D extends Doc>(docs: D[], today: string): { licence?: D; medical?: D; language?: D; languages: D[] } {
+/** Class 1 before Class 2 before the LAPL medical: a pilot often holds several, all worth showing. */
+const medicalRank = (code: string) => (/\b(class|classe|klasse|clase)\s*1\b/i.test(code) ? 0 : /\b(class|classe|klasse|clase)\s*2\b/i.test(code) ? 1 : /lapl/i.test(code) ? 2 : 3);
+
+export function pilotCredentials<D extends Doc>(docs: D[], today: string): { licence?: D; medical?: D; medicals: D[]; language?: D; languages: D[] } {
   const licences = docs.filter((d) => !d.deletedAt && d.kind === "licence");
   const rank = (d: D) => {
     const i = LICENCE_RANK.findIndex((x) => d.code.toUpperCase().startsWith(x));
@@ -55,7 +58,14 @@ export function pilotCredentials<D extends Doc>(docs: D[], today: string): { lic
   const languages = docs.filter((d) => !d.deletedAt && d.kind === "language");
   // English first: the one airlines and the profile ask for (a French pilot's licence often lists French 6 too)
   const english = latest(languages.filter((d) => /english|anglais|englisch|ingl[eé]s/i.test(d.code)), () => true, today);
-  return { licence, medical: latest(docs, (k) => k === "medical", today), language: english ?? latest(docs, (k) => k === "language", today), languages };
+  // every valid medical, the highest class first (one per class); without a valid one, the latest expired
+  const allMedicals = docs
+    .filter((d) => !d.deletedAt && d.kind === "medical")
+    .sort((a, b) => Number(valid(b, today)) - Number(valid(a, today)) || medicalRank(a.code) - medicalRank(b.code) || (b.validUntil ?? "9999").localeCompare(a.validUntil ?? "9999"));
+  const seen = new Set<string>();
+  const validOnes = allMedicals.filter((d) => valid(d, today) && !seen.has(d.code.trim().toLowerCase()) && seen.add(d.code.trim().toLowerCase()));
+  const medicals = validOnes.length ? validOnes : allMedicals.slice(0, 1);
+  return { licence, medical: medicals[0], medicals, language: english ?? latest(docs, (k) => k === "language", today), languages };
 }
 
 /**
