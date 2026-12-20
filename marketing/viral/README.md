@@ -8,6 +8,7 @@
 | Night quiz (challenge) | `night-quiz.html` | 20 s | 8.3 s |
 | The race to 1,500 hours (career) | `race-1500.html` | 20 s | 12 s |
 | Launch: "Pilots, stop everything!" | `launch.html` | 36 s | 35.6 s |
+| True or false #1: night on a day flight | `night-day-flight.html` | 86 s | 22 s |
 
 Shared: `common.css`, `common.js` (wordmark, particles, timing helpers).
 
@@ -20,3 +21,6 @@ node snap.cjs night-quiz 0 4 9           # quick contact sheet (OUT=dir)
 Night quiz answer (0:44) comes from `packages/core` `computeNight` (EASA civil twilight, sampled along the great circle):
 LFPG→LPPT, 7 Dec 2026, 15:30Z–18:10Z; night starts at 17:26Z over northern Portugal.
 Captions and the pinned answer comment: `apps/web/public/social/viral/captions.md`.
+
+True or false #1: voice `marketing/audio/true-false-01-night-en.mp3` (+0.3 s), music `true-false-01-music.mp3` at 14 %, fade out at 84 s.
+Flight data from `computeNight` / `sunElevation` every 5 min along the great circle (script: `marketing/scripts/vrai-ou-faux-01-nuit.md`).

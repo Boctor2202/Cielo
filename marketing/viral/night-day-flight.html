@@ -1,0 +1,181 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+#sky{position:absolute;inset:0;opacity:0}
+#stars{position:absolute;inset:0;opacity:0}
+.hook{position:absolute;left:70px;right:70px;top:560px;text-align:center}
+.tf{font-size:120px;font-weight:800;letter-spacing:.04em}
+.tf .t{color:#22C55E}.tf .f{color:#F87171}
+.stmt{font-size:76px;font-weight:800;line-height:1.12;margin-top:60px}
+.card{position:absolute;left:60px;right:60px;border-radius:44px;background:rgba(8,20,34,.86);border:3px solid rgba(147,166,188,.28);padding:44px 50px;box-shadow:0 40px 120px rgba(0,0,0,.5)}
+.route{font-size:96px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:28px}
+.route i{font-style:normal;color:#22C55E;font-size:70px}
+.cities{text-align:center;font-size:40px;color:#B9C8D8;font-weight:600;margin-top:4px}
+.times{display:flex;justify-content:space-between;margin-top:44px}
+.times>div{text-align:center;width:46%}.times small{display:block;font-size:26px;letter-spacing:.16em;color:#93A6BC;font-weight:800}.times b{display:block;font-size:72px;font-weight:800;margin-top:6px}
+.times em{display:block;font-style:normal;font-size:30px;color:#93A6BC;font-weight:600}
+.sun{display:inline-block;font-size:64px;margin-top:10px}
+.q{position:absolute;left:0;right:0;top:1300px;text-align:center;font-size:84px;font-weight:800;line-height:1.1}
+.bar{position:relative;height:120px;border-radius:24px;overflow:hidden;margin-top:40px;border:3px solid rgba(147,166,188,.3)}
+.bar canvas{display:block;width:100%;height:100%}
+.plane{position:absolute;top:-6px;font-size:84px;transform:translateX(-50%) rotate(45deg)}
+.wrap{position:relative}
+.ends{display:flex;justify-content:space-between;font-size:30px;color:#93A6BC;font-weight:700;margin-top:14px}
+.counter{text-align:center;margin-top:36px}
+.counter small{display:block;font-size:30px;letter-spacing:.2em;color:#93A6BC;font-weight:800}
+.counter b{font-size:180px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.cap{position:absolute;left:60px;right:60px;text-align:center;font-size:52px;font-weight:800;line-height:1.15}
+.stamp{position:absolute;left:0;right:0;top:150px;text-align:center;font-size:150px;font-weight:800;color:#22C55E;letter-spacing:.05em}
+.foot{position:absolute;left:60px;right:60px;bottom:260px;text-align:center;font-size:26px;color:#C9D6E3;font-weight:600;line-height:1.35;background:rgba(7,17,31,.72);border-radius:22px;padding:16px 20px}
+.big{position:absolute;left:70px;right:70px;top:620px;text-align:center;font-size:96px;font-weight:800;line-height:1.08}
+.tbl{position:absolute;left:50px;right:50px;top:420px;display:flex;flex-direction:column;gap:30px}
+.row{border-radius:34px;background:rgba(8,20,34,.9);border:3px solid rgba(147,166,188,.28);padding:34px 40px}
+.row h3{margin:0;font-size:52px;font-weight:800;color:#22C55E}
+.row p{margin:12px 0 0;font-size:44px;font-weight:700;line-height:1.22}
+.row p small{display:block;font-size:30px;color:#93A6BC;font-weight:600;margin-top:8px}
+.row.warn{border-color:#F5B942}.row.warn h3{color:#F5B942}
+.lb{position:absolute;left:50px;right:50px;top:760px;border-radius:30px;background:#F4EFE3;color:#1B2330;padding:30px 34px;font-family:'Courier New',monospace}
+.lb table{width:100%;border-collapse:collapse;font-size:40px;font-weight:700}
+.lb th{font-size:26px;letter-spacing:.08em;border-bottom:3px solid #1B2330;padding:8px;text-align:center}
+.lb td{padding:18px 8px;text-align:center}
+.x{position:relative;color:#DC2626}.x:after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:6px;background:#DC2626;transform:rotate(-12deg)}
+</style></head><body>
+<div class="bg"></div><canvas id="sky" width="1080" height="1920"></canvas><canvas id="stars" width="1080" height="1920"></canvas><canvas id="fx" width="1080" height="1920"></canvas>
+
+<div class="scene" id="s0"><div class="hook">
+  <div class="tf"><span class="t">TRUE</span> or <span class="f">FALSE</span>?</div>
+  <div class="stmt" id="st">A flight that takes off in <span style="color:#F5B942">daylight</span> and lands in <span style="color:#F5B942">daylight</span> can still have <span class="g">night time</span>.</div>
+</div></div>
+
+<div class="scene" id="s1">
+  <div class="card" style="top:300px">
+    <div class="route">CDG <i>✈</i> HND</div>
+    <div class="cities">Paris → Tokyo · 15 January</div>
+    <div class="times">
+      <div id="t0"><small>OFF-BLOCK</small><b>13:00</b><em>Paris time</em><span class="sun" id="sn0">☀️</span></div>
+      <div id="t1"><small>ON-BLOCK</small><b>08:40</b><em>Tokyo time, next day</em><span class="sun" id="sn1">☀️</span></div>
+    </div>
+  </div>
+  <div class="q" id="q1">How much <span class="g">night</span><br>do you log?</div>
+  <div class="counter" id="qc" style="position:absolute;left:0;right:0;top:1560px"><b style="font-size:150px;color:#93A6BC">?:??</b></div>
+</div>
+
+<div class="scene" id="s2">
+  <div class="stamp" id="stamp">TRUE ✓</div>
+  <div class="card" style="top:430px">
+    <div class="route" style="font-size:72px"><span id="rt2">CDG <i>✈</i> HND</span></div>
+    <div class="cities" id="c2">15 January · 11 h 40 block</div>
+    <div class="wrap"><div class="bar"><canvas id="b2" width="900" height="120"></canvas></div><div class="plane" id="p2">✈️</div></div>
+    <div class="ends"><span>Paris 13:00 ☀️</span><span>Tokyo 08:40 ☀️</span></div>
+    <div class="counter"><small>NIGHT TIME</small><b id="n2">0:00</b></div>
+  </div>
+  <div class="cap" id="cap2" style="top:1420px"></div>
+  <div class="foot">Great-circle route · night = sun more than 6° below the horizon (civil twilight).<br>Real routing changes the result. Worked out with Geardown's night engine.</div>
+</div>
+
+<div class="scene" id="s3">
+  <div class="card" style="top:330px">
+    <div class="route" style="font-size:80px">DXB <i>✈</i> LAX</div>
+    <div class="cities">Dubai → Los Angeles · 15 January · 16 h 30</div>
+    <div class="wrap"><div class="bar"><canvas id="b3" width="900" height="120"></canvas></div><div class="plane" id="p3">✈️</div></div>
+    <div class="ends"><span>Dubai 08:30 ☀️</span><span>Los Angeles 13:00 ☀️</span></div>
+    <div class="counter"><small>NIGHT TIME</small><b id="n3">0:00</b></div>
+  </div>
+  <div class="cap" id="cap3" style="top:1330px">Morning departure.<br>Midday arrival.</div>
+  <div class="foot">Great-circle route · civil twilight. Real routing changes the result.</div>
+</div>
+
+<div class="scene" id="s4">
+  <div class="big">Night is counted<br>where the <span class="g">aircraft</span> is<div id="s4b" style="font-size:64px;color:#B9C8D8;margin-top:50px">not where it leaves or lands</div></div>
+</div>
+
+<div class="scene" id="s5">
+  <div class="k" style="position:absolute;left:0;right:0;top:250px;text-align:center;font-size:40px">Night, by authority</div>
+  <div class="tbl">
+    <div class="row" id="r0"><h3>EASA</h3><p>End of evening civil twilight → start of morning civil twilight<small>Sun 6° below the horizon</small></p></div>
+    <div class="row" id="r1"><h3>FAA · logbook</h3><p>Same: civil twilight<small>14 CFR 1.1</small></p></div>
+    <div class="row warn" id="r2"><h3>FAA · passengers at night</h3><p>Currency counts from 1 h after sunset to 1 h before sunrise<small>14 CFR 61.57(b)</small></p></div>
+    <div class="row" id="r3"><h3>Australia · Canada</h3><p>Civil twilight too<small>CASA (CASR) · Transport Canada (CARs)</small></p></div>
+  </div>
+</div>
+
+<div class="scene" id="s6">
+  <div class="stamp" style="color:#F5B942;top:330px;font-size:130px">THE TRAP ⚠️</div>
+  <div class="big" style="top:560px;font-size:56px;color:#B9C8D8">Only looking at departure and arrival times</div>
+  <div class="lb"><table>
+    <tr><th>FROM</th><th>DEP</th><th>TO</th><th>ARR</th><th>NIGHT</th></tr>
+    <tr><td>CDG</td><td>13:00☀</td><td>HND</td><td>08:40☀</td><td><span id="bad">0:00</span></td></tr>
+  </table></div>
+  <div class="big" id="s6b" style="top:1240px;font-size:84px">…and your logbook<br>is <span style="color:#F87171">wrong</span>.<div style="font-size:60px;margin-top:30px">Real night: <span class="g">7:43</span></div></div>
+</div>
+
+<div class="scene" id="s7"><div class="center">
+  <span class="wm" style="font-size:80px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
+  <div class="ask" style="font-size:70px">Free night time calculator<br><span class="g">geardown.app</span></div>
+  <div class="sub" id="e2" style="font-size:50px;margin-top:80px;padding:0 60px">Episode 2: logging <b style="color:#E8EEF5">PIC</b><br>without being the captain</div>
+  <div class="soon" id="fl" style="font-size:56px">Follow ✈️</div>
+</div></div>
+
+<script src="common.js"></script>
+<script>
+const D={"jan": {"el": [19.9, 19.3, 18.8, 18.2, 17.5, 16.9, 16.2, 15.5, 14.7, 13.9, 13.1, 12.3, 11.5, 10.6, 9.7, 8.8, 7.9, 7, 6, 5, 4.1, 3.1, 2, 1, 0, -1.1, -2.1, -3.2, -4.3, -5.3, -6.4, -7.5, -8.6, -9.7, -10.8, -11.9, -13, -14.1, -15.2, -16.3, -17.4, -18.5, -19.6, -20.7, -21.8, -22.9, -23.9, -25, -26, -27.1, -28.1, -29.1, -30.1, -31, -32, -32.9, -33.8, -34.7, -35.6, -36.4, -37.2, -38, -38.8, -39.5, -40.1, -40.8, -41.4, -41.9, -42.4, -42.9, -43.3, -43.7, -44, -44.3, -44.5, -44.7, -44.8, -44.9, -44.9, -44.8, -44.7, -44.6, -44.4, -44.1, -43.8, -43.4, -43, -42.5, -42, -41.4, -40.8, -40.1, -39.4, -38.7, -37.9, -37.1, -36.2, -35.3, -34.4, -33.5, -32.5, -31.5, -30.5, -29.4, -28.3, -27.3, -26.1, -25, -23.8, -22.7, -21.5, -20.3, -19.1, -17.8, -16.6, -15.3, -14.1, -12.8, -11.5, -10.2, -8.9, -7.6, -6.3, -5, -3.7, -2.4, -1, 0.3, 1.6, 3, 4.3, 5.7, 7, 8.3, 9.7, 11, 12.4, 13.7, 15, 16.4, 17.7], "night": 463, "block": 700}, "jun": {"el": [64, 63.7, 63.3, 62.8, 62.3, 61.6, 61, 60.3, 59.5, 58.7, 57.8, 56.9, 56, 55.1, 54.1, 53.1, 52, 51, 49.9, 48.9, 47.8, 46.7, 45.6, 44.5, 43.4, 42.3, 41.1, 40, 38.9, 37.8, 36.7, 35.6, 34.4, 33.3, 32.2, 31.1, 30, 29, 27.9, 26.8, 25.8, 24.7, 23.7, 22.7, 21.7, 20.7, 19.7, 18.7, 17.8, 16.8, 15.9, 15, 14.1, 13.3, 12.4, 11.6, 10.8, 10, 9.2, 8.5, 7.8, 7.1, 6.4, 5.7, 5.1, 4.5, 3.9, 3.4, 2.9, 2.4, 1.9, 1.5, 1.1, 0.8, 0.4, 0.1, -0.2, -0.4, -0.6, -0.8, -0.9, -1, -1.1, -1.2, -1.2, -1.1, -1.1, -1, -0.9, -0.7, -0.5, -0.3, 0, 0.3, 0.6, 0.9, 1.3, 1.7, 2.2, 2.7, 3.2, 3.7, 4.3, 4.9, 5.5, 6.1, 6.8, 7.5, 8.2, 9, 9.8, 10.6, 11.4, 12.2, 13.1, 14, 14.9, 15.8, 16.8, 17.8, 18.8, 19.8, 20.8, 21.8, 22.9, 24, 25.1, 26.2, 27.3, 28.4, 29.6, 30.8, 32, 33.1, 34.3, 35.6, 36.8, 38, 39.3, 40.6, 41.8, 43.1, 44.4, 45.7, 47], "night": 0, "block": 720}, "dxb": {"el": [16, 16.5, 17, 17.5, 18, 18.5, 18.9, 19.3, 19.7, 20.1, 20.4, 20.7, 21, 21.3, 21.5, 21.7, 21.9, 22.1, 22.2, 22.3, 22.4, 22.4, 22.4, 22.4, 22.4, 22.3, 22.2, 22.1, 22, 21.8, 21.6, 21.4, 21.2, 20.9, 20.6, 20.3, 20, 19.6, 19.3, 18.9, 18.5, 18, 17.6, 17.1, 16.6, 16.1, 15.6, 15.1, 14.5, 14, 13.4, 12.8, 12.2, 11.6, 11, 10.4, 9.8, 9.1, 8.5, 7.8, 7.2, 6.5, 5.9, 5.2, 4.6, 3.9, 3.2, 2.6, 1.9, 1.2, 0.6, -0.1, -0.7, -1.4, -2, -2.7, -3.3, -3.9, -4.5, -5.1, -5.7, -6.3, -6.9, -7.5, -8, -8.6, -9.1, -9.6, -10.1, -10.6, -11, -11.5, -11.9, -12.3, -12.7, -13.1, -13.5, -13.8, -14.1, -14.4, -14.7, -14.9, -15.1, -15.4, -15.5, -15.7, -15.8, -15.9, -16, -16.1, -16.1, -16.1, -16.1, -16.1, -16, -15.9, -15.8, -15.6, -15.5, -15.3, -15.1, -14.8, -14.6, -14.3, -14, -13.6, -13.3, -12.9, -12.5, -12.1, -11.6, -11.2, -10.7, -10.2, -9.7, -9.1, -8.6, -8, -7.4, -6.8, -6.2, -5.6, -4.9, -4.3, -3.6, -2.9, -2.2, -1.5, -0.8, 0, 0.7, 1.5, 2.2, 3, 3.7, 4.5, 5.3, 6.1, 6.9, 7.7, 8.5, 9.3, 10.1, 10.9, 11.7, 12.5, 13.3, 14.1, 14.8, 15.6, 16.4, 17.2, 18, 18.7, 19.5, 20.3, 21, 21.7, 22.5, 23.2, 23.9, 24.5, 25.2, 25.9, 26.5, 27.1, 27.8, 28.3, 28.9, 29.5, 30, 30.5, 31, 31.4, 31.9, 32.3, 32.7, 33, 33.4], "night": 300, "block": 990}};
+const $=(id)=>document.getElementById(id);
+const hm=(m)=>`${Math.floor(m/60)}:${String(Math.round(m)%60).padStart(2,'0')}`;
+// sky colour from the sun elevation at the aircraft
+const mix=(a,b,k)=>a.map((x,i)=>Math.round(x+(b[i]-x)*cl(k)));
+function skyCols(e){
+  const day=[[46,111,176],[142,197,255]],gold=[[60,70,140],[245,170,90]],tw=[[25,25,70],[110,70,140]],night=[[5,10,26],[12,22,48]];
+  if(e>=6)return day; if(e>=0)return [mix(gold[0],day[0],e/6),mix(gold[1],day[1],e/6)];
+  if(e>=-6)return [mix(tw[0],gold[0],(e+6)/6),mix(tw[1],gold[1],(e+6)/6)]; return [mix(night[0],tw[0],(e+12)/6),mix(night[1],tw[1],(e+12)/6)];}
+function sky(e,op){const c=$('sky');c.style.opacity=op;const x=c.getContext('2d');const [top,bot]=skyCols(e);
+  const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,`rgb(${top})`);g.addColorStop(1,`rgb(${bot})`);x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  const s=$('stars');s.style.opacity=op*cl((-e-4)/6);}
+(function(){const x=$('stars').getContext('2d');for(let k=0;k<160;k++){x.fillStyle=`rgba(255,255,255,${.3+.6*((k*37)%10)/10})`;x.beginPath();x.arc((k*197.3)%1080,(k*331.7)%1300,1+(k%3),0,7);x.fill();}})();
+function drawBar(id,el){const c=$(id),x=c.getContext('2d'),n=el.length;for(let i=0;i<n;i++){const [t,b]=skyCols(el[i]);const g=x.createLinearGradient(0,0,0,120);g.addColorStop(0,`rgb(${t})`);g.addColorStop(1,`rgb(${b})`);x.fillStyle=g;x.fillRect(Math.floor(i*900/n),0,Math.ceil(900/n)+1,120);}}
+drawBar('b3',D.dxb.el);
+let barKey='';
+// flight progress: plane, sky, night counter (scaled so the last value is the exact computed night)
+function fly(f,k,bar,plane,cnt){const el=f.el,i=Math.min(el.length-1,Math.floor(k*(el.length-1)));
+  const nightSamples=el.filter(e=>e<-6).length, sofar=el.slice(0,i+1).filter(e=>e<-6).length;
+  $(plane).style.left=(100*k)+'%';$(cnt).textContent=hm(nightSamples?f.night*sofar/nightSamples:0);
+  $(cnt).style.color=sofar?'#22C55E':'#E8EEF5';return el[i];}
+
+window.setT=(t)=>{
+  fx(t);
+  const S=[[0,7.0],[7.0,19.9],[19.9,34.3],[34.3,40.9],[40.9,47.0],[47.0,68.0],[68.0,75.0],[75.0,99]];
+  S.forEach(([a,b],k)=>$('s'+k).style.opacity=win(t,a,b,.3));
+  let skyOp=0,e=20;
+  // s0
+  $('st').style.opacity=cl((t-2.2)/.4);
+  // s1
+  $('t0').style.opacity=cl((t-7.3)/.3);$('t1').style.opacity=cl((t-9.5)/.3);
+  $('sn0').style.transform=`scale(${t<13.1?0:pop((t-13.1)/.5)})`;$('sn1').style.transform=`scale(${t<14.8?0:pop((t-14.8)/.5)})`;
+  $('q1').style.opacity=cl((t-17.2)/.3);$('qc').style.opacity=cl((t-17.6)/.3)*(0.6+0.4*Math.sin(t*6));
+  if(t>=7&&t<19.9){skyOp=.55*win(t,7,19.9,.3);e=20;}
+  // s2: January, then June
+  const june=t>=30.9; const key=june?'jun':'jan';
+  if(barKey!==key){drawBar('b2',D[key].el);barKey=key;}
+  $('stamp').style.transform=`scale(${t<20.1?0:pop((t-20.1)/.5)})`;$('stamp').style.opacity=t<30.9?1:cl((31.3-t)/.3);
+  $('c2').textContent=june?'15 June · 12 h 00 block':'15 January · 11 h 40 block';
+  const k2=june?ease((t-31.0)/1.8):cl((t-21.2)/8.6);
+  if(t>=19.9&&t<34.3){e=fly(D[key],k2,'b2','p2','n2');skyOp=.9*win(t,19.9,34.3,.3);}
+  $('cap2').innerHTML=june?(t>=32.8?'Same flight in June:<br><span class="g">zero</span> minutes.':'Same flight in June?'):(t>=24.6?'Flying east in January:<br>into the night… and back out.':'');
+  $('cap2').style.opacity=june?cl((t-31.0)/.3):cl((t-24.6)/.3);
+  // s3
+  const k3=cl((t-36.3)/2.9);if(t>=34.3&&t<40.9){e=fly(D.dxb,k3,'b3','p3','n3');skyOp=.9*win(t,34.3,40.9,.3);}
+  $('cap3').innerHTML=t>=39.2?'<span class="g">5 hours</span> of night.':'Morning departure.<br>Midday arrival.';
+  $('cap3').style.opacity=cl((t-36.3)/.3);
+  // s4
+  $('s4b').style.opacity=cl((t-44.6)/.4);
+  if(t>=40.9&&t<47){skyOp=.7*win(t,40.9,47,.3);e=-14;}
+  // s5
+  [47.3,53.75,56.8,64.6].forEach((a,k)=>{const r=$('r'+k);r.style.opacity=cl((t-a)/.3);r.style.transform=`translateY(${t<a?40:40*(1-ease((t-a)/.4))}px)`;});
+  // s6
+  $('bad').className=t>=72.9?'x':'';$('s6b').style.opacity=cl((t-72.9)/.3);
+  // s7
+  $('e2').style.opacity=cl((t-79.6)/.4);$('fl').style.opacity=cl((t-84.3)/.3);$('fl').style.transform=`scale(${t<84.3?.8:pop((t-84.3)/.5)})`;
+  sky(e,skyOp);
+};
+</script>
+</body></html>
