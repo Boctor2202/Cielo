@@ -1,0 +1,51 @@
+# Vrai ou faux #1 : de la nuit sur un vol de jour
+
+Format : reel 9:16, environ 40 s, voix off en français, rythme posé (une idée par plan).
+Chiffres calculés avec le moteur de nuit de Geardown (crépuscule civil, soleil à 6° sous l'horizon, le long de
+la route orthodromique, temps bloc). Non publié : publication Instagram uniquement sur demande.
+
+## Chiffres
+
+| Vol | Départ (local) | Arrivée (local) | Bloc | Nuit |
+|---|---|---|---|---|
+| Paris CDG → Tokyo HND, 15 janv. 2027 | 13:00 | 08:40 (+1) | 11 h 40 | **7 h 43** |
+| Même vol, 15 juin 2027 | 13:30 | 08:30 (+1) | 12 h 00 | **0 h 00** |
+| Dubaï DXB → Los Angeles LAX, 15 janv. 2027 | 08:30 | 13:00 | 16 h 30 | **5 h 00** |
+
+Soleil au-dessus de l'horizon au départ et à l'arrivée pour les trois vols. Route directe théorique : la route
+réellement volée (contournements d'espaces aériens, routes polaires) change le résultat.
+
+## Script
+
+| Temps | Image | Texte à l'écran | Voix off |
+|---|---|---|---|
+| 0–3 s | Avion au décollage, plein soleil | **VRAI ou FAUX ?** Un vol qui décolle de jour et atterrit de jour peut contenir de la nuit. | « Vrai ou faux : un vol qui décolle de jour et atterrit de jour peut contenir de la nuit ? » |
+| 3–7 s | Deux cartes : Paris 13:00 ☀️ / Tokyo 08:40 ☀️ | Paris 13:00 → Tokyo 08:40. Soleil au départ. Soleil à l'arrivée. | « Paris, treize heures. Tokyo, huit heures quarante le lendemain. Soleil au départ, soleil à l'arrivée. » |
+| 7–10 s | Compteur figé « ? h ?? » | Combien d'heures de nuit au carnet ? Réponds en commentaire 👇 | « Combien d'heures de nuit tu inscris ? » |
+| 10–18 s | Globe : la route s'allonge, l'ombre de la nuit passe sur l'avion, le compteur monte | **VRAI. 7 h 43 de nuit** sur 11 h 40 de vol | « Vrai. Sept heures quarante-trois de nuit. En janvier, l'avion vole vers l'est et rentre dans la nuit, puis en ressort avant Tokyo. » |
+| 18–21 s | Même animation, été : pas d'ombre | Le même vol en juin : **0 min** | « Le même vol en juin ? Zéro minute. » |
+| 21–24 s | Flash : Dubaï 08:30 → Los Angeles 13:00 | Dubaï → Los Angeles : **5 h de nuit**, soleil aux deux bouts | « Dubaï – Los Angeles, départ le matin, arrivée à midi : cinq heures de nuit. » |
+| 24–28 s | Point sur l'avion, pas sur les aéroports | La nuit se mesure **là où est l'avion**, pas aux aéroports. | « Parce que la nuit se compte là où se trouve l'avion, pas là où il part ou arrive. » |
+| 28–34 s | Tableau qui se remplit ligne par ligne | **EASA** : fin → début du crépuscule civil (soleil à 6° sous l'horizon)<br>**FAA** : même définition pour le carnet…<br>… mais passagers de nuit : récence de 1 h après le coucher à 1 h avant le lever<br>**CASA** (Australie), **Transports Canada** : crépuscule civil aussi | « EASA : du crépuscule civil du soir à celui du matin. FAA : pareil pour le carnet, mais pour emmener des passagers de nuit, ta récence se compte d'une heure après le coucher à une heure avant le lever. L'Australie et le Canada utilisent aussi le crépuscule civil. » |
+| 34–37 s | Carnet : case nuit vide, barrée | Le piège : regarder seulement l'heure de départ et d'arrivée = **0 h de nuit au carnet** | « Le piège : regarder seulement les heures de départ et d'arrivée. Et ton carnet est faux. » |
+| 37–42 s | Écran du calculateur de nuit du site | Calcule la nuit de tes vols, gratuit : **geardown.app/outils** · Épisode 2 : du PIC sans être commandant ? **Abonne-toi** | « Calcule la nuit de tes vols gratuitement sur geardown point app. Épisode deux : inscrire du PIC sans être commandant de bord. Abonne-toi pour ne pas le rater. » |
+
+Petite mention en bas d'écran (10–24 s) : « Route directe théorique, crépuscule civil. La route réelle change le résultat. »
+
+## Légende
+
+Décollage au soleil, atterrissage au soleil… et 7 h 43 de nuit au carnet. ✈️🌙
+
+La nuit ne se compte pas aux aéroports, mais là où se trouve l'avion. EASA, FAA, CASA, Canada : pour le carnet,
+tous partent du crépuscule civil (la FAA a en plus sa règle « 1 h après le coucher » pour la récence passagers).
+
+Tu avais trouvé combien ? Réponds en commentaire 👇
+Calculateur de nuit gratuit : lien en bio.
+
+#pilote #pilotelife #aviation #carnetdevol #logbook #EASA #FAA #CASA #airlinepilot #nightflying #avgeek
+
+## À vérifier avant tournage
+
+- Les définitions CASA (CASR Part 1, dictionnaire) et Transports Canada (RAC 101.01) : crépuscule civil.
+- FAA : 14 CFR 1.1 (nuit, crépuscule civil) et 61.57(b) (récence passagers, 1 h après le coucher / avant le lever).
+- Que le calculateur gratuit du site donne bien les mêmes chiffres pour ces trois vols.
