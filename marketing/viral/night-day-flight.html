@@ -25,7 +25,7 @@
 .counter{text-align:center;margin-top:36px}
 .counter small{display:block;font-size:30px;letter-spacing:.2em;color:#93A6BC;font-weight:800}
 .counter b{font-size:180px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.cap{position:absolute;left:60px;right:60px;text-align:center;font-size:52px;font-weight:800;line-height:1.15}
+.cap{position:absolute;left:60px;right:60px;text-align:center;font-size:52px;font-weight:800;line-height:1.15;text-shadow:0 2px 14px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.9)}
 .stamp{position:absolute;left:0;right:0;top:150px;text-align:center;font-size:150px;font-weight:800;color:#22C55E;letter-spacing:.05em}
 .foot{position:absolute;left:60px;right:60px;bottom:260px;text-align:center;font-size:26px;color:#C9D6E3;font-weight:600;line-height:1.35;background:rgba(7,17,31,.72);border-radius:22px;padding:16px 20px}
 .big{position:absolute;left:70px;right:70px;top:620px;text-align:center;font-size:96px;font-weight:800;line-height:1.08}
@@ -70,7 +70,7 @@
     <div class="ends"><span>Paris 13:00 ☀️</span><span>Tokyo 08:40 ☀️</span></div>
     <div class="counter"><small>NIGHT TIME</small><b id="n2">0:00</b></div>
   </div>
-  <div class="cap" id="cap2" style="top:1420px"></div>
+  <div class="cap" id="cap2" style="top:1250px"></div>
   <div class="foot">Great-circle route · night = sun more than 6° below the horizon (civil twilight).<br>Real routing changes the result. Worked out with Geardown's night engine.</div>
 </div>
 
@@ -82,7 +82,7 @@
     <div class="ends"><span>Dubai 08:30 ☀️</span><span>Los Angeles 13:00 ☀️</span></div>
     <div class="counter"><small>NIGHT TIME</small><b id="n3">0:00</b></div>
   </div>
-  <div class="cap" id="cap3" style="top:1330px">Morning departure.<br>Midday arrival.</div>
+  <div class="cap" id="cap3" style="top:1180px">Morning departure.<br>Midday arrival.</div>
   <div class="foot">Great-circle route · civil twilight. Real routing changes the result.</div>
 </div>
 
@@ -143,38 +143,38 @@ function fly(f,k,bar,plane,cnt){const el=f.el,i=Math.min(el.length-1,Math.floor(
 
 window.setT=(t)=>{
   fx(t);
-  const S=[[0,7.0],[7.0,19.9],[19.9,34.3],[34.3,40.9],[40.9,47.0],[47.0,68.0],[68.0,75.0],[75.0,99]];
+  const S=[[0,6.4],[6.4,16.9],[16.9,29.2],[29.2,37.5],[37.5,42.9],[42.9,59.8],[59.8,67.1],[67.1,99]];
   S.forEach(([a,b],k)=>$('s'+k).style.opacity=win(t,a,b,.3));
   let skyOp=0,e=20;
   // s0
-  $('st').style.opacity=cl((t-2.2)/.4);
+  $('st').style.opacity=cl((t-1.8)/.4);
   // s1
-  $('t0').style.opacity=cl((t-7.3)/.3);$('t1').style.opacity=cl((t-9.5)/.3);
-  $('sn0').style.transform=`scale(${t<13.1?0:pop((t-13.1)/.5)})`;$('sn1').style.transform=`scale(${t<14.8?0:pop((t-14.8)/.5)})`;
-  $('q1').style.opacity=cl((t-17.2)/.3);$('qc').style.opacity=cl((t-17.6)/.3)*(0.6+0.4*Math.sin(t*6));
-  if(t>=7&&t<19.9){skyOp=.55*win(t,7,19.9,.3);e=20;}
+  $('t0').style.opacity=cl((t-6.6)/.3);$('t1').style.opacity=cl((t-8.8)/.3);
+  $('sn0').style.transform=`scale(${t<12.1?0:pop((t-12.1)/.5)})`;$('sn1').style.transform=`scale(${t<13.3?0:pop((t-13.3)/.5)})`;
+  $('q1').style.opacity=cl((t-14.9)/.3);$('qc').style.opacity=cl((t-15.3)/.3)*(0.6+0.4*Math.sin(t*6));
+  if(t>=6.4&&t<16.9){skyOp=.55*win(t,6.4,16.9,.3);e=20;}
   // s2: January, then June
-  const june=t>=30.9; const key=june?'jun':'jan';
+  const june=t>=26.7; const key=june?'jun':'jan';
   if(barKey!==key){drawBar('b2',D[key].el);barKey=key;}
-  $('stamp').style.transform=`scale(${t<20.1?0:pop((t-20.1)/.5)})`;$('stamp').style.opacity=t<30.9?1:cl((31.3-t)/.3);
+  $('stamp').style.transform=`scale(${t<17.1?0:pop((t-17.1)/.5)})`;$('stamp').style.opacity=t<26.7?1:cl((27.1-t)/.3);
   $('c2').textContent=june?'15 June · 12 h 00 block':'15 January · 11 h 40 block';
-  const k2=june?ease((t-31.0)/1.8):cl((t-21.2)/8.6);
-  if(t>=19.9&&t<34.3){e=fly(D[key],k2,'b2','p2','n2');skyOp=.9*win(t,19.9,34.3,.3);}
-  $('cap2').innerHTML=june?(t>=32.8?'Same flight in June:<br><span class="g">zero</span> minutes.':'Same flight in June?'):(t>=24.6?'Flying east in January:<br>into the night… and back out.':'');
-  $('cap2').style.opacity=june?cl((t-31.0)/.3):cl((t-24.6)/.3);
+  const k2=june?ease((t-26.9)/1.4):cl((t-18.5)/5.8);
+  if(t>=16.9&&t<29.2){e=fly(D[key],k2,'b2','p2','n2');skyOp=.9*win(t,16.9,29.2,.3);}
+  $('cap2').innerHTML=june?(t>=28.3?'Same flight in June:<br><span class="g">zero</span> minutes.':'Same flight in June?'):(t>=21.9?'Flying east in January:<br>into the night… and back out.':'');
+  $('cap2').style.opacity=june?cl((t-26.8)/.3):cl((t-21.9)/.3);
   // s3
-  const k3=cl((t-36.3)/2.9);if(t>=34.3&&t<40.9){e=fly(D.dxb,k3,'b3','p3','n3');skyOp=.9*win(t,34.3,40.9,.3);}
-  $('cap3').innerHTML=t>=39.2?'<span class="g">5 hours</span> of night.':'Morning departure.<br>Midday arrival.';
-  $('cap3').style.opacity=cl((t-36.3)/.3);
+  const k3=cl((t-30.8)/4.8);if(t>=29.2&&t<37.5){e=fly(D.dxb,k3,'b3','p3','n3');skyOp=.9*win(t,29.2,37.5,.3);}
+  $('cap3').innerHTML=t>=35.6?'<span class="g">5 hours</span> of night.':'Morning departure.<br>Midday arrival.';
+  $('cap3').style.opacity=cl((t-31.5)/.3);
   // s4
-  $('s4b').style.opacity=cl((t-44.6)/.4);
-  if(t>=40.9&&t<47){skyOp=.7*win(t,40.9,47,.3);e=-14;}
+  $('s4b').style.opacity=cl((t-40.2)/.4);
+  if(t>=37.5&&t<42.9){skyOp=.7*win(t,37.5,42.9,.3);e=-14;}
   // s5
-  [47.3,53.75,56.8,64.6].forEach((a,k)=>{const r=$('r'+k);r.style.opacity=cl((t-a)/.3);r.style.transform=`translateY(${t<a?40:40*(1-ease((t-a)/.4))}px)`;});
+  [43.0,46.5,49.7,56.5].forEach((a,k)=>{const r=$('r'+k);r.style.opacity=cl((t-a)/.3);r.style.transform=`translateY(${t<a?40:40*(1-ease((t-a)/.4))}px)`;});
   // s6
-  $('bad').className=t>=72.9?'x':'';$('s6b').style.opacity=cl((t-72.9)/.3);
+  $('bad').className=t>=63.3?'x':'';$('s6b').style.opacity=cl((t-63.3)/.3);
   // s7
-  $('e2').style.opacity=cl((t-79.6)/.4);$('fl').style.opacity=cl((t-84.3)/.3);$('fl').style.transform=`scale(${t<84.3?.8:pop((t-84.3)/.5)})`;
+  $('e2').style.opacity=cl((t-72.5)/.4);$('fl').style.opacity=cl((t-76.8)/.3);$('fl').style.transform=`scale(${t<76.8?.8:pop((t-76.8)/.5)})`;
   sky(e,skyOp);
 };
 </script>
