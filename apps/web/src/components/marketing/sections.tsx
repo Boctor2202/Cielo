@@ -160,14 +160,21 @@ export function StoreBadges({ className = "" }: { className?: string }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/badges/app-store-${lang}.svg`} alt={t("appStore")} width={lang === "fr" ? 127 : 120} height={40} className="h-full w-auto" />
       </StoreLink>
-      {/* the Google Play badge only once the Android app is published; until then a plain line, never a dead badge */}
+      {/* the Google Play badge links to the store once the Android app is published */}
       {play ? (
         <StoreLink href={SITE.stores.playStoreUrl} className={badge} label={t("playStore")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/badges/google-play-${lang}.svg`} alt={t("playStore")} width={135} height={40} className="h-full w-auto" />
         </StoreLink>
       ) : (
-        <span className="store-soon text-xs font-semibold uppercase tracking-wider text-muted">{t("androidSoon")}</span>
+        // the official Google Play badge, not a link until the Android app is published, with « coming soon » next to it
+        <span className="flex items-center gap-2" title={t("androidSoon")}>
+          <span className={`${badge} cursor-default`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/badges/google-play-${lang}.svg`} alt={t("playStore")} width={135} height={40} className="h-full w-auto" />
+          </span>
+          <span className="store-soon text-xs font-semibold uppercase tracking-wider text-muted">{t("comingSoon")}</span>
+        </span>
       )}
     </div>
   );
