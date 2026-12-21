@@ -4112,5 +4112,16 @@
     "ctaDemo": "Demo ansehen",
     "note": "%TRIAL% Tage kostenlos · Keine Bindung · Dein Flugbuch gehört dir",
     "more": "Alles, was Geardown kann →"
+  },
+  "sky": {
+    "dusk": {
+      "title": "Nachtzeit, berechnet aus der bürgerlichen Dämmerung entlang Ihrer Route.",
+      "text": "Nie mehr von Hand rechnen: Jeder Flug füllt die richtigen Spalten, und die Seitensummen folgen."
+    },
+    "layovers": {
+      "p1": "Restaurants, Bars, Clubs und Cafés, mit Foto, nach Bewertung oder Entfernung sortiert",
+      "p2": "Von Geardown-Piloten empfohlene Orte",
+      "alt": "Geardown-Layover: die bestbewerteten Bars rund um das Hotel in Genf"
+    }
   }
 }

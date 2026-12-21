@@ -35,10 +35,26 @@ export const SITE = {
     x: "#",
   },
   /**
-   * Real quotes from pilots, with their permission (TO FILL: none collected yet). The section stays hidden while empty.
+   * Real quotes from pilots, with their permission, in their own words. The section stays hidden while empty.
    * e.g. { quote: "…", name: "Marie L.", role: "A320 First Officer", since: "2026-11" }
    */
-  testimonials: [] as { quote: string; name: string; role: string; since?: string; photo?: string }[],
+  testimonials: [
+    {
+      title: "Excellent Pilot Logbook App!",
+      quote:
+        "A really great and user-friendly app for pilots! It makes logging flights simple, efficient, and well-organized. The interface is intuitive, the features are very useful, and it’s a pleasure to use. A reliable tool for keeping track of flight hours and managing your pilot logbook. Highly recommended for any pilot!",
+      name: "Pierre M.",
+      role: "First officer, Airbus A220 · Air France",
+      photo: "/testimonials/pierre.webp",
+    },
+    {
+      quote:
+        "Since I started using Geardown, keeping track of my flights has become much easier. The app allows me to import all my flights, either by taking a photo of my logbook or by uploading a PDF file.\n\nIt has also enabled me to get an accurate and reliable total of my flight hours.\n\nEasy to use, intuitive and very comprehensive, it offers many features that are genuinely useful in everyday flying. A real time-saver and an excellent tool for tracking your aviation experience!",
+      name: "Alexandra G.",
+      role: "First officer, Cessna Citation Mustang · Business aviation",
+      photo: "/testimonials/alexandra.webp",
+    },
+  ] as { title?: string; quote: string; name: string; role: string; since?: string; photo?: string }[],
   /**
    * Dated third-party proof (TO FILL): App Store rating once it exists, a press or pilot-forum mention, a school using it.
    * Hidden while empty. e.g. { label: "App Store", value: "4.8 / 5 (42 ratings)", date: "2027-01", url: "https://…" }

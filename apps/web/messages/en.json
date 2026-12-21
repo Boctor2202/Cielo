@@ -4112,5 +4112,16 @@
     "ctaDemo": "See the demo",
     "note": "%TRIAL% days free · No commitment · Your logbook stays yours",
     "more": "Everything Geardown does →"
+  },
+  "sky": {
+    "dusk": {
+      "title": "Night time, worked out from civil twilight along your route.",
+      "text": "No more counting it by hand: every flight fills the right columns, and the page totals follow."
+    },
+    "layovers": {
+      "p1": "Restaurants, bars, nightclubs and cafés, with their photo, ranked by rating or distance",
+      "p2": "Places recommended by Geardown pilots",
+      "alt": "Geardown layovers: the best-rated bars around the hotel in Geneva"
+    }
   }
 }

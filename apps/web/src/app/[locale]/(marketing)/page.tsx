@@ -3,10 +3,11 @@ import { seoMeta } from "@/content/seo-meta";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/JsonLd";
 import { faqLd, organizationLd, pageMeta, SITE_URL, softwareLd } from "@/lib/seo";
-import { CtaBand, Faq, HowItWorks, OfferBox, OwnershipBlock, ProofBand } from "@/components/marketing/sections";
-import { AppDemo, FeatureScroll, HomeHero, MobileApp, MoreFeatures, Showcase } from "@/components/marketing/HomeV2";
+import { Faq, OwnershipBlock } from "@/components/marketing/sections";
 import { Pricing } from "@/components/marketing/Pricing";
-import { FounderBlock, Testimonials, ThirdPartyProof } from "@/components/marketing/Trust";
+import { FounderBlock, ThirdPartyProof } from "@/components/marketing/Trust";
+import { SkyShell } from "@/components/marketing/sky/SkyShell";
+import { SkyDay, SkyDusk, SkyEnd, SkyHero, SkyMore, SkyNight, SkyPanel, SkyPocket, SkySwitch, SkyTestimonials } from "@/components/marketing/sky/SkyHome";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -30,24 +31,27 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           faqLd(m.faq.items),
         ]}
       />
-      <HomeHero />
-      <ProofBand />
-      <ThirdPartyProof />
-      <AppDemo />
-      <FeatureScroll />
-      <Showcase />
-      <MoreFeatures />
-      <MobileApp />
-      <OfferBox />
-      <HowItWorks />
-      <Testimonials />
-      <div className="border-t border-border bg-surface/50">
-        <Pricing />
-      </div>
-      <OwnershipBlock />
-      <FounderBlock />
-      <Faq />
-      <CtaBand />
+      {/* the pilot's day, from day to night: the sky changes behind the sections as the page scrolls */}
+      <SkyShell className="-mt-16 pt-16">
+        <SkyHero />
+        <ThirdPartyProof />
+        <SkyDay />
+        <SkyDusk />
+        <SkyNight />
+        <SkyPocket />
+        <SkyMore />
+        <SkySwitch />
+        <SkyTestimonials />
+        <SkyPanel id="pricing">
+          <Pricing />
+        </SkyPanel>
+        <SkyPanel>
+          <OwnershipBlock />
+          <FounderBlock />
+          <Faq />
+        </SkyPanel>
+        <SkyEnd />
+      </SkyShell>
     </>
   );
 }

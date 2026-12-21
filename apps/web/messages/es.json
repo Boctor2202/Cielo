@@ -4112,5 +4112,16 @@
     "ctaDemo": "Ver la demo",
     "note": "%TRIAL% días gratis · Sin compromiso · Tu libro de vuelo es tuyo",
     "more": "Todo lo que hace Geardown →"
+  },
+  "sky": {
+    "dusk": {
+      "title": "El tiempo nocturno, calculado con el crepúsculo civil a lo largo de su ruta.",
+      "text": "Se acabó contarlo a mano: cada vuelo rellena las columnas correctas y los totales de página le siguen."
+    },
+    "layovers": {
+      "p1": "Restaurantes, bares, discotecas y cafés, con su foto, ordenados por nota o por distancia",
+      "p2": "Lugares recomendados por los pilotos de Geardown",
+      "alt": "Escalas en Geardown: los bares mejor valorados cerca del hotel en Ginebra"
+    }
   }
 }

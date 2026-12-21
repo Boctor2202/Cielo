@@ -4112,5 +4112,16 @@
     "ctaDemo": "Voir la démo",
     "note": "%TRIAL% jours gratuits · Sans engagement · Votre carnet reste à vous",
     "more": "Tout ce que fait Geardown →"
+  },
+  "sky": {
+    "dusk": {
+      "title": "Le temps de nuit, calculé au crépuscule civil le long de votre route.",
+      "text": "Fini le calcul à la main : chaque vol remplit les bonnes colonnes, et les totaux de page suivent."
+    },
+    "layovers": {
+      "p1": "Restaurants, bars, discothèques et cafés, avec leur photo, classés par note ou par distance",
+      "p2": "Les adresses recommandées par les pilotes Geardown",
+      "alt": "Escales Geardown : les bars les mieux notés autour de l'hôtel à Genève"
+    }
   }
 }

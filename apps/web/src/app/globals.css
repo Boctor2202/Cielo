@@ -588,3 +588,27 @@ select.input {
   .print-area, .print-area * { visibility: visible; }
   .print-area { position: absolute; inset: 0 auto auto 0; width: 100%; border: 0; box-shadow: none; background: #fff; color: #000; }
 }
+
+/* home page "from day to night": sections rise into view once (SkyShell adds .in) */
+.sky-rv {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sky-rv.in {
+  opacity: 1;
+  transform: none;
+}
+.sky-rv.d1 {
+  transition-delay: 0.08s;
+}
+.sky-rv.d2 {
+  transition-delay: 0.16s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-rv {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
