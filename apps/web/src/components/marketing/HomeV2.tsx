@@ -93,7 +93,7 @@ function Headline({ text }: { text: string }) {
 }
 
 /** The app screens over the film, tilting a little with the pointer. */
-function HeroScreens() {
+export function HeroScreens() {
   const lang = useLocale() === "fr" ? "fr" : "en";
   const t = useTranslations("hero");
   const reduce = !!useReducedMotion();
@@ -350,7 +350,7 @@ const PHONE_SCREENS = [
 ] as const;
 
 /** The phone alive: the app's real screens one after the other, the phone floating a little. */
-function PhoneCycle() {
+export function PhoneCycle() {
   const t = useTranslations("home2.phones");
   const reduce = !!useReducedMotion();
   const [i, setI] = useState(0);

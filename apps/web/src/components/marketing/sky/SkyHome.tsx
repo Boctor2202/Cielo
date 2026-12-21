@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { SITE } from "@/config/site";
 import { Shot } from "../Shot";
 import { StoreBadges } from "../sections";
+import { HeroScreens, PhoneCycle } from "../HomeV2";
 
 const serif = Fraunces({ subsets: ["latin", "latin-ext"], weight: ["500", "600"], display: "swap" });
 
@@ -55,17 +56,25 @@ export function SkyHero() {
   const t = useTranslations("hero");
   const trial = SITE.pricing.trialDays;
   return (
-    <section className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-center px-5 py-16 sm:px-6">
-      <p className="sky-rv text-xs font-semibold uppercase tracking-[0.2em] text-white/75">{t("eyebrow")}</p>
-      <h1 className={`sky-rv d1 mt-4 max-w-4xl text-balance ${serif.className} text-[2.9rem] font-medium leading-[1.02] tracking-[-0.02em] sm:text-7xl`}>{t("title")}</h1>
-      <p className={`sky-rv d2 ${lead}`}>{t("subtitle")}</p>
-      <div className="sky-rv d2 mt-9 flex flex-wrap items-center gap-4">
-        <Link href="/inscription" className="btn min-h-12 !bg-white !px-6 text-base !text-[#0A1626] hover:!bg-white/90">
-          {t("ctaTrial").replace("%TRIAL%", String(trial))} <ArrowRight size={18} aria-hidden />
-        </Link>
-        <StoreBadges className="[&_.store-soon]:!text-white/75" />
+    <section className="mx-auto grid min-h-[calc(100svh-4rem)] max-w-6xl items-center gap-10 px-5 py-16 sm:px-6 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
+      <div>
+        <p className="sky-rv text-xs font-semibold uppercase tracking-[0.2em] text-white/75">{t("eyebrow")}</p>
+        <h1 className={`sky-rv d1 mt-4 max-w-4xl text-balance ${serif.className} text-[2.9rem] font-medium leading-[1.02] tracking-[-0.02em] sm:text-6xl lg:text-[4.2rem]`}>{t("title")}</h1>
+        <p className={`sky-rv d2 ${lead}`}>{t("subtitle")}</p>
+        <div className="sky-rv d2 mt-9 flex flex-wrap items-center gap-4">
+          <Link href="/inscription" className="btn min-h-12 !bg-white !px-6 text-base !text-[#0A1626] hover:!bg-white/90">
+            {t("ctaTrial").replace("%TRIAL%", String(trial))} <ArrowRight size={18} aria-hidden />
+          </Link>
+          <StoreBadges className="[&_.store-soon]:!text-white/75" />
+        </div>
+        <p className="sky-rv d2 mt-5 text-sm text-white/70">{t("note").replace("%TRIAL%", String(trial))}</p>
+        {/* on a phone the app rises under the text, as on the previous home page */}
+        <div className="mx-auto mt-10 h-[316px] w-[250px] overflow-hidden pt-4 sm:h-[396px] sm:w-[300px] lg:hidden">
+          <PhoneCycle />
+        </div>
       </div>
-      <p className="sky-rv d2 mt-5 text-sm text-white/70">{t("note").replace("%TRIAL%", String(trial))}</p>
+      {/* the computer, the iPad and the iPhone (large screens) */}
+      <HeroScreens />
     </section>
   );
 }
