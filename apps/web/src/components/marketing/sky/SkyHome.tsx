@@ -28,7 +28,7 @@ function Points({ items }: { items: string[] }) {
 /** A text and a real screen side by side; `flip` puts the screen first on large screens. */
 function Feature({ title, text, points, shot, alt, flip = false, mark }: { title: string; text: string; points?: string[]; shot: React.ReactNode; alt?: string; flip?: boolean; mark?: "dusk" | "night" }) {
   return (
-    <section data-sky={mark} className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 sm:px-6 lg:min-h-[90svh] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16 lg:py-28">
+    <section data-sky={mark} className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16 lg:py-16">
       <div className={flip ? "lg:order-2" : ""}>
         <h2 className={`sky-rv ${h2}`}>{title}</h2>
         <p className={`sky-rv d1 ${lead}`}>{text}</p>
@@ -55,7 +55,7 @@ export function SkyHero() {
   const t = useTranslations("hero");
   const trial = SITE.pricing.trialDays;
   return (
-    <section className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-center px-5 py-20 sm:px-6">
+    <section className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-center px-5 py-16 sm:px-6">
       <p className="sky-rv text-xs font-semibold uppercase tracking-[0.2em] text-white/75">{t("eyebrow")}</p>
       <h1 className={`sky-rv d1 mt-4 max-w-4xl text-balance ${serif.className} text-[2.9rem] font-medium leading-[1.02] tracking-[-0.02em] sm:text-7xl`}>{t("title")}</h1>
       <p className={`sky-rv d2 ${lead}`}>{t("subtitle")}</p>
@@ -86,7 +86,7 @@ export function SkyDusk() {
   const s = useTranslations("sky");
   return (
     <>
-      <section data-sky="dusk" className="mx-auto flex min-h-[80svh] max-w-5xl flex-col justify-center px-5 py-24 text-center sm:px-6">
+      <section data-sky="dusk" className="mx-auto flex min-h-[50svh] max-w-5xl flex-col justify-center px-5 py-16 text-center sm:px-6">
         <h2 className={`sky-rv ${serif.className} text-balance text-[2.4rem] font-medium leading-[1.05] sm:text-6xl`}>{s("dusk.title")}</h2>
         <p className={`sky-rv d1 mx-auto ${lead}`}>{s("dusk.text")}</p>
       </section>
@@ -124,7 +124,7 @@ export function SkyPocket() {
   const m = useMessages() as unknown as { home2: { mobile: { points: string[] } } };
   const lang = useLocale() === "fr" ? "fr" : "en";
   return (
-    <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-24 sm:px-6 lg:grid-cols-2">
+    <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-6 lg:grid-cols-2">
       <div>
         <h2 className={`sky-rv ${h2}`}>{t("mobile.title")}</h2>
         <p className={`sky-rv d1 ${lead}`}>{t("mobile.text")}</p>
@@ -147,7 +147,7 @@ export function SkyMore() {
   const t = useTranslations("home2");
   const keys = ["faa", "radar", "roger", "cv", "badges", "offline"] as const;
   return (
-    <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
+    <section className="mx-auto max-w-6xl px-5 py-14 sm:px-6">
       <h2 className={`sky-rv ${h2}`}>{t("more.title")}</h2>
       <div className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
         {keys.map((k, i) => (
@@ -167,7 +167,7 @@ export function SkySwitch() {
   const m = useMessages() as unknown as { offer: { items: string[] }; how: { steps: { t: string; d: string }[] } };
   const fill = (s: string) => s.replace(/%TRIAL%/g, String(SITE.pricing.trialDays));
   return (
-    <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
+    <section className="mx-auto max-w-6xl px-5 py-14 sm:px-6">
       <div className="grid gap-12 lg:grid-cols-2">
         <div>
           <h2 className={`sky-rv ${h2}`}>{o("title")}</h2>
@@ -198,7 +198,7 @@ export function SkyTestimonials() {
   const t = useTranslations("trust");
   if (SITE.testimonials.length === 0) return null;
   return (
-    <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
+    <section className="mx-auto max-w-6xl px-5 py-14 sm:px-6">
       <h2 className={`sky-rv ${h2}`}>{t("testimonials")}</h2>
       <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
         {SITE.testimonials.map((q, i) => (
@@ -249,7 +249,7 @@ export function SkyPanel({ children, id }: { children: React.ReactNode; id?: str
 export function SkyEnd() {
   const t = useTranslations("cta");
   return (
-    <section className="mx-auto flex min-h-[70svh] max-w-4xl flex-col items-center justify-center px-5 py-24 text-center sm:px-6">
+    <section className="mx-auto flex min-h-[50svh] max-w-4xl flex-col items-center justify-center px-5 py-20 text-center sm:px-6">
       <h2 className={`sky-rv ${serif.className} text-balance text-[2.6rem] font-medium leading-[1.04] sm:text-6xl`}>{t("title")}</h2>
       <p className={`sky-rv d1 mx-auto ${lead}`}>{t("text")}</p>
       <div className="sky-rv d2 mt-9 flex flex-wrap items-center justify-center gap-4">
