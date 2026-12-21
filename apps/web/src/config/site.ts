@@ -40,15 +40,16 @@ export const SITE = {
    */
   testimonials: [
     {
-      title: "Excellent Pilot Logbook App!",
+      title: "Perfect !",
       quote:
-        "A really great and user-friendly app for pilots! It makes logging flights simple, efficient, and well-organized. The interface is intuitive, the features are very useful, and it’s a pleasure to use. A reliable tool for keeping track of flight hours and managing your pilot logbook. Highly recommended for any pilot!",
+        "Excellent Pilot Logbook App!\n\nA really great and user-friendly app for pilots! It makes logging flights simple, efficient, and well-organized. The interface is intuitive, the features are very useful, and it’s a pleasure to use. A reliable tool for keeping track of flight hours and managing your pilot logbook. Highly recommended for any pilot!",
       name: "Pierre M.",
       role: "First officer, Airbus A220 · Air France",
       photo: "/testimonials/pierre.webp",
       rating: 5,
     },
     {
+      title: "The perfect digital logbook",
       quote:
         "Since I started using Geardown, keeping track of my flights has become much easier. The app allows me to import all my flights, either by taking a photo of my logbook or by uploading a PDF file.\n\nIt has also enabled me to get an accurate and reliable total of my flight hours.\n\nEasy to use, intuitive and very comprehensive, it offers many features that are genuinely useful in everyday flying. A real time-saver and an excellent tool for tracking your aviation experience!",
       name: "Alexandra G.",
