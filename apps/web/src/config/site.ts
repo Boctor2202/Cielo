@@ -46,6 +46,7 @@ export const SITE = {
       name: "Pierre M.",
       role: "First officer, Airbus A220 · Air France",
       photo: "/testimonials/pierre.webp",
+      rating: 5,
     },
     {
       quote:
@@ -53,8 +54,9 @@ export const SITE = {
       name: "Alexandra G.",
       role: "First officer, Cessna Citation Mustang · Business aviation",
       photo: "/testimonials/alexandra.webp",
+      rating: 5,
     },
-  ] as { title?: string; quote: string; name: string; role: string; since?: string; photo?: string }[],
+  ] as { title?: string; quote: string; name: string; role: string; since?: string; photo?: string; rating?: number }[],
   /**
    * Dated third-party proof (TO FILL): App Store rating once it exists, a press or pilot-forum mention, a school using it.
    * Hidden while empty. e.g. { label: "App Store", value: "4.8 / 5 (42 ratings)", date: "2027-01", url: "https://…" }
