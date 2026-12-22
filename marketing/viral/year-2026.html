@@ -72,7 +72,9 @@ const $=(id)=>document.getElementById(id);
 const fmt=(n,d=0)=>(+n).toLocaleString(t9.loc,{minimumFractionDigits:d,maximumFractionDigits:d});
 const rnd=(k)=>{const x=Math.sin(k*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
 const P=(e,x,y,r=0,s=1)=>{e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`};
-const plane=(w,type,id)=>`<div class="abs" id="${id}" style="width:${w}px"><svg viewBox="0 0 200 90" width="${w}"><use href="#pl"/><use href="#gear" id="${id}g"/>${type?`<text x="118" y="47" font-size="13" font-weight="800" font-family="Manrope" fill="#07111F">${type}</text>`:''}</svg></div>`;
+// the planes were drawn with Buzzy (img/plane-*.png, cut out); "g" is the same plane with its gear down
+const plane=(w,type,id)=>`<div class="abs" id="${id}" style="width:${w}px"><img src="img/plane-side.png" id="${id}a" style="width:${w}px;display:block"><img src="img/plane-gear.png" id="${id}g" style="position:absolute;left:0;top:${-.02*w}px;width:${w}px;opacity:0"></div>`;
+const gear=(id,v)=>{$(id+'g').style.opacity=v;$(id+'a').style.opacity=1-v};
 const cloud=(w,id,o=.9)=>`<div class="abs" id="${id}" style="opacity:${o}"><svg viewBox="0 0 220 110" width="${w}"><use href="#cloud"/></svg></div>`;
 const head=(k)=>`<div class="hook"><div class="k">${k}</div></div>`;
 const stat=(id,k,lab,fun)=>`${head(k)}<div class="big"><b id="${id}n">0</b><span>${lab}</span></div>${fun?`<div class="fun" id="${id}f">${fun}</div>`:''}`;
@@ -94,13 +96,13 @@ add(3.2,`${cloud(300,'h_c1')}${cloud(220,'h_c2',.6)}${cloud(360,'h_c3',.8)}${hea
   <div class="center"><div class="year">${[..."2026"].map((c,i)=>`<span id="y${i}">${c}</span>`).join('')}</div><div class="h" style="margin-top:20px">${t9.h0}</div></div>${plane(420,D.type,'h_p')}`,
  (u)=>{P($('h_c1'),-320+u*120,420);P($('h_c2'),860-u*90,1380);P($('h_c3'),640+u*60,280);
   for(let i=0;i<4;i++){const a=.1+i*.12;$('y'+i).style.transform=`translateY(${(1-pop((u-a)/.5))*-260}px)`;$('y'+i).style.opacity=cl((u-a)/.1);$('y'+i).style.color=i===3?'#22C55E':''}
-  const x=-460+ease(u/2.6)*1600;P($('h_p'),x,1330-ease(u/2.6)*260,-8);$('h_pg').style.opacity=0;});
+  const x=-460+ease(u/2.6)*1600;P($('h_p'),x,1330-ease(u/2.6)*260,-8);gear('h_p',0);});
 BURSTS.push([.75,540,760]);
 
 /* flights: planes take off one after the other */
 add(2.8,`<div class="ill">${cloud(260,'f_c1',.5)}${cloud(200,'f_c2',.35)}${[0,1,2].map(i=>plane(300-i*50,i?'':D.type,'f_p'+i)).join('')}</div>`+stat('f',t9.fl[0],t9.fl[1],t9.fl[2](fmt(D.flights/(D.weeks||51),1))),
  (u)=>{P($('f_c1'),700-u*80,120);P($('f_c2'),80-u*40,360);
-  [0,1,2].forEach(i=>{const v=u-i*.45;const x=-340+v*620,y=700-Math.max(0,v-.25)*360;P($('f_p'+i),x,y,v>.25?-14:0);$('f_p'+i+'g').style.opacity=v<.6?1:0});
+  [0,1,2].forEach(i=>{const v=u-i*.45;const x=-340+v*620,y=700-Math.max(0,v-.25)*360;P($('f_p'+i),x,y,v>.25?-14:0);gear('f_p'+i,v<.6?1:0)});
   count('f',D.flights,u);});
 
 /* hours: a clock spinning through the year */
@@ -109,14 +111,14 @@ add(2.8,`<div class="ill"><svg class="abs" id="clk" width="560" height="560" vie
   <line id="hh" x1="0" y1="20" x2="0" y2="-130" stroke="#E8EEF5" stroke-width="18" stroke-linecap="round"/><line id="mh" x1="0" y1="26" x2="0" y2="-200" stroke="#22C55E" stroke-width="10" stroke-linecap="round"/><circle r="16" fill="#E8EEF5"/></svg>
   ${plane(170,'','k_p')}</div>`+stat('h',t9.hr[0],t9.hr[1],Math.floor(D.hours/24)>=1?t9.hr[2](Math.floor(D.hours/24)):''),
  (u)=>{const e=ease(u/2.2);$('mh').setAttribute('transform',`rotate(${e*360*14})`);$('hh').setAttribute('transform',`rotate(${e*360*14/12})`);
-  const a=u*2.6;P($('k_p'),540-85+Math.cos(a)*350,400-40+Math.sin(a)*350,a*57.3+90);$('k_pg').style.opacity=0;
+  const a=u*2.6;P($('k_p'),540-85+Math.cos(a)*350,400-40+Math.sin(a)*350,a*57.3+90);gear('k_p',0);
   count('h',D.hours,u);});
 
 /* night: the sky goes dark, a moon rises, a plane crosses it */
 if(D.night>0)add(2.8,`<div class="night" id="n_bg"></div><div class="ill">
   ${[...Array(46)].map((_,k)=>`<div class="abs" id="st${k}" style="width:${4+rnd(k)*6}px;height:${4+rnd(k)*6}px;border-radius:50%;background:#fff"></div>`).join('')}
   <svg class="abs" id="moon" width="380" height="380" viewBox="0 0 380 380"><circle cx="190" cy="190" r="185" fill="#FDE68A" opacity=".18"/><circle cx="190" cy="190" r="150" fill="#FEF3C7"/><circle cx="140" cy="150" r="26" fill="#FDE68A"/><circle cx="230" cy="230" r="34" fill="#FDE68A"/><circle cx="220" cy="120" r="14" fill="#FDE68A"/></svg>
-  <div class="abs" id="n_p" style="width:300px"><svg viewBox="0 0 200 90" width="300"><use href="#pl" style="filter:brightness(0)"/></svg></div></div>`+stat('n',t9.ni[0],t9.ni[1],t9.ni[2]),
+  <div class="abs" id="n_p" style="width:300px"><img src="img/plane-side.png" style="width:300px;filter:brightness(0)"></div></div>`+stat('n',t9.ni[0],t9.ni[1],t9.ni[2]),
  (u)=>{for(let k=0;k<46;k++)P($('st'+k),rnd(k*7)*1060,rnd(k*11)*800,0,.6+.4*Math.sin(u*6+k));
   P($('moon'),350,440-ease(u/1.2)*260);P($('n_p'),-320+u*560,330-u*30,-4);count('n',D.night,u);});
 
@@ -124,7 +126,7 @@ if(D.night>0)add(2.8,`<div class="night" id="n_bg"></div><div class="ill">
 if(D.landings>0)add(2.8,`<div class="ill"><div class="abs" style="left:0;top:650px;width:1080px;height:110px;background:#26354A"></div>
   <svg class="abs" id="rw" width="2200" height="20" style="top:695px"><line x1="0" y1="10" x2="2200" y2="10" stroke="#E8EEF5" stroke-width="10" stroke-dasharray="80 60"/></svg>
   ${[0,1,2,3,4].map(k=>`<div class="abs" id="sm${k}" style="width:70px;height:70px;border-radius:50%;background:#CBD5E1"></div>`).join('')}${plane(420,D.type,'l_p')}</div>`+stat('l',t9.ld[0],t9.ld[1],t9.ld[2]),
- (u)=>{const td=1.1,x=u<td?-200+u*560:416+(u-td)*200,y=u<td?40+(u/td)*(560-40):560;P($('l_p'),x,y,u<td?6-u*5:0);$('l_pg').style.opacity=1;
+ (u)=>{const td=1.1,x=u<td?-200+u*560:416+(u-td)*200,y=u<td?40+(u/td)*(560-40):560;P($('l_p'),x,y-40,u<td?4-u*3:0);gear('l_p',1);
   P($('rw'),-((u*500)%140),695);
   for(let k=0;k<5;k++){const v=u-td-k*.04,e=$('sm'+k);e.style.opacity=v<0?0:cl(.9-v*.9);P(e,x+30-v*(160+k*40),620-v*(50+k*25),0,.5+v*2);}
   count('l',D.landings,u);});
@@ -136,7 +138,7 @@ add(3.6,`${head(t9.mo)}<div class="hook" style="top:220px"><div class="h" id="m_
   const bt=$('b'+best),pk=$('pk');pk.style.left=(bt.parentElement.offsetLeft+bt.offsetWidth/2)+'px';pk.style.bottom=(bt.offsetHeight+70)+'px';pk.style.opacity=cl((u-1.5)/.3);pk.style.transform=`translateX(-50%) scale(${u<1.5?0:pop((u-1.5)/.4)})`;
   $('m_h').style.transform=`scale(${u<1.4?.0001:pop((u-1.4)/.45)})`;
   const f=cl((u-1.6)/1.9),i=Math.min(11,Math.floor(f*12)),hop=Math.sin((f*12-i)*Math.PI);
-  const b=$('b'+i);P($('m_p'),90+b.parentElement.offsetLeft+b.offsetWidth/2-75,560+640-b.offsetHeight-40-110-hop*80,-hop*10);$('m_p').style.opacity=u>1.6?1:0;$('m_pg').style.opacity=1;});
+  const b=$('b'+i);P($('m_p'),90+b.parentElement.offsetLeft+b.offsetWidth/2-75,560+640-b.offsetHeight-40-110-hop*80,-hop*10);$('m_p').style.opacity=u>1.6?1:0;gear('m_p',1);});
 
 /* longest flight: a map, the plane flies from A to B along the great circle */
 const rad=Math.PI/180;
@@ -160,7 +162,7 @@ if(D.longest){const [A,B,m,pa,pb]=D.longest;
   const lab=(p,t)=>`<g transform="translate(${p[0]},${p[1]})"><circle r="26" fill="#22C55E" opacity=".25"/><circle r="14" fill="#22C55E"/><rect x="-80" y="-104" width="160" height="66" rx="33" fill="#07111F" stroke="#22C55E" stroke-width="3"/><text y="-58" text-anchor="middle" font-size="40" font-weight="800" fill="#E8EEF5" font-family="Manrope">${t}</text></g>`;
   add(3.4,`<div class="ill"><svg class="abs" width="1080" height="820" style="-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent)"><path d="${map}" fill="#13263D" stroke="#2A4462" stroke-width="2" stroke-linejoin="round"/>
     <path d="${rd}" fill="none" stroke="rgba(232,238,245,.35)" stroke-width="5" stroke-dasharray="12 16"/><path id="arc" d="${rd}" fill="none" stroke="#22C55E" stroke-width="9" stroke-linecap="round"/>${lab(ends[0],A)}${lab(ends[1],B)}</svg>
-    <div class="abs" id="o_p"><svg viewBox="0 0 100 100" width="110"><use href="#top"/></svg></div></div>${head(t9.lo)}<div class="big"><b id="o_n">0 h 00</b><span>${A} → ${B}</span></div>`,
+    <div class="abs" id="o_p"><img src="img/plane-top.png" style="width:110px;display:block"></div></div>${head(t9.lo)}<div class="big"><b id="o_n">0 h 00</b><span>${A} → ${B}</span></div>`,
    (u)=>{const s=ease((u-.3)/2.2),L=$('arc').getTotalLength();$('arc').style.strokeDasharray=L;$('arc').style.strokeDashoffset=L*(1-s);
     const f=s*(route.length-1),i=Math.min(route.length-2,Math.floor(f)),r=f-i,a=route[i],b=route[i+1];
     P($('o_p'),a[0]+(b[0]-a[0])*r-55,a[1]+(b[1]-a[1])*r-55,Math.atan2(b[1]-a[1],b[0]-a[0])/rad,1+.25*Math.sin(s*Math.PI));
@@ -170,7 +172,7 @@ if(D.longest){const [A,B,m,pa,pb]=D.longest;
 if(D.nm>0){const laps=D.nm/21600;
   add(3,`<div class="ill"><canvas class="abs" id="gl" width="760" height="760" style="left:160px;top:30px"></canvas>
     <svg class="abs" width="1080" height="820"><circle cx="540" cy="410" r="372" fill="none" stroke="rgba(147,166,188,.25)" stroke-width="6" stroke-dasharray="10 14"/><circle id="lap" cx="540" cy="410" r="372" fill="none" stroke="#22C55E" stroke-width="10" stroke-linecap="round" transform="rotate(-90 540 410)"/></svg>
-    <div class="abs" id="g_p"><svg viewBox="0 0 100 100" width="96"><use href="#top"/></svg></div></div>`+stat('d',t9.di[0],t9.di[1],t9.di[2](laps)),
+    <div class="abs" id="g_p"><img src="img/plane-top.png" style="width:96px;display:block"></div></div>`+stat('d',t9.di[0],t9.di[1],t9.di[2](laps)),
    (u)=>{const cv=$('gl'),c=cv.getContext('2d'),R=300,cx=380,cy=380,l0=(D.lon0||5)-u*14,p0=25*rad;c.clearRect(0,0,760,760);
     const g=c.createRadialGradient(cx-90,cy-110,40,cx,cy,R);g.addColorStop(0,'#1E4A7A');g.addColorStop(1,'#0C2340');c.fillStyle=g;c.beginPath();c.arc(cx,cy,R,0,7);c.fill();
     if(window.LAND){c.strokeStyle='#4ADE80';c.lineWidth=2.2;c.beginPath();
@@ -191,7 +193,7 @@ add(2.8,`<div class="ill">${[...Array(NP)].map((_,k)=>`<div class="abs" id="pn${
 add(4.2,`<div class="abs" id="e_b"><div class="banner" style="left:0">geardown.app</div></div>${plane(300,'','e_p')}
   <div class="center" style="top:120px"><span class="wm" style="font-size:80px" id="e_w"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
   <div class="ask" style="font-size:78px" id="e_q">${t9.end}</div></div>`,
- (u)=>{const x=-760+u*430;P($('e_p'),x+400,300,0);$('e_pg').style.opacity=0;P($('e_b'),x-90,300);
+ (u)=>{const x=-760+u*430;P($('e_p'),x+400,300,0);gear('e_p',0);P($('e_b'),x-90,300);
   $('e_w').style.transform=`scale(${pop((u-.3)/.5)})`;$('e_q').style.opacity=cl((u-.6)/.3);});
 
 $('note').textContent=t9.note(D.asOf);
