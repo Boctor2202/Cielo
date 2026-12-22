@@ -1,0 +1,103 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+.hook{position:absolute;left:0;right:0;top:150px;text-align:center}
+.year{font-size:360px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.rows{position:absolute;left:90px;right:90px;top:430px}
+.row{display:flex;align-items:baseline;gap:30px;padding:34px 0;border-bottom:3px solid rgba(147,166,188,.18)}
+.row b{font-size:150px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;min-width:430px}
+.row span{font-size:54px;font-weight:700;color:#B9C8D8;white-space:nowrap}
+.row.g b{color:#22C55E}
+.chart{position:absolute;left:90px;right:90px;top:520px;height:620px;display:flex;align-items:flex-end;gap:16px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar{width:100%;border-radius:16px 16px 6px 6px;background:rgba(147,166,188,.35)}
+.col small{font-size:30px;font-weight:800;color:#93A6BC;margin-top:16px}
+.col.top .bar{background:#22C55E;box-shadow:0 0 40px rgba(34,197,94,.45)}
+.col.top small{color:#22C55E}
+.peak{position:absolute;font-size:40px;font-weight:800;color:#07111F;background:#22C55E;padding:10px 24px;border-radius:30px;white-space:nowrap;transform:translateX(-50%)}
+.chips{position:absolute;left:50px;right:50px;top:1290px;display:flex;flex-direction:column;align-items:center;gap:30px}
+.chips .chip{position:static}
+.note{position:absolute;left:80px;right:80px;top:1760px;font-size:28px;color:#93A6BC;text-align:center;line-height:1.4}
+</style></head><body>
+<div class="bg"></div><canvas id="fx" width="1080" height="1920"></canvas>
+
+<!-- hook: the year -->
+<div class="scene" id="s0">
+  <div class="hook"><div class="k" id="hi"></div></div>
+  <div class="center"><div class="year" id="yr">2026</div><div class="h" style="margin-top:30px" id="h0"></div></div>
+</div>
+
+<!-- the totals -->
+<div class="scene" id="s1">
+  <div class="hook" style="top:150px"><div class="k" id="k1"></div></div>
+  <div class="rows" id="rows"></div>
+</div>
+
+<!-- the months and the highlights -->
+<div class="scene" id="s2">
+  <div class="hook" style="top:150px"><div class="k" id="k2"></div><div class="h" style="margin-top:16px" id="h2"></div></div>
+  <div class="chart" id="chart"></div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<!-- end card -->
+<div class="scene" id="s3"><div class="center">
+  <span class="wm" style="font-size:80px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
+  <div class="ask" style="font-size:76px" id="end"></div>
+  <div class="sub" id="sub"></div>
+  <div class="soon" style="letter-spacing:.14em">geardown.app</div>
+</div></div>
+
+<div class="note" id="note"></div>
+
+<script>
+/* One pilot's year. The data comes in the URL hash (base64 JSON, see render-year.cjs); without it, a sample. */
+const SAMPLE={lang:"en",name:"",flights:166,hours:267,night:32,landings:96,airports:63,type:"C68A",fav:"LFPB",longest:["LCLK","LFPB",296],months:[0,0,0,0,26,25,27,25,19,14,15,15],asOf:"22 December"};
+let D=SAMPLE;try{if(location.hash.length>1)D=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))))}catch(e){}
+const T={
+ en:{hi:n=>n?`${n}, your 2026`:"Your 2026",h0:'In the <span class="g">logbook</span> ✈️',k1:"2026 in numbers",rows:["flights","hours","hours at night 🌙","landings"],k2:"Busiest month",
+  months:["January","February","March","April","May","June","July","August","September","October","November","December"],L:"JFMAMJJASOND",fl:n=>`${n} flights`,
+  apts:n=>`${n} airports`,type:t=>`Most flown: ${t}`,fav:a=>`Home from home: ${a}`,longest:(a,b,m)=>`Longest: ${a} → ${b}, ${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`,
+  end:'What did <span class="g">your 2026</span><br>look like? 👇',sub:"Logged with Geardown",note:d=>`Flights flown in 2026 and logged in Geardown, as of ${d}. Simulator sessions not counted.`,loc:"en"},
+ fr:{hi:n=>n?`${n}, votre 2026`:"Votre 2026",h0:'Dans le <span class="g">carnet</span> ✈️',k1:"2026 en chiffres",rows:["vols","heures","heures de nuit 🌙","atterrissages"],k2:"Le mois le plus chargé",
+  months:["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"],L:"JFMAMJJASOND",fl:n=>`${n} vols`,
+  apts:n=>`${n} aéroports`,type:t=>`Le plus volé : ${t}`,fav:a=>`Aéroport fétiche : ${a}`,longest:(a,b,m)=>`Plus long : ${a} → ${b}, ${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`,
+  end:'Et <span class="g">votre 2026</span>,<br>elle ressemblait à quoi ? 👇',sub:"Enregistré avec Geardown",note:d=>`Vols effectués en 2026 et enregistrés dans Geardown, au ${d}. Séances simulateur non comptées.`,loc:"fr"},
+ es:{hi:n=>n?`${n}, tu 2026`:"Tu 2026",h0:'En el <span class="g">logbook</span> ✈️',k1:"2026 en cifras",rows:["vuelos","horas","horas de noche 🌙","aterrizajes"],k2:"El mes con más vuelos",
+  months:["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],L:"EFMAMJJASOND",fl:n=>`${n} vuelos`,
+  apts:n=>`${n} aeropuertos`,type:t=>`El más volado: ${t}`,fav:a=>`Aeropuerto favorito: ${a}`,longest:(a,b,m)=>`El más largo: ${a} → ${b}, ${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`,
+  end:'¿Y <span class="g">tu 2026</span>,<br>cómo fue? 👇',sub:"Registrado con Geardown",note:d=>`Vuelos realizados en 2026 y registrados en Geardown, a ${d}. Sesiones de simulador no incluidas.`,loc:"es"}};
+const t9=T[D.lang]||T.en;
+const $=(id)=>document.getElementById(id);
+const fmt=(n)=>Math.round(n).toLocaleString(t9.loc);
+$('hi').textContent=t9.hi(D.name);$('h0').innerHTML=t9.h0;$('k1').textContent=t9.k1;$('k2').textContent=t9.k2;
+$('end').innerHTML=t9.end;$('sub').textContent=t9.sub;$('note').textContent=t9.note(D.asOf);
+// the totals: a line with nothing in it (no night flown) is left out
+const N=[[D.flights,0],[D.hours,1],[D.night,2],[D.landings,3]].filter(([v])=>v>0);
+$('rows').innerHTML=N.map(([v,k],i)=>`<div class="row${k===1?' g':''}" id="r${i}"><b id="n${i}">0</b><span>${t9.rows[k]}</span></div>`).join('');
+// the months
+const M=D.months,best=M.indexOf(Math.max(...M));
+$('h2').textContent=t9.months[best];
+M.forEach((v,i)=>{const c=document.createElement('div');c.className='col'+(i===best?' top':'');c.innerHTML=`<div class="bar" id="b${i}"></div><small>${t9.L[i]}</small>`;$('chart').appendChild(c);});
+const pk=document.createElement('div');pk.className='peak';pk.id='pk';pk.textContent=t9.fl(M[best]);$('chart').appendChild(pk);
+// the highlights: what is known for this pilot, three at most
+const C=[[`🛬`,t9.apts(D.airports)],D.longest&&[`⏱`,t9.longest(...D.longest)],D.fav&&[`📍`,t9.fav(D.fav)],D.type&&[`✈`,t9.type(D.type)]].filter(Boolean).slice(0,3);
+$('chips').innerHTML=C.map(([i,x],k)=>`<div class="chip" id="c${k}"><b>${i}</b>${x}</div>`).join('');
+const S1=3.2,S2=S1+.6+N.length*1.6+1.2,S3=S2+5.2;
+window.setT=(t)=>{
+  fx(t);
+  $('s0').style.opacity=win(t,0,S1);$('s1').style.opacity=win(t,S1,S2);$('s2').style.opacity=win(t,S2,S3);$('s3').style.opacity=win(t,S3,99);
+  $('note').style.opacity=win(t,S1,S3);
+  $('yr').style.transform=`scale(${.85+.15*pop(t/.6)})`;
+  N.forEach(([v],i)=>{const a=S1+.3+i*1.6,e=ease((t-a)/1.2);$('n'+i).textContent=fmt(v*e);
+    const r=$('r'+i);r.style.opacity=cl((t-a+.2)/.3);r.style.transform=`translateX(${(1-ease((t-a+.2)/.5))*-60}px)`;});
+  const mx=Math.max(...M)||1;
+  M.forEach((v,i)=>{const e=ease((t-S2-.4-i*.06)/.8);$('b'+i).style.height=(88*v/mx*e)+'%';});
+  const bt=$('b'+best);pk.style.left=(bt.parentElement.offsetLeft+bt.offsetWidth/2)+'px';pk.style.bottom=(bt.offsetHeight+70)+'px';pk.style.opacity=cl((t-S2-1.6)/.3);
+  C.forEach((_,k)=>{const a=S2+2+k*.5,c=$('c'+k);c.style.opacity=cl((t-a)/.25);c.style.transform=`scale(${t<a?0:pop((t-a)/.45)})`;});
+};
+window.LENGTH=S3+4;
+</script>
+<script src="common.js"></script>
+</body></html>
