@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Modal, Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { normRegistration, type Aircraft, type AircraftType, type OperationMode } from "@cielo/core";
@@ -31,6 +31,11 @@ export function AircraftPicker({
   const [op, setOp] = useState<OperationMode>("single_pilot");
   const [err, setErr] = useState(false);
   const [creating, setCreating] = useState<{ icao?: string; model?: string } | null>(null);
+  // the new-type form opens under the pilot's aircraft list: bring it (and its "Create" button) into view
+  const list = useRef<FlatList<Aircraft>>(null);
+  useEffect(() => {
+    if (creating) setTimeout(() => list.current?.scrollToEnd({ animated: true }), 250);
+  }, [creating]);
   const pickType = (x: AircraftType) => {
     setType(x);
     setOp(x.multiPilot ? "multi_pilot" : "single_pilot");
@@ -70,6 +75,8 @@ export function AircraftPicker({
           <Button kind="ghost" small title={t("common.close")} onPress={onClose} />
         </Row>
         <FlatList
+          ref={list}
+          automaticallyAdjustKeyboardInsets
           data={aircraft}
           keyExtractor={(a) => a.id}
           keyboardShouldPersistTaps="handled"

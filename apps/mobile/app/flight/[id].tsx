@@ -32,6 +32,7 @@ import { airlines } from "../../src/airlines";
 import { OperatorField } from "../../src/components/OperatorField";
 import { AirportField } from "../../src/components/AirportField";
 import { AircraftTypeField } from "../../src/components/AircraftTypeField";
+import { CustomTypeForm, customTypeSeed } from "../../src/components/CustomTypeForm";
 import { AircraftPicker, aircraftLabel } from "../../src/components/AircraftPicker";
 import { AircraftPhoto } from "../../src/components/AircraftPhoto";
 import { FlightTrackCard } from "../../src/components/FlightTrack";
@@ -172,6 +173,8 @@ function FlightForm() {
   // the HUD counts sit with the takeoffs and landings, for a pilot who flies with a head-up display
   const hudPilot = !!form.hudTakeoffs || !!form.hudLandings || flights.some((f) => !f.deletedAt && (f.hudTakeoffs ?? 0) + (f.hudLandings ?? 0) > 0);
   const [picker, setPicker] = useState(false);
+  // a type missing from the list, created from the "type only" field (no registration)
+  const [newType, setNewType] = useState<{ icao?: string; model?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const gear = useGear();
@@ -645,6 +648,17 @@ function FlightForm() {
               label={t("flight.typeOnly")}
               hint={form.typeIcao ? `${t("flight.typeChosen")} ${selectedType ? `${selectedType.manufacturer} ${selectedType.model} (${selectedType.icao})` : form.typeIcao}` : t("flight.typeOnlyHint")}
               onPick={(ty) => set("typeIcao", ty.icao)}
+              onCreate={(q) => setNewType(customTypeSeed(q))}
+            />
+          ) : null}
+          {!selectedAircraft && newType ? (
+            <CustomTypeForm
+              initial={newType}
+              onCancel={() => setNewType(null)}
+              onCreated={(ty) => {
+                setNewType(null);
+                set("typeIcao", ty.icao);
+              }}
             />
           ) : null}
           <Segmented<OperationMode>

@@ -29,6 +29,9 @@ const TYPES: Row[] = [
   ["M20P", "Mooney", "M20", "airplane", "piston", 1, false, "SEP(land)"],
   ["TB10", "Socata", "TB10 Tobago", "airplane", "piston", 1, false, "SEP(land)"],
   ["TB20", "Socata", "TB20 Trinidad", "airplane", "piston", 1, false, "SEP(land)"],
+  ["TAMP", "Socata", "TB9 Tampico", "airplane", "piston", 1, false, "SEP(land)"],
+  ["HR20", "Robin", "HR200", "airplane", "piston", 1, false, "SEP(land)"],
+  ["E300", "Extra", "EA-300", "airplane", "piston", 1, false, "SEP(land)"],
   ["TB30", "Socata", "TB30 Epsilon", "airplane", "piston", 1, false, "SEP(land)"],
   ["CAP2", "Mudry", "CAP 10", "airplane", "piston", 1, false, "SEP(land)"],
   ["EXTR", "Extra", "EA-300", "airplane", "piston", 1, false, "SEP(land)"],
@@ -162,6 +165,10 @@ const TYPES: Row[] = [
   ["DG1T", "DG Flugzeugbau", "DG-1000", "glider", "none", 0, false, "Sailplane"],
   ["DIMO", "Diamond", "HK36 Super Dimona", "tmg", "piston", 1, false, "TMG"],
   ["SF25", "Scheibe", "SF-25 Falke", "tmg", "piston", 1, false, "TMG"],
+  ["SF28", "Scheibe", "SF-28 Tandem-Falke", "tmg", "piston", 1, false, "TMG"],
+  // Ultralights (ULM)
+  ["C42", "Comco Ikarus", "C42", "ulm", "piston", 1, false, "ULM"],
+  ["FDCT", "Flight Design", "CT", "ulm", "piston", 1, false, "ULM"],
 ];
 
 export const AIRCRAFT_TYPES: Omit<AircraftType, "createdAt" | "updatedAt">[] = TYPES.map(
