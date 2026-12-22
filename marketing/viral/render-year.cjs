@@ -6,6 +6,9 @@ const [json, out] = process.argv.slice(2);
   const data = Buffer.from(unescape(encodeURIComponent(fs.readFileSync(json, "utf8"))), "binary").toString("base64");
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  // coastlines for the maps (Natural Earth, public domain), shared with the web app's route map
+  const land = JSON.parse(fs.readFileSync(path.join(__dirname, "../../apps/web/src/lib/server/land-50m.json"), "utf8")).rings;
+  await p.addInitScript((l) => { window.LAND = l; }, land);
   await p.goto(`file://${__dirname}/year-2026.html#${data}`, { waitUntil: "networkidle" });
   await p.evaluate(() => window.ready); await p.evaluate(() => document.fonts.ready);
   const secs = await p.evaluate(() => window.LENGTH);
