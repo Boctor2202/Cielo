@@ -15,7 +15,8 @@ const [json, out] = process.argv.slice(2);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "year-"));
   const FPS = 30;
   for (let i = 0; i < Math.round(secs * FPS); i++) { await p.evaluate((t) => window.setT(t), i / FPS); await p.screenshot({ path: `${dir}/f${String(i).padStart(4, "0")}.png` }); }
-  await p.evaluate((t) => window.setT(t), secs - 6.5); await p.screenshot({ path: out.replace(/\.mp4$/, ".jpg"), type: "jpeg", quality: 88 });
+  // the cover: the hook, with the pilot's name
+  await p.evaluate((t) => window.setT(t), 1.6); await p.screenshot({ path: out.replace(/\.mp4$/, ".jpg"), type: "jpeg", quality: 88 });
   await b.close();
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", `${dir}/f%04d.png`, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart", out]);
   fs.rmSync(dir, { recursive: true, force: true });

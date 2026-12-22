@@ -7,7 +7,8 @@ import { errorResponse, json, preflight, readJson } from "../_shared/http.ts";
 import { adminClient, getUser, listAllObjects } from "../_shared/supabase.ts";
 import { stripeRequest } from "../_shared/stripe.ts";
 
-const BUCKET = "attachments";
+// the pilot's own folder "<uid>/" in each private bucket that keeps files for them
+const BUCKETS = ["attachments", "retrospectives"];
 
 Deno.serve(async (req) => {
   const pre = preflight(req);
@@ -41,17 +42,21 @@ Deno.serve(async (req) => {
     }
 
     // 2. Storage objects under "<uid>/".
-    const paths = await listAllObjects(admin, BUCKET, uid);
-    for (let i = 0; i < paths.length; i += 100) {
-      const { error } = await admin.storage.from(BUCKET).remove(paths.slice(i, i + 100));
-      if (error) throw new Error(`storage remove: ${error.message}`);
+    let removed = 0;
+    for (const bucket of BUCKETS) {
+      const paths = await listAllObjects(admin, bucket, uid);
+      for (let i = 0; i < paths.length; i += 100) {
+        const { error } = await admin.storage.from(bucket).remove(paths.slice(i, i + 100));
+        if (error) throw new Error(`storage remove: ${error.message}`);
+      }
+      if (bucket === "attachments") removed = paths.length;
     }
 
     // 3. Auth user (cascades to pilots and all pilot-owned rows).
     const { error } = await admin.auth.admin.deleteUser(uid);
     if (error) throw new Error(`delete user: ${error.message}`);
 
-    return json({ deleted: true, attachmentsRemoved: paths.length });
+    return json({ deleted: true, attachmentsRemoved: removed });
   } catch (e) {
     console.error("gdpr-delete", uid, e);
     return errorResponse(500, "deletion failed, please retry");

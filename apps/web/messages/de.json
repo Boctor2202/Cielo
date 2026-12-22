@@ -3629,6 +3629,16 @@
       "fxLoading": "Kurse werden geladen…",
       "fxUnavailable": "Kurse derzeit nicht verfügbar: später erneut versuchen.",
       "fxSource": "Referenzkurse der Europäischen Zentralbank vom {date}. Zur Information: Ihre Bank oder Karte wendet eigene Kurse und Gebühren an."
+    },
+    "retro": {
+      "kicker": "Rückblick 2026",
+      "title": "Ihr Jahr als Video",
+      "text": "Ihre Flüge, Ihre Stunden, Ihr längster Flug und die geflogene Strecke 2026 in 30 Sekunden. Bereit für Story oder Reel.",
+      "play": "Video abspielen",
+      "share": "Teilen",
+      "download": "Herunterladen",
+      "hide": "Ausblenden",
+      "note": "Zahlen zum Datum des Videos. Simulatorsitzungen nicht gezählt."
     }
   },
   "why": {

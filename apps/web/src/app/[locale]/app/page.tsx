@@ -3,6 +3,7 @@ import type { Locale } from "@/lib/seo";
 
 import { OpeningPrompt } from "@/components/app/OpeningPrompt";
 import { GettingStarted } from "@/components/app/GettingStarted";
+import { Retrospective } from "@/components/app/Retrospective";
 import { AlertTriangle, ArrowRight, NotebookPen, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -114,6 +115,7 @@ export default function Dashboard() {
 
   return (
     <>
+    <Retrospective className="mb-4" />
     <GettingStarted className="mb-4" />
     <OpeningPrompt flights={flights} balances={balances} className="mb-4" />
     <OverviewWidgets

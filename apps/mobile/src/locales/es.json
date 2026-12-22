@@ -2409,5 +2409,12 @@
   "audit.dupesButton": "Eliminar los {n} duplicados",
   "audit.dupesConfirm": "Se retirarán {n} copias ({time}). De cada vuelo se conserva el más completo o el firmado. Podrás restablecerlas aquí.",
   "audit.dupesDone": "{n} duplicados eliminados.",
-  "audit.dupesRestore": "Restablecer los {n} vuelos retirados"
+  "audit.dupesRestore": "Restablecer los {n} vuelos retirados",
+  "retro.kicker": "Retrospectiva 2026",
+  "retro.title": "Tu año en vídeo",
+  "retro.text": "Tus vuelos, horas, tu vuelo más largo y la distancia recorrida en 2026, en 30 segundos. Listo para publicar.",
+  "retro.play": "Ver",
+  "retro.share": "Compartir o guardar",
+  "retro.hide": "Ocultar",
+  "retro.error": "No se pudo cargar el vídeo. Inténtalo de nuevo en un momento."
 }

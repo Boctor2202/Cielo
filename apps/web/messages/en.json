@@ -3629,6 +3629,16 @@
       "fxLoading": "Loading the rates…",
       "fxUnavailable": "Rates unavailable right now: try again later.",
       "fxSource": "European Central Bank reference rates of {date}. For information: your bank or card applies its own rate and fees."
+    },
+    "retro": {
+      "kicker": "2026 Retrospective",
+      "title": "Your year on video",
+      "text": "Your flights, your hours, your longest flight and the distance flown in 2026, in 30 seconds. Ready to post as a story or a reel.",
+      "play": "Play the video",
+      "share": "Share",
+      "download": "Download",
+      "hide": "Hide",
+      "note": "Figures as of the video's date. Simulator sessions not counted."
     }
   },
   "why": {

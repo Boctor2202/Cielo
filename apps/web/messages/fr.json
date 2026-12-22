@@ -3629,6 +3629,16 @@
       "fxLoading": "Chargement des taux…",
       "fxUnavailable": "Taux indisponibles pour le moment : réessayez plus tard.",
       "fxSource": "Taux de référence de la Banque centrale européenne du {date}. À titre indicatif : votre banque ou votre carte applique son propre taux et ses frais."
+    },
+    "retro": {
+      "kicker": "Rétrospective 2026",
+      "title": "Votre année en vidéo",
+      "text": "Vos vols, vos heures, votre plus long vol et la distance parcourue en 2026, en 30 secondes. Prête à publier en story ou en reel.",
+      "play": "Lire la vidéo",
+      "share": "Partager",
+      "download": "Télécharger",
+      "hide": "Masquer",
+      "note": "Chiffres arrêtés à la date de la vidéo. Séances simulateur non comptées."
     }
   },
   "why": {

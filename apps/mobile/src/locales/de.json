@@ -2409,5 +2409,12 @@
   "audit.dupesButton": "Die {n} Kopien entfernen",
   "audit.dupesConfirm": "{n} Kopien ({time}) werden entfernt. Von jedem Flug bleibt der vollständigste oder der signierte. Sie können sie hier zurückholen.",
   "audit.dupesDone": "{n} Kopien entfernt.",
-  "audit.dupesRestore": "Die {n} entfernten Kopien zurückholen"
+  "audit.dupesRestore": "Die {n} entfernten Kopien zurückholen",
+  "retro.kicker": "Rückblick 2026",
+  "retro.title": "Ihr Jahr als Video",
+  "retro.text": "Ihre Flüge, Stunden, Ihr längster Flug und die geflogene Strecke 2026 in 30 Sekunden. Bereit zum Posten.",
+  "retro.play": "Ansehen",
+  "retro.share": "Teilen oder sichern",
+  "retro.hide": "Ausblenden",
+  "retro.error": "Das Video konnte nicht geladen werden. Bitte gleich noch einmal versuchen."
 }
