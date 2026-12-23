@@ -9,7 +9,7 @@
 | The race to 1,500 hours (career) | `race-1500.html` | 20 s | 12 s |
 | Launch: "Pilots, stop everything!" | `launch.html` | 36 s | 35.6 s |
 | Block time: "Your flight time does NOT start at takeoff" | `block-time.html` | 22 s | 1.5 s |
-| 90-day recency: "Your 90 days do NOT start from your last landing" | `recency-90.html` | 23 s | 1.5 s |
+| 90-day recency: "Your 90 days do NOT start from your last landing" (voice-over) | `recency-90.html` | 53.6 s | 13.5 s |
 
 Shared: `common.css`, `common.js` (wordmark, particles, timing helpers).
 
@@ -30,3 +30,6 @@ illustrative: 18 min taxi out, 84 min airborne, 9 min taxi in; 27 min × 400 fli
 90-day recency (`recency-90.html`): 3 takeoffs and landings as sole manipulator of the controls in the preceding 90
 days, same type or class, 1 at night to carry passengers at night unless IR (EASA FCL.060(b); FAA 61.57). Landings on
 3 Oct, 19 Oct, 6 Nov: passengers until 31 Dec (3 Oct + 89 days, as `packages/core` `currency.ts` counts), not 3 Feb.
+Recency voice-over: Buzzy, MiniMax speech-2.8-hd, voice English_Trustworthy_Man, 7 clips trimmed and sped up 1.05×,
+cues in `recency-90.html` (`C`); music `true-false-01-music.mp3` (branch claude/reel-vrai-faux-nuit) at 13 %, fade out
+at 51.6 s. Mixed track: `marketing/audio/recency-90-mix.m4a`.

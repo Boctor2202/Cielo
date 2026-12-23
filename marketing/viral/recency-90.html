@@ -2,102 +2,166 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="common.css">
 <style>
-.hook{position:absolute;left:0;right:0;text-align:center;transform-origin:50% 0}
 .no{color:#F2555A}
-.cal{position:absolute;left:0;right:0;top:640px;height:420px}
+.flip{display:inline-block;width:380px;height:300px;border-radius:40px;background:#E8EEF5;color:#07111F;position:relative;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.5)}
+.flip:before{content:"";position:absolute;left:0;right:0;top:0;height:70px;background:#F2555A}
+.flip b{position:absolute;left:0;right:0;top:80px;text-align:center;font-size:190px;font-weight:800;line-height:1}
+.flip i{position:absolute;left:0;right:0;top:12px;text-align:center;font-style:normal;color:#fff;font-size:38px;font-weight:800;letter-spacing:.2em}
+.duo{display:flex;gap:60px;justify-content:center;margin-top:80px}
+.cnt{width:400px;padding:40px 0;border-radius:44px;background:#0F2238;border:4px solid rgba(34,197,94,.5);text-align:center}
+.cnt b{display:block;font-size:180px;font-weight:800;line-height:1;color:#22C55E}
+.cnt span{font-size:44px;font-weight:800}
+.days{margin:80px auto 0;width:860px;height:40px;border-radius:20px;background:rgba(147,166,188,.2);overflow:hidden;position:relative}
+.days i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#22C55E,#4ADE80);border-radius:20px}
+.hook{position:absolute;left:0;right:0;top:110px;text-align:center}
+.cal{position:absolute;left:0;right:0;top:560px;height:420px}
 .axis{position:absolute;left:90px;right:90px;top:250px;height:6px;border-radius:3px;background:rgba(147,166,188,.35)}
 .mo{position:absolute;top:300px;font-size:28px;letter-spacing:.14em;font-weight:800;color:#93A6BC;transform:translateX(-50%)}
 .mo:before{content:"";position:absolute;left:50%;top:-30px;width:3px;height:16px;background:rgba(147,166,188,.5)}
 .win{position:absolute;top:222px;height:62px;border-radius:20px;background:rgba(34,197,94,.14);border:4px solid #22C55E}
-.win span{position:absolute;right:16px;top:12px;font-size:30px;font-weight:800;color:#22C55E;white-space:nowrap;letter-spacing:.06em}
+.win span{position:absolute;right:16px;top:12px;font-size:28px;font-weight:800;color:#22C55E;white-space:nowrap;letter-spacing:.06em}
 .pin{position:absolute;top:56px;width:84px;margin-left:-42px;text-align:center}
 .pin i{display:block;width:84px;height:84px;margin-top:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#22C55E;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.pin i:after{content:"🛬";display:block;transform:rotate(45deg);font-size:40px;line-height:84px}
 .pin b{position:absolute;left:50%;top:-56px;transform:translateX(-50%);font-size:30px;font-weight:800;white-space:nowrap}
+.lander{position:absolute;width:190px;transform:translate(-50%,-100%)}
+.lander img{width:100%;display:block}
 .today{position:absolute;top:200px;width:4px;height:100px;background:#E8EEF5;margin-left:-2px;border-radius:2px}
 .today span{position:absolute;top:110px;left:50%;transform:translateX(-50%);font-size:30px;font-weight:800;white-space:nowrap;background:#E8EEF5;color:#07111F;padding:4px 16px;border-radius:999px}
-.count{position:absolute;left:0;right:0;top:1100px;text-align:center;font-size:60px;font-weight:800}
-.q{position:absolute;left:0;right:0;top:1230px;text-align:center;font-size:58px;font-weight:800}
-.opts{position:absolute;left:70px;right:70px;top:1340px;display:flex;flex-direction:column;gap:24px}
-.opt{display:flex;align-items:center;gap:30px;padding:24px 36px;border-radius:30px;background:#0F2238;border:3px solid rgba(147,166,188,.3);font-size:56px;font-weight:800}
+.count{position:absolute;left:0;right:0;top:1040px;text-align:center;font-size:62px;font-weight:800}
+.q{position:absolute;left:0;right:0;top:1180px;text-align:center;font-size:60px;font-weight:800}
+.opts{position:absolute;left:70px;right:70px;top:1300px;display:flex;flex-direction:column;gap:28px}
+.opt{position:relative;display:flex;align-items:center;gap:30px;padding:28px 36px;border-radius:30px;background:#0F2238;border:3px solid rgba(147,166,188,.3);font-size:60px;font-weight:800}
 .opt em{font-style:normal;font-size:32px;color:#93A6BC;font-weight:700;margin-left:auto;text-align:right}
-.opt b{display:inline-grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#22C55E;color:#07111F;font-size:44px;flex:none}
-.rules{display:flex;flex-direction:column;gap:34px;margin-top:70px;text-align:left;padding:0 80px}
-.rl{display:flex;gap:30px;align-items:flex-start;font-size:52px;font-weight:800;line-height:1.15}
-.rl b{flex:none;display:inline-grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#22C55E;color:#07111F;font-size:44px}
-.rl small{display:block;font-size:34px;color:#93A6BC;font-weight:700;margin-top:8px}
-.ref{font-size:30px;letter-spacing:.12em;color:#93A6BC;font-weight:700;margin-top:60px}
+.opt b{display:inline-grid;place-items:center;width:80px;height:80px;border-radius:50%;background:#22C55E;color:#07111F;font-size:46px;flex:none}
+.stamp{position:absolute;left:390px;top:-26px;padding:6px 34px;border:9px solid #F2555A;color:#F2555A;font-size:96px;font-weight:800;letter-spacing:.08em;border-radius:20px;background:rgba(7,17,31,.6)}
+.rules{display:flex;flex-direction:column;gap:56px;margin-top:70px;text-align:left;padding:0 70px}
+.rl{display:flex;gap:34px;align-items:center;font-size:56px;font-weight:800;line-height:1.12}
+.ic{flex:none;width:150px;height:150px;border-radius:40px;background:#0F2238;border:4px solid #22C55E;display:grid;place-items:center;font-size:84px;position:relative}
+.rl small{display:block;font-size:36px;color:#93A6BC;font-weight:700;margin-top:10px}
+.ref{font-size:30px;letter-spacing:.12em;color:#93A6BC;font-weight:700;margin-top:70px}
 </style></head><body>
 <div class="bg"></div><canvas id="fx" width="1080" height="1920"></canvas>
 
-<div class="scene" id="s0">
-  <div class="hook" id="hook" style="top:330px"><div class="k">Passengers on board?</div><div class="h" style="margin-top:22px;font-size:100px">Your 90 days<br>do <span class="no">NOT</span> start from<br>your last landing.</div></div>
+<!-- 1 hook -->
+<div class="scene" id="s0"><div class="center">
+  <div class="k" id="h0">Passengers on board?</div>
+  <div class="h" style="margin-top:26px;font-size:104px" id="h1">Your 90 days<br>do <span class="no">NOT</span> start from<br>your last landing.</div>
+  <div style="margin-top:90px" id="h2"><span class="flip"><i>DAY</i><b id="dn">1</b></span></div>
+</div></div>
+
+<!-- 2 the rule -->
+<div class="scene" id="s1"><div class="center">
+  <div class="k">To carry passengers</div>
+  <div class="duo"><div class="cnt" id="c0"><b>3</b><span>takeoffs 🛫</span></div><div class="cnt" id="c1"><b>3</b><span>landings 🛬</span></div></div>
+  <div class="h" style="font-size:78px;margin-top:70px" id="c2">in the last <span class="g">90 days</span></div>
+  <div class="days" id="c3"><i id="dbar"></i></div>
+</div></div>
+
+<!-- 3-5 the calendar -->
+<div class="scene" id="s2">
+  <div class="hook"><div class="k">Passengers on board?</div><div class="h" style="margin-top:14px;font-size:66px">Your 90 days do <span class="no">NOT</span> start<br>from your last landing.</div></div>
   <div class="cal" id="cal">
     <div class="axis"></div>
     <div class="mo" style="left:90px">OCT</div><div class="mo" style="left:369px">NOV</div><div class="mo" style="left:639px">DEC</div><div class="mo" style="left:918px">JAN</div>
     <div class="win" id="win"><span>LAST 90 DAYS</span></div>
-    <div class="pin" id="p0"><i></i><b>3 Oct</b></div>
-    <div class="pin" id="p1"><i></i><b>19 Oct</b></div>
-    <div class="pin" id="p2"><i></i><b>6 Nov</b></div>
+    <div class="pin" id="p0"><b>3 Oct</b><i></i></div>
+    <div class="pin" id="p1"><b>19 Oct</b><i></i></div>
+    <div class="pin" id="p2"><b>6 Nov</b><i></i></div>
     <div class="today" id="td"><span id="tdl">Today</span></div>
+    <div class="lander" id="ld"><img src="img/plane-gear.png"></div>
   </div>
   <div class="count" id="count"></div>
   <div class="q" id="q">Passengers allowed until…?</div>
   <div class="opts" id="opts">
-    <div class="opt" id="o0"><b>A</b>3 Feb<em>90 days after<br>the last landing</em></div>
+    <div class="opt" id="o0"><b>A</b>3 Feb<em>90 days after<br>the last landing</em><div class="stamp" id="nope">NOPE</div></div>
     <div class="opt" id="o1"><b>B</b>31 Dec<em>until the oldest<br>leaves the window</em></div>
   </div>
 </div>
 
-<div class="scene" id="s1"><div class="center">
+<!-- 6 what counts -->
+<div class="scene" id="s3"><div class="center">
   <div class="k">And they only count if</div>
   <div class="rules">
-    <div class="rl" id="r0"><b>✓</b><div>You were at the controls<small>PM landings don't count</small></div></div>
-    <div class="rl" id="r1"><b>✓</b><div>Same type or class<small>a C172 landing doesn't count on a DA42</small></div></div>
-    <div class="rl" id="r2"><b>✓</b><div>One at night to fly at night<small>EASA, unless you hold an IR</small></div></div>
+    <div class="rl" id="r0"><div class="ic">🕹️</div><div>You had the controls<small>PM landings don't count</small></div></div>
+    <div class="rl" id="r1"><div class="ic">✈️</div><div>Same type or class<small>a C172 landing won't help on a DA42</small></div></div>
+    <div class="rl" id="r2"><div class="ic" id="moon">🌙</div><div>One at night<small>to carry passengers at night (EASA, unless IR)</small></div></div>
   </div>
-  <div class="ref">EASA FCL.060(b) · FAA 61.57</div>
+  <div class="ref" id="r3">EASA FCL.060(b) · FAA 61.57</div>
 </div></div>
 
-<div class="scene" id="s2"><div class="center">
-  <span class="wm" style="font-size:80px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
-  <div class="ask" style="font-size:68px">Counted per type.<br><span class="g">The last day you can<br>carry passengers.</span></div>
-  <div class="soon" style="letter-spacing:.14em">Now on the App Store</div>
-  <div class="sub">Tag a pilot who's close to day 90 👇</div>
+<!-- 7 end -->
+<div class="scene" id="s4"><div class="center">
+  <span class="wm" style="font-size:80px" id="e0"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
+  <div class="ask" style="font-size:66px" id="e1">Counted for each type.<br><span class="g">The last day you can<br>carry passengers.</span></div>
+  <div class="ask" style="font-size:84px;margin-top:70px" id="e2">Do you know<br>your date? 📅</div>
+  <div class="soon" style="letter-spacing:.14em" id="e3">Now on the App Store</div>
 </div></div>
+
+<canvas id="cf" width="1080" height="1920" style="position:absolute;inset:0;pointer-events:none"></canvas>
 
 <script>
-// days from 1 October; the strip runs from x 90 (1 Oct) to x 990 (16 Feb)
+// narration cues [start, duration] in seconds (measured voice-over clips, sped up 1.05×)
+const C=[[0.2,4.166553],[4.817,5.104921],[10.371,4.63619],[15.458,4.604671],[20.512,9.475397],[30.438,13.893356],[44.781,7.727483]];
+window.DURATION=53.6;
+const S=(i)=>C[i][0], $=(i)=>document.getElementById(i);
+// days from 1 October; Oct 1 at x 90, 100 days across 900 px
 const X=(d)=>90+900*d/100, PINS=[2,18,36];
-const DATE=(d)=>{const m=[[0,'Oct',31],[31,'Nov',30],[61,'Dec',31],[92,'Jan',31],[123,'Feb',28]].filter(x=>d>=x[0]).pop();return (d-m[0]+1)+' '+m[1];};
+const DATE=(d)=>{const m=[[0,'Oct'],[31,'Nov'],[61,'Dec'],[92,'Jan']].filter(x=>d>=x[0]).pop();return (d-m[0]+1)+' '+m[1];};
+// confetti burst from (x0,y0) at time a
+function confetti(t,a,x0,y0){const cv=$('cf'),cx=cv.getContext('2d');cx.clearRect(0,0,1080,1920);const u=t-a;if(u<0||u>2.2)return;
+  const col=['#22C55E','#F5B942','#E8EEF5','#4ADE80','#5BA8F5','#F2555A'];
+  for(let k=0;k<90;k++){const an=(k*137.5)%360*Math.PI/180,sp=500+(k*53)%700,vx=Math.cos(an)*sp,vy=Math.sin(an)*sp-700;
+    const x=x0+vx*u,y=y0+vy*u+900*u*u;cx.save();cx.globalAlpha=cl(1-(u-1.4)/.8);cx.translate(x,y);cx.rotate(u*8+k);cx.fillStyle=col[k%6];cx.fillRect(-9,-5,18,10);cx.restore();}}
+// smoke puff behind the wheels, in page coordinates
+function puff(t,a,x,y){const cx=$('fx').getContext('2d'),u=t-a;if(u<0||u>.9)return;for(let k=0;k<6;k++){cx.fillStyle=`rgba(232,238,245,${.35*(1-u/.9)})`;cx.beginPath();cx.arc(x-20-k*16-u*60,y-8-(k%2)*10,14+u*40,0,7);cx.fill();}}
 window.setT=(t)=>{
   fx(t);
-  document.getElementById('s0').style.opacity=win(t,0,14.2);
-  document.getElementById('s1').style.opacity=win(t,14.2,19);
-  document.getElementById('s2').style.opacity=win(t,19,99);
-  const h=document.getElementById('hook'),u=ease((t-2.4)/.6);
-  h.style.top=(330-240*u)+'px';h.style.transform=`scale(${1-.3*u})`;
-  const cal=document.getElementById('cal');cal.style.top=(1100-460*u)+'px';
-  // the three landings pop
-  PINS.forEach((d,k)=>{const p=document.getElementById('p'+k),a=3.3+k*.6;p.style.left=X(d)+'px';p.style.opacity=cl((t-a)/.15);p.style.transform=`translateY(${-80*(1-pop((t-a)/.45))}px)`;});
-  // today: 10 Nov, then after the answer it slides to 1 January
-  const s=ease((t-10.3)/2.2), today=40+52*s;
-  const td=document.getElementById('td');td.style.left=X(today)+'px';td.style.opacity=cl((t-5.4)/.3);
-  document.getElementById('tdl').textContent=t<10.3?'Today':DATE(Math.round(today));
-  const w=document.getElementById('win');const wl=Math.max(40,X(today-89));w.style.left=wl+'px';w.style.width=(X(today)-wl)+'px';w.style.opacity=cl((t-5.6)/.3);
-  let n=0;PINS.forEach((d,k)=>{const inside=d>=Math.round(today)-89;n+=inside;const i=document.querySelector('#p'+k+' i');i.style.background=inside?'#22C55E':'#F2555A';if(!inside)document.getElementById('p'+k).style.opacity=.6;});
+  const ends=[S(1),S(2),S(5),S(6),999];
+  ['s0','s1','s2','s3','s4'].forEach((id,i)=>$(id).style.opacity=win(t,i?ends[i-1]:0,ends[i],.3));
+  // 1 hook: the days flip from 1 to 90
+  $('h1').style.transform=`scale(${.94+.06*ease(t/.5)})`;
+  $('dn').textContent=Math.max(1,Math.round(90*ease((t-1.2)/2.6)));
+  $('h2').style.transform=`rotate(${-6+6*ease((t-1)/.5)}deg) scale(${t<1?0:pop((t-1)/.5)})`;
+  // 2 the rule
+  const b=t-S(1);
+  ['c0','c1'].forEach((id,k)=>{const a=1.3+k*.7;$(id).style.transform=`scale(${b<a?0:pop((b-a)/.45)})`;});
+  $('c2').style.opacity=cl((b-2.9)/.3);$('c3').style.opacity=cl((b-3)/.3);$('dbar').style.width=(100*ease((b-3.1)/1.6))+'%';
+  // 3 the landings: a plane touches down on each date
+  const c=t-S(2), lands=[1.3,2.5,3.6];
+  PINS.forEach((d,k)=>{const p=$('p'+k);p.style.left=X(d)+'px';const a=lands[k]+.35;p.style.opacity=cl((c-a)/.1);p.style.transform=`translateY(${-50*(1-pop((c-a)/.4))}px)`;});
+  const ld=$('ld');let shown=false;
+  lands.forEach((a,k)=>{if(c>a-.7&&c<a+.7){shown=true;const u=cl((c-a+.7)/.7),d=PINS[k];
+    ld.style.opacity=Math.min(cl((c-a+.7)/.15),1-cl((c-a-.4)/.3));
+    ld.style.left=(X(d)-170*(1-u)+70*cl((c-a)/.7))+'px';ld.style.top=(254-180*(1-ease(u)))+'px';
+    ld.style.transform=`translate(-50%,-100%) rotate(${-7*(1-u)}deg)`;}});
+  if(!shown)ld.style.opacity=0;
+  if($('s2').style.opacity>0)lands.forEach((a,k)=>puff(c,a,X(PINS[k]),560+254));
+  // 4-5 today, the window, the count
+  const e=t-S(4),today=40+52*ease((e-.4)/2.6);
+  $('td').style.left=X(today)+'px';$('td').style.opacity=cl((c-4.2)/.3);
+  $('tdl').textContent=e<.4?'Today':DATE(Math.round(today));
+  const w=$('win'),wl=Math.max(40,X(today-89));w.style.left=wl+'px';w.style.width=(X(today)-wl)+'px';w.style.opacity=cl((c-4.3)/.3);
+  let n=0;PINS.forEach((d,k)=>{const inside=d>=Math.round(today)-89;n+=inside;$('p'+k).querySelector('i').style.background=inside?'#22C55E':'#F2555A';});
   const out=n<3;w.style.borderColor=out?'#F2555A':'#22C55E';w.style.background=out?'rgba(242,85,90,.14)':'rgba(34,197,94,.14)';w.querySelector('span').style.color=out?'#F2555A':'#22C55E';
-  const c=document.getElementById('count');c.style.opacity=cl((t-6)/.3);
-  c.innerHTML=out?`<span style="color:#F2555A">${n}/3 landings · no passengers ✗</span>`:`<span class="g">${n}/3 landings · passengers ✓</span>`;
-  // the question, then the answer
-  document.getElementById('q').style.opacity=Math.min(cl((t-6.6)/.3),1);
-  [7,7.3].forEach((a,k)=>{const o=document.getElementById('o'+k);o.style.opacity=cl((t-a)/.15);o.style.transform=`translateX(${-60*(1-ease((t-a)/.4))}px)`;});
-  const rv=t>=9.6,o0=document.getElementById('o0'),o1=document.getElementById('o1');
-  o0.style.borderColor=rv?'#F2555A':'rgba(147,166,188,.3)';o0.style.textDecoration=rv?'line-through':'none';if(rv)o0.style.opacity=.45;
-  o1.style.borderColor=rv?'#22C55E':'rgba(147,166,188,.3)';o1.style.background=rv?'rgba(34,197,94,.18)':'#0F2238';
-  if(rv)o1.style.transform=`scale(${1+.06*Math.sin(Math.PI*cl((t-9.6)/.4))})`;
-  // the rules
-  ['r0','r1','r2'].forEach((id,k)=>{const e=document.getElementById(id),a=14.8+k*.9;e.style.opacity=cl((t-a)/.25);e.style.transform=`translateX(${-50*(1-ease((t-a)/.4))}px)`;});
+  const ct=$('count');ct.style.opacity=cl((c-4.3)/.3);
+  ct.innerHTML=out?`<span style="color:#F2555A">${n}/3 landings · no passengers ✗</span>`:`<span class="g">${n}/3 landings · passengers ✓</span>`;
+  const sh=out?Math.max(0,1-(e-3)/.8):0;ct.style.transform=`translateX(${22*sh*Math.sin(e*60)}px) scale(${1+.08*sh})`;
+  // the question, NOPE, then the real limit
+  const q=t-S(3);$('q').style.opacity=cl((q-.2)/.3);
+  [.6,.9].forEach((a,k)=>{const o=$('o'+k);o.style.opacity=cl((q-a)/.15);o.style.transform=`translateX(${-60*(1-ease((q-a)/.4))}px)`;});
+  const np=$('nope');np.style.opacity=cl((q-3.4)/.1);np.style.transform=`rotate(-12deg) scale(${q<3.4?2:1+(1-ease((q-3.4)/.25))})`;
+  const o0=$('o0'),hit=q>=3.4;o0.style.borderColor=hit?'#F2555A':'rgba(147,166,188,.3)';o0.querySelector('em').style.opacity=hit?.4:1;
+  const ok=e>=6.6,o1=$('o1');o1.style.borderColor=ok?'#22C55E':'rgba(147,166,188,.3)';o1.style.background=ok?'rgba(34,197,94,.2)':'#0F2238';
+  if(ok)o1.style.transform=`scale(${1+.07*Math.sin(Math.PI*cl((e-6.6)/.45))})`;
+  confetti(t,S(4)+6.6,540,1500);
+  // 6 what counts
+  const r=t-S(5);[.3,4.7,9.6].forEach((a,k)=>{const el=$('r'+k);el.style.opacity=cl((r-a)/.25);el.style.transform=`translateX(${-80*(1-ease((r-a)/.5))}px)`;
+    el.querySelector('.ic').style.transform=`scale(${r<a?0:pop((r-a)/.5)}) rotate(${k===1?8*Math.sin(r*4):0}deg)`;});
+  $('moon').style.boxShadow=`0 0 ${30+20*Math.sin(r*3)}px rgba(245,185,66,.5)`;
+  $('r3').style.opacity=cl((r-11)/.4);
+  // 7 end
+  const z=t-S(6);$('e0').style.transform=`scale(${z<.1?0:pop((z-.1)/.5)})`;$('e1').style.opacity=cl((z-.5)/.3);
+  $('e2').style.opacity=cl((z-4.4)/.3);$('e2').style.transform=`scale(${z<4.4?.6:pop((z-4.4)/.5)})`;$('e3').style.opacity=cl((z-5.4)/.3);
 };
 </script>
 <script src="common.js"></script>
