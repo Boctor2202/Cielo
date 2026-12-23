@@ -126,3 +126,15 @@ Merry Christmas and blue skies from Geardown 💚
 Where are you spending Christmas this year? Tell us in the comments 👇
 
 #pilotlife #christmas #pilotsofinstagram #crewlife #avgeek #merrychristmas #flightcrew #airlinepilot
+
+## Christmas reel (38 s, piano, nothing to sell)
+Video: `christmas-reel.mp4` · cover: `christmas-reel-cover.jpg`
+
+Tonight, someone is pushing back from the gate. ✈️🎄
+
+To the pilots, cabin crews, controllers, dispatchers, mechanics and everyone on standby, flying families home or far from their own:
+thank you.
+
+Merry Christmas from all of us. 🌙
+
+#merrychristmas #pilotlife #crewlife #avgeek #pilotsofinstagram #cabincrew #christmaseve
