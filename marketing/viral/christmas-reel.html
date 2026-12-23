@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#050B16;font-family:Manrope,sans-serif;color:#EEF3F8}
+#sky{position:absolute;inset:0}
+.line{position:absolute;left:80px;right:80px;top:520px;text-align:center;font-size:74px;font-weight:700;line-height:1.18;letter-spacing:-.01em;opacity:0;text-shadow:0 6px 40px rgba(0,0,0,.6)}
+.line em{font-style:normal;color:#F5C76A}
+.small{font-size:44px;font-weight:600;color:#B9C8D8;margin-top:30px;display:block}
+.plane{position:absolute;width:330px;opacity:.95;filter:brightness(.82) drop-shadow(0 0 30px rgba(245,199,106,.25))}
+.wm{position:absolute;left:0;right:0;top:1560px;text-align:center;opacity:0}
+.wm span{display:inline-flex;align-items:center;letter-spacing:.18em;font-size:50px;color:#EEF3F8}.wm b{font-weight:700}.wm i{font-style:normal;font-weight:400}.wm svg{width:1.3em;height:1.3em;margin-right:.18em}
+</style></head><body>
+<canvas id="sky" width="1080" height="1920"></canvas>
+<img class="plane" id="pl" src="img/plane-side.png">
+
+<div class="line" id="l0">Tonight, while the world<br>sits down for dinner…</div>
+<div class="line" id="l1">someone is pushing back<br>from the gate. <em>✈</em></div>
+<div class="line" id="l2">Someone is flying<br>a family <em>home</em><br>for Christmas.</div>
+<div class="line" id="l3">Someone is on standby,<br>phone in hand,<br>next to the tree. <em>🎄</em></div>
+<div class="line" id="l4">Someone will call home<br>from a hotel room<br><span class="small">at 3 am their time.</span></div>
+<div class="line" id="l5">And up there,<br>above the clouds,<br>the sky has never<br>been so quiet. <em>🌙</em></div>
+<div class="line" id="l6" style="top:600px">To everyone flying tonight:<br><em>thank you.</em><span class="small" style="margin-top:50px;font-size:60px;color:#EEF3F8">Merry Christmas.</span></div>
+<div class="wm" id="wm"><span><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span></div>
+
+<script>
+const cl=(x)=>Math.max(0,Math.min(1,x)), ease=(x)=>{x=cl(x);return x*x*(3-2*x)};
+const $=(i)=>document.getElementById(i);
+const WM='<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="17.3" stroke="#EEF3F8" stroke-width="3.4"/><circle cx="20" cy="13.4" r="4.6" fill="#22C55E"/><circle cx="14" cy="23.8" r="4.6" fill="#22C55E"/><circle cx="26" cy="23.8" r="4.6" fill="#22C55E"/></svg>';
+document.querySelectorAll('.logo').forEach(e=>e.outerHTML=WM);
+// lines: [start, end] in seconds, slow fades
+const L=[[0.3,4.6],[4.9,8.9],[9.2,13.6],[13.9,18.6],[18.9,23.4],[23.7,29.2],[29.6,38]];
+window.DURATION=38;
+const R=(k)=>{const x=Math.sin(k*127.1)*43758.5453;return x-Math.floor(x);};
+function sky(t){const c=$('sky').getContext('2d');
+  // night gradient warming a little at the end
+  const g=c.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#03060E');g.addColorStop(.55,'#0A1630');g.addColorStop(1,'#1B2A4A');c.fillStyle=g;c.fillRect(0,0,1080,1920);
+  // stars, twinkling
+  for(let k=0;k<180;k++){const x=R(k)*1080,y=R(k+500)*1250,a=.25+.6*(.5+.5*Math.sin(t*1.6+k));c.fillStyle=`rgba(255,255,255,${a*(.4+.6*R(k+9))})`;c.beginPath();c.arc(x,y,.8+1.6*R(k+3),0,7);c.fill();}
+  // moon with a halo
+  const mx=820,my=300;const h=c.createRadialGradient(mx,my,40,mx,my,260);h.addColorStop(0,'rgba(245,230,190,.35)');h.addColorStop(1,'rgba(245,230,190,0)');c.fillStyle=h;c.fillRect(mx-260,my-260,520,520);
+  c.fillStyle='#F4EAD0';c.beginPath();c.arc(mx,my,70,0,7);c.fill();c.fillStyle='rgba(200,190,160,.25)';c.beginPath();c.arc(mx-20,my-15,14,0,7);c.arc(mx+22,my+20,10,0,7);c.fill();
+  // city lights far below, fading as we climb above the clouds
+  const climb=ease((t-20)/6);
+  for(let k=0;k<260;k++){const x=R(k+900)*1080,y=1700+R(k+1300)*220+climb*300,a=(.3+.7*R(k+77))*(.6+.4*Math.sin(t*2+k))*(1-climb);
+    c.fillStyle=k%7?`rgba(245,199,106,${a})`:`rgba(255,255,255,${a})`;c.fillRect(x,y,3,3);}
+  // cloud layers drifting
+  for(let L=0;L<3;L++){const base=1380+L*120-climb*(260+L*60),sp=12+L*10;
+    for(let k=0;k<9;k++){const x=((k*190+t*sp+L*70)%1400)-160,y=base+Math.sin(k+L)*30,r=110+40*R(k+L*20);
+      const cg=c.createRadialGradient(x,y,10,x,y,r);cg.addColorStop(0,`rgba(${150+L*20},${165+L*20},${195+L*15},${.16+.05*L})`);cg.addColorStop(1,'rgba(150,165,195,0)');c.fillStyle=cg;c.beginPath();c.arc(x,y,r,0,7);c.fill();}}
+  // snow
+  for(let k=0;k<90;k++){const x=(R(k+40)*1080+Math.sin(t*.7+k)*30)%1080,y=(R(k+80)*1920+t*(40+30*R(k)))%1920;c.fillStyle=`rgba(255,255,255,${.25+.45*R(k+5)})`;c.beginPath();c.arc(x,y,1.5+2.5*R(k+7),0,7);c.fill();}
+}
+window.setT=(t)=>{
+  sky(t);
+  L.forEach(([a,b],k)=>{const e=$('l'+k),o=Math.min(cl((t-a)/1),cl((b-t)/.9));e.style.opacity=o;e.style.transform=`translateY(${18*(1-ease((t-a)/1.4))}px)`;e.style.filter=`blur(${6*(1-o)}px)`;});
+  // the plane crosses slowly, in front of the moon around the "quiet sky" line
+  const p=$('pl'),u=(t-3)/31;p.style.left=(-380+1520*u)+'px';p.style.top=(1190-170*ease((t-4)/28)+10*Math.sin(t*.8))+'px';p.style.transform=`rotate(${-4+2*Math.sin(t*.5)}deg)`;
+  p.style.opacity=cl((t-3)/1.5)*cl((36-t)/2);
+  const w=$('wm');w.style.opacity=cl((t-32.5)/1.5);
+};
+window.ready=Promise.all([...document.images].map(i=>i.decode()));
+</script>
+</body></html>
