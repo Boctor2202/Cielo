@@ -11,7 +11,7 @@ import { dropRescue, saveRescue, takeRescue } from "./rescue";
 import { ensureLocalPilot, PILOT_ID_KEY, seedReferenceData } from "./db/seed";
 import { Platform } from "react-native";
 import Constants from "expo-constants";
-import { isNetworkError, setSyncRequester, setSyncStatus } from "./syncStatus";
+import { isExpiredToken, isNetworkError, setSyncRequester, setSyncStatus } from "./syncStatus";
 import { PHOTO_MAX, reportSyncError, shrinkProfilePhoto } from "./api";
 
 /**
@@ -159,6 +159,8 @@ export async function startSync({ supabase, store, pilotId, onChange }: StartSyn
   let failures = 0;
   let stopped = false;
   let rescued = false;
+  // an expired token is renewed and the sync run again at once, at most once a minute, before anything is reported
+  let renewedAt = 0;
   const scheduleRetry = () => {
     if (retry || stopped) return;
     const delay = Math.min(60_000, 10_000 * 2 ** Math.min(failures - 1, 3));
@@ -191,6 +193,12 @@ export async function startSync({ supabase, store, pilotId, onChange }: StartSyn
         void store.setMeta(OWNER_KEY, accountId).catch(() => undefined);
         setSyncStatus({ mode: "idle", lastOkAt: r.finishedAt, lastError: undefined });
       } else {
+        if (r.errors.some((e) => isExpiredToken(e.message)) && Date.now() - renewedAt > 60_000) {
+          renewedAt = Date.now();
+          setSyncStatus({ mode: "syncing" });
+          void supabase.auth.refreshSession().then(({ error }) => (error ? scheduleRetry() : void run()), () => scheduleRetry());
+          return;
+        }
         failures++;
         const refused = r.errors.filter((e) => !isNetworkError(e.message));
         setSyncStatus({ mode: refused.length ? "error" : "offline", lastError: refused[0]?.message });

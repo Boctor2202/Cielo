@@ -5,6 +5,7 @@
  */
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AppState } from "react-native";
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import { AUTH_STORAGE_KEY } from "@cielo/core";
 import * as AppleAuthentication from "expo-apple-authentication";
@@ -33,6 +34,14 @@ export const supabase: SupabaseClient | null =
     : null;
 
 export const isCloudEnabled = supabase !== null;
+
+// Supabase's advice for React Native: the token refresh timer only runs while the app is in the foreground, so a
+// phone that slept for hours comes back with an expired token. Restart it on return, stop it in the background.
+if (supabase) {
+  const client = supabase;
+  if (AppState.currentState === "active") client.auth.startAutoRefresh();
+  AppState.addEventListener("change", (s) => (s === "active" ? client.auth.startAutoRefresh() : client.auth.stopAutoRefresh()));
+}
 
 /** Deep link the auth provider redirects to: geardown://auth-callback */
 export const authRedirectUrl = () => Linking.createURL("auth-callback");

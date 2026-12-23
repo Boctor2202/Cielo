@@ -54,3 +54,6 @@ export function isNetworkError(message: string): boolean {
   if (/statement timeout|violates|constraint|permission denied|row-level security|\(row [0-9a-f-]+\)/i.test(message)) return false;
   return /network|fetch|timed? ?out|offline|internet|connection|abort/i.test(message);
 }
+
+/** The server refused the token: expired, or the phone's clock is off so the app still believed it valid. */
+export const isExpiredToken = (message: string) => /jwt expired|invalid jwt|PGRST30[13]|token is expired/i.test(message);
