@@ -108,6 +108,14 @@ const FLIGHT_NO = /\b([A-Z]{2,3}|[A-Z]\d|\d[A-Z])\s?(\d{1,4}[A-Z]?)\b/;
  * Classifies a calendar event into a roster event using common airline roster wording.
  * `iataToIcao` lets the caller resolve 3-letter codes.
  */
+const REG = /^(?:[A-Z0-9]{1,2}-[A-Z0-9]{2,5}|N\d{1,5}[A-Z]{0,2})$/;
+function regOf(e: ParsedIcalEvent): { aircraftReg?: string } {
+  const inPlace = e.location?.toUpperCase().match(/\(([A-Z0-9-]{3,8})\)\s*$/)?.[1];
+  const inNotes = e.description?.toUpperCase().trim().split(/\s+/)[0];
+  const reg = [inPlace, inNotes].find((r) => r && REG.test(r) && /[A-Z]/.test(r) && /\d|-/.test(r));
+  return reg ? { aircraftReg: reg } : {};
+}
+
 export function icalToRosterEvent(
   e: ParsedIcalEvent,
   pilotId: string,
@@ -171,6 +179,8 @@ export function icalToRosterEvent(
     flightNumber: fn ? `${fn[1]}${fn[2]}` : undefined,
     // Air France's crew calendar ends the title with the aircraft code ("AF1747 (AGP-CDG) 223": an A220-300)
     ...(fn?.[1] === "AF" && airFranceType(title.trim().match(/\b(\d{3}|77W)$/)?.[1]) ? { aircraftTypeIcao: airFranceType(title.trim().match(/\b(\d{3}|77W)$/)?.[1]) } : {}),
+    // the registration in brackets in the place or first in the notes ("LFPB - EGLF (9H-J4K)", "9H-J4K Flight …": Leon)
+    ...(kind === "FLIGHT" || kind === "DEADHEAD" ? regOf(e) : {}),
     externalUid: e.uid,
     // not confirmed: STATUS:TENTATIVE, or a leg offered as an option ("(AJD214K) Option LFPB - EDDF", Leon)
     ...(e.tentative || /\bOPTION\b/i.test(title) ? { tentative: true } : {}),

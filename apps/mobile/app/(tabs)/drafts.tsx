@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Alert, View } from "react-native";
 import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { formatClock, formatDuration, minutesBetween } from "@cielo/core";
+import { formatClock, formatDuration, minutesBetween, type Flight } from "@cielo/core";
 import { Button, Card, EmptyState, Row, Screen, Txt, tap } from "../../src/components/ui";
 import { formatDate } from "../../src/i18n";
 import { dismissDraft, draftAircraft, draftToFlight, loadDismissed, pendingDrafts } from "../../src/flightDrafts";
@@ -19,12 +19,12 @@ export default function Drafts() {
   const [dismissed, setDismissed] = useState(loadDismissed);
   const [busy, setBusy] = useState<string | null>(null);
   const drafts = useMemo(() => pendingDrafts(rosterEvents, flights, dismissed), [rosterEvents, flights, dismissed]);
-  const lastPf = () => flights.find((f) => !f.deletedAt && !f.isFstd)?.pilotFlying;
+  const lastFlight = () => flights.find((f) => !f.deletedAt && !f.isFstd);
 
-  const confirmOne = async (id: string, lastPilotFlying?: boolean) => {
+  const confirmOne = async (id: string, previous?: Flight) => {
     const e = rosterEvents.find((x) => x.id === id);
     if (!e) return undefined;
-    const saved = await put("flights", draftToFlight(e, { pilot, aircraft, aircraftTypes, lastPilotFlying }));
+    const saved = await put("flights", draftToFlight(e, { pilot, aircraft, aircraftTypes, previous }));
     await put("roster_events", { ...e, flightId: saved.id });
     return saved;
   };
@@ -50,11 +50,8 @@ export default function Drafts() {
         onPress: () =>
           void run("all", async () => {
             // oldest first, so "alternate" pilot flying follows the order the legs were flown
-            let pf = lastPf();
-            for (const d of drafts) {
-              const saved = await confirmOne(d.id, pf);
-              pf = saved?.pilotFlying ?? pf;
-            }
+            let prev = lastFlight();
+            for (const d of drafts) prev = (await confirmOne(d.id, prev)) ?? prev;
           }),
       },
     ]);
@@ -99,7 +96,7 @@ export default function Drafts() {
                 </Txt>
                 <Txt variant="small" color={c.muted}>{t("drafts.scheduledNote")}</Txt>
                 <Row gap={space.sm}>
-                  <Button style={{ flex: 1 }} small title={t("drafts.confirm")} loading={busy === e.id} disabled={!!busy} onPress={() => void run(e.id, async () => void (await confirmOne(e.id, lastPf())))} />
+                  <Button style={{ flex: 1 }} small title={t("drafts.confirm")} loading={busy === e.id} disabled={!!busy} onPress={() => void run(e.id, async () => void (await confirmOne(e.id, lastFlight())))} />
                   <Button
                     style={{ flex: 1 }}
                     small

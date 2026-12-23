@@ -113,3 +113,13 @@ describe("legs not confirmed", () => {
     expect(icalToRosterEvent(ev("AF006 CDG-JFK", "STATUS:TENTATIVE\n"), "p", (c) => ({ CDG: "LFPG", JFK: "KJFK" })[c]).tentative).toBe(true);
   });
 });
+
+describe("registration in a Leon calendar", () => {
+  const ev = (loc: string, desc: string) =>
+    parseIcal(`BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:x\nSUMMARY:(AJD214K) Flight LFPB - EGLF\nDESCRIPTION:${desc}\nLOCATION:${loc}\nDTSTART:20261211T110000Z\nDTEND:20261211T121000Z\nEND:VEVENT\nEND:VCALENDAR`)[0]!;
+  it("reads it from the place and from the notes", () => {
+    expect(icalToRosterEvent(ev("LFPB - EGLF (9H-J4K)", "9H-J4K Flight LFPB - EGLF"), "p", () => undefined).aircraftReg).toBe("9H-J4K");
+    expect(icalToRosterEvent(ev("", "F-HBXA Flight LFPB - EGLF"), "p", () => undefined).aircraftReg).toBe("F-HBXA");
+    expect(icalToRosterEvent(ev("", "Report 07:10Z"), "p", () => undefined).aircraftReg).toBeUndefined();
+  });
+});

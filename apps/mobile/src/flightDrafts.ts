@@ -91,8 +91,8 @@ export interface DraftContext {
   pilot: Pilot;
   aircraft: Aircraft[];
   aircraftTypes: AircraftType[];
-  /** pilot flying on the previous leg, for the "alternate" rule */
-  lastPilotFlying?: boolean;
+  /** the last flight logged (or confirmed just before): its pilot flying, for the "alternate" rule, and its crew */
+  previous?: Flight;
 }
 
 /** The aircraft and type a roster event points to (registration first, then the type code). */
@@ -112,7 +112,7 @@ export function draftToFlight(e: RosterEvent, ctx: DraftContext): Partial<Flight
   const { pilot } = ctx;
   const { ac, type } = draftAircraft(e, ctx);
   const pilotFlying =
-    pilot.defaultPilotFlying === "always" ? true : pilot.defaultPilotFlying === "never" ? false : !(ctx.lastPilotFlying ?? false);
+    pilot.defaultPilotFlying === "always" ? true : pilot.defaultPilotFlying === "never" ? false : !(ctx.previous?.pilotFlying ?? false);
   const input: FlightFormInput = {
     date: e.startUtc.slice(0, 10),
     flightNumber: e.flightNumber || undefined,
@@ -136,6 +136,17 @@ export function draftToFlight(e: RosterEvent, ctx: DraftContext): Partial<Flight
     approaches: [],
     isFstd: false,
   };
+  // the calendar names no crew: the next leg of the same duty, on the same aircraft, flies with the same crew
+  const prev = ctx.previous;
+  const sameDuty =
+    !!prev &&
+    !prev.deletedAt &&
+    !!prev.inUtc &&
+    !!input.registration &&
+    prev.registration?.toUpperCase().replace(/[^A-Z0-9]/g, "") === input.registration.toUpperCase().replace(/[^A-Z0-9]/g, "") &&
+    Date.parse(e.startUtc) - Date.parse(prev.inUtc) >= 0 &&
+    Date.parse(e.startUtc) - Date.parse(prev.inUtc) < 14 * 3600_000;
+  const crewPic = sameDuty && prev!.picName && prev!.picName !== "SELF" ? prev!.picName : undefined;
   const { warnings: _w, ...times } = deriveFlightTimes(input, { airports: lookupAirport, aircraftType: type, aircraft: ac });
   return {
     pilotId: pilot.id,
@@ -151,14 +162,14 @@ export function draftToFlight(e: RosterEvent, ctx: DraftContext): Partial<Flight
     aircraftModel: input.aircraftModel,
     ...times,
     function: input.function,
-    picName: input.function === "PIC" ? "SELF" : undefined,
+    picName: input.function === "PIC" ? "SELF" : crewPic,
     actualImcMin: 0,
     xcMin: 0,
     pilotFlying,
     approaches: [],
     isFstd: false,
     fstdMin: 0,
-    crew: [],
+    crew: sameDuty ? (prev!.crew ?? []) : [],
     remarks: undefined,
     signatureId: null,
     locked: false,
