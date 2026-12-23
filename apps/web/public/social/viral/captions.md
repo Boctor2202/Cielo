@@ -128,7 +128,7 @@ Where are you spending Christmas this year? Tell us in the comments 👇
 #pilotlife #christmas #pilotsofinstagram #crewlife #avgeek #merrychristmas #flightcrew #airlinepilot
 
 ## Christmas reel (38 s, piano, nothing to sell)
-Video: `christmas-reel.mp4` · cover: `christmas-reel-cover.jpg`
+Video: `christmas-reel.mp4` · cover: `christmas-reel-thumb.jpg` (made with `marketing/viral/cover-christmas.cjs`)
 
 Tonight, someone is pushing back from the gate. ✈️🎄
 
