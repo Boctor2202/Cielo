@@ -98,3 +98,18 @@ describe("rotation titles and duties at base", () => {
     expect([r.kind, r.depIcao, r.arrIcao, r.flightNumber]).toEqual(["FLIGHT", "LFPG", "LTFM", "AF1390"]);
   });
 });
+
+describe("legs not confirmed", () => {
+  const ev = (summary: string, extra = "") =>
+    parseIcal(`BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:x\nSUMMARY:${summary}\n${extra}DTSTART:20261222T080000Z\nDTEND:20261222T093000Z\nEND:VEVENT\nEND:VCALENDAR`)[0]!;
+  it("reads a Leon option as tentative, a flown leg as confirmed", () => {
+    const opt = icalToRosterEvent(ev("(AJD214K) Option LFPB - EDDF"), "p", () => undefined);
+    const leg = icalToRosterEvent(ev("(AJD214K) Flight LSZH - LFPB"), "p", () => undefined);
+    expect(opt.kind).toBe("FLIGHT");
+    expect(opt.tentative).toBe(true);
+    expect(leg.tentative).toBeUndefined();
+  });
+  it("reads STATUS:TENTATIVE", () => {
+    expect(icalToRosterEvent(ev("AF006 CDG-JFK", "STATUS:TENTATIVE\n"), "p", (c) => ({ CDG: "LFPG", JFK: "KJFK" })[c]).tentative).toBe(true);
+  });
+});

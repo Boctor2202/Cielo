@@ -11,6 +11,7 @@ import {
   type RosterEvent,
 } from "@cielo/core";
 import { lookupAirport } from "./airports";
+import { feedReadAt } from "./calendarFeeds";
 
 /**
  * Flights to confirm: every FLIGHT duty of the roster that has ended and is not in the logbook yet becomes a
@@ -45,7 +46,14 @@ export function dismissDraft(id: string): void {
 
 const routeKey = (date: string, dep?: string, arr?: string) => `${date}|${(dep ?? "").toUpperCase()}|${(arr ?? "").toUpperCase()}`;
 
-/** Roster flights that ended, are not logged (linked or same date and route) and were not dismissed. */
+/** after a flight ends, the time a crew portal is given to hold its actual times before the calendar is read again */
+const SETTLE_MS = 60 * 60_000;
+
+/**
+ * Roster flights that ended, are not logged (linked or same date and route) and were not dismissed. An option
+ * (not confirmed) is never one. A flight from a subscribed calendar (Leon, a crew portal) waits until the calendar
+ * was read at least an hour after the flight ended: the draft then carries the times the portal holds once flown.
+ */
 export function pendingDrafts(events: RosterEvent[], flights: Flight[], dismissed: Set<string>, now = new Date()): RosterEvent[] {
   const nowIso = now.toISOString();
   const from = new Date(now.getTime() - WINDOW_DAYS * 86_400_000).toISOString();
@@ -53,11 +61,17 @@ export function pendingDrafts(events: RosterEvent[], flights: Flight[], dismisse
   const linked = new Set(flights.filter((f) => !f.deletedAt && f.rosterEventId).map((f) => f.rosterEventId!));
   // a duty linked to a flight since deleted is a flight to log again
   const live = new Set(flights.filter((f) => !f.deletedAt).map((f) => f.id));
+  const settled = (e: RosterEvent) => {
+    const read = feedReadAt(e.rosterId);
+    return !read || Date.parse(read) >= Date.parse(e.endUtc) + SETTLE_MS;
+  };
   return events
     .filter(
       (e) =>
         !e.deletedAt &&
         e.kind === "FLIGHT" &&
+        !e.tentative &&
+        settled(e) &&
         !(e.flightId && live.has(e.flightId)) &&
         !linked.has(e.id) &&
         !dismissed.has(e.id) &&

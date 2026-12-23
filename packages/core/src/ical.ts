@@ -10,6 +10,8 @@ export interface ParsedIcalEvent {
   endUtc: string;
   /** a date-only event (DTSTART;VALUE=DATE): a whole day, or several, in the calendar */
   allDay?: boolean;
+  /** STATUS:TENTATIVE: not confirmed */
+  tentative?: boolean;
 }
 
 /** Unfolds and parses VEVENTs. Handles UTC (Z), floating and TZID times (TZID treated via Intl). */
@@ -32,6 +34,7 @@ export function parseIcal(text: string): ParsedIcalEvent[] {
             startUtc: start,
             endUtc: end,
             ...(/^\d{8}$/.test(cur.DTSTART.value) ? { allDay: true } : {}),
+            ...(cur.STATUS?.value.toUpperCase() === "TENTATIVE" ? { tentative: true } : {}),
           });
         }
       }
@@ -169,5 +172,7 @@ export function icalToRosterEvent(
     // Air France's crew calendar ends the title with the aircraft code ("AF1747 (AGP-CDG) 223": an A220-300)
     ...(fn?.[1] === "AF" && airFranceType(title.trim().match(/\b(\d{3}|77W)$/)?.[1]) ? { aircraftTypeIcao: airFranceType(title.trim().match(/\b(\d{3}|77W)$/)?.[1]) } : {}),
     externalUid: e.uid,
+    // not confirmed: STATUS:TENTATIVE, or a leg offered as an option ("(AJD214K) Option LFPB - EDDF", Leon)
+    ...(e.tentative || /\bOPTION\b/i.test(title) ? { tentative: true } : {}),
   };
 }

@@ -1,6 +1,7 @@
 import { feedUrl, mergeCalendarFeed, stamp, type Pilot, type Roster, type RosterEvent } from "@cielo/core";
 import { airports } from "./airports";
 import { API_URL } from "./api";
+import Storage from "expo-sqlite/kv-store";
 import type { SqliteStore } from "./db/sqliteStore";
 
 /**
@@ -30,7 +31,14 @@ export async function syncFeed(store: SqliteStore, pilot: Pilot, roster: Roster,
   const [existing, flights] = await Promise.all([store.all("roster_events"), store.all("flights")]);
   const m = mergeCalendarFeed(ics, { pilotId: pilot.id, rosterId: roster.id, existing, flights, iataToIcao: (c) => airports().iataToIcao(c) ?? undefined });
   if (m.put.length) await store.bulkPut("roster_events", m.put);
-  await store.setMeta(lastKey(roster.id), new Date().toISOString());
+  const at = new Date().toISOString();
+  await store.setMeta(lastKey(roster.id), at);
+  // also kept where the flights to confirm can read it at once (see feedReadAt)
+  try {
+    Storage.setItemSync(lastKey(roster.id), at);
+  } catch {
+    /* the drafts then wait for the next reading */
+  }
   return { added: m.added, updated: m.updated, removed: m.removed };
 }
 
@@ -65,4 +73,18 @@ export async function syncFeedsIfStale(store: SqliteStore, pilot: Pilot, token?:
     if (res && !("error" in res)) n += res.added + res.updated + res.removed;
   }
   return n;
+}
+
+/**
+ * When a subscribed calendar was last read (null: not a calendar link, or not read on this phone since this
+ * version). A flight from such a calendar is offered to confirm only once the calendar was read after it ended,
+ * so its times are the ones the crew portal holds once the flight is done.
+ */
+export function feedReadAt(rosterId: string | null | undefined): string | null {
+  if (!rosterId) return null;
+  try {
+    return Storage.getItemSync(lastKey(rosterId));
+  } catch {
+    return null;
+  }
 }
