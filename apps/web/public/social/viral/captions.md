@@ -111,3 +111,18 @@ Geardown counts them per type and shows the last day you can carry passengers. N
 Do you know your date? 👇
 
 #pilotlife #pilotlogbook #easa #faa #airlinepilot #flightinstructor #avgeek #pilotsofinstagram
+
+## Christmas carousel (6 slides, 1080×1350)
+Images: `christmas-1.png` … `christmas-6.png` (source `marketing/viral/christmas-carousel.html`)
+
+Christmas at FL380 🎄✈️
+To every pilot and crew member flying, on standby or on call tonight: thank you.
+
+Crew meal on your lap, "Merry Christmas" from the hotel lobby, and Santa logging another all-night flight. 🎅
+And if you're flying it yourself tonight, that night landing counts toward your 90-day recency. Log it. 🌙
+
+Merry Christmas and blue skies from Geardown 💚
+
+Where are you spending Christmas this year? Tell us in the comments 👇
+
+#pilotlife #christmas #pilotsofinstagram #crewlife #avgeek #merrychristmas #flightcrew #airlinepilot
