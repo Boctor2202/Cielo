@@ -35,7 +35,7 @@ export function Retrospective() {
     let live = true;
     void supabase.storage
       .from("retrospectives")
-      .createSignedUrls([`${uid}/${YEAR}.mp4`, `${uid}/${YEAR}.jpg`], 6 * 3600)
+      .createSignedUrls([`${uid}/${YEAR}.mp4`, `${uid}/${YEAR}.jpg`], 7 * 24 * 3600)
       .then(({ data }) => {
         const [v, c] = data ?? [];
         if (live && v?.signedUrl && c?.signedUrl) setUrls({ video: v.signedUrl, cover: c.signedUrl });
@@ -47,13 +47,28 @@ export function Retrospective() {
   }, [uid]);
   if (!urls) return null;
 
+  /** a signed link only lives for a while and the app can stay open for days: a fresh one each time it is used */
+  const freshVideo = async () => {
+    const { data } = await supabase!.storage.from("retrospectives").createSignedUrl(`${uid}/${YEAR}.mp4`, 3600);
+    if (!data?.signedUrl) throw new Error("no link");
+    return data.signedUrl;
+  };
+  const watch = async () => {
+    tap();
+    try {
+      await WebBrowser.openBrowserAsync(await freshVideo());
+    } catch {
+      Alert.alert(t("retro.error"));
+    }
+  };
+
   const share = async () => {
     tap();
     setBusy(true);
     try {
       const file = new File(Paths.cache, `geardown-${YEAR}.mp4`);
       if (file.exists) file.delete();
-      await File.downloadFileAsync(urls.video, file, { idempotent: true });
+      await File.downloadFileAsync(await freshVideo(), file, { idempotent: true });
       await Share.share({ url: file.uri });
     } catch {
       Alert.alert(t("retro.error"));
@@ -74,7 +89,7 @@ export function Retrospective() {
   return (
     <Card style={{ backgroundColor: "#07111F", borderWidth: 1, borderColor: "#22C55E55", gap: 12 }}>
       <Row style={{ alignItems: "center", gap: 14 }}>
-        <Pressable onPress={() => (tap(), void WebBrowser.openBrowserAsync(urls.video))} accessibilityLabel={t("retro.play")} style={{ width: 96, aspectRatio: 9 / 16, borderRadius: 12, overflow: "hidden", backgroundColor: "#000" }}>
+        <Pressable onPress={() => void watch()} accessibilityLabel={t("retro.play")} style={{ width: 96, aspectRatio: 9 / 16, borderRadius: 12, overflow: "hidden", backgroundColor: "#000" }}>
           <Image source={{ uri: urls.cover }} style={{ width: "100%", height: "100%" }} contentFit="cover" />
           <View style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center" }}>
             <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "#22C55E", alignItems: "center", justifyContent: "center" }}>
@@ -95,7 +110,7 @@ export function Retrospective() {
       </Row>
       <Row style={{ gap: 8 }}>
         <Button small title={t("retro.share")} onPress={() => void share()} loading={busy} style={{ flex: 1 }} />
-        <Button small kind="secondary" title={t("retro.play")} onPress={() => (tap(), void WebBrowser.openBrowserAsync(urls.video))} style={{ flex: 1 }} />
+        <Button small kind="secondary" title={t("retro.play")} onPress={() => void watch()} style={{ flex: 1 }} />
       </Row>
     </Card>
   );

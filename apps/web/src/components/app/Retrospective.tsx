@@ -29,7 +29,7 @@ export function Retrospective({ className = "" }: { className?: string }) {
       const db = supabase();
       const uid = db && (await db.auth.getSession()).data.session?.user.id;
       if (!db || !uid) return;
-      const { data } = await db.storage.from("retrospectives").createSignedUrls([`${uid}/${YEAR}.mp4`, `${uid}/${YEAR}.jpg`], 6 * 3600);
+      const { data } = await db.storage.from("retrospectives").createSignedUrls([`${uid}/${YEAR}.mp4`, `${uid}/${YEAR}.jpg`], 7 * 24 * 3600);
       const [v, c] = data ?? [];
       if (live && v?.signedUrl && c?.signedUrl) setUrls({ video: v.signedUrl, cover: c.signedUrl });
     })().catch(() => undefined);
@@ -39,7 +39,19 @@ export function Retrospective({ className = "" }: { className?: string }) {
   }, []);
   if (!urls) return null;
 
-  const file = async () => new File([await (await fetch(urls.video)).blob()], `geardown-${YEAR}.mp4`, { type: "video/mp4" });
+  /** a signed link only lives for a while and the page can stay open for days: a fresh one each time it is used */
+  const freshVideo = async () => {
+    const db = supabase();
+    const uid = db && (await db.auth.getSession()).data.session?.user.id;
+    const { data } = db && uid ? await db.storage.from("retrospectives").createSignedUrl(`${uid}/${YEAR}.mp4`, 3600) : { data: null };
+    return data?.signedUrl ?? urls.video;
+  };
+  const play = async () => {
+    const video = await freshVideo();
+    setUrls((u) => (u ? { ...u, video } : u));
+    setPlaying(true);
+  };
+  const file = async () => new File([await (await fetch(await freshVideo())).blob()], `geardown-${YEAR}.mp4`, { type: "video/mp4" });
   const download = async () => {
     setBusy(true);
     try {
@@ -76,7 +88,7 @@ export function Retrospective({ className = "" }: { className?: string }) {
           {playing ? (
             <video src={urls.video} poster={urls.cover} controls autoPlay playsInline className="h-full w-full object-cover" />
           ) : (
-            <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0" aria-label={t("play")}>
+            <button type="button" onClick={() => void play()} className="group absolute inset-0" aria-label={t("play")}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={urls.cover} alt="" className="h-full w-full object-cover" />
               <span className="absolute inset-0 grid place-items-center bg-black/20 transition group-hover:bg-black/30">
