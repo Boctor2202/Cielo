@@ -113,7 +113,7 @@ Do you know your date? 👇
 #pilotlife #pilotlogbook #easa #faa #airlinepilot #flightinstructor #avgeek #pilotsofinstagram
 
 ## Christmas carousel (6 slides, 1080×1350)
-Images: `christmas-1.png` … `christmas-6.png` (source `marketing/viral/christmas-carousel.html`)
+Images: `christmas-1.jpg` … `christmas-6.jpg` (source `marketing/viral/christmas-carousel.html`)
 
 Christmas at FL380 🎄✈️
 To every pilot and crew member flying, on standby or on call tonight: thank you.
