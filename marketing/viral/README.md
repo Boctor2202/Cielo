@@ -8,6 +8,7 @@
 | Night quiz (challenge) | `night-quiz.html` | 20 s | 8.3 s |
 | The race to 1,500 hours (career) | `race-1500.html` | 20 s | 12 s |
 | Launch: "Pilots, stop everything!" | `launch.html` | 36 s | 35.6 s |
+| Block time: "Your flight time does NOT start at takeoff" | `block-time.html` | 22 s | 1.5 s |
 
 Shared: `common.css`, `common.js` (wordmark, particles, timing helpers).
 
@@ -20,3 +21,7 @@ node snap.cjs night-quiz 0 4 9           # quick contact sheet (OUT=dir)
 Night quiz answer (0:44) comes from `packages/core` `computeNight` (EASA civil twilight, sampled along the great circle):
 LFPG→LPPT, 7 Dec 2026, 15:30Z–18:10Z; night starts at 17:26Z over northern Portugal.
 Captions and the pinned answer comment: `apps/web/public/social/viral/captions.md`.
+
+Block time (`block-time.html`): flight time for aeroplanes runs from the moment the aircraft first moves for the
+purpose of taking off until it finally comes to rest (EASA Part-FCL FCL.010, FAA 14 CFR 1.1). The example legs are
+illustrative: 18 min taxi out, 84 min airborne, 9 min taxi in; 27 min × 400 flights = 180 h.

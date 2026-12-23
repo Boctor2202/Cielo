@@ -1,0 +1,103 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+.hook{position:absolute;left:0;right:0;text-align:center;transform-origin:50% 0}
+.no{color:#F2555A;position:relative;display:inline-block}
+.no:after{content:"";position:absolute;left:-6px;right:-6px;bottom:8px;height:12px;border-radius:6px;background:#F2555A;opacity:.35}
+.track{position:absolute;left:0;right:0;top:600px;height:620px}
+.ground{position:absolute;left:90px;right:90px;top:430px;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,#93A6BC 0 40px,transparent 40px 70px);opacity:.5}
+.mk{position:absolute;top:380px;width:4px;height:110px;background:#E8EEF5;border-radius:2px;transform:translateX(-50%)}
+.mk small{position:absolute;top:122px;left:50%;transform:translateX(-50%);font-size:24px;letter-spacing:.14em;color:#93A6BC;font-weight:800;white-space:nowrap}
+.mk b{position:absolute;top:154px;left:50%;transform:translateX(-50%);font-size:44px;font-weight:800;white-space:nowrap}
+.pl{position:absolute;width:200px;transform-origin:50% 100%}
+.pl img{width:100%;display:block}
+.br{position:absolute;height:64px;border:5px solid;border-top:none;border-radius:0 0 26px 26px;text-align:center}
+.br span{position:absolute;left:50%;top:76px;transform:translateX(-50%);font-size:46px;font-weight:800;white-space:nowrap;padding:6px 22px;border-radius:999px}
+.q{position:absolute;left:0;right:0;top:1420px;text-align:center;font-size:62px;font-weight:800}
+.opts{position:absolute;left:70px;right:70px;top:1530px;display:flex;flex-direction:column;gap:24px}
+.opt{display:flex;align-items:center;gap:30px;padding:24px 36px;border-radius:30px;background:#0F2238;border:3px solid rgba(147,166,188,.3);font-size:54px;font-weight:800;transition:none}
+.opt em{font-style:normal;font-size:34px;color:#93A6BC;font-weight:700;margin-left:auto}
+.opt b{display:inline-grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#22C55E;color:#07111F;font-size:44px;flex:none}
+.rule{position:absolute;left:40px;right:40px;top:1410px;text-align:center}
+.rule p{font-size:44px;font-weight:700;line-height:1.25;margin:0}
+.rule small{display:block;margin-top:26px;font-size:30px;letter-spacing:.12em;color:#93A6BC;font-weight:700}
+.big{font-size:150px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.line{font-size:64px;font-weight:800;margin-top:26px}
+</style></head><body>
+<div class="bg"></div><canvas id="fx" width="1080" height="1920"></canvas>
+
+<div class="scene" id="s0">
+  <div class="hook" id="hook" style="top:300px"><div class="k">Pilots, check your logbook</div><div class="h" style="margin-top:22px;font-size:104px">Your flight time<br>does <span class="no">NOT</span> start<br>at takeoff.</div></div>
+  <div class="track" id="track">
+    <div class="ground"></div>
+    <div class="mk" id="m0" style="left:120px"><small>OFF-BLOCK</small><b>10:00</b></div>
+    <div class="mk" id="m1" style="left:330px"><small>TAKEOFF</small><b>10:18</b></div>
+    <div class="mk" id="m2" style="left:760px"><small>LANDING</small><b>11:42</b></div>
+    <div class="mk" id="m3" style="left:960px"><small>ON-BLOCK</small><b>11:51</b></div>
+    <div class="br" id="b0" style="left:330px;width:430px;top:-40px;border-color:#F5B942;border-top:5px solid;border-bottom:none;border-radius:26px 26px 0 0"><span style="top:-80px;background:rgba(245,185,66,.15);color:#F5B942">Airborne 1:24</span></div>
+    <div class="br" id="b1" style="left:120px;width:840px;top:600px;border-color:#22C55E"><span style="background:rgba(34,197,94,.15);color:#22C55E">Block 1:51</span></div>
+    <div class="pl" id="pl"><img id="pg" src="img/plane-gear.png"><img id="pu" src="img/plane-side.png" style="position:absolute;left:0;top:0"></div>
+  </div>
+  <div class="q" id="q">Which one is your flight time?</div>
+  <div class="opts" id="opts">
+    <div class="opt" id="o0"><b>A</b>1:24<em>takeoff → landing</em></div>
+    <div class="opt" id="o1"><b>B</b>1:51<em>off-block → on-block</em></div>
+  </div>
+  <div class="rule" id="rule"><p>From the moment it <span class="g">first moves</span> to take off<br>until it <span class="g">finally comes to rest</span>.</p><small>EASA FCL.010 · FAA 14 CFR 1.1 · aeroplanes</small></div>
+</div>
+
+<div class="scene" id="s1"><div class="center">
+  <div class="k">Log airborne time only?</div>
+  <div class="line" style="margin-top:60px">27 min of taxi a flight</div>
+  <div class="line" id="x400">× 400 flights</div>
+  <div class="big g" id="hrs" style="margin-top:50px">0 h</div>
+  <div class="line" id="miss" style="color:#F2555A">missing from your total</div>
+</div></div>
+
+<div class="scene" id="s2"><div class="center">
+  <span class="wm" style="font-size:80px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
+  <div class="ask" style="font-size:70px">Enter your block times.<br><span class="g">Every total adds up.</span></div>
+  <div class="soon" style="letter-spacing:.14em">Now on the App Store</div>
+  <div class="sub">Tag a pilot who logs takeoff to landing 👇</div>
+</div></div>
+
+<script>
+// minutes from off-block: taxi out 18, airborne 84, taxi in 9 (111 in all), drawn from x 140 to 940
+const X=(m)=>m<18?120+210*m/18:m<102?330+430*(m-18)/84:760+200*(m-102)/9;
+window.setT=(t)=>{
+  fx(t);
+  const s0=document.getElementById('s0');s0.style.opacity=win(t,0,13.6);
+  document.getElementById('s1').style.opacity=win(t,13.6,18.6);
+  document.getElementById('s2').style.opacity=win(t,18.6,99);
+  // the hook: full size first, then up to the top to leave room for the timeline
+  const h=document.getElementById('hook'),u=ease((t-2.4)/.6);
+  h.style.top=(300-210*u)+'px';h.style.transform=`scale(${1-.32*u})`;
+  // the flight: markers, then the plane rolls, climbs, lands, stops
+  const tr=document.getElementById('track');tr.style.opacity=1;tr.style.top=(1060-460*ease((t-2.4)/.6))+'px';document.querySelector('.ground').style.opacity=.5*cl((t-2.6)/.4);
+  ['m0','m1','m2','m3'].forEach((id,k)=>{document.getElementById(id).style.opacity=cl((t-[3,3.9,6.1,6.6][k])/.25);});
+  const m=111*cl((t-3)/3.8), pl=document.getElementById('pl');
+  const air=m>18&&m<102?Math.sin(Math.PI*(m-18)/84):0;
+  const hu=ease((t-2.4)/.6);pl.style.left=(t<3?540+(X(0)-540)*hu:X(m))+'px';pl.style.top=(434-300*Math.pow(air,.6))+'px';
+  pl.style.transform=`translate(-50%,-100%) scale(${2.2-1.2*hu}) rotate(${m>18&&m<40?-8*(1-(m-18)/22):m>85&&m<102?5*((m-85)/17):0}deg)`;
+  const up=m>22&&m<96;document.getElementById('pu').style.opacity=up?1:0;document.getElementById('pg').style.opacity=up?0:1;
+  document.getElementById('b0').style.opacity=cl((t-7.1)/.3);
+  document.getElementById('b1').style.opacity=cl((t-7.5)/.3);
+  // the question, then the answer and the rule
+  document.getElementById('q').style.opacity=Math.min(cl((t-7.9)/.3),cl((10.6-t)/.3));
+  [8.2,8.5].forEach((a,k)=>{const o=document.getElementById('o'+k);o.style.transform=`translateX(${-60*(1-ease((t-a)/.4))}px)`;o.style.opacity=cl((t-a)/.15);});
+  const rv=t>=9.8, o0=document.getElementById('o0'), o1=document.getElementById('o1');
+  o0.style.borderColor=rv?'#F2555A':'rgba(147,166,188,.3)';o0.style.textDecoration=rv?'line-through':'none';o0.style.opacity=t<8.2?0:rv?.45:1;
+  o1.style.borderColor=rv?'#22C55E':'rgba(147,166,188,.3)';o1.style.background=rv?'rgba(34,197,94,.18)':'#0F2238';o1.style.transform+=` scale(${rv?1+.06*Math.sin(Math.PI*cl((t-9.8)/.4)):1})`;
+  document.getElementById('opts').style.top=(1530-110*ease((t-10.6)/.5))+'px';
+  document.getElementById('opts').style.opacity=cl((13-t)/.4)||0;
+  const r=document.getElementById('rule');r.style.opacity=cl((t-10.9)/.4);r.style.top=(1745)+'px';
+  // the cost over a career
+  document.getElementById('x400').style.opacity=cl((t-14.6)/.3);
+  const k=cl((t-15.3)/1.3);document.getElementById('hrs').textContent=Math.round(180*ease(k))+' h';
+  document.getElementById('hrs').style.opacity=cl((t-15.2)/.2);
+  document.getElementById('miss').style.opacity=cl((t-16.6)/.3);
+};
+</script>
+<script src="common.js"></script>
+</body></html>

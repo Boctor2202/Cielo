@@ -76,3 +76,20 @@ Geardown is live: the logbook built for professional pilots.
 Tag the pilot who still fills in their logbook by hand 👇
 
 #pilot #pilotlife #aviation #logbook #airlinepilot #avgeek #easa #faa #cockpit #flightdeck #geardown
+
+## Block time (22 s)
+Video: `block-time-reel.mp4` · cover: `block-time-cover.jpg`
+
+Your flight time does NOT start at takeoff. ✈️
+
+For aeroplanes, flight time runs from the moment the aircraft first moves to take off
+until it finally comes to rest: off-block to on-block, taxi included.
+(EASA FCL.010 · FAA 14 CFR 1.1)
+
+Log takeoff to landing instead, and 27 min of taxi a flight × 400 flights = 180 hours missing from your total.
+
+Geardown: enter your block times, every total adds up. Now on the App Store, link in bio.
+
+Tag the pilot who logs takeoff to landing 👇
+
+#pilotlife #pilotlogbook #easa #faa #airlinepilot #studentpilot #avgeek #pilotsofinstagram
