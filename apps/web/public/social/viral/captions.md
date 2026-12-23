@@ -93,3 +93,21 @@ Geardown: enter your block times, every total adds up. Now on the App Store, lin
 Tag the pilot who logs takeoff to landing 👇
 
 #pilotlife #pilotlogbook #easa #faa #airlinepilot #studentpilot #avgeek #pilotsofinstagram
+
+## 90-day recency (23 s)
+Video: `recency-90-reel.mp4` · cover: `recency-90-cover.jpg`
+
+Your 90 days do NOT start from your last landing. 🛬
+
+Last 3 landings: 3 Oct, 19 Oct, 6 Nov. Passengers allowed until… 31 Dec, not 3 Feb.
+The window slides: the day your oldest landing leaves the last 90 days, you're down to 2.
+
+And they only count if you were at the controls (PM landings don't), on the same type or class,
+with one at night to fly passengers at night (EASA, unless you hold an IR).
+EASA FCL.060(b) · FAA 61.57
+
+Geardown counts them per type and shows the last day you can carry passengers. Now on the App Store, link in bio.
+
+Tag a pilot who's close to day 90 👇
+
+#pilotlife #pilotlogbook #easa #faa #airlinepilot #flightinstructor #avgeek #pilotsofinstagram
