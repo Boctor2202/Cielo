@@ -30,6 +30,26 @@ export interface PrintedDuty {
   title: string | null;
   /** an option, not confirmed yet */
   tentative?: boolean;
+  /** the pilot's own function as printed ("FO", "CPT") */
+  function?: string;
+  /** the rest of the crew, by Leon crew code: the captain and the first officer, then the others */
+  crew?: { name: string; role: "CPT" | "FO" | "CREW" }[];
+}
+
+/**
+ * Leon's Crew cell, "CWE01-PIL01 / CFT01": the flight deck (captain first, then first officer), then the others
+ * after the slash. The pilot's own code is left out, found by their function (FO: the second, CPT: the first).
+ */
+export function leonCrew(cell: string, fn: string | null): PrintedDuty["crew"] {
+  const [deck = "", ...rest] = cell.replace(/\s+/g, " ").split("/");
+  const codes = (t: string) => t.split(/[-,]/).map((c) => c.trim()).filter((c) => /^[A-Z]{2,4}\d{0,3}$/.test(c));
+  const [cpt, fo] = codes(deck);
+  const self = fn === "FO" ? 1 : fn === "CPT" ? 0 : -1;
+  const out: NonNullable<PrintedDuty["crew"]> = [];
+  if (cpt && self !== 0) out.push({ name: cpt, role: "CPT" });
+  if (fo && self !== 1) out.push({ name: fo, role: "FO" });
+  for (const c of codes(rest.join("-"))) out.push({ name: c, role: "CREW" });
+  return out.length ? out : undefined;
 }
 
 export interface PrintedRoster {
@@ -172,6 +192,13 @@ export function parseLeonRoster(pages: PdfTextItem[][]): PrintedRoster | null {
           // full call sign on its own ("AJD214K", then "17:00")
           const sign = desc.map((d) => d.s.trim()).find((s) => /^[A-Z][A-Z0-9]{3,8}$/.test(s) && !/^[A-Z]{4}$/.test(s));
           const tentative = !!sign && !descText.includes("…");
+          // the crew cell wraps on up to three lines centred on the row
+          const crewCell = items
+            .filter((i) => Math.abs(i.y - row.y) < 10 && i.x >= col.crew - 15 && i.x < col.block - 3)
+            .sort((a, b) => b.y - a.y || a.x - b.x)
+            .map((i) => i.s.trim())
+            .join("");
+          const crew = crewCell ? leonCrew(crewCell, fn) : undefined;
           events.push({
             kind: fn && /^(DH|PAX|POS)$/.test(fn) ? "DEADHEAD" : "FLIGHT",
             date: lab.iso,
@@ -186,6 +213,8 @@ export function parseLeonRoster(pages: PdfTextItem[][]): PrintedRoster | null {
             aircraftType: ac?.[0] ?? null,
             title: null,
             ...(tentative ? { tentative: true } : {}),
+            ...(fn ? { function: fn } : {}),
+            ...(crew ? { crew } : {}),
           });
           continue;
         }
@@ -287,6 +316,7 @@ export function printedDutiesToEvents(
       aircraftTypeIcao: e.aircraftType?.toUpperCase() || undefined,
       flightId: null,
       ...(e.tentative ? { tentative: true } : {}),
+      ...(e.crew?.length ? { crew: e.crew } : {}),
     });
   }
   return out;

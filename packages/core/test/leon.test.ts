@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { parseLeonRoster, type PdfTextItem } from "../src";
+import { leonCrew, parseLeonRoster, type PdfTextItem } from "../src";
 
 const pages = JSON.parse(readFileSync(new URL("./fixtures/leon-items.json", import.meta.url), "utf8")) as PdfTextItem[][];
 
@@ -78,5 +78,18 @@ describe("days written out in full", () => {
     expect(new Set(off.map((e) => e.date)).size).toBe(off.length);
     expect(r.events.some((e) => e.kind === "LEAVE" && e.title === "Leave")).toBe(true);
     expect(r.events.filter((e) => e.kind === "FLIGHT")).toHaveLength(10);
+  });
+});
+
+describe("Leon crew", () => {
+  it("reads the captain and the other crew, leaving the pilot out", () => {
+    const r = parseLeonRoster(pages)!;
+    const legs = r.events.filter((e) => e.kind === "FLIGHT");
+    expect(legs[0]!.function).toBe("FO");
+    expect(legs[0]!.crew).toEqual([{ name: "CWE01", role: "CPT" }, { name: "CFT01", role: "CREW" }]);
+    expect(legs.at(-1)!.crew?.[0]).toEqual({ name: "FPU01", role: "CPT" });
+  });
+  it("leaves the captain out when the pilot is the captain", () => {
+    expect(leonCrew("CWE01-PIL01 / CFT01", "CPT")).toEqual([{ name: "PIL01", role: "FO" }, { name: "CFT01", role: "CREW" }]);
   });
 });

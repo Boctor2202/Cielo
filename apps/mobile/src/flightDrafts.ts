@@ -93,6 +93,19 @@ export interface DraftContext {
   aircraftTypes: AircraftType[];
   /** the last flight logged (or confirmed just before): its pilot flying, for the "alternate" rule, and its crew */
   previous?: Flight;
+  /** names the pilot gave to crew codes of a roster (Leon "CWE01" → "Warnke"), learnt from flights already logged */
+  crewNames?: Map<string, string>;
+}
+
+/** Crew code → the name the pilot wrote as PIC on a flight confirmed from a roster leg naming that captain. */
+export function learnCrewNames(events: RosterEvent[], flights: Flight[]): Map<string, string> {
+  const byId = new Map(events.map((e) => [e.id, e]));
+  const names = new Map<string, string>();
+  for (const f of [...flights].reverse()) {
+    const cpt = f.rosterEventId ? byId.get(f.rosterEventId)?.crew?.find((c) => c.role === "CPT")?.name : undefined;
+    if (!f.deletedAt && cpt && f.picName && f.picName !== "SELF" && f.picName !== cpt) names.set(cpt, f.picName);
+  }
+  return names;
 }
 
 /** The aircraft and type a roster event points to (registration first, then the type code). */
@@ -113,6 +126,11 @@ export function draftToFlight(e: RosterEvent, ctx: DraftContext): Partial<Flight
   const { ac, type } = draftAircraft(e, ctx);
   const pilotFlying =
     pilot.defaultPilotFlying === "always" ? true : pilot.defaultPilotFlying === "never" ? false : !(ctx.previous?.pilotFlying ?? false);
+  // a printed roster (Leon) names the captain and the crew by code: the pilot's function follows
+  const rosterCrew = e.crew ?? [];
+  const captain = rosterCrew.find((c) => c.role === "CPT");
+  const fn = captain ? (pilot.defaultFunction === "PIC" ? "SIC" : pilot.defaultFunction) : rosterCrew.some((c) => c.role === "FO") ? "PIC" : pilot.defaultFunction;
+  const nameOf = (code: string) => ctx.crewNames?.get(code) ?? code;
   const input: FlightFormInput = {
     date: e.startUtc.slice(0, 10),
     flightNumber: e.flightNumber || undefined,
@@ -125,7 +143,7 @@ export function draftToFlight(e: RosterEvent, ctx: DraftContext): Partial<Flight
     aircraftTypeIcao: type?.icao ?? e.aircraftTypeIcao ?? undefined,
     aircraftModel: type ? `${type.manufacturer} ${type.model}` : undefined,
     operation: ac?.defaultOperation ?? (type?.multiPilot ? "multi_pilot" : undefined),
-    function: pilot.defaultFunction,
+    function: fn,
     ifr: defaultIfrFor(pilot.defaultIfr, type),
     takeoffsDay: 0,
     takeoffsNight: 0,
@@ -162,14 +180,14 @@ export function draftToFlight(e: RosterEvent, ctx: DraftContext): Partial<Flight
     aircraftModel: input.aircraftModel,
     ...times,
     function: input.function,
-    picName: input.function === "PIC" ? "SELF" : crewPic,
+    picName: input.function === "PIC" ? "SELF" : captain ? nameOf(captain.name) : crewPic,
     actualImcMin: 0,
     xcMin: 0,
     pilotFlying,
     approaches: [],
     isFstd: false,
     fstdMin: 0,
-    crew: sameDuty ? (prev!.crew ?? []) : [],
+    crew: rosterCrew.length ? rosterCrew.map((c) => ({ name: nameOf(c.name), role: c.role })) : sameDuty ? (prev!.crew ?? []) : [],
     remarks: undefined,
     signatureId: null,
     locked: false,

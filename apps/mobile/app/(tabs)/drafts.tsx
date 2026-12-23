@@ -5,7 +5,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { formatClock, formatDuration, minutesBetween, type Flight } from "@cielo/core";
 import { Button, Card, EmptyState, Row, Screen, Txt, tap } from "../../src/components/ui";
 import { formatDate } from "../../src/i18n";
-import { dismissDraft, draftAircraft, draftToFlight, loadDismissed, pendingDrafts } from "../../src/flightDrafts";
+import { dismissDraft, draftAircraft, draftToFlight, learnCrewNames, loadDismissed, pendingDrafts } from "../../src/flightDrafts";
 import { useApp } from "../../src/state";
 import { space, useTheme } from "../../src/theme";
 
@@ -24,7 +24,7 @@ export default function Drafts() {
   const confirmOne = async (id: string, previous?: Flight) => {
     const e = rosterEvents.find((x) => x.id === id);
     if (!e) return undefined;
-    const saved = await put("flights", draftToFlight(e, { pilot, aircraft, aircraftTypes, previous }));
+    const saved = await put("flights", draftToFlight(e, { pilot, aircraft, aircraftTypes, previous, crewNames: learnCrewNames(rosterEvents, flights) }));
     await put("roster_events", { ...e, flightId: saved.id });
     return saved;
   };
