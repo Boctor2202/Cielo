@@ -34,20 +34,48 @@ export function db(): CieloDB {
 /** Set while this browser holds the fictional demo logbook: it is never merged into a real account. */
 export const DEMO_META = "demoData";
 
+/**
+ * Safari (above all on iPhone) drops its IndexedDB connection when the tab sleeps in the background; the next read then fails with
+ * "Attempt to get a record from database without an in-progress transaction" or "Connection to Indexed Database server lost".
+ * Such a failure closes the database, lets Dexie open it again, and the operation is tried once more.
+ */
+const LOST = /in-progress transaction|server lost|connection.*(lost|closed)|DatabaseClosed|InvalidStateError|database (is|has been) closed/i;
+export function isLostConnection(e: unknown): boolean {
+  const err = e as { name?: string; message?: string; inner?: { name?: string; message?: string } } | null;
+  const text = [err?.name, err?.message, err?.inner?.name, err?.inner?.message].filter(Boolean).join(" ");
+  return LOST.test(text) || (err?.name === "UnknownError" && /record|transaction|database/i.test(text));
+}
+export async function withReopen<T>(op: () => Promise<T>): Promise<T> {
+  try {
+    return await op();
+  } catch (e) {
+    if (!isLostConnection(e)) throw e;
+    try {
+      db().close({ disableAutoOpen: false });
+    } catch {
+      // already closed
+    }
+    return op();
+  }
+}
+
 export const localStore: LocalStore = {
-  all: (table) => db().t(table).toArray(),
-  get: (table, id) => db().t(table).get(id),
-  bulkPut: async (table, rows) => {
-    await db().t(table).bulkPut(rows);
-  },
-  changedSince: (table, iso) => db().t(table).where("updatedAt").above(iso).toArray(),
-  getMeta: async (key) => (await db().meta.get(key))?.value,
-  setMeta: async (key, value) => {
-    await db().meta.put({ key, value });
-  },
-  clear: async () => {
-    await db().transaction("rw", db().tables, async () => {
-      for (const t of db().tables) await t.clear();
-    });
-  },
+  all: (table) => withReopen(() => db().t(table).toArray()),
+  get: (table, id) => withReopen(() => db().t(table).get(id)),
+  bulkPut: (table, rows) =>
+    withReopen(async () => {
+      await db().t(table).bulkPut(rows);
+    }),
+  changedSince: (table, iso) => withReopen(() => db().t(table).where("updatedAt").above(iso).toArray()),
+  getMeta: (key) => withReopen(async () => (await db().meta.get(key))?.value),
+  setMeta: (key, value) =>
+    withReopen(async () => {
+      await db().meta.put({ key, value });
+    }),
+  clear: () =>
+    withReopen(async () => {
+      await db().transaction("rw", db().tables, async () => {
+        for (const t of db().tables) await t.clear();
+      });
+    }),
 };
