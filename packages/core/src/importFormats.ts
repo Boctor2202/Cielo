@@ -5,10 +5,13 @@
  *    aircraft table (AircraftID → TypeCode / Model) and is added to each flight as an "Aircraft Type" column.
  *  - LogTen Pro: tab-separated with columns named "flight_from", "flight_totalTime"…: the prefixes are dropped.
  *  - MyFlightbook and others with a single "Route" column ("LFPB LFMN", "LFPB-LFMN"): split into From / To.
+ *  - Logger: one CSV holding the flights, then the aircraft, pilots, airports and settings on lines of their own (no
+ *    flightId), with ~600 columns: the flights are kept and given plain column names; a simulator session's device
+ *    goes into the FSTD type and its session time into the FSTD time.
  *  - mccPILOTLOG, CrewLounge, Flylog, Logbook Pro, APDL, Safelog: plain tables, recognised by their column names.
  */
 
-export type LogbookApp = "ForeFlight" | "LogTen" | "mccPILOTLOG" | "CrewLounge" | "MyFlightbook" | "Flylog" | "LogbookPro" | "APDL" | "Safelog";
+export type LogbookApp = "ForeFlight" | "LogTen" | "Logger" | "mccPILOTLOG" | "CrewLounge" | "MyFlightbook" | "Flylog" | "LogbookPro" | "APDL" | "Safelog";
 
 export interface PreparedTable {
   header: string[];
@@ -30,6 +33,7 @@ function detectApp(header: string[], raw: string[][]): LogbookApp | undefined {
   const has = (re: RegExp) => h.some((x) => re.test(x));
   const firstCells = raw.slice(0, 5).map((r) => lc(r[0] ?? ""));
   if (firstCells.some((c) => c.includes("foreflight"))) return "ForeFlight";
+  if (has(/^flightid$/) && has(/^entrytype$/) && has(/^aggregatedtime$/)) return "Logger";
   // LogTen names its columns flight_flightDate, flight_from… (Flylog's FLIGHT_NUMBER is not one of them)
   if (has(/^flight_(flightdate|from|to|totaltime)$/) || has(/^aircraft_aircraftid$/)) return "LogTen";
   if (has(/^duration_block$/) || has(/^time_block_start$/)) return "Flylog";
@@ -81,6 +85,7 @@ export function prepareLogbookTable(raw: string[][]): PreparedTable {
   const header = (rows[at] ?? []).map((c) => c.trim());
   const app = detectApp(header, rows);
   const cleanHeader = app === "LogTen" ? header.map((c) => c.replace(/^(flight|aircraft|aircraftType|pilot)_/i, "")) : header;
+  if (app === "Logger") return loggerTable(header, rows.slice(at + 1));
   if (app === "Safelog") return withRoute(sumSplitColumns({ header: cleanHeader, rows: rows.slice(at + 1), app }));
   return withRoute({ header: cleanHeader, rows: rows.slice(at + 1), app });
 }
@@ -117,6 +122,59 @@ function sumSplitColumns(t: PreparedTable): PreparedTable {
   return { ...t, header, rows };
 }
 
+/** Logger's columns, as [plain name read by the column detection, Logger's column(s), first filled wins] */
+const LOGGER_COLUMNS: [string, string[]][] = [
+  ["Date", ["departureDate"]],
+  ["Flight number", ["flightNumber"]],
+  ["From", ["departureAirportIcao", "departureAirportIata"]],
+  ["To", ["arrivalAirportIcao", "arrivalAirportIata"]],
+  ["Block out", ["departureTime"]],
+  ["Takeoff time", ["takeOffTime"]],
+  ["Landing time", ["landingTime"]],
+  ["Block in", ["arrivalTime"]],
+  ["Registration", ["aircraftRegistration"]],
+  ["Aircraft type", ["aircraftType"]],
+  ["PIC name", ["picPilotName"]],
+  ["Total time", ["totalTime"]],
+  ["Night", ["nightTime"]],
+  ["IFR", ["ifrTime"]],
+  ["Takeoffs day", ["numberOfDayTakeOffs"]],
+  ["Takeoffs night", ["numberOfNightTakeOffs"]],
+  ["Landings day", ["numberOfDayLandings"]],
+  ["Landings night", ["numberOfNightLandings"]],
+  ["PIC", ["picTime"]],
+  ["PICUS", ["picusTime"]],
+  ["SIC", ["sicTime"]],
+  ["Dual", ["dualTime"]],
+  ["Instructor", ["instructorTime"]],
+  ["Multi pilot", ["multiCrewTime"]],
+  ["Single engine", ["singleEngineTime"]],
+  ["Multi engine", ["multiEngineTime"]],
+  ["Cross country", ["crossCountryTime"]],
+  ["Remarks", ["remark"]],
+  ["Pilot flying", ["pilotFlying"]],
+];
+
+function loggerTable(header: string[], rows: string[][]): PreparedTable {
+  const h = header.map(lc);
+  const col = (name: string) => h.indexOf(name.toLowerCase());
+  const id = col("flightId");
+  const kind = col("entryType");
+  const sim = [col("sessionTotal"), col("simTime")];
+  const cols = LOGGER_COLUMNS.map(([, names]) => names.map(col).filter((i) => i >= 0));
+  const at = (r: string[], is: number[]) => is.map((i) => (r[i] ?? "").trim()).find(Boolean) ?? "";
+  const out = rows
+    .filter((r) => id >= 0 && (r[id] ?? "").trim())
+    .map((r) => {
+      const isSim = /simulator/i.test(r[kind] ?? "");
+      const line = cols.map((is) => at(r, is));
+      // a simulator session: the device (type "FNPT II (AL250)", registration "FR31/22") and the session time
+      const device = isSim ? [line[9], line[8]].filter(Boolean).join(" ") : "";
+      return [...line, device, isSim ? at(r, sim) : ""];
+    });
+  return { header: [...LOGGER_COLUMNS.map(([n]) => n), "FSTD type", "FSTD time"], rows: out, app: "Logger" };
+}
+
 /** A single route column and no From / To columns: add them from the route. */
 function withRoute(t: PreparedTable): PreparedTable {
   const h = t.header.map(lc);
@@ -134,4 +192,4 @@ function withRoute(t: PreparedTable): PreparedTable {
   };
 }
 
-export const LOGBOOK_APPS: LogbookApp[] = ["LogTen", "ForeFlight", "mccPILOTLOG", "CrewLounge", "Flylog", "MyFlightbook", "LogbookPro", "APDL", "Safelog"];
+export const LOGBOOK_APPS: LogbookApp[] = ["LogTen", "ForeFlight", "Logger", "mccPILOTLOG", "CrewLounge", "Flylog", "MyFlightbook", "LogbookPro", "APDL", "Safelog"];

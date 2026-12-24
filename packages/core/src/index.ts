@@ -76,3 +76,4 @@ export * from "./notamSummary";
 export * from "./convert";
 export * from "./trash";
 export * from "./yearReview";
+export * from "./loggerPdf";

@@ -10,12 +10,12 @@ export type ImportField =
   | "date" | "flightNumber" | "dep" | "arr" | "out" | "off" | "on" | "in" | "registration" | "type"
   | "function" | "picName" | "total" | "night" | "ifr" | "landingsDay" | "landingsNight" | "takeoffsDay"
   | "takeoffsNight" | "pic" | "picus" | "copilot" | "dual" | "instructor" | "multiPilot" | "singleEngine" | "multiEngine" | "xc"
-  | "remarks" | "fstdType" | "fstdTime";
+  | "remarks" | "fstdType" | "fstdTime" | "pilotFlying";
 
 export const IMPORT_FIELDS: ImportField[] = [
   "date", "flightNumber", "dep", "arr", "out", "off", "on", "in", "registration", "type", "function", "picName",
   "total", "night", "ifr", "takeoffsDay", "takeoffsNight", "landingsDay", "landingsNight", "pic", "picus", "copilot", "dual",
-  "instructor", "multiPilot", "singleEngine", "multiEngine", "xc", "remarks", "fstdType", "fstdTime",
+  "instructor", "multiPilot", "singleEngine", "multiEngine", "xc", "remarks", "fstdType", "fstdTime", "pilotFlying",
 ];
 
 /**
@@ -57,6 +57,8 @@ const SYNONYMS: Record<ImportField, string[]> = {
   // cross-country time ("X-Country", LogTen's crossCountry, "Navigation" in French logbooks)
   xc: ["xc", "cross country", "x country", "crosscountry", "duration xc", "time xc", "xc time", "navigation", "temps navigation", "temps de navigation"],
   remarks: ["remarks", "remarques", "notes", "note", "comments", "comment", "pilot comments", "observations", "remarks and endorsements", "route"],
+  // pilot flying / pilot monitoring on the sector: a flag (true / false, PF / PM)
+  pilotFlying: ["pilot flying", "pf", "pf pm", "pilote aux commandes", "pf or pm"],
   fstdType: ["ac issim", "issim", "is sim", "fstd type", "simulator type", "sim type", "sim type", "simulator", "simulator type", "simulateur", "fstd", "fstd session type", "synthetic"],
   fstdTime: ["fstd time", "duration simulator", "duration sim", "duration fstd", "simulator duration", "time simulator", "sim time", "simulator time", "time sim", "simulated flight", "temps simulateur", "fstd total", "fstd session total time of session", "total time of session"],
 };
@@ -95,7 +97,7 @@ const norm = (s: string) =>
 
 /* ---------- what a column's values look like ---------- */
 
-type Kind = "date" | "icao" | "clock" | "duration" | "reg" | "regLoose" | "actype" | "func" | "int" | "text" | "hm" | "bool";
+type Kind = "date" | "icao" | "clock" | "duration" | "reg" | "regLoose" | "actype" | "func" | "int" | "text" | "hm" | "bool" | "pfpm";
 
 const DATE_RE = /^(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})([ t]\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?\s*(z|utc)?)?$/i;
 /** 15-Mar-2024, 15 Mar 2024, 15 mars 2024, Mar 15, 2024, March 15 2024 */
@@ -129,7 +131,7 @@ const FUNC_RE = /^(pic|sic|picus|p1|p2|p1s|p1us|fo|f\/o|cdb|opl|cpt|capt|captain
 type Profile = Record<Kind, number> & { filled: number };
 
 function profile(values: string[]): Profile {
-  const p: Profile = { date: 0, icao: 0, clock: 0, duration: 0, reg: 0, regLoose: 0, actype: 0, func: 0, int: 0, text: 0, hm: 0, bool: 0, filled: 0 };
+  const p: Profile = { date: 0, icao: 0, clock: 0, duration: 0, reg: 0, regLoose: 0, actype: 0, func: 0, int: 0, text: 0, hm: 0, bool: 0, pfpm: 0, filled: 0 };
   const vals = values.map((v) => v.trim()).filter(Boolean);
   if (!vals.length) return p;
   for (const v of vals) {
@@ -146,6 +148,7 @@ function profile(values: string[]): Profile {
     if (/^\d{1,4}[:h]\d{2}(:\d{2})?$|^\d{1,3}[.,]\d{1,2}$/.test(v)) p.hm++;
     if (/[a-z]{3,}/i.test(v) && v.length > 3) p.text++;
     if (/^(true|false|yes|no|oui|non)$/i.test(v)) p.bool++;
+    if (/^(pf|pm|pnf)$/i.test(v)) p.pfpm++;
   }
   for (const k of Object.keys(p) as (keyof Profile)[]) if (k !== "filled") p[k] /= vals.length;
   p.filled = vals.length / values.length;
@@ -174,6 +177,7 @@ function fit(field: ImportField, p: Profile): number {
     case "flightNumber": return /* AF1234, 1234, EZY12AB */ (1 - p.date - p.clock * 0.5) * (1 - p.bool);
     case "remarks": return (1 - p.date) * (1 - p.bool);
     case "fstdType": return 1 - p.date;
+    case "pilotFlying": return Math.max(p.bool, p.pfpm);
   }
 }
 
@@ -191,6 +195,13 @@ function headerScore(field: ImportField, header: string): number {
     if (toks.every((tk) => words.has(tk))) best = Math.max(best, 40 + 12 * toks.length - 3 * (words.size - toks.length));
   }
   return best;
+}
+
+/** a pilot flying flag: true / yes / PF → true, false / no / PM → false, anything else → not said */
+function flagOf(v: string): boolean | undefined {
+  if (/^(true|yes|oui|y|1|pf)$/i.test(v.trim())) return true;
+  if (/^(false|no|non|n|0|pm|pnf)$/i.test(v.trim())) return false;
+  return undefined;
 }
 
 /** Maps each import field to a column index (or -1), from the header row and, when given, sample data rows. */
@@ -654,7 +665,7 @@ export function rowsToFlights(
           landingsDay: num(get(r, "landingsDay")),
           landingsNight: num(get(r, "landingsNight")),
           autoLandings: false,
-          pilotFlying: opts.pilotFlying ?? (num(get(r, "landingsDay")) ?? 0) + (num(get(r, "landingsNight")) ?? 0) > 0,
+          pilotFlying: flagOf(get(r, "pilotFlying")) ?? opts.pilotFlying ?? (num(get(r, "landingsDay")) ?? 0) + (num(get(r, "landingsNight")) ?? 0) > 0,
           isFstd,
           fstdType: fstdType ?? (simDevice ? get(r, "type") || get(r, "registration") || undefined : undefined),
           // a session flagged as simulator with only a total (mccPILOTLOG "sim"): the total is the session time

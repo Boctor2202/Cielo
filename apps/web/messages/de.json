@@ -1022,7 +1022,8 @@
         "picus": "PICUS-Zeit",
         "singleEngine": "Single-Pilot-SE-Zeit",
         "multiEngine": "Single-Pilot-ME-Zeit",
-        "xc": "Überlandflug"
+        "xc": "Überlandflug",
+        "pilotFlying": "PF / PM"
       },
       "autoDetected": "{count} von {total} Spalten automatisch erkannt. Prüfen Sie die Vorschau unten und importieren Sie dann.",
       "checkColumns": "Spalten prüfen oder korrigieren",

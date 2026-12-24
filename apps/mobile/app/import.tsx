@@ -187,7 +187,7 @@ export default function ImportScreen() {
         if (!all.length) return fail("error");
         const reader = all.every((d) => d.reader === all[0]!.reader) ? all[0]!.reader : undefined;
         readerOpening.current = all.flatMap((d) => d.opening ?? []);
-        return show(all.flatMap((d) => d.legs ?? []), all.find((d) => d.role)?.role ?? null, reader === "airfrance-ep5" ? "Air France · EP4 / EP5" : reader === "logten-pdf" ? "LogTen" : all[0]!.source ?? "ai", mergePageChecks(all.map((d) => d.pageCheck)), all.every((d) => d.statement));
+        return show(all.flatMap((d) => d.legs ?? []), all.find((d) => d.role)?.role ?? null, reader === "airfrance-ep5" ? "Air France · EP4 / EP5" : reader === "logten-pdf" ? "LogTen" : reader === "logger-pdf" ? "Logger" : all[0]!.source ?? "ai", mergePageChecks(all.map((d) => d.pageCheck)), all.every((d) => d.statement));
       }
       // Excel 97-2003 (.xls) cannot be read: ask for .xlsx or CSV
       if (/\.xls$/i.test(a.name) || a.mimeType === "application/vnd.ms-excel") return fail("xls");

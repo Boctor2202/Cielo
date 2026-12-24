@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   analyseTable, applyImportChoices, landingsFill, newOpenings, openingTakeoffsFill, operationFill, totalsAfterImport, type OpeningBalance, type TotalsAfterImport, checkMapping, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
-  type DateOrder, type DuplicateMatch, type ImportChoices, type ImportField, type ImportRowEdit, type ImportedRow, type LogbookLeg, type StoredMapping, ep5Legs, functionForRole, parseAirFranceEp5, parseLogTenEasa, hasOpening, openingBalanceOf, splitOpeningRows, type LogTenOpening } from "@cielo/core";
+  type DateOrder, type DuplicateMatch, type ImportChoices, type ImportField, type ImportRowEdit, type ImportedRow, type LogbookLeg, type StoredMapping, ep5Legs, functionForRole, parseAirFranceEp5, parseLogTenEasa, parseLoggerPdf, hasOpening, openingBalanceOf, splitOpeningRows, type LogTenOpening } from "@cielo/core";
 import { apiFetch } from "@/lib/report";
 import { Link } from "@/i18n/navigation";
 import { Card, Field, PageTitle, Segmented, useToast } from "@/components/app/ui";
@@ -223,7 +223,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     const role = functionForRole(d.role, pilot?.defaultFunction);
     setPdfRows(legsToRows(d.legs, (c) => airports?.get(c)?.icao, { function: role, pilotFlying: false, airline: st }));
     setOpening(d.opening ?? []);
-    setApp(d.reader === "airfrance-ep5" ? "Air France · EP4 / EP5" : d.reader === "logten-pdf" ? "LogTen" : undefined);
+    setApp(d.reader === "airfrance-ep5" ? "Air France · EP4 / EP5" : d.reader === "logten-pdf" ? "LogTen" : d.reader === "logger-pdf" ? "Logger" : undefined);
     setSource(d.reader === "ai" ? d.source ?? "?" : d.reader === "report" ? "report" : null);
     setPdfState(d.legs.length ? null : "none");
     setPageCheck(d.pageCheck ?? null);
@@ -238,6 +238,8 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       if (ep5) return { reader: "airfrance-ep5", statement: true, role: ep5.role ?? null, legs: ep5Legs(ep5) };
       const logten = parseLogTenEasa(pages);
       if (logten) return { reader: "logten-pdf", legs: logten.legs, opening: logten.opening };
+      const logger = parseLoggerPdf(pages);
+      if (logger) return { reader: "logger-pdf", legs: logger.legs, opening: logger.opening };
     } catch {
       // a PDF the browser cannot read: the server tries
     }

@@ -1022,7 +1022,8 @@
         "picus": "Tiempo PICUS",
         "singleEngine": "Tiempo monopiloto SE",
         "multiEngine": "Tiempo monopiloto ME",
-        "xc": "Travesía"
+        "xc": "Travesía",
+        "pilotFlying": "PF / PM"
       },
       "autoDetected": "{count} de {total} columnas reconocidas automáticamente. Compruebe la vista previa de abajo y después importe.",
       "checkColumns": "Comprobar o corregir las columnas",

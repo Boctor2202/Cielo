@@ -1022,7 +1022,8 @@
         "picus": "Temps PICUS",
         "singleEngine": "Temps monopilote SE",
         "multiEngine": "Temps monopilote ME",
-        "xc": "Navigation (XC)"
+        "xc": "Navigation (XC)",
+        "pilotFlying": "PF / PM"
       },
       "autoDetected": "{count} colonnes sur {total} reconnues automatiquement. Vérifiez l'aperçu ci-dessous puis importez.",
       "checkColumns": "Vérifier ou corriger les colonnes",

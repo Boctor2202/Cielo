@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { overLimit } from "@/lib/server/usage";
 import { reportAiFailure } from "@/lib/server/anthropic";
-import { accessFor, checkPageTotals, IMPORT_FIELDS, noCardTrialDays, ep5Legs, parseAirFranceEp5, parseLogTenEasa, parseFlightReport, sheetCellText, tableSignature, type LogbookLeg, type StoredMapping } from "@cielo/core";
+import { accessFor, checkPageTotals, IMPORT_FIELDS, noCardTrialDays, ep5Legs, parseAirFranceEp5, parseLogTenEasa, parseLoggerPdf, parseFlightReport, sheetCellText, tableSignature, type LogbookLeg, type StoredMapping } from "@cielo/core";
 import { adminDb, isAdminId, userFrom } from "@/lib/server/admin";
 import { pdfText } from "@/lib/server/pdf";
 import { extractLegs, ImportAiError, mapTable } from "@/lib/server/importAi";
@@ -130,6 +130,9 @@ export async function POST(req: Request) {
       // LogTen's "EASA-FCL Compliant" PDF: read without AI, checked against the page totals it prints
       const logten = parseLogTenEasa(pages);
       if (logten) return Response.json({ reader: "logten-pdf", legs: logten.legs, opening: logten.opening, previous: logten.previous ?? null, checked: logten.checked });
+      // Logger's "Pilot Logbook - EASA FCL.050" PDF: the same, two facing pages per sheet
+      const logger = parseLoggerPdf(pages);
+      if (logger) return Response.json({ reader: "logger-pdf", legs: logger.legs, opening: logger.opening, previous: logger.previous ?? null, checked: logger.checked });
       text = pages.map((p) => p.map((i) => i.s).join(" ")).join("\n").slice(0, 60_000);
     } catch {
       // a scanned PDF: Claude reads the images

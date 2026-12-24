@@ -1022,7 +1022,8 @@
         "picus": "PICUS time",
         "singleEngine": "Single-pilot SE time",
         "multiEngine": "Single-pilot ME time",
-        "xc": "Cross-country"
+        "xc": "Cross-country",
+        "pilotFlying": "PF / PM"
       },
       "autoDetected": "{count} of {total} columns recognised automatically. Check the preview below, then import.",
       "checkColumns": "Check or fix the columns",
