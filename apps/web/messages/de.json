@@ -3638,7 +3638,9 @@
       "share": "Teilen",
       "download": "Herunterladen",
       "hide": "Ausblenden",
-      "note": "Zahlen zum Datum des Videos. Simulatorsitzungen nicht gezählt."
+      "note": "Zahlen zum Datum des Videos. Simulatorsitzungen nicht gezählt.",
+      "textLive": "Ihre Flüge, Ihre Stunden, Ihr längster Flug und die geflogene Strecke 2026 in 30 Sekunden, direkt aus Ihrem Flugbuch.",
+      "noteLive": "Aktuell mit Ihrem Flugbuch. Simulatorsitzungen nicht gezählt. Zum Teilen eine Bildschirmaufnahme machen."
     }
   },
   "why": {

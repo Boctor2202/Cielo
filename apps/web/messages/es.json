@@ -3638,7 +3638,9 @@
       "share": "Compartir",
       "download": "Descargar",
       "hide": "Ocultar",
-      "note": "Cifras a la fecha del vídeo. Sesiones de simulador no incluidas."
+      "note": "Cifras a la fecha del vídeo. Sesiones de simulador no incluidas.",
+      "textLive": "Tus vuelos, tus horas, tu vuelo más largo y la distancia recorrida en 2026, en 30 segundos, sacados de tu libro de vuelo.",
+      "noteLive": "Al día con tu libro de vuelo. Sesiones de simulador no incluidas. Para compartirlo, graba la pantalla."
     }
   },
   "why": {

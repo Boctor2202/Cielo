@@ -2416,5 +2416,6 @@
   "retro.play": "Ver",
   "retro.share": "Compartir o guardar",
   "retro.hide": "Ocultar",
-  "retro.error": "No se pudo cargar el vídeo. Inténtalo de nuevo en un momento."
+  "retro.error": "No se pudo cargar el vídeo. Inténtalo de nuevo en un momento.",
+  "retro.textLive": "Tus vuelos, tus horas, tu vuelo más largo y la distancia recorrida en 2026, en 30 segundos, sacados de tu libro de vuelo. Para compartirlo, graba la pantalla."
 }

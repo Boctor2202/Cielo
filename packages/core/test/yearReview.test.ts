@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { yearReview, yearReviewFragment } from "../src/yearReview";
+import type { Flight } from "../src/types";
+
+const P: Record<string, [number, number]> = { LFPB: [48.9623, 2.4365], EGLF: [51.2758, -0.7763], LFMN: [43.6584, 7.2159] };
+const f = (date: string, dep: string, arr: string, totalMin: number, extra: Partial<Flight> = {}) =>
+  ({ id: date + dep, date, depIcao: dep, arrIcao: arr, totalMin, nightMin: 0, landingsDay: 1, landingsNight: 0, aircraftTypeIcao: "C68A", ...extra }) as unknown as Flight;
+
+describe("yearReview", () => {
+  const flights = [
+    f("2026-05-02", "LFPB", "EGLF", 60, { nightMin: 30 }),
+    f("2026-05-02", "EGLF", "LFPB", 55),
+    f("2026-11-20", "LFPB", "LFMN", 95, { landingsNight: 1, landingsDay: 0 }),
+    f("2026-11-21", "LFMN", "LFMN", 0, { fstdMin: 120 }), // simulator: not counted
+    f("2026-06-01", "LFPB", "LFMN", 90, { deletedAt: "2026-06-02T00:00:00Z" }), // deleted
+    f("2025-12-31", "LFPB", "LFMN", 90), // other year
+  ];
+  const r = yearReview(flights, 2026, (c) => P[c], { locale: "fr-FR", name: "cyrille boctor", asOf: new Date("2026-12-24T12:00:00Z") })!;
+  it("counts the year's flown flights only", () => {
+    expect(r.flights).toBe(3);
+    expect(r.hours).toBe(4); // 210 min
+    expect(r.night).toBe(1); // 30 min, rounded
+    expect(r.landings).toBe(3);
+    expect(r.airports).toBe(3);
+    expect(r.months).toEqual([0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0]);
+    expect(r.fav).toBe("LFPB");
+    expect(r.type).toBe("C68A");
+  });
+  it("names, dates and the longest leg", () => {
+    expect(r.lang).toBe("fr");
+    expect(r.name).toBe("Cyrille");
+    expect(r.asOf).toBe("24 décembre");
+    expect(r.longest?.slice(0, 3)).toEqual(["LFPB", "LFMN", 95]);
+    expect(r.nm).toBeGreaterThan(700);
+    expect(r.weeks).toBe(33.8);
+  });
+  it("none without flights in the year", () => {
+    expect(yearReview([flights[5]!], 2026, (c) => P[c])).toBeNull();
+  });
+  it("fragment is UTF-8 base64", () => {
+    const s = yearReviewFragment(r);
+    expect(JSON.parse(Buffer.from(s, "base64").toString("utf8")).asOf).toBe("24 décembre");
+  });
+});

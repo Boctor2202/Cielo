@@ -209,4 +209,20 @@ window.setT=(t)=>{
 window.LENGTH=acc;
 </script>
 <script src="common.js"></script>
+<script>
+/* ?play: the reel plays by itself in a browser (geardown.app/retro/), fitted to the screen, with a replay button at the end. */
+if(/[?&]play\b/.test(location.search)){
+  const st=document.createElement('style');
+  st.textContent='html{width:100%;height:100%;background:#030812}body{position:absolute;left:0;top:0;transform-origin:0 0}#rp{position:absolute;left:50%;top:1610px;transform:translateX(-50%);display:none;align-items:center;gap:18px;padding:26px 54px;border-radius:999px;border:0;background:#22C55E;color:#07111F;font:800 44px Manrope,sans-serif;cursor:pointer;box-shadow:0 20px 60px rgba(0,0,0,.5)}';
+  document.head.appendChild(st);
+  const fit=()=>{const k=Math.min(innerWidth/1080,innerHeight/1920);document.body.style.transform=`translate(${(innerWidth-1080*k)/2}px,${(innerHeight-1920*k)/2}px) scale(${k})`;};
+  fit();addEventListener('resize',fit);
+  const rp=document.createElement('button');rp.id='rp';rp.innerHTML='&#x21bb; '+({fr:'Revoir',es:'Ver de nuevo'}[D.lang]||'Watch again');document.body.appendChild(rp);
+  let t0=0;const loop=(now)=>{const t=(now-t0)/1000;window.setT(Math.min(t,window.LENGTH));if(t<window.LENGTH)requestAnimationFrame(loop);else rp.style.display='inline-flex';};
+  const go=()=>{rp.style.display='none';t0=performance.now();requestAnimationFrame(loop);};
+  rp.onclick=go;
+  window.setT(0);
+  Promise.all([window.ready,document.fonts.ready]).then(()=>setTimeout(go,400));
+}
+</script>
 </body></html>

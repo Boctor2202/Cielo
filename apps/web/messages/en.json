@@ -3638,7 +3638,9 @@
       "share": "Share",
       "download": "Download",
       "hide": "Hide",
-      "note": "Figures as of the video's date. Simulator sessions not counted."
+      "note": "Figures as of the video's date. Simulator sessions not counted.",
+      "textLive": "Your flights, hours, longest flight and distance flown in 2026, in 30 seconds, straight from your logbook.",
+      "noteLive": "Up to date with your logbook. Simulator sessions not counted. To share it, record your screen."
     }
   },
   "why": {

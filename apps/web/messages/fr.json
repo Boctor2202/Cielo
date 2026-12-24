@@ -3638,7 +3638,9 @@
       "share": "Partager",
       "download": "Télécharger",
       "hide": "Masquer",
-      "note": "Chiffres arrêtés à la date de la vidéo. Séances simulateur non comptées."
+      "note": "Chiffres arrêtés à la date de la vidéo. Séances simulateur non comptées.",
+      "textLive": "Vos vols, vos heures, votre plus long vol et la distance parcourue en 2026, en 30 secondes, tirés de votre carnet.",
+      "noteLive": "Chiffres à jour de votre carnet. Séances simulateur non comptées. Pour la partager, faites un enregistrement de l'écran."
     }
   },
   "why": {
