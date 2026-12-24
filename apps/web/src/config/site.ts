@@ -57,6 +57,15 @@ export const SITE = {
       photo: "/testimonials/alexandra.webp",
       rating: 5,
     },
+    {
+      title: "Best app for Logbook",
+      quote:
+        "Geardown is more than a logbook!\nIt calculates FTL and syncs with your roster.\nSupport is 100% responsive!\nI recommend it if you're looking for a good flight log app.",
+      name: "Paul D.",
+      role: "First officer, Cessna Citation Mustang · Business aviation",
+      photo: "/testimonials/paul.webp",
+      rating: 5,
+    },
   ] as { title?: string; quote: string; name: string; role: string; since?: string; photo?: string; rating?: number }[],
   /**
    * Dated third-party proof (TO FILL): App Store rating once it exists, a press or pilot-forum mention, a school using it.

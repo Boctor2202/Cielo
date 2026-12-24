@@ -209,9 +209,9 @@ export function SkyTestimonials() {
   return (
     <section className="mx-auto max-w-6xl px-5 py-14 sm:px-6">
       <h2 className={`sky-rv ${h2}`}>{t("testimonials")}</h2>
-      <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className={`mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 ${SITE.testimonials.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}>
         {SITE.testimonials.map((q, i) => (
-          <figure key={q.name} className={`sky-rv ${i ? "d1" : ""} flex min-w-0 flex-col gap-6 rounded-2xl border border-white/15 bg-[#081226]/85 p-7 backdrop-blur-sm`}>
+          <figure key={q.name} className={`sky-rv ${i ? `d${Math.min(i, 2)}` : ""} flex min-w-0 flex-col gap-6 rounded-2xl border border-white/15 bg-[#081226]/85 p-7 backdrop-blur-sm`}>
             {q.rating && (
               <div className="flex gap-1 text-[22px] leading-none text-[#FBBF24]" role="img" aria-label={`${q.rating}/5`}>
                 {Array.from({ length: q.rating }, (_, k) => (
@@ -222,7 +222,7 @@ export function SkyTestimonials() {
             <blockquote className={`${serif.className} -mt-2 space-y-3 text-[19px] leading-relaxed text-white/90`}>
               {q.title && <strong className="block text-2xl font-semibold text-white">{q.title}</strong>}
               {q.quote.split("\n\n").map((p) => (
-                <p key={p.slice(0, 24)}>{p}</p>
+                <p key={p.slice(0, 24)} className="whitespace-pre-line">{p}</p>
               ))}
             </blockquote>
             <figcaption className="mt-auto flex items-center gap-4">
