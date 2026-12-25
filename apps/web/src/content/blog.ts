@@ -177,7 +177,7 @@ export const POSTS: Post[] = [
   {
     "slug": "endossements-faa-ac-61-65",
     "date": "2026-11-27",
-    "updated": "2026-12-14",
+    "updated": "2026-12-25",
     "readingMin": 7,
     "fr": {
       "title": "Endossements FAA : ce que dit l'AC 61-65K, et comment les tenir à jour",
@@ -244,6 +244,16 @@ export const POSTS: Post[] = [
       "body": [
         "An FAA endorsement is an entry signed by an authorized instructor in a pilot's logbook, certifying the training or proficiency that a regulation requires.",
         "In the United States, much of a pilot's training and privileges goes through endorsements. They allow a solo flight, a test, or flying a tailwheel airplane. Here is what the current texts say, and how not to let one lapse.",
+        "## AC 61-65K endorsement list: the most used samples",
+        "- A.1: prerequisites for the practical test (61.39(a)(6)(i) and (ii)).",
+        "- A.3 to A.7: student pilot solo: pre-solo knowledge, pre-solo flight training, night training, first 90 days, each following 90 days (61.87).",
+        "- A.8 to A.11: solo at another airport, solo cross-country training and each solo cross-country flight, repeated solo cross-country (61.93).",
+        "- A.12 and A.13: Class B airspace (61.95).",
+        "- A.14: TSA citizenship (49 CFR 1552.15(c)).",
+        "- A.36: private pilot knowledge test.",
+        "- A.69: flight review (61.56). A.71: instrument proficiency check (61.57(d)).",
+        "- A.72 to A.75: complex, high-performance, pressurized high-altitude and tailwheel airplanes (61.31(e), (f), (g) and (i)).",
+        "Each one is explained below, with what it must contain and how long it lasts.",
         "## Which document sets the wording of FAA endorsements?",
         "The wording comes from FAA Advisory Circular AC 61-65K, \"Certification: Pilots and Flight and Ground Instructors\", dated November 14, 2025. It cancels AC 61-65J, issued on October 30, 2024: if you are looking for the 61-65J samples, 61-65K is the version now in force. Its Appendix A holds 96 sample endorsements, numbered A.1 to A.96. Each one carries its regulation: 14 CFR part 61, SFAR 73 for the R-22 and R-44, or 49 CFR for the citizenship endorsement recommended by the TSA.",
         "The AC presents them as \"recommended sample endorsements\". The regulation sets the requirement, and the sample gives a wording that matches it. Using that wording makes each entry easy to check against the rule it refers to.",
@@ -294,8 +304,8 @@ export const POSTS: Post[] = [
         "- EASA, Easy Access Rules for Aircrew (Regulation (EU) No 1178/2011), FCL.020 and FCL.710.",
         "- Texts consulted on November 27, 2026."
       ],
-      "seoTitle": "FAA endorsements: AC 61-65K (replaces 61-65J)",
-      "description": "AC 61-65K replaced AC 61-65J: the 96 sample endorsements, what each must contain, how long solo (90 days) and flight review (24 calendar months) last."
+      "seoTitle": "AC 61-65K endorsements: the 96 FAA samples",
+      "description": "FAA Advisory Circular AC 61-65K (replaces 61-65J): the 96 sample endorsements, flight review, solo and tailwheel examples, and how long each lasts."
     }
   },
   {

@@ -66,6 +66,9 @@ export function organizationLd() {
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
     name: SITE.name,
+    // "Geardown" is also the phrase "gear down": the alternate names tie the brand to what it is
+    alternateName: ["Geardown pilot logbook", "Geardown app"],
+    description: "Geardown publishes an electronic pilot logbook for professional pilots, on the web and on iPhone.",
     url: SITE_URL,
     logo: `${SITE_URL}/icon.svg`,
     email: SITE.contactEmail,
