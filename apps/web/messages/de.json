@@ -61,7 +61,37 @@
           "SE / ME / Multi-Pilot aus dem Luftfahrzeug abgeleitet, HUD-Starts und -Landungen.",
           "Übertrag der Summen Ihrer alten Flugbücher, direkt bei der Registrierung angeboten."
         ],
-        "menu": "Flugbuch und Export"
+        "menu": "Flugbuch und Export",
+        "detail": {
+          "sections": [
+            {
+              "h": "Ein Flug in Sekunden erfasst",
+              "p": "Geben Sie Datum und Kennzeichen ein: Geardown findet Start- und Zielflugplatz und die Blockzeiten aus den ADS-B-Signalen des Luftfahrzeugs, sofern Abdeckung besteht. Muster, ein- oder mehrmotorig oder Multi-Pilot sowie die Nachtzeit werden automatisch ermittelt. Sie prüfen und speichern."
+            },
+            {
+              "h": "Alle Spalten nach AMC1 FCL.050",
+              "p": "Jeder Flug füllt die vorgeschriebenen Spalten: Gesamtzeit, Nacht, IFR, PIC, Copilot, Dual, Lehrer, Multi-Pilot, Starts und Landungen bei Tag und Nacht, Simulator. Die Nachtzeit wird aus der bürgerlichen Dämmerung entlang der Route berechnet, nicht nur an den beiden Flugplätzen. HUD-Starts und -Landungen werden getrennt gezählt."
+            },
+            {
+              "h": "Export in Behördenformaten",
+              "p": "Exportieren Sie Ihr Flugbuch als PDF im EASA-, FAA- oder CASA-Layout, mit Seitensummen und Überträgen, oder als CSV und Excel. Die Summen Ihrer früheren Flugbücher werden bei der Anmeldung übertragen, damit Ihre Gesamtzeiten von der richtigen Zahl ausgehen."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Was, wenn ADS-B meinen Flug nicht findet?",
+              "a": "Sie tragen Flugplätze und Zeiten selbst ein; der Rest (Nachtzeit, Kategorien, Summen) wird genauso berechnet."
+            },
+            {
+              "q": "Wird die Nachtzeit automatisch berechnet?",
+              "a": "Ja, aus der bürgerlichen Dämmerung entlang der Flugroute. Sie können jederzeit einen anderen Wert eintragen, wenn Ihr Betreiber anders zählt."
+            },
+            {
+              "q": "Bekomme ich meine Daten zurück?",
+              "a": "Ja, jederzeit: Export als PDF, CSV oder Excel. Ihr Flugbuch gehört Ihnen."
+            }
+          ]
+        }
       },
       "import": {
         "title": "Import von jeder Airline und jeder Flugbuch-App",
@@ -71,7 +101,37 @@
           "Bildschirm „Summen prüfen“ vor dem Speichern.",
           "Jeder Import lässt sich rückgängig machen, ohne den Rest zu berühren."
         ],
-        "menu": "Flugbuch-Import"
+        "menu": "Flugbuch-Import",
+        "detail": {
+          "sections": [
+            {
+              "h": "Ihr altes Flugbuch, in jedem Format",
+              "p": "Laden Sie einen CSV-, Excel- oder Tab-Export hoch: Dateien von LogTen Pro, ForeFlight, mccPILOTLOG, CrewLounge, MyFlightbook, Flylog, Logbook Pro, APDL, Safelog und Logger werden erkannt. Bei jeder anderen Tabelle erkennt Geardown die Spalten an Namen und Inhalt, und Sie korrigieren die Zuordnung bei Bedarf."
+            },
+            {
+              "h": "PDFs ohne KI gelesen, an ihren eigenen Summen geprüft",
+              "p": "Air-France-Auszüge EP4 und EP5 sowie PDF-Flugbücher von LogTen und Logger werden direkt gelesen, ohne KI: Jede Seite wird mit ihrer gedruckten Summenzeile abgeglichen. Andere PDFs, Flugbericht-E-Mails und Fotos von Papierseiten liest die KI (Max-Tarif)."
+            },
+            {
+              "h": "Nichts wird ohne Sie gespeichert",
+              "p": "Vor dem Speichern zeigt der Bildschirm « Prüfen Sie Ihre Summen » Ihre Gesamtzeiten vor und nach dem Import. Bereits vorhandene Flüge werden als Duplikate markiert, jede Zeile lässt sich korrigieren oder auslassen. Ein Import lässt sich in einem Schritt rückgängig machen, ohne den Rest des Flugbuchs zu berühren."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Meine App steht nicht auf der Liste. Kann ich importieren?",
+              "a": "Ja, wenn sie CSV, Excel oder PDF exportiert. Eine Tabelle wird Spalte für Spalte gelesen; ein PDF in unbekanntem Format liest die KI im Max-Tarif."
+            },
+            {
+              "q": "Bleiben Funktionen und PF / PM erhalten?",
+              "a": "Ja, wenn die Datei sie enthält: Zeit nach Funktion (PIC, Copilot, PICUS, Dual, Lehrer), Name des Kommandanten und Pilot Flying oder Monitoring."
+            },
+            {
+              "q": "Kann ich mehrere Dateien importieren?",
+              "a": "Ja, mehrere PDFs auf einmal. Flüge, die Sie schon haben, werden erkannt und nicht doppelt angelegt."
+            }
+          ]
+        }
       },
       "audit": {
         "title": "Automatische Prüfung",
@@ -81,7 +141,37 @@
           "Schaltfläche „Erklären“ und direkter Link zum Flug.",
           "Vor jedem Checkflug oder Vorstellungsgespräch."
         ],
-        "menu": "Flugbuch-Prüfung"
+        "menu": "Flugbuch-Prüfung",
+        "detail": {
+          "sections": [
+            {
+              "h": "17 Plausibilitätsprüfungen",
+              "p": "Die Prüfung geht jeden Flug durch: Überschneidungen, Zeiten in falscher Reihenfolge, ungewöhnlich lange Blockzeiten, unmögliche Geschwindigkeit zwischen zwei Flugplätzen, Duplikate, Daten in der Zukunft, Nacht- oder IFR-Zeit über der Gesamtzeit, Funktionszeiten, die nicht zur Gesamtzeit passen, unbekannte Flugplätze, fehlendes Luftfahrzeug oder fehlender Kommandantenname, Landungen ohne Pilot Flying zu sein, und Lücken in der Kontinuität zwischen zwei Abschnitten."
+            },
+            {
+              "h": "Jede Warnung erklärt sich",
+              "p": "Eine Warnung sagt, was nicht stimmt, wie schwer es wiegt und was normal wäre. Die Schaltfläche « Erklären » beschreibt den Fall, ein Link öffnet den Flug zur Korrektur. Eine berechtigte Warnung, etwa ein wirklich langer Flug, lässt sich als erklärt markieren."
+            },
+            {
+              "h": "Vor einem Check oder einer Bewerbung",
+              "p": "Ein sauberes Flugbuch ist schnell gelesen. Starten Sie die Prüfung vor einem Checkflug, einer Verlängerung oder einer Bewerbung: exakte Kopien landen mit einem Klick im Papierkorb, nach Bestätigung."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Ändert die Prüfung meine Flüge?",
+              "a": "Nein. Sie zeigt an, Sie entscheiden: Nichts ändert sich ohne Ihre Bestätigung."
+            },
+            {
+              "q": "Was tun mit einer berechtigten Warnung?",
+              "a": "Markieren Sie sie als erklärt: Sie erscheint nicht wieder, und Sie können das rückgängig machen."
+            },
+            {
+              "q": "In welchem Tarif?",
+              "a": "Die Flugbuch-Prüfung gehört zum Max-Tarif."
+            }
+          ]
+        }
       },
       "licenses": {
         "title": "Lizenzen, Tauglichkeit, Berechtigungen",
@@ -91,7 +181,37 @@
           "HUD-Recency: 3 Starts und 3 Landungen in 90 Tagen.",
           "Lizenz oder Tauglichkeitszeugnis aus einem Foto gelesen, mit Ihrer Zustimmung."
         ],
-        "menu": "Lizenzen und Tauglichkeit"
+        "menu": "Lizenzen und Tauglichkeit",
+        "detail": {
+          "sections": [
+            {
+              "h": "Alle Fristen an einem Ort",
+              "p": "Lizenz, Tauglichkeitszeugnis, Klassen- und Musterberechtigungen (SEP, MEP, TR), IR, FI, Sprachkompetenz (LPE)… Jedes Dokument hat sein Ablaufdatum, und Geardown erinnert Sie 90, 30 und 7 Tage vorher per Mitteilung und E-Mail."
+            },
+            {
+              "h": "Die Flugerfahrung für Sie berechnet",
+              "p": "Die 3 Starts und 3 Landungen in 90 Tagen nach FCL.060, die SEP-Verlängerung durch Erfahrung, die MEP-Überwachung nach FCL.740.A und die HUD-Erfahrung werden aus Ihrem Flugbuch berechnet, mit dem Datum, an dem jede Bedingung entfällt."
+            },
+            {
+              "h": "Ein Foto genügt",
+              "p": "Fotografieren Sie Ihre Lizenz oder Ihr Tauglichkeitszeugnis: Die Einträge füllen sich selbst aus (Max-Tarif), mit Ihrer Zustimmung, und Sie prüfen vor dem Speichern."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Kommen Erinnerungen, ohne die App zu öffnen?",
+              "a": "Ja, per E-Mail zusätzlich zu den Mitteilungen."
+            },
+            {
+              "q": "Wie wird das 90-Tage-Fenster gezählt?",
+              "a": "Vorsichtig: Geardown nimmt den ungünstigsten Tag, damit Sie nie einen Tag zu lange als aktuell gelten."
+            },
+            {
+              "q": "Ersetzen diese Erinnerungen die Überwachung durch meinen Betreiber?",
+              "a": "Nein, sie erinnern Sie. Maßgeblich sind die Daten in Ihren Dokumenten."
+            }
+          ]
+        }
       },
       "ftl": {
         "title": "Ruhezeiten und FTL-Grenzen",
@@ -101,7 +221,37 @@
           "Summen über 7, 14, 28 Tage und 12 Monate.",
           "Mindestruhezeit und wöchentliche Ruhezeit."
         ],
-        "menu": "Ruhezeiten und FTL"
+        "menu": "Ruhezeiten und FTL",
+        "detail": {
+          "sections": [
+            {
+              "h": "Ihre maximale FDP",
+              "p": "Aus Meldezeit und Anzahl der Abschnitte ermittelt Geardown die maximale Flugdienstzeit nach EASA ORO.FTL, oder EU-OPS Subpart Q für die Geschäftsluftfahrt, mit Split Duty, wenn Ihr Betreiber es anwendet."
+            },
+            {
+              "h": "Die Summen, die zählen",
+              "p": "Dienst- und Flugzeit über 7, 14 und 28 Tage und 12 Monate, berechnet aus Ihren erfassten Flügen und den kommenden Diensten Ihres Dienstplans."
+            },
+            {
+              "h": "Mindestruhe und wöchentliche Ruhe",
+              "p": "Geardown zeigt die Mindestruhe vor dem nächsten Dienst und prüft die wöchentliche Ruhezeit. Ein Hilfsmittel: Die offizielle FTL-Überwachung bleibt die Ihres Betreibers."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Sind die Berechnungen offiziell?",
+              "a": "Nein, sie sind Richtwerte und ersetzen nicht die FTL-Überwachung Ihres Betreibers."
+            },
+            {
+              "q": "Welche Regeln gelten?",
+              "a": "EASA ORO.FTL für den gewerblichen Luftverkehr, EU-OPS Subpart Q für die Geschäftsluftfahrt."
+            },
+            {
+              "q": "Muss ich meinen Dienstplan importieren?",
+              "a": "Mit dem Dienstplan sehen Sie die kommenden Dienste. Ohne ihn werden die Summen aus Ihren erfassten Flügen berechnet."
+            }
+          ]
+        }
       },
       "stats": {
         "title": "Erfahrung und Statistiken",
@@ -111,7 +261,37 @@
           "Zeiträume 7 / 30 / 90 Tage / 12 Monate.",
           "Ziele berechnet aus Ihrem Flugbuch und FCL.060."
         ],
-        "menu": "Statistiken"
+        "menu": "Statistiken",
+        "detail": {
+          "sections": [
+            {
+              "h": "Ihre Stunden aus jedem Blickwinkel",
+              "p": "Nach Muster, nach Funktion, bei Nacht, unter IFR, Jahr für Jahr oder über 7 Tage, 30 Tage, 90 Tage und 12 Monate."
+            },
+            {
+              "h": "Alle Ihre Strecken auf der Karte",
+              "p": "Jeder Flug wird als exakter Großkreis zwischen mehr als 19.000 Flugplätzen auf einer Weltkarte gezeichnet."
+            },
+            {
+              "h": "Ein Startbildschirm nach Ihrem Geschmack",
+              "p": "Der Startbildschirm besteht aus Widgets, die Sie wählen: Ziele, berechnet aus Ihrem Flugbuch und FCL.060, Flugerfahrung, Berichte. Und zum Jahresende ein animierter Rückblick auf Ihr Flugjahr."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Kann ich mir ein Stundenziel setzen?",
+              "a": "Ja, Ziele werden aus Ihrem Flugbuch verfolgt, auf dem Startbildschirm."
+            },
+            {
+              "q": "Sind die Statistiken offline verfügbar?",
+              "a": "Ja, sie werden auf Ihrem Gerät berechnet."
+            },
+            {
+              "q": "Was ist der Jahresrückblick?",
+              "a": "Ein kurzes Video Ihres Jahres: Flüge, Stunden, Flugplätze, längster Abschnitt, zum erneuten Ansehen und Teilen."
+            }
+          ]
+        }
       },
       "signature": {
         "title": "Digitale Flugsignatur",
@@ -121,7 +301,37 @@
           "Unterschrift vor Ort oder per Link aus der Ferne.",
           "Im PDF-Export ausgewiesen."
         ],
-        "menu": "Flugsignatur"
+        "menu": "Flugsignatur",
+        "detail": {
+          "sections": [
+            {
+              "h": "Vor Ort oder aus der Ferne",
+              "p": "Lassen Sie einen Flug von Ihrem Lehrer oder Kommandanten direkt auf Ihrem Bildschirm unterschreiben, oder senden Sie einen Link: Er oder sie unterschreibt im Browser."
+            },
+            {
+              "h": "Ein versiegelter Flug",
+              "p": "Nach der Unterschrift ist der Flug gesperrt und sein SHA-256-Fingerabdruck gespeichert: Jede spätere Änderung wird erkannt."
+            },
+            {
+              "h": "In Ihren Exporten sichtbar",
+              "p": "Die Unterschrift erscheint im PDF-Export des Flugbuchs."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Wer kann unterschreiben?",
+              "a": "Ihr Lehrer, Ihr Kommandant oder die Person Ihrer Wahl."
+            },
+            {
+              "q": "Braucht die unterschreibende Person Geardown?",
+              "a": "Nein, der Link öffnet sich im Browser."
+            },
+            {
+              "q": "Kann ich einen unterschriebenen Flug ändern?",
+              "a": "Der Flug ist gesperrt: Eine Änderung nach der Unterschrift würde erkannt."
+            }
+          ]
+        }
       },
       "offline": {
         "title": "Offline und synchronisiert",
@@ -131,7 +341,37 @@
           "Gehostet in Europa (London).",
           "Automatische Sicherung in Ihrem Konto."
         ],
-        "menu": "Offline und Sync"
+        "menu": "Offline und Sync",
+        "detail": {
+          "sections": [
+            {
+              "h": "Ohne Netz, im Flug wie im Layover",
+              "p": "Das Flugbuch liegt auf Ihrem Gerät: Sie erfassen und sehen Ihre Flüge ohne Verbindung."
+            },
+            {
+              "h": "Überall synchron",
+              "p": "Sobald die Verbindung zurück ist, werden Ihre Änderungen zwischen Web, iPhone und Ihren anderen Geräten synchronisiert."
+            },
+            {
+              "h": "Ihre Daten in Europa",
+              "p": "Ihre Daten werden in Europa (London) gehostet und in Ihrem Konto gesichert. Ihr Flugbuch gehört Ihnen: Exportieren Sie es, wann Sie wollen."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Brauche ich zum Start ein Netz?",
+              "a": "Ja, für die Kontoerstellung und die erste Synchronisierung. Danach funktioniert das Flugbuch offline."
+            },
+            {
+              "q": "Wo werden meine Daten gespeichert?",
+              "a": "Auf Ihrem Gerät und auf unseren Servern in Europa (London) für Sicherung und Synchronisierung."
+            },
+            {
+              "q": "Gibt es eine Android-App?",
+              "a": "Sie kommt bald. Bis dahin funktioniert die Website in jedem Browser."
+            }
+          ]
+        }
       },
       "jobs": {
         "title": "Pilotenstellen",
@@ -141,7 +381,37 @@
           "Geforderte Stunden, Musterberechtigung und Gehalt aus der Anzeige gelesen.",
           "Übereinstimmung in % auf Ihrem Gerät berechnet: Ihr Flugbuch wird nie übertragen."
         ],
-        "menu": "Pilotenjobs"
+        "menu": "Pilotenjobs",
+        "detail": {
+          "sections": [
+            {
+              "h": "Stellen direkt von der Quelle",
+              "p": "Geardown sammelt die Stellen, die Airlines und Betreiber auf ihren eigenen Karriereseiten veröffentlichen, zunächst in Europa und in der Geschäftsluftfahrt."
+            },
+            {
+              "h": "Mit Ihrem Flugbuch verglichen",
+              "p": "Für jede Stelle werden die Anforderungen der Anzeige (Stunden, Musterberechtigung, Lizenz) mit Ihrer Erfahrung verglichen: erfüllt, nicht erfüllt oder zu prüfen, mit dem Auszug aus der Anzeige."
+            },
+            {
+              "h": "Ihr Flugbuch bleibt bei Ihnen",
+              "p": "Die Übereinstimmung wird auf Ihrem Gerät berechnet: Ihr Flugbuch wird nie gesendet. Filtern Sie nach Region, Lizenz, Arbeitserlaubnis oder « nur meine Muster »."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Wird mein Flugbuch mit Recruitern geteilt?",
+              "a": "Nein. Der Vergleich findet auf Ihrem Gerät statt."
+            },
+            {
+              "q": "Wie bewerbe ich mich?",
+              "a": "Jede Stelle führt zur Anzeige der Airline, wo Sie sich bewerben."
+            },
+            {
+              "q": "In welchem Tarif?",
+              "a": "Pilotenjobs gehören zum Max-Tarif."
+            }
+          ]
+        }
       },
       "cv": {
         "title": "Piloten-Lebenslauf und Bewerbungsunterlagen",
@@ -151,7 +421,37 @@
           "Prüfung vor dem Versand für Bewerbermanagementsysteme (ATS), ohne Erfolgsgarantie.",
           "Export als PDF, Text und JSON Resume, auf Englisch oder Französisch."
         ],
-        "menu": "Piloten-Lebenslauf"
+        "menu": "Piloten-Lebenslauf",
+        "detail": {
+          "sections": [
+            {
+              "h": "Aus Ihrem Flugbuch erstellt",
+              "p": "Gesamtzeit, PIC, Multi-Pilot, Turbine, Nacht, IFR, Stunden nach Muster: Die Zahlen im Lebenslauf stammen aus Ihrem Flugbuch und bleiben mit jedem neuen Flug aktuell."
+            },
+            {
+              "h": "Auf jede Stelle zugeschnitten",
+              "p": "Passen Sie den Lebenslauf an eine bestimmte Anzeige an. Eine Prüfung vor dem Versand zeigt, wie Bewerbermanagement-Software (ATS) ihn liest, ohne Erfolgsgarantie."
+            },
+            {
+              "h": "Exportiert, wie Sie wollen",
+              "p": "PDF, Text oder JSON Resume, auf Französisch oder Englisch."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Werden die Stunden aktualisiert?",
+              "a": "Ja, mit jedem Flug im Flugbuch."
+            },
+            {
+              "q": "In welchen Sprachen?",
+              "a": "Französisch oder Englisch."
+            },
+            {
+              "q": "In welchem Tarif?",
+              "a": "Der Piloten-Lebenslauf gehört zum Max-Tarif."
+            }
+          ]
+        }
       },
       "roster": {
         "title": "Jeder Dienstplan, synchronisiert",
@@ -161,7 +461,37 @@
           "Duplikate zusammengeführt, auch wenn das Portal seine Kennungen ändert.",
           "PDF-Dienstpläne: Leon ohne KI gelesen, andere Layouts per KI (Tarif Max)."
         ],
-        "menu": "Dienstplan (Roster)"
+        "menu": "Dienstplan (Roster)",
+        "detail": {
+          "sections": [
+            {
+              "h": "Ein Link, und alles ist synchron",
+              "p": "Fügen Sie den Link Ihres Kalenders (iCloud, Google, Outlook) oder Ihres Crew-Portals wie Leon ein. Der Dienstplan aktualisiert sich selbst, beim Öffnen der App und stündlich."
+            },
+            {
+              "h": "PDF und .ics-Dateien",
+              "p": "Kein Link? Importieren Sie eine .ics-Datei oder Ihren Dienstplan als PDF: Der von Leon wird ohne KI gelesen, andere Layouts (AIMS, Netline, CAE…) von der KI im Max-Tarif."
+            },
+            {
+              "h": "Flüge bereit fürs Flugbuch",
+              "p": "Flüge, Bereitschaften, freie Tage, Simulatoren und Positionierungen werden erkannt. Nach dem Flug wird er Ihnen fürs Flugbuch vorgeschlagen, bereits ausgefüllt. Duplikate werden zusammengeführt, auch wenn das Portal seine Kennungen ändert, und Ihre Layover entstehen aus dem Dienstplan."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Funktioniert es mit meiner Airline?",
+              "a": "Ja, sobald sie einen Online-Kalender, eine .ics-Datei oder einen PDF-Dienstplan bereitstellt."
+            },
+            {
+              "q": "Werden Dienstplanflüge automatisch ins Flugbuch übernommen?",
+              "a": "Nein: Sie werden nach dem Flug vorgeschlagen, und Sie bestätigen sie."
+            },
+            {
+              "q": "Wie oft wird der Dienstplan aktualisiert?",
+              "a": "Bei jedem Öffnen der App und stündlich."
+            }
+          ]
+        }
       },
       "layovers": {
         "title": "Layovers",
@@ -170,7 +500,33 @@
           "Restaurants, Bars, Strände, Kultur… nach Bewertung oder Entfernung sortiert.",
           "Von Geardown-Piloten empfohlene Orte, ab 2 Empfehlungen."
         ],
-        "menu": "Layover"
+        "menu": "Layover",
+        "detail": {
+          "sections": [
+            {
+              "h": "Aus Ihrem Dienstplan erstellt",
+              "p": "Jedes Layover Ihres Dienstplans erscheint von selbst, mit Hotel, Ortszeit, METAR und TAF sowie Kontakten."
+            },
+            {
+              "h": "Die besten Adressen rund ums Hotel",
+              "p": "Restaurants, Bars, Clubs, Cafés, Strände, Kultur… mit Foto und Gehzeit vom Hotel, sortiert nach Bewertung oder Entfernung."
+            },
+            {
+              "h": "Von Piloten empfohlen",
+              "p": "Adressen, die mindestens zwei Geardown-Piloten empfehlen, werden hervorgehoben."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Brauche ich einen Dienstplan?",
+              "a": "Ja, Layover entstehen aus Ihrem Dienstplan."
+            },
+            {
+              "q": "In welchem Tarif?",
+              "a": "Layover gehören zum Max-Tarif."
+            }
+          ]
+        }
       },
       "faa": {
         "title": "FAA-Endorsements und der Bericht 8710-1",
@@ -180,7 +536,37 @@
           "Fristen überwacht: 90-Tage-Solo, Flight Review alle 24 Kalendermonate.",
           "Verzeichnis der erteilten Endorsements für Lehrberechtigte (14 CFR 61.189)."
         ],
-        "menu": "FAA-Endorsements und 8710"
+        "menu": "FAA-Endorsements und 8710",
+        "detail": {
+          "sections": [
+            {
+              "h": "Die 96 Vorlagen aus AC 61-65K",
+              "p": "Wählen Sie ein Endorsement: Der offizielle Text aus AC 61-65K wird mit Ihrem Namen und Ihrem Luftfahrzeug ausgefüllt."
+            },
+            {
+              "h": "Von Ihrem Lehrer unterschrieben",
+              "p": "Ihr CFI unterschreibt auf Ihrem Bildschirm oder im Browser, ohne Konto, mit Zertifikatsnummer und RE- oder Ablaufdatum. Das Endorsement wird durch einen Fingerabdruck gesperrt."
+            },
+            {
+              "h": "Das 8710-1 bereit für IACRA",
+              "p": "Der Abschnitt « Record of Pilot Time » des Formulars 8710-1 wird aus Ihrem Flugbuch berechnet, bereit zum Übertragen in IACRA. Fristen werden überwacht: 90-Tage-Solo, Flight Review alle 24 Kalendermonate."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Wird das 8710-1 an die FAA gesendet?",
+              "a": "Nein, Sie übertragen die Zahlen in IACRA."
+            },
+            {
+              "q": "Braucht mein Lehrer ein Konto?",
+              "a": "Nein, er oder sie unterschreibt im Browser."
+            },
+            {
+              "q": "Und für Lehrer?",
+              "a": "Geardown führt das Verzeichnis der von Ihnen erteilten Endorsements (14 CFR 61.189)."
+            }
+          ]
+        }
       },
       "roger": {
         "title": "Roger, Ihr Assistent",
@@ -194,7 +580,37 @@
         ],
         "demoQ": "Füge meinen Flug von gestern hinzu",
         "demoA": "Fertig: Paris Charles de Gaulle → Nizza mit F-HGDN, 07:12–08:41 UTC laut ADS-B. Prüfen, dann speichern.",
-        "menu": "Roger, der Assistent"
+        "menu": "Roger, der Assistent",
+        "detail": {
+          "sections": [
+            {
+              "h": "Ihre Fragen, Ihre Zahlen",
+              "p": "Fragen Sie « Wie viele Stunden auf der A320 dieses Jahr? » oder « Darf ich Passagiere mitnehmen? »: Roger antwortet aus Ihrem Flugbuch und den Berechnungen der App (Summen, Flugerfahrung, FTL, nächste Flüge), nicht mit einer Schätzung."
+            },
+            {
+              "h": "Ein Flug in einem Satz",
+              "p": "Sagen Sie « füge meinen Flug von gestern hinzu »: Roger füllt ihn aus Ihrem Dienstplan und den ADS-B-Zeiten aus. Der Flug öffnet sich zur Prüfung, nichts wird ohne Sie gespeichert. Roger kann auch eine Einstellungsänderung vorbereiten, die Sie bestätigen."
+            },
+            {
+              "h": "Geschrieben, gesprochen oder mit Siri",
+              "p": "Roger liest Ihren Dienstplan, erklärt ein METAR oder TAF in Klartext und liest seine Antworten vor, Flugplätze ausgeschrieben. Auf dem iPhone fragen Sie über Siri oder sagen « Hey Roger »."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Beantwortet Roger alles?",
+              "a": "Nein: nur Fragen zur Luftfahrt und zu Geardown."
+            },
+            {
+              "q": "Wie viele Fragen kann ich stellen?",
+              "a": "50 Fragen pro Monat im Max-Tarif."
+            },
+            {
+              "q": "Kann ich mich auf die Antworten verlassen?",
+              "a": "Sie beruhen auf Ihren Daten und den Berechnungen der App. Prüfen Sie einen Flug oder eine Vorschrift immer, bevor Sie sich darauf stützen."
+            }
+          ]
+        }
       },
       "prebrief": {
         "title": "Prebriefing: NOTAMs und Wetter Ihrer Rotation",
@@ -204,7 +620,37 @@
           "„Das Wichtigste“: die drei Punkte, die für den Abschnitt zählen.",
           "Erinnerung am Vorabend und 2 Stunden vor Dienstbeginn, wenn Sie sie einschalten."
         ],
-        "menu": "NOTAM- und Wetterbriefing"
+        "menu": "NOTAM- und Wetterbriefing",
+        "detail": {
+          "sections": [
+            {
+              "h": "Die ganze Rotation auf einem Bildschirm",
+              "p": "Für jede Rotation Ihres Dienstplans: Meldezeit, maximale FDP, METAR und TAF an Start und Ziel sowie vorgeschlagene Ausweichflugplätze."
+            },
+            {
+              "h": "NOTAMs sortiert und lesbar",
+              "p": "Die offiziellen NOTAMs (SIA, SOFIA-Briefing), die während des Abschnitts gelten, werden als kritisch, wichtig oder zur Kenntnis eingestuft, mit einem Titel in Klartext. Solche mit Position erscheinen auf der Karte, und « Das Wichtigste » fasst die drei Punkte zusammen, die für den Abschnitt zählen."
+            },
+            {
+              "h": "Eine Erinnerung zur richtigen Zeit",
+              "p": "Wenn Sie es aktivieren, erinnert Geardown Sie am Vortag und 2 Stunden vor der Meldezeit an das Briefing."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Ersetzt das Briefing die Flugunterlagen?",
+              "a": "Nein, es hilft bei der Vorbereitung. Maßgeblich sind die Flugunterlagen Ihres Betreibers."
+            },
+            {
+              "q": "Woher kommen die NOTAMs?",
+              "a": "Aus offiziellen Quellen: SIA und SOFIA-Briefing."
+            },
+            {
+              "q": "Brauche ich einen Dienstplan?",
+              "a": "Ja, die Rotationen stammen aus Ihrem Dienstplan."
+            }
+          ]
+        }
       },
       "sleep": {
         "title": "Schlaf und Müdigkeit im Layover",
@@ -214,7 +660,37 @@
           "Dienste im zirkadianen Tief (02:00–06:00) und sehr frühe Dienstbeginne der Woche.",
           "Erinnerungen an Schlafenszeit und Nickerchen auf dem iPhone, standardmäßig aus."
         ],
-        "menu": "Schlaf und Müdigkeit"
+        "menu": "Schlaf und Müdigkeit",
+        "detail": {
+          "sections": [
+            {
+              "h": "Die Zeit Ihres Körpers",
+              "p": "Geardown schätzt Ihre innere Uhr aus Ihrer Basis und Ihren Rotationen, mit einer Anpassung von etwa 1 Stunde pro Tag nach Osten und 1,5 Stunden nach Westen."
+            },
+            {
+              "h": "Wann schlafen im Layover",
+              "p": "Für jedes Layover: wann schlafen, ob Sie besser in der Zeit der Basis bleiben, wann ein Nickerchen vor einem Nachtdienst sinnvoll ist und wie viele Tage die Umstellung nach der Rückkehr dauert."
+            },
+            {
+              "h": "Die Dienste, die ermüden",
+              "p": "Dienste im zirkadianen Tief (02:00–06:00) und sehr frühe Starts in der Woche werden markiert. Auf dem iPhone lassen sich Erinnerungen « Schlafenszeit » und « Nickerchen » aktivieren; sie sind standardmäßig aus."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Ist das ein medizinischer Rat?",
+              "a": "Nein, es sind Richtwerte. Bei Müdigkeit folgen Sie den Verfahren Ihres Betreibers."
+            },
+            {
+              "q": "Brauche ich einen Dienstplan?",
+              "a": "Ja, die Hinweise beruhen auf Ihren Rotationen."
+            },
+            {
+              "q": "Sind die Erinnerungen standardmäßig aktiv?",
+              "a": "Nein, Sie aktivieren sie bei Bedarf."
+            }
+          ]
+        }
       }
     },
     "layShow": {
@@ -234,7 +710,11 @@
       "logbook": "Flugbuch",
       "flying": "Flüge und Dienstplan",
       "career": "Karriere"
-    }
+    },
+    "howTitle": "So funktioniert es",
+    "faqTitle": "Häufige Fragen",
+    "planBasic": "Ab dem Basic-Tarif enthalten",
+    "planMax": "Im Max-Tarif enthalten"
   },
   "pricing": {
     "title": "Einfache Preise",

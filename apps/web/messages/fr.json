@@ -61,7 +61,37 @@
           "SE / ME / multipilote déduits de l'avion, décollages et atterrissages HUD.",
           "Report des totaux de vos anciens carnets, proposé dès l'inscription."
         ],
-        "menu": "Carnet de vol et exports"
+        "menu": "Carnet de vol et exports",
+        "detail": {
+          "sections": [
+            {
+              "h": "Un vol saisi en quelques secondes",
+              "p": "Saisissez la date et l'immatriculation : Geardown retrouve les aéroports de départ et d'arrivée et les heures bloc grâce aux signaux ADS-B de l'avion, quand la couverture le permet. Le type d'avion, le caractère monomoteur, multimoteur ou multipilote et le temps de nuit sont déduits automatiquement. Vous vérifiez, puis vous enregistrez."
+            },
+            {
+              "h": "Toutes les colonnes de l'AMC1 FCL.050",
+              "p": "Chaque vol remplit les colonnes réglementaires : temps total, nuit, IFR, PIC, copilote, double commande, instructeur, multipilote, décollages et atterrissages de jour et de nuit, simulateur. Le temps de nuit est calculé au crépuscule civil le long de la route, pas seulement aux deux aéroports. Les décollages et atterrissages HUD sont comptés à part."
+            },
+            {
+              "h": "Des exports au format des autorités",
+              "p": "Exportez votre carnet en PDF au format EASA, FAA ou CASA, avec les totaux de page et le report des pages précédentes, ou en CSV et Excel. Les totaux de vos anciens carnets se reportent dès l'inscription, pour que vos cumuls repartent du bon chiffre."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Que se passe-t-il si l'ADS-B ne trouve pas mon vol ?",
+              "a": "Vous saisissez les aéroports et les heures vous-même ; le reste (temps de nuit, catégories, totaux) se calcule de la même façon."
+            },
+            {
+              "q": "Le temps de nuit est-il calculé automatiquement ?",
+              "a": "Oui, au crépuscule civil le long de la route du vol. Vous pouvez toujours saisir une autre valeur si votre exploitant compte différemment."
+            },
+            {
+              "q": "Puis-je récupérer mes données ?",
+              "a": "Oui, à tout moment : export PDF, CSV ou Excel. Votre carnet vous appartient."
+            }
+          ]
+        }
       },
       "import": {
         "title": "Import de toutes les compagnies et de tous les logiciels",
@@ -71,7 +101,37 @@
           "Écran « Vérifiez vos totaux » avant d'enregistrer.",
           "Un import se défait sans toucher au reste du carnet."
         ],
-        "menu": "Import du carnet"
+        "menu": "Import du carnet",
+        "detail": {
+          "sections": [
+            {
+              "h": "Votre ancien carnet, quel que soit son format",
+              "p": "Déposez un export CSV, Excel ou texte tabulé : les fichiers de LogTen Pro, ForeFlight, mccPILOTLOG, CrewLounge, MyFlightbook, Flylog, Logbook Pro, APDL, Safelog et Logger sont reconnus. Pour tout autre tableau, Geardown détecte les colonnes par leur nom et leur contenu, et vous corrigez la correspondance si besoin."
+            },
+            {
+              "h": "Des PDF lus sans IA, vérifiés sur leurs propres totaux",
+              "p": "Les relevés EP4 et EP5 d'Air France et les carnets PDF de LogTen et de Logger sont lus directement, sans IA : chaque page est contrôlée avec la ligne de totaux qu'elle imprime. Les autres PDF, les e-mails de fin de vol et les photos de pages papier sont lus par l'IA (offre Max)."
+            },
+            {
+              "h": "Rien n'est enregistré sans vous",
+              "p": "Avant l'enregistrement, l'écran « Vérifiez vos totaux » montre vos cumuls avant et après l'import. Les vols déjà présents sont signalés comme doublons, et chaque ligne peut être corrigée ou écartée. Un import se défait d'un geste, sans toucher au reste du carnet."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Mon logiciel n'est pas dans la liste, puis-je importer ?",
+              "a": "Oui, s'il exporte en CSV, Excel ou PDF. Un tableau est lu colonne par colonne ; un PDF d'un format inconnu est lu par l'IA avec l'offre Max."
+            },
+            {
+              "q": "Les fonctions et le PF / PM sont-ils repris ?",
+              "a": "Oui quand le fichier les contient : temps par fonction (PIC, copilote, PICUS, double commande, instructeur), nom du commandant de bord, et pilote aux commandes ou non."
+            },
+            {
+              "q": "Puis-je importer plusieurs fichiers ?",
+              "a": "Oui, plusieurs PDF d'un coup. Les vols que vous avez déjà sont reconnus et ne sont pas ajoutés deux fois."
+            }
+          ]
+        }
       },
       "audit": {
         "title": "Audit automatique",
@@ -81,7 +141,37 @@
           "Bouton « Expliquer » et lien direct vers le vol.",
           "Avant chaque contrôle en vol ou embauche."
         ],
-        "menu": "Audit du carnet"
+        "menu": "Audit du carnet",
+        "detail": {
+          "sections": [
+            {
+              "h": "17 contrôles de cohérence",
+              "p": "L'audit passe chaque vol en revue : chevauchements, heures dans le désordre, blocs anormalement longs, vitesse impossible entre deux aéroports, doublons, dates dans le futur, temps de nuit ou IFR supérieur au total, temps par fonction qui ne correspond pas au total, aéroports inconnus, avion ou nom du commandant manquant, atterrissages sans être pilote aux commandes, ruptures de continuité entre deux étapes."
+            },
+            {
+              "h": "Chaque alerte s'explique",
+              "p": "Une alerte dit ce qui cloche, sa gravité et ce qui serait normal. Le bouton « Expliquer » détaille le cas, et un lien ouvre directement le vol pour le corriger. Une alerte justifiée, comme un vol réellement long, se marque comme expliquée."
+            },
+            {
+              "h": "Avant un contrôle ou une embauche",
+              "p": "Un carnet propre se lit vite. Lancez l'audit avant un contrôle en vol, une prorogation ou un dossier de recrutement : les copies exactes partent à la corbeille en un clic, après confirmation."
+            }
+          ],
+          "faq": [
+            {
+              "q": "L'audit modifie-t-il mes vols ?",
+              "a": "Non. Il signale, vous décidez : rien n'est changé sans votre confirmation."
+            },
+            {
+              "q": "Que faire d'une alerte justifiée ?",
+              "a": "Marquez-la comme expliquée : elle ne revient plus, et vous pouvez revenir sur ce choix."
+            },
+            {
+              "q": "Dans quelle offre ?",
+              "a": "L'audit du carnet fait partie de l'offre Max."
+            }
+          ]
+        }
       },
       "licenses": {
         "title": "Licences, médical, qualifications",
@@ -91,7 +181,37 @@
           "Récence HUD : 3 décollages et 3 atterrissages sur 90 jours.",
           "Lecture d'une licence ou d'un certificat médical en photo, avec votre consentement."
         ],
-        "menu": "Licences et médical"
+        "menu": "Licences et médical",
+        "detail": {
+          "sections": [
+            {
+              "h": "Toutes vos échéances au même endroit",
+              "p": "Licence, certificat médical, qualifications de classe et de type (SEP, MEP, TR), IR, FI, niveau d'anglais (LPE)… Chaque document a sa date d'échéance, et Geardown vous prévient 90, 30 et 7 jours avant, par notification et par e-mail."
+            },
+            {
+              "h": "L'expérience récente calculée pour vous",
+              "p": "Les 3 décollages et 3 atterrissages sur 90 jours de la FCL.060, la prorogation SEP par l'expérience, le suivi MEP selon la FCL.740.A et la récence HUD sont calculés depuis votre carnet, avec la date à laquelle chaque condition tombe."
+            },
+            {
+              "h": "Une photo suffit",
+              "p": "Photographiez votre licence ou votre certificat médical : les fiches se remplissent toutes seules (offre Max), avec votre consentement, et vous vérifiez avant d'enregistrer."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Les rappels arrivent-ils sans ouvrir l'app ?",
+              "a": "Oui, par e-mail en plus des notifications."
+            },
+            {
+              "q": "Comment la fenêtre de 90 jours est-elle comptée ?",
+              "a": "De façon prudente : Geardown retient le jour le plus défavorable, pour ne jamais vous dire à jour un jour trop tard."
+            },
+            {
+              "q": "Ces alertes remplacent-elles le suivi de mon exploitant ?",
+              "a": "Non, ce sont des rappels pour vous. Les dates qui font foi restent celles de vos documents."
+            }
+          ]
+        }
       },
       "ftl": {
         "title": "Temps de repos et limites FTL",
@@ -101,7 +221,37 @@
           "Cumuls 7 j, 14 j, 28 j, 12 mois.",
           "Repos minimum et repos hebdomadaire."
         ],
-        "menu": "Repos et limites FTL"
+        "menu": "Repos et limites FTL",
+        "detail": {
+          "sections": [
+            {
+              "h": "Votre FDP maximum",
+              "p": "À partir de l'heure de présentation et du nombre d'étapes, Geardown donne le temps de service de vol maximum selon EASA ORO.FTL, ou EU-OPS Subpart Q pour l'aviation d'affaires, avec le split duty si votre exploitant l'applique."
+            },
+            {
+              "h": "Les cumuls qui comptent",
+              "p": "Temps de service et temps de vol sur 7, 14 et 28 jours et sur 12 mois, calculés depuis vos vols enregistrés et les services à venir de votre roster."
+            },
+            {
+              "h": "Repos minimum et hebdomadaire",
+              "p": "Geardown indique le repos minimum avant le prochain service et vérifie le repos hebdomadaire. C'est un outil d'aide : le suivi FTL officiel reste celui de votre exploitant."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Les calculs sont-ils officiels ?",
+              "a": "Non, ils sont indicatifs et ne remplacent pas le suivi FTL de votre exploitant."
+            },
+            {
+              "q": "Quelles règles sont appliquées ?",
+              "a": "EASA ORO.FTL pour le transport aérien commercial, EU-OPS Subpart Q pour l'aviation d'affaires."
+            },
+            {
+              "q": "Faut-il importer mon roster ?",
+              "a": "Le roster permet d'anticiper les services à venir. Sans lui, les cumuls se calculent sur vos vols enregistrés."
+            }
+          ]
+        }
       },
       "stats": {
         "title": "Expérience et statistiques",
@@ -111,7 +261,37 @@
           "Périodes 7 j / 30 j / 90 j / 12 mois.",
           "Objectifs calculés depuis votre carnet et la FCL.060."
         ],
-        "menu": "Statistiques"
+        "menu": "Statistiques",
+        "detail": {
+          "sections": [
+            {
+              "h": "Vos heures sous tous les angles",
+              "p": "Par type, par fonction, de nuit, en IFR, année par année, ou sur 7 jours, 30 jours, 90 jours et 12 mois."
+            },
+            {
+              "h": "Toutes vos routes sur la carte",
+              "p": "Chaque vol est tracé en grand cercle exact entre plus de 19 000 aérodromes, sur une carte du monde."
+            },
+            {
+              "h": "Un accueil à votre main",
+              "p": "L'accueil se compose de widgets que vous choisissez : objectifs calculés depuis votre carnet et la FCL.060, expérience récente, rapports. Et chaque fin d'année, une rétrospective animée de votre année de vol."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Puis-je me fixer un objectif d'heures ?",
+              "a": "Oui, les objectifs se suivent depuis votre carnet, sur l'accueil."
+            },
+            {
+              "q": "Les statistiques sont-elles disponibles hors ligne ?",
+              "a": "Oui, elles sont calculées sur votre appareil."
+            },
+            {
+              "q": "Qu'est-ce que la rétrospective ?",
+              "a": "Une courte vidéo de votre année : vols, heures, aéroports, plus longue étape, à revoir et à partager."
+            }
+          ]
+        }
       },
       "signature": {
         "title": "Signature numérique des vols",
@@ -121,7 +301,37 @@
           "Signature sur place ou à distance par lien.",
           "Mention dans l'export PDF."
         ],
-        "menu": "Signature des vols"
+        "menu": "Signature des vols",
+        "detail": {
+          "sections": [
+            {
+              "h": "Sur place ou à distance",
+              "p": "Faites signer un vol par votre instructeur ou votre commandant de bord directement sur votre écran, ou envoyez-lui un lien : il signe depuis son navigateur."
+            },
+            {
+              "h": "Un vol scellé",
+              "p": "Une fois signé, le vol est verrouillé et son empreinte SHA-256 enregistrée : toute modification ultérieure est détectée."
+            },
+            {
+              "h": "Visible dans vos exports",
+              "p": "La signature apparaît dans l'export PDF du carnet."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Qui peut signer ?",
+              "a": "Votre instructeur, votre commandant de bord ou la personne que vous choisissez."
+            },
+            {
+              "q": "Le signataire a-t-il besoin de Geardown ?",
+              "a": "Non, le lien de signature s'ouvre dans un navigateur."
+            },
+            {
+              "q": "Puis-je modifier un vol signé ?",
+              "a": "Le vol est verrouillé : une modification après signature serait détectée."
+            }
+          ]
+        }
       },
       "offline": {
         "title": "Hors ligne et synchronisé",
@@ -131,7 +341,37 @@
           "Hébergement en Europe (Londres).",
           "Sauvegarde automatique sur votre compte."
         ],
-        "menu": "Hors ligne et synchro"
+        "menu": "Hors ligne et synchro",
+        "detail": {
+          "sections": [
+            {
+              "h": "Sans réseau, en vol comme en escale",
+              "p": "Le carnet est stocké sur votre appareil : vous saisissez et consultez vos vols sans connexion."
+            },
+            {
+              "h": "Synchronisé partout",
+              "p": "Dès que la connexion revient, vos modifications se synchronisent entre le web, l'iPhone et vos autres appareils."
+            },
+            {
+              "h": "Vos données en Europe",
+              "p": "Vos données sont hébergées en Europe (Londres) et sauvegardées sur votre compte. Votre carnet vous appartient : vous l'exportez quand vous voulez."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Faut-il du réseau pour commencer ?",
+              "a": "Oui, pour créer votre compte et la première synchronisation. Ensuite, le carnet fonctionne hors ligne."
+            },
+            {
+              "q": "Où sont stockées mes données ?",
+              "a": "Sur votre appareil, et sur nos serveurs en Europe (Londres) pour la sauvegarde et la synchronisation."
+            },
+            {
+              "q": "Y a-t-il une app Android ?",
+              "a": "Elle arrive bientôt. En attendant, le site web fonctionne dans tous les navigateurs."
+            }
+          ]
+        }
       },
       "jobs": {
         "title": "Offres d'emploi pilote",
@@ -141,7 +381,37 @@
           "Heures exigées, qualification de type, salaire lus dans l'annonce.",
           "% de correspondance calculé sur votre appareil : votre carnet n'est jamais envoyé."
         ],
-        "menu": "Offres d'emploi"
+        "menu": "Offres d'emploi",
+        "detail": {
+          "sections": [
+            {
+              "h": "Les offres à la source",
+              "p": "Geardown rassemble les offres publiées par les compagnies et opérateurs sur leurs propres pages carrières, d'abord en Europe et en aviation d'affaires."
+            },
+            {
+              "h": "Comparées à votre carnet",
+              "p": "Pour chaque offre, les critères de l'annonce (heures exigées, qualification de type, licence) sont comparés à votre expérience : atteint, non atteint ou à vérifier, avec l'extrait de l'annonce."
+            },
+            {
+              "h": "Votre carnet reste chez vous",
+              "p": "Le pourcentage de correspondance est calculé sur votre appareil : votre carnet n'est jamais envoyé. Filtrez par région, licence, droit de travailler ou « sur mes types uniquement »."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Mon carnet est-il partagé avec les recruteurs ?",
+              "a": "Non. La comparaison se fait sur votre appareil."
+            },
+            {
+              "q": "Comment postuler ?",
+              "a": "Chaque offre mène à l'annonce de la compagnie, où vous postulez."
+            },
+            {
+              "q": "Dans quelle offre ?",
+              "a": "Les offres d'emploi font partie de l'offre Max."
+            }
+          ]
+        }
       },
       "cv": {
         "title": "CV pilote et dossier de candidature",
@@ -151,7 +421,37 @@
           "Contrôle avant envoi pour les logiciels de tri (ATS), sans garantie de résultat.",
           "Export PDF, texte et JSON Resume, en français ou en anglais."
         ],
-        "menu": "CV pilote"
+        "menu": "CV pilote",
+        "detail": {
+          "sections": [
+            {
+              "h": "Généré depuis votre carnet",
+              "p": "Total, PIC, multipilote, turbine, nuit, IFR, heures par type : les chiffres du CV viennent de votre carnet et restent à jour à chaque nouveau vol."
+            },
+            {
+              "h": "Adapté à chaque offre",
+              "p": "Ajustez le CV à une annonce précise. Un contrôle avant envoi vérifie sa lisibilité par les logiciels de tri des compagnies (ATS), sans garantie de résultat."
+            },
+            {
+              "h": "Exporté comme vous voulez",
+              "p": "PDF, texte ou JSON Resume, en français ou en anglais."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Les heures sont-elles mises à jour ?",
+              "a": "Oui, à chaque vol ajouté au carnet."
+            },
+            {
+              "q": "En quelles langues ?",
+              "a": "Français ou anglais."
+            },
+            {
+              "q": "Dans quelle offre ?",
+              "a": "Le CV pilote fait partie de l'offre Max."
+            }
+          ]
+        }
       },
       "roster": {
         "title": "Tous les plannings, synchronisés",
@@ -161,7 +461,37 @@
           "Doublons fusionnés, même quand le portail change ses identifiants.",
           "Planning PDF : Leon lu sans IA, les autres mises en page par l'IA (offre Max)."
         ],
-        "menu": "Planning (roster)"
+        "menu": "Planning (roster)",
+        "detail": {
+          "sections": [
+            {
+              "h": "Un lien, et c'est synchronisé",
+              "p": "Collez le lien de votre calendrier (iCloud, Google, Outlook) ou de votre portail équipage, comme Leon. Le planning se met à jour tout seul, à l'ouverture de l'app et toutes les heures."
+            },
+            {
+              "h": "PDF et fichiers .ics",
+              "p": "Pas de lien ? Importez un fichier .ics, ou votre planning en PDF : celui de Leon est lu sans IA, les autres mises en page (AIMS, Netline, CAE…) par l'IA avec l'offre Max."
+            },
+            {
+              "h": "Des vols prêts pour le carnet",
+              "p": "Vols, réserves, repos, simulateurs et mises en place sont reconnus. Une fois un vol effectué, il vous est proposé pour le carnet, déjà rempli. Les doublons sont fusionnés, même quand le portail change ses identifiants, et vos escales se créent depuis le planning."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Ma compagnie est-elle compatible ?",
+              "a": "Oui, dès qu'elle publie un calendrier en ligne, un fichier .ics ou un planning en PDF."
+            },
+            {
+              "q": "Les vols du roster sont-ils ajoutés tout seuls au carnet ?",
+              "a": "Non : ils vous sont proposés une fois effectués, et vous les validez."
+            },
+            {
+              "q": "À quelle fréquence le planning se met-il à jour ?",
+              "a": "À chaque ouverture de l'app et toutes les heures."
+            }
+          ]
+        }
       },
       "layovers": {
         "title": "Escales",
@@ -170,7 +500,33 @@
           "Restaurants, bars, plages, culture… classés par note ou par distance.",
           "Adresses recommandées par les pilotes Geardown, à partir de 2 recommandations."
         ],
-        "menu": "Escales"
+        "menu": "Escales",
+        "detail": {
+          "sections": [
+            {
+              "h": "Créées depuis votre planning",
+              "p": "Chaque escale de votre roster apparaît toute seule, avec l'hôtel, l'heure locale, la météo METAR et TAF et les contacts."
+            },
+            {
+              "h": "Les meilleures adresses autour de l'hôtel",
+              "p": "Restaurants, bars, discothèques, cafés, plages, culture… avec leur photo et le temps à pied depuis l'hôtel, classés par note ou par distance."
+            },
+            {
+              "h": "Recommandé par les pilotes",
+              "p": "Les adresses recommandées par au moins deux pilotes Geardown sont mises en avant."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Faut-il un roster ?",
+              "a": "Oui, les escales se créent depuis votre planning."
+            },
+            {
+              "q": "Dans quelle offre ?",
+              "a": "Les escales font partie de l'offre Max."
+            }
+          ]
+        }
       },
       "faa": {
         "title": "Endossements FAA et rapport 8710-1",
@@ -180,7 +536,37 @@
           "Échéances suivies : solo 90 jours, flight review 24 mois civils.",
           "Registre des endossements donnés pour les instructeurs (14 CFR 61.189)."
         ],
-        "menu": "Endossements FAA et 8710"
+        "menu": "Endossements FAA et 8710",
+        "detail": {
+          "sections": [
+            {
+              "h": "Les 96 modèles de l'AC 61-65K",
+              "p": "Choisissez un endossement : le texte officiel de la circulaire AC 61-65K se remplit avec votre nom et votre avion."
+            },
+            {
+              "h": "Signé par votre instructeur",
+              "p": "Votre CFI signe sur votre écran ou depuis son navigateur, sans compte, avec son numéro de certificat et sa date RE ou d'expiration. L'endossement est verrouillé par une empreinte."
+            },
+            {
+              "h": "Le 8710-1 prêt pour IACRA",
+              "p": "La section « Record of Pilot Time » du formulaire 8710-1 est calculée depuis votre carnet, prête à recopier dans IACRA. Les échéances sont suivies : solo 90 jours, flight review 24 mois civils."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Le 8710-1 est-il envoyé à la FAA ?",
+              "a": "Non, vous recopiez les chiffres dans IACRA."
+            },
+            {
+              "q": "Mon instructeur a-t-il besoin d'un compte ?",
+              "a": "Non, il signe depuis son navigateur."
+            },
+            {
+              "q": "Et pour les instructeurs ?",
+              "a": "Geardown tient le registre des endossements que vous donnez (14 CFR 61.189)."
+            }
+          ]
+        }
       },
       "roger": {
         "title": "Roger, votre assistant",
@@ -194,7 +580,37 @@
         ],
         "demoQ": "Ajoute mon vol d'hier",
         "demoA": "C'est prêt : Paris Charles de Gaulle → Nice sur F-HGDN, 07:12–08:41 UTC d'après l'ADS-B. Vérifiez puis enregistrez.",
-        "menu": "Roger, l'assistant"
+        "menu": "Roger, l'assistant",
+        "detail": {
+          "sections": [
+            {
+              "h": "Vos questions, vos chiffres",
+              "p": "Demandez « combien d'heures sur A320 cette année ? » ou « suis-je à jour pour emmener des passagers ? » : Roger répond à partir de votre carnet et des calculs de l'app (totaux, expérience récente, FTL, prochains vols), pas d'une estimation."
+            },
+            {
+              "h": "Un vol ajouté en une phrase",
+              "p": "Dites « ajoute mon vol d'hier » : Roger le remplit d'après votre roster et les heures ADS-B. Le vol s'ouvre prêt à vérifier, rien n'est enregistré sans vous. Roger peut aussi préparer un changement de réglage, que vous confirmez."
+            },
+            {
+              "h": "À l'écrit, à la voix, avec Siri",
+              "p": "Roger lit votre roster, explique un METAR ou un TAF en clair et lit ses réponses à voix haute, aéroports en toutes lettres. Sur iPhone, demandez-lui avec Siri ou dites « Hey Roger »."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Roger répond-il à tout ?",
+              "a": "Non : uniquement aux questions sur l'aviation et sur Geardown."
+            },
+            {
+              "q": "Combien de questions puis-je poser ?",
+              "a": "50 questions par mois, avec l'offre Max."
+            },
+            {
+              "q": "Puis-je me fier à ses réponses ?",
+              "a": "Elles s'appuient sur vos données et les calculs de l'app. Vérifiez toujours un vol ou une information réglementaire avant de vous en servir."
+            }
+          ]
+        }
       },
       "prebrief": {
         "title": "Prébriefing : NOTAM et météo de votre rotation",
@@ -204,7 +620,37 @@
           "« À retenir » : les trois points qui comptent pour l'étape.",
           "Rappel la veille et 2 h avant la prise de service, si vous l'activez."
         ],
-        "menu": "Prébriefing NOTAM et météo"
+        "menu": "Prébriefing NOTAM et météo",
+        "detail": {
+          "sections": [
+            {
+              "h": "Toute la rotation sur un écran",
+              "p": "Pour chaque rotation de votre roster : heure de prise de service, FDP maximum, météo METAR et TAF au départ et à l'arrivée, et dégagements proposés."
+            },
+            {
+              "h": "Des NOTAM triés et lisibles",
+              "p": "Les NOTAM officiels (SIA, SOFIA-Briefing) en vigueur pendant l'étape sont classés critiques, importants ou à noter, avec un titre en clair. Ceux qui ont une position s'affichent sur la carte, et « À retenir » résume les trois points qui comptent pour l'étape."
+            },
+            {
+              "h": "Un rappel au bon moment",
+              "p": "Si vous l'activez, Geardown vous rappelle le prébriefing la veille et 2 heures avant la prise de service."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Le prébriefing remplace-t-il le dossier de vol ?",
+              "a": "Non, c'est une aide à la préparation. Le dossier de vol de votre exploitant fait foi."
+            },
+            {
+              "q": "D'où viennent les NOTAM ?",
+              "a": "Des sources officielles : SIA et SOFIA-Briefing."
+            },
+            {
+              "q": "Faut-il un roster ?",
+              "a": "Oui, les rotations viennent de votre planning."
+            }
+          ]
+        }
       },
       "sleep": {
         "title": "Sommeil et fatigue en escale",
@@ -214,7 +660,37 @@
           "Services dans le creux circadien (02:00–06:00) et débuts très tôt de la semaine.",
           "Rappels « heure de dormir » et « sieste » sur iPhone, désactivés par défaut."
         ],
-        "menu": "Sommeil et fatigue"
+        "menu": "Sommeil et fatigue",
+        "detail": {
+          "sections": [
+            {
+              "h": "L'heure de votre corps",
+              "p": "Geardown estime l'heure de votre horloge interne à partir de votre base et de vos rotations, avec un recalage d'environ 1 h par jour vers l'est et 1 h 30 vers l'ouest."
+            },
+            {
+              "h": "Quand dormir en escale",
+              "p": "Pour chaque escale : quand dormir, s'il vaut mieux rester à l'heure de la base, quand faire une sieste avant un service de nuit, et combien de jours pour vous recaler au retour."
+            },
+            {
+              "h": "Les services qui fatiguent",
+              "p": "Les services dans le creux circadien (02:00–06:00) et les débuts très tôt de la semaine sont signalés. Sur iPhone, des rappels « heure de dormir » et « sieste » peuvent être activés ; ils sont désactivés par défaut."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Est-ce un avis médical ?",
+              "a": "Non, des conseils indicatifs. En cas de fatigue, suivez les procédures de votre exploitant."
+            },
+            {
+              "q": "Faut-il un roster ?",
+              "a": "Oui, les conseils s'appuient sur vos rotations."
+            },
+            {
+              "q": "Les rappels sont-ils activés d'office ?",
+              "a": "Non, vous les activez si vous le souhaitez."
+            }
+          ]
+        }
       }
     },
     "layShow": {
@@ -234,7 +710,11 @@
       "logbook": "Carnet de vol",
       "flying": "Vols et planning",
       "career": "Carrière"
-    }
+    },
+    "howTitle": "Comment ça marche",
+    "faqTitle": "Questions fréquentes",
+    "planBasic": "Inclus dès l'offre Basic",
+    "planMax": "Inclus dans l'offre Max"
   },
   "pricing": {
     "title": "Des tarifs simples",

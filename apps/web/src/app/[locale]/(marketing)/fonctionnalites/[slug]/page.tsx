@@ -4,8 +4,8 @@ import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { CtaBand, FeatureIndex, FeatureMedia } from "@/components/marketing/sections";
-import { FEATURE_ICONS, FEATURE_KEYS, FEATURE_SLUGS, featureBySlug } from "@/content/features";
-import { absolute, breadcrumbLd, organizationLd, pageMeta, webPageLd } from "@/lib/seo";
+import { FEATURE_ICONS, FEATURE_KEYS, FEATURE_PLAN, FEATURE_SLUGS, featureBySlug } from "@/content/features";
+import { absolute, breadcrumbLd, faqLd, organizationLd, pageMeta, webPageLd } from "@/lib/seo";
 
 export function generateStaticParams() {
   return FEATURE_KEYS.map((k) => ({ slug: FEATURE_SLUGS[k] }));
@@ -34,8 +34,11 @@ export default async function FeaturePage({ params }: { params: Promise<{ locale
   if (!k) notFound();
   const t = await getTranslations("features");
   const n = await getTranslations("nav");
-  const m = (await getMessages()) as unknown as { features: { items: Record<string, { points?: string[] }> } };
+  type Detail = { sections: { h: string; p: string }[]; faq: { q: string; a: string }[] };
+  const m = (await getMessages()) as unknown as { features: { items: Record<string, { points?: string[]; detail?: Detail }> } };
   const points = m.features.items[k]?.points ?? [];
+  const detail = m.features.items[k]?.detail;
+  const plan = FEATURE_PLAN[k];
   const Icon = FEATURE_ICONS[k];
   const href = { pathname: "/fonctionnalites/[slug]" as const, params: { slug } };
   const title = t(`items.${k}.title`);
@@ -50,6 +53,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ locale
             { name: n("features"), url: absolute("/fonctionnalites", locale) },
             { name: title, url: absolute(href, locale) },
           ]),
+          ...(detail?.faq.length ? [faqLd(detail.faq)] : []),
         ]}
       />
       <section className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 lg:pb-24">
@@ -61,6 +65,11 @@ export default async function FeaturePage({ params }: { params: Promise<{ locale
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-accent">
               <Icon size={16} aria-hidden /> {t("kicker")}
             </p>
+            {plan && (
+              <p className="mt-3 inline-flex rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
+                {t(plan === "max" ? "planMax" : "planBasic")}
+              </p>
+            )}
             <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
             <p className="mt-5 text-lg leading-relaxed text-muted">{t(`items.${k}.text`)}</p>
             {points.length > 0 && (
@@ -81,6 +90,35 @@ export default async function FeaturePage({ params }: { params: Promise<{ locale
           <FeatureMedia k={k} />
         </div>
       </section>
+      {detail && (
+        <section className="border-y border-border bg-surface/40">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("howTitle")}</h2>
+            <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
+              {detail.sections.map((s, i) => (
+                <li key={s.h}>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/15 text-sm font-bold text-accent" aria-hidden>{i + 1}</span>
+                  <h3 className="mt-4 text-lg font-bold tracking-tight">{s.h}</h3>
+                  <p className="mt-2 leading-relaxed text-muted">{s.p}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+      {detail && detail.faq.length > 0 && (
+        <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:py-20">
+          <h2 className="text-center text-2xl font-bold tracking-tight sm:text-3xl">{t("faqTitle")}</h2>
+          <div className="mt-8 divide-y divide-border rounded-xl border border-border">
+            {detail.faq.map((f) => (
+              <div key={f.q} className="px-5 py-4">
+                <h3 className="text-[17px] font-semibold">{f.q}</h3>
+                <p className="mt-2 leading-relaxed text-muted">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
         <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("others")}</h2>
         <div className="mt-8">

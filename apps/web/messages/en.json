@@ -61,7 +61,37 @@
           "SE / ME / multi-pilot derived from the aircraft, HUD takeoffs and landings.",
           "Carry your old logbooks' totals forward, offered as soon as you sign up."
         ],
-        "menu": "Logbook and exports"
+        "menu": "Logbook and exports",
+        "detail": {
+          "sections": [
+            {
+              "h": "A flight logged in seconds",
+              "p": "Enter the date and registration: Geardown finds the departure and arrival airports and the block times from the aircraft's ADS-B signals, where coverage allows. Aircraft type, single-engine, multi-engine or multi-pilot, and night time are worked out for you. You check, then save."
+            },
+            {
+              "h": "Every AMC1 FCL.050 column",
+              "p": "Each flight fills the regulatory columns: total, night, IFR, PIC, co-pilot, dual, instructor, multi-pilot, day and night takeoffs and landings, simulator. Night time is worked out from civil twilight along the route, not only at the two airports. HUD takeoffs and landings are counted separately."
+            },
+            {
+              "h": "Exports in authority formats",
+              "p": "Export your logbook as a PDF in EASA, FAA or CASA layout, with page totals and totals brought forward, or as CSV and Excel. Your previous logbooks' totals are carried forward at sign-up, so your totals start from the right figure."
+            }
+          ],
+          "faq": [
+            {
+              "q": "What if ADS-B does not find my flight?",
+              "a": "You enter the airports and times yourself; the rest (night time, categories, totals) is worked out the same way."
+            },
+            {
+              "q": "Is night time worked out automatically?",
+              "a": "Yes, from civil twilight along the flight's route. You can always enter another value if your operator counts differently."
+            },
+            {
+              "q": "Can I get my data back?",
+              "a": "Yes, at any time: PDF, CSV or Excel export. Your logbook is yours."
+            }
+          ]
+        }
       },
       "import": {
         "title": "Import from every airline and every logbook app",
@@ -71,7 +101,37 @@
           "“Check your totals” screen before saving.",
           "Any import can be undone without touching the rest."
         ],
-        "menu": "Logbook import"
+        "menu": "Logbook import",
+        "detail": {
+          "sections": [
+            {
+              "h": "Your old logbook, whatever its format",
+              "p": "Drop a CSV, Excel or tab-separated export: files from LogTen Pro, ForeFlight, mccPILOTLOG, CrewLounge, MyFlightbook, Flylog, Logbook Pro, APDL, Safelog and Logger are recognised. For any other table, Geardown detects the columns from their names and contents, and you correct the mapping if needed."
+            },
+            {
+              "h": "PDFs read without AI, checked against their own totals",
+              "p": "Air France EP4 and EP5 statements and LogTen and Logger PDF logbooks are read directly, without AI: each page is checked against the totals line it prints. Other PDFs, end-of-flight e-mails and photos of paper pages are read by AI (Max plan)."
+            },
+            {
+              "h": "Nothing is saved without you",
+              "p": "Before saving, the « Check your totals » screen shows your totals before and after the import. Flights you already have are flagged as duplicates, and each line can be corrected or left out. An import is undone in one go, without touching the rest of the logbook."
+            }
+          ],
+          "faq": [
+            {
+              "q": "My app is not on the list. Can I import?",
+              "a": "Yes, if it exports CSV, Excel or PDF. A table is read column by column; a PDF in an unknown format is read by AI on the Max plan."
+            },
+            {
+              "q": "Are functions and PF / PM kept?",
+              "a": "Yes when the file has them: time by function (PIC, co-pilot, PICUS, dual, instructor), the captain's name, and pilot flying or monitoring."
+            },
+            {
+              "q": "Can I import several files?",
+              "a": "Yes, several PDFs at once. Flights you already have are recognised and not added twice."
+            }
+          ]
+        }
       },
       "audit": {
         "title": "Automatic audit",
@@ -81,7 +141,37 @@
           "“Explain” button and a direct link to the flight.",
           "Before every check ride or interview."
         ],
-        "menu": "Logbook audit"
+        "menu": "Logbook audit",
+        "detail": {
+          "sections": [
+            {
+              "h": "17 consistency checks",
+              "p": "The audit goes through every flight: overlaps, times out of order, unusually long blocks, impossible speed between two airports, duplicates, future dates, night or IFR time above the total, function times that do not match the total, unknown airports, missing aircraft or captain's name, landings without being pilot flying, and breaks in continuity between two sectors."
+            },
+            {
+              "h": "Every alert explains itself",
+              "p": "An alert says what is wrong, how serious it is and what would be normal. The « Explain » button details the case, and a link opens the flight to fix it. A justified alert, such as a genuinely long flight, can be marked as explained."
+            },
+            {
+              "h": "Before a check or a job application",
+              "p": "A clean logbook is quick to read. Run the audit before a check ride, a revalidation or a job application: exact copies go to the bin in one click, after you confirm."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Does the audit change my flights?",
+              "a": "No. It flags, you decide: nothing changes without your confirmation."
+            },
+            {
+              "q": "What about a justified alert?",
+              "a": "Mark it as explained: it does not come back, and you can undo that choice."
+            },
+            {
+              "q": "Which plan?",
+              "a": "The logbook audit is part of the Max plan."
+            }
+          ]
+        }
       },
       "licenses": {
         "title": "Licences, medical, ratings",
@@ -91,7 +181,37 @@
           "HUD recency: 3 takeoffs and 3 landings in 90 days.",
           "Read a licence or medical certificate from a photo, with your consent."
         ],
-        "menu": "Licences and medical"
+        "menu": "Licences and medical",
+        "detail": {
+          "sections": [
+            {
+              "h": "Every expiry date in one place",
+              "p": "Licence, medical certificate, class and type ratings (SEP, MEP, TR), IR, FI, language proficiency (LPE)… Each document has its expiry date, and Geardown reminds you 90, 30 and 7 days before, by notification and e-mail."
+            },
+            {
+              "h": "Recency worked out for you",
+              "p": "The FCL.060 3 takeoffs and 3 landings in 90 days, SEP revalidation by experience, MEP tracking under FCL.740.A and HUD recency are worked out from your logbook, with the date each condition lapses."
+            },
+            {
+              "h": "A photo is enough",
+              "p": "Take a photo of your licence or medical certificate: the records fill themselves in (Max plan), with your consent, and you check before saving."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Do reminders arrive without opening the app?",
+              "a": "Yes, by e-mail as well as notifications."
+            },
+            {
+              "q": "How is the 90-day window counted?",
+              "a": "Cautiously: Geardown takes the least favourable day, so it never tells you that you are current one day too long."
+            },
+            {
+              "q": "Do these alerts replace my operator's tracking?",
+              "a": "No, they are reminders for you. The dates that count are those on your documents."
+            }
+          ]
+        }
       },
       "ftl": {
         "title": "Rest and FTL limits",
@@ -101,7 +221,37 @@
           "7, 14, 28-day and 12-month totals.",
           "Minimum rest and weekly rest."
         ],
-        "menu": "Rest and FTL limits"
+        "menu": "Rest and FTL limits",
+        "detail": {
+          "sections": [
+            {
+              "h": "Your maximum FDP",
+              "p": "From the reporting time and the number of sectors, Geardown gives the maximum flight duty period under EASA ORO.FTL, or EU-OPS Subpart Q for business aviation, with split duty if your operator applies it."
+            },
+            {
+              "h": "The totals that matter",
+              "p": "Duty and flight time over 7, 14 and 28 days and 12 months, worked out from your logged flights and the duties ahead in your roster."
+            },
+            {
+              "h": "Minimum and weekly rest",
+              "p": "Geardown shows the minimum rest before the next duty and checks weekly rest. It is a planning aid: the official FTL tracking remains your operator's."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Are the figures official?",
+              "a": "No, they are indicative and do not replace your operator's FTL tracking."
+            },
+            {
+              "q": "Which rules are applied?",
+              "a": "EASA ORO.FTL for commercial air transport, EU-OPS Subpart Q for business aviation."
+            },
+            {
+              "q": "Do I need to import my roster?",
+              "a": "The roster lets you see the duties ahead. Without it, totals are worked out from your logged flights."
+            }
+          ]
+        }
       },
       "stats": {
         "title": "Experience and statistics",
@@ -111,7 +261,37 @@
           "7 / 30 / 90-day / 12-month periods.",
           "Goals computed from your logbook and FCL.060."
         ],
-        "menu": "Statistics"
+        "menu": "Statistics",
+        "detail": {
+          "sections": [
+            {
+              "h": "Your hours from every angle",
+              "p": "By type, by function, at night, under IFR, year by year, or over 7 days, 30 days, 90 days and 12 months."
+            },
+            {
+              "h": "All your routes on the map",
+              "p": "Every flight is drawn as an exact great circle between more than 19,000 airfields, on a world map."
+            },
+            {
+              "h": "A home screen your way",
+              "p": "The home screen is made of widgets you choose: goals worked out from your logbook and FCL.060, recency, reports. And at the end of each year, an animated review of your flying year."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Can I set an hours goal?",
+              "a": "Yes, goals are tracked from your logbook, on the home screen."
+            },
+            {
+              "q": "Are statistics available offline?",
+              "a": "Yes, they are worked out on your device."
+            },
+            {
+              "q": "What is the year review?",
+              "a": "A short video of your year: flights, hours, airports, longest sector, to watch again and share."
+            }
+          ]
+        }
       },
       "signature": {
         "title": "Digital flight signature",
@@ -121,7 +301,37 @@
           "Sign in person or remotely by link.",
           "Shown in the PDF export."
         ],
-        "menu": "Flight signature"
+        "menu": "Flight signature",
+        "detail": {
+          "sections": [
+            {
+              "h": "In person or remotely",
+              "p": "Have a flight signed by your instructor or captain right on your screen, or send them a link: they sign from their browser."
+            },
+            {
+              "h": "A sealed flight",
+              "p": "Once signed, the flight is locked and its SHA-256 fingerprint stored: any later change is detected."
+            },
+            {
+              "h": "Shown in your exports",
+              "p": "The signature appears in the logbook's PDF export."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Who can sign?",
+              "a": "Your instructor, your captain or the person you choose."
+            },
+            {
+              "q": "Does the signer need Geardown?",
+              "a": "No, the signing link opens in a browser."
+            },
+            {
+              "q": "Can I edit a signed flight?",
+              "a": "The flight is locked: a change after signing would be detected."
+            }
+          ]
+        }
       },
       "offline": {
         "title": "Offline and in sync",
@@ -131,7 +341,37 @@
           "Hosted in Europe (London).",
           "Automatic backup to your account."
         ],
-        "menu": "Offline and sync"
+        "menu": "Offline and sync",
+        "detail": {
+          "sections": [
+            {
+              "h": "No network needed, in flight or on a layover",
+              "p": "The logbook is stored on your device: you log and look up flights without a connection."
+            },
+            {
+              "h": "In sync everywhere",
+              "p": "As soon as you are back online, your changes sync between the web, the iPhone and your other devices."
+            },
+            {
+              "h": "Your data in Europe",
+              "p": "Your data is hosted in Europe (London) and backed up to your account. Your logbook is yours: export it whenever you like."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Do I need a network to start?",
+              "a": "Yes, to create your account and for the first sync. After that, the logbook works offline."
+            },
+            {
+              "q": "Where is my data stored?",
+              "a": "On your device, and on our servers in Europe (London) for backup and sync."
+            },
+            {
+              "q": "Is there an Android app?",
+              "a": "It is coming soon. Meanwhile, the website works in every browser."
+            }
+          ]
+        }
       },
       "jobs": {
         "title": "Pilot jobs",
@@ -141,7 +381,37 @@
           "Required hours, type rating and salary read from the posting.",
           "Match % computed on your device: your logbook is never sent."
         ],
-        "menu": "Pilot jobs"
+        "menu": "Pilot jobs",
+        "detail": {
+          "sections": [
+            {
+              "h": "Jobs from the source",
+              "p": "Geardown gathers the jobs posted by airlines and operators on their own careers pages, starting with Europe and business aviation."
+            },
+            {
+              "h": "Compared with your logbook",
+              "p": "For each job, the advert's requirements (hours, type rating, licence) are compared with your experience: met, not met or to check, with the excerpt from the advert."
+            },
+            {
+              "h": "Your logbook stays with you",
+              "p": "The match percentage is worked out on your device: your logbook is never sent. Filter by region, licence, right to work or « my types only »."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Is my logbook shared with recruiters?",
+              "a": "No. The comparison is done on your device."
+            },
+            {
+              "q": "How do I apply?",
+              "a": "Each job links to the airline's advert, where you apply."
+            },
+            {
+              "q": "Which plan?",
+              "a": "Pilot jobs are part of the Max plan."
+            }
+          ]
+        }
       },
       "cv": {
         "title": "Pilot CV and application file",
@@ -151,7 +421,37 @@
           "Pre-send check for applicant tracking systems (ATS), with no guaranteed outcome.",
           "PDF, text and JSON Resume export, in English or French."
         ],
-        "menu": "Pilot CV"
+        "menu": "Pilot CV",
+        "detail": {
+          "sections": [
+            {
+              "h": "Built from your logbook",
+              "p": "Total, PIC, multi-pilot, turbine, night, IFR, hours by type: the CV's figures come from your logbook and stay up to date with each new flight."
+            },
+            {
+              "h": "Tailored to each job",
+              "p": "Adjust the CV to a specific advert. A check before sending looks at how airline screening software (ATS) reads it, with no guarantee of outcome."
+            },
+            {
+              "h": "Exported your way",
+              "p": "PDF, plain text or JSON Resume, in English or French."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Are the hours kept up to date?",
+              "a": "Yes, with every flight added to the logbook."
+            },
+            {
+              "q": "Which languages?",
+              "a": "English or French."
+            },
+            {
+              "q": "Which plan?",
+              "a": "The pilot CV is part of the Max plan."
+            }
+          ]
+        }
       },
       "roster": {
         "title": "Every roster, synced",
@@ -161,7 +461,37 @@
           "Duplicates merged, even when the portal changes its identifiers.",
           "PDF rosters: Leon read without AI, other layouts by AI (Max plan)."
         ],
-        "menu": "Roster sync"
+        "menu": "Roster sync",
+        "detail": {
+          "sections": [
+            {
+              "h": "One link, and it stays in sync",
+              "p": "Paste the link of your calendar (iCloud, Google, Outlook) or of your crew portal, such as Leon. The roster updates by itself, when the app opens and every hour."
+            },
+            {
+              "h": "PDF and .ics files",
+              "p": "No link? Import an .ics file, or your roster as a PDF: Leon's is read without AI, other layouts (AIMS, Netline, CAE…) by AI on the Max plan."
+            },
+            {
+              "h": "Flights ready for the logbook",
+              "p": "Flights, standby, days off, simulators and positioning are recognised. Once a flight is flown, it is offered for the logbook, already filled in. Duplicates are merged, even when the portal changes its identifiers, and your layovers are created from the roster."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Does it work with my airline?",
+              "a": "Yes, as long as it publishes an online calendar, an .ics file or a PDF roster."
+            },
+            {
+              "q": "Are roster flights added to the logbook by themselves?",
+              "a": "No: they are offered once flown, and you confirm them."
+            },
+            {
+              "q": "How often does the roster update?",
+              "a": "Each time the app opens and every hour."
+            }
+          ]
+        }
       },
       "layovers": {
         "title": "Layovers",
@@ -170,7 +500,33 @@
           "Restaurants, bars, beaches, culture… ranked by rating or distance.",
           "Places recommended by Geardown pilots, from 2 recommendations on."
         ],
-        "menu": "Layovers"
+        "menu": "Layovers",
+        "detail": {
+          "sections": [
+            {
+              "h": "Created from your roster",
+              "p": "Each layover in your roster appears by itself, with the hotel, local time, METAR and TAF weather and contacts."
+            },
+            {
+              "h": "The best places around the hotel",
+              "p": "Restaurants, bars, nightclubs, cafés, beaches, culture… with their photo and walking time from the hotel, ranked by rating or distance."
+            },
+            {
+              "h": "Recommended by pilots",
+              "p": "Places recommended by at least two Geardown pilots are highlighted."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Do I need a roster?",
+              "a": "Yes, layovers are created from your roster."
+            },
+            {
+              "q": "Which plan?",
+              "a": "Layovers are part of the Max plan."
+            }
+          ]
+        }
       },
       "faa": {
         "title": "FAA endorsements and the 8710-1 report",
@@ -180,7 +536,37 @@
           "Deadlines tracked: 90-day solo, flight review every 24 calendar months.",
           "Record of the endorsements given, for instructors (14 CFR 61.189)."
         ],
-        "menu": "FAA endorsements and 8710"
+        "menu": "FAA endorsements and 8710",
+        "detail": {
+          "sections": [
+            {
+              "h": "The 96 AC 61-65K templates",
+              "p": "Pick an endorsement: the official text of AC 61-65K is filled in with your name and aircraft."
+            },
+            {
+              "h": "Signed by your instructor",
+              "p": "Your CFI signs on your screen or from their browser, without an account, with their certificate number and RE or expiry date. The endorsement is locked by a fingerprint."
+            },
+            {
+              "h": "The 8710-1 ready for IACRA",
+              "p": "The « Record of Pilot Time » section of form 8710-1 is worked out from your logbook, ready to copy into IACRA. Deadlines are tracked: 90-day solo, flight review every 24 calendar months."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Is the 8710-1 sent to the FAA?",
+              "a": "No, you copy the figures into IACRA."
+            },
+            {
+              "q": "Does my instructor need an account?",
+              "a": "No, they sign from their browser."
+            },
+            {
+              "q": "What about instructors?",
+              "a": "Geardown keeps the record of endorsements you give (14 CFR 61.189)."
+            }
+          ]
+        }
       },
       "roger": {
         "title": "Roger, your assistant",
@@ -194,7 +580,37 @@
         ],
         "demoQ": "Add yesterday's flight",
         "demoA": "Ready: Paris Charles de Gaulle → Nice on F-HGDN, 07:12–08:41 UTC from ADS-B. Check it, then save.",
-        "menu": "Roger, the assistant"
+        "menu": "Roger, the assistant",
+        "detail": {
+          "sections": [
+            {
+              "h": "Your questions, your figures",
+              "p": "Ask « how many hours on the A320 this year? » or « am I current to carry passengers? »: Roger answers from your logbook and the app's own calculations (totals, recency, FTL, next flights), not from a guess."
+            },
+            {
+              "h": "A flight added in one sentence",
+              "p": "Say « add yesterday's flight »: Roger fills it in from your roster and the ADS-B times. The flight opens ready to check, and nothing is saved without you. Roger can also prepare a settings change, which you confirm."
+            },
+            {
+              "h": "Typed, spoken, or with Siri",
+              "p": "Roger reads your roster, explains a METAR or TAF in plain words and reads its answers aloud, with airports in full. On iPhone, ask through Siri or say « Hey Roger »."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Does Roger answer everything?",
+              "a": "No: only questions about aviation and Geardown."
+            },
+            {
+              "q": "How many questions can I ask?",
+              "a": "50 questions a month, on the Max plan."
+            },
+            {
+              "q": "Can I rely on its answers?",
+              "a": "They are based on your data and the app's calculations. Always check a flight or a regulatory point before relying on it."
+            }
+          ]
+        }
       },
       "prebrief": {
         "title": "Pre-briefing: NOTAMs and weather for your trip",
@@ -204,7 +620,37 @@
           "“Key points”: the three that matter for the leg.",
           "A reminder the evening before and 2 hours before report, if you turn it on."
         ],
-        "menu": "NOTAM and weather briefing"
+        "menu": "NOTAM and weather briefing",
+        "detail": {
+          "sections": [
+            {
+              "h": "The whole trip on one screen",
+              "p": "For each trip in your roster: reporting time, maximum FDP, METAR and TAF at departure and arrival, and suggested alternates."
+            },
+            {
+              "h": "NOTAMs sorted and readable",
+              "p": "The official NOTAMs (SIA, SOFIA-Briefing) in force during the sector are sorted as critical, important or for information, each with a plain title. Those with a position are shown on the map, and « Key points » sums up the three that matter for the sector."
+            },
+            {
+              "h": "A reminder at the right time",
+              "p": "If you turn it on, Geardown reminds you of the briefing the day before and 2 hours before reporting."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Does the briefing replace the flight folder?",
+              "a": "No, it helps you prepare. Your operator's flight folder is the reference."
+            },
+            {
+              "q": "Where do the NOTAMs come from?",
+              "a": "From official sources: SIA and SOFIA-Briefing."
+            },
+            {
+              "q": "Do I need a roster?",
+              "a": "Yes, the trips come from your roster."
+            }
+          ]
+        }
       },
       "sleep": {
         "title": "Sleep and fatigue on layovers",
@@ -214,7 +660,37 @@
           "Duties in the circadian low (02:00–06:00) and very early starts over the week.",
           "“Time to sleep” and nap reminders on iPhone, off by default."
         ],
-        "menu": "Sleep and fatigue"
+        "menu": "Sleep and fatigue",
+        "detail": {
+          "sections": [
+            {
+              "h": "Your body's time",
+              "p": "Geardown estimates your body clock from your base and your trips, shifting by about 1 hour a day eastwards and 1.5 hours westwards."
+            },
+            {
+              "h": "When to sleep on a layover",
+              "p": "For each layover: when to sleep, whether to stay on home-base time, when to nap before a night duty, and how many days to readjust once home."
+            },
+            {
+              "h": "The duties that tire",
+              "p": "Duties in the circadian low (02:00–06:00) and very early starts in the week are flagged. On iPhone, « time to sleep » and « nap » reminders can be turned on; they are off by default."
+            }
+          ],
+          "faq": [
+            {
+              "q": "Is this medical advice?",
+              "a": "No, indicative advice. If you are fatigued, follow your operator's procedures."
+            },
+            {
+              "q": "Do I need a roster?",
+              "a": "Yes, the advice is based on your trips."
+            },
+            {
+              "q": "Are reminders on by default?",
+              "a": "No, you turn them on if you wish."
+            }
+          ]
+        }
       }
     },
     "layShow": {
@@ -234,7 +710,11 @@
       "logbook": "Logbook",
       "flying": "Flying and roster",
       "career": "Career"
-    }
+    },
+    "howTitle": "How it works",
+    "faqTitle": "Questions",
+    "planBasic": "Included from the Basic plan",
+    "planMax": "Included in the Max plan"
   },
   "pricing": {
     "title": "Simple pricing",

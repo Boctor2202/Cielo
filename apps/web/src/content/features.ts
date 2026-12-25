@@ -33,3 +33,9 @@ export const FEATURE_GROUPS: { key: "logbook" | "flying" | "career"; items: Feat
   { key: "flying", items: ["roster", "ftl", "prebrief", "sleep", "layovers", "roger"] },
   { key: "career", items: ["licenses", "stats", "cv", "jobs"] },
 ];
+
+/** the plan that includes each feature (none shown when it depends on the use) */
+export const FEATURE_PLAN: Partial<Record<FeatureKey, "basic" | "max">> = {
+  logbook: "basic", import: "basic", licenses: "basic", stats: "basic", offline: "basic", signature: "basic",
+  audit: "max", roger: "max", ftl: "max", roster: "max", prebrief: "max", sleep: "max", layovers: "max", jobs: "max", cv: "max",
+};
