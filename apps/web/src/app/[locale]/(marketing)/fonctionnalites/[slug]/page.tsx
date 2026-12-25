@@ -1,3 +1,5 @@
+import { FEATURE_TITLES } from "@/content/feature-meta";
+import type { Locale } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
@@ -24,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const k = featureBySlug(slug);
   if (!k) return {};
   const t = await getTranslations({ locale, namespace: "features" });
-  return pageMeta(locale, { pathname: "/fonctionnalites/[slug]", params: { slug } }, { title: t(`items.${k}.title`), description: summary(t(`items.${k}.text`)) });
+  return pageMeta(locale, { pathname: "/fonctionnalites/[slug]", params: { slug } }, { title: FEATURE_TITLES[k][locale as Locale], description: summary(t(`items.${k}.text`)) });
 }
 
 export default async function FeaturePage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
@@ -47,7 +49,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ locale
       <JsonLd
         nodes={[
           organizationLd(),
-          webPageLd(locale, href, `${title} · Geardown`, summary(t(`items.${k}.text`))),
+          webPageLd(locale, href, `${FEATURE_TITLES[k][locale as Locale]} · Geardown`, summary(t(`items.${k}.text`))),
           breadcrumbLd([
             { name: "Geardown", url: absolute("/", locale) },
             { name: n("features"), url: absolute("/fonctionnalites", locale) },

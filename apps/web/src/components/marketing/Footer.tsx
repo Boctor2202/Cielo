@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { SITE } from "@/config/site";
+import { VS_PAGES } from "@/content/vs";
 import { Logo } from "../Logo";
 
 function Social({ href, label, d, evenOdd }: { href: string; label: string; d: string; evenOdd?: boolean }) {
@@ -19,7 +20,7 @@ export function Footer() {
   const year = new Date().getFullYear();
   return (
     <footer className="border-t border-border bg-surface">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
         <div>
           <Logo />
           <p className="mt-4 text-sm font-semibold text-text">{SITE.slogan}</p>
@@ -39,9 +40,14 @@ export function Footer() {
           <Link href="/outils/heures-de-nuit">{t("nightTool")}</Link>
           <Link href="/outils/fdp-maximum">{t("fdpTool")}</Link>
           <Link href="/outils/experience-recente">{t("recencyTool")}</Link>
-          <Link href={{ pathname: "/vs/[slug]", params: { slug: "logten-pro" } }}>{t("vsLogten")}</Link>
-          <Link href={{ pathname: "/vs/[slug]", params: { slug: "flight-log" } }}>{t("vsFlightLog")}</Link>
           <Link href="/importer">{t("importFrom")}</Link>
+        </FooterCol>
+        <FooterCol title={t("compare")}>
+          {VS_PAGES.map((v) => (
+            <Link key={v.slug} href={{ pathname: "/vs/[slug]", params: { slug: v.slug } }}>
+              {t("vsLogten").replace("LogTen Pro", v.competitor)}
+            </Link>
+          ))}
         </FooterCol>
         <FooterCol title={t("company")}>
           <Link href="/a-propos">{t("about")}</Link>

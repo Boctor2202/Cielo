@@ -5,12 +5,24 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { POSTS } from "@/content/blog";
 import type { StaticPathname } from "@/i18n/routing";
+import { FEATURE_SLUGS, type FeatureKey } from "@/content/features";
+import { FEATURE_TITLES } from "@/content/feature-meta";
+import { TRIAL_DAYS } from "@/i18n/trial";
 import { JsonLd } from "@/components/JsonLd";
 import { absolute, authorLd, breadcrumbLd, ogImage, organizationLd, pageMeta, seoTitle } from "@/lib/seo";
 
 /** Articles are written in English and French; the Spanish and German URLs show the English text, so they stay out of the index and out of hreflang (else Google sees duplicates of /en). */
 const WRITTEN = ["en", "fr"] as const;
 const writtenIn = (locale: string) => ({ locales: WRITTEN, noindex: !(WRITTEN as readonly string[]).includes(locale) });
+
+/** The feature each article is about, linked at its end (the logbook itself by default). */
+const FEATURE_OF: Record<string, FeatureKey> = {
+  "oro-ftl-limites-temps-de-vol": "ftl",
+  "endossements-faa-ac-61-65": "faa",
+  "cinq-erreurs-carnet-de-vol": "audit",
+  "paper-to-electronic-logbook": "import",
+  "experience-recente-fcl-060": "stats",
+};
 
 export function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }));
@@ -33,6 +45,10 @@ export default async function PostPage({ params }: { params: Promise<{ locale: L
   if (!post) notFound();
   const c = pick(post, locale);
   const url = absolute({ pathname: "/blog/[slug]", params: { slug } }, locale);
+  const feature = FEATURE_OF[slug] ?? "logbook";
+  // the three articles after this one, around the list: every article is linked from three others
+  const at = POSTS.indexOf(post);
+  const related = [1, 2, 3].map((i) => POSTS[(at + i) % POSTS.length]);
   const df = new Intl.DateTimeFormat(intlTag(locale), { dateStyle: "long" });
   return (
     <article className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
@@ -83,6 +99,26 @@ export default async function PostPage({ params }: { params: Promise<{ locale: L
           ),
         )}
       </div>
+      <aside className="mt-12 rounded-xl border border-border bg-surface p-6">
+        <Link href={{ pathname: "/fonctionnalites/[slug]", params: { slug: FEATURE_SLUGS[feature] } }} className="text-lg font-semibold hover:text-accent">
+          {FEATURE_TITLES[feature][locale]} →
+        </Link>
+        <div className="mt-4">
+          <Link href="/inscription" className="btn btn-primary">{t.raw("try").replace("%TRIAL%", String(TRIAL_DAYS))}</Link>
+        </div>
+      </aside>
+      <nav aria-labelledby="next" className="mt-12">
+        <h2 id="next" className="text-xl font-bold tracking-tight">{t("next")}</h2>
+        <ul className="mt-4 space-y-3">
+          {related.map((p) => (
+            <li key={p.slug}>
+              <Link href={{ pathname: "/blog/[slug]", params: { slug: p.slug } }} className="font-medium text-accent underline underline-offset-2">
+                {pick(p, locale).title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </article>
   );
 }

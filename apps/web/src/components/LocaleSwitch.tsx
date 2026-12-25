@@ -10,13 +10,23 @@ import { routing } from "@/i18n/routing";
 const NAMES: Record<string, string> = { en: "English", fr: "Français", es: "Español", de: "Deutsch" };
 
 /**
+ * The route template of a pathname. On the server the pathname of a page whose folder is translated (/features/x) comes
+ * back as its internal path (/fonctionnalites/x), not as a template: linking to it would go through a redirect.
+ */
+function template(pathname: string) {
+  const keys = Object.keys(routing.pathnames);
+  if (keys.includes(pathname)) return pathname;
+  return keys.find((k) => k.includes("[") && new RegExp(`^${k.replace(/\[[^\]]+\]/g, "[^/]+")}$`).test(pathname)) ?? pathname;
+}
+
+/**
  * The language menu: real links to the same page in each language, so it works without JavaScript and for search
  * engines (a <details> opens without script; the script only closes it on an outside click).
  */
 export function LocaleSwitch({ className = "" }: { className?: string }) {
   const locale = useLocale();
   const t = useTranslations("nav");
-  const pathname = usePathname();
+  const pathname = template(usePathname());
   const params = useParams();
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {

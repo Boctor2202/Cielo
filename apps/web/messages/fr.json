@@ -869,7 +869,7 @@
     "about": "À propos",
     "vsLogten": "Geardown ou LogTen Pro",
     "importFrom": "Importer depuis une autre app",
-    "vsFlightLog": "Geardown ou Flight Log"
+    "compare": "Comparer"
   },
   "airlines": {
     "title": "Geardown pour les compagnies et écoles",
@@ -899,7 +899,9 @@
     "subtitle": "Le blog Geardown explique les règles derrière votre carnet de vol : réglementation, conseils et nouveautés.",
     "read": "Lire l'article",
     "back": "Tous les articles",
-    "compare": "Comparatifs"
+    "compare": "Comparatifs",
+    "next": "À lire ensuite",
+    "try": "Essayer Geardown %TRIAL% jours, sans carte"
   },
   "contact": {
     "title": "Contact",

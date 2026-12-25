@@ -356,7 +356,7 @@ export const VS_PAGES: VsPage[] = [
     },
     fr: {
       title: "Geardown ou Logger",
-      description: "Geardown et Logger (Pilot Logbook - Logger) côte à côte : prix, plateformes, import du roster, limites FTL, export, et comment reprendre exactement votre carnet Logger.",
+      description: "Geardown et Logger (Pilot Logbook - Logger) côte à côte : prix, plateformes, import du roster, limites FTL, export et reprise de votre carnet Logger.",
       intro: "Logger (Pilot Logbook - Logger, de 737 Publishing) est un carnet récent pour iPhone, iPad et Mac, conçu par des pilotes. Geardown est un carnet construit autour des règles EASA, avec une version web et une app iPhone. Voici ce qui change, simplement.",
       rows: [
         { topic: "Prix d'entrée", geardown: "39,99 € par an (Basic), 89,99 € par an (Max). Essai gratuit 30 jours, sans carte.", them: "Téléchargement gratuit ; PRO 39,99 $ par an ou 4,99 $ par mois, plus des packs à l'unité (App Store)." },

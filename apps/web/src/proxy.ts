@@ -14,10 +14,12 @@ export default function proxy(req: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
   const res = intl(req);
-  // the bare domain only redirects to a language: say so with a 301 (one page, not a duplicate of /en), but never let a
-  // browser or a cache keep it, since the target depends on the visitor's language
-  if (req.nextUrl.pathname === "/" && res.status >= 300 && res.status < 400 && res.headers.get("location")) {
-    const out = NextResponse.redirect(res.headers.get("location")!, 301);
+  // an address without its language (or with another language's path) redirects: say so with a 301, so search engines
+  // move to the target instead of keeping the old address, but never let a browser or a cache keep it, since the
+  // target can depend on the visitor's language. The app's own redirects are left alone.
+  const moved = req.method === "GET" && res.status >= 300 && res.status < 400 && res.headers.get("location");
+  if (moved && !/^(\/(en|fr|es|de))?\/app(\/|$)/.test(req.nextUrl.pathname)) {
+    const out = NextResponse.redirect(moved, 301);
     res.headers.forEach((v, k) => {
       if (k !== "location") out.headers.set(k, v);
     });

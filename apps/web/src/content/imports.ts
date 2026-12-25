@@ -275,7 +275,7 @@ export const IMPORT_INDEX = {
   },
   fr: {
     title: "Importer votre carnet depuis une autre app",
-    description: "Reprenez votre carnet dans Geardown depuis ForeFlight, LogTen Pro, mccPILOTLOG, Flylog, CrewLounge, MyFlightbook, Safelog et d'autres, chaque total vérifié avant d'enregistrer.",
+    description: "Reprenez votre carnet dans Geardown depuis ForeFlight, LogTen Pro, mccPILOTLOG, CrewLounge, Safelog et d'autres, chaque total vérifié avant d'enregistrer.",
     intro: "Geardown lit les exports des principales apps de carnet de vol, tout carnet en CSV ou Excel, les relevés PDF et les photos de pages de carnet papier. Choisissez votre app pour voir comment son fichier est lu.",
     other: "Une autre app, un tableur ou un carnet papier ? Tout fichier CSV ou Excel avec un vol par ligne peut être importé : vous choisissez les colonnes que Geardown n'a pas reconnues. Les relevés PDF de compagnie (la plupart des formats) et les pages de carnet photographiées (en bêta) sont lus avec l'offre Max.",
   },

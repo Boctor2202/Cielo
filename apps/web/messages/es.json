@@ -869,7 +869,7 @@
     "about": "Acerca de",
     "vsLogten": "Geardown vs LogTen Pro",
     "importFrom": "Import from another app",
-    "vsFlightLog": "Geardown vs Flight Log"
+    "compare": "Comparar"
   },
   "airlines": {
     "title": "Geardown para aerolíneas y escuelas de vuelo",
@@ -899,7 +899,9 @@
     "subtitle": "El blog de Geardown explica las normas que hay detrás de su libro de vuelo: normativa, consejos y novedades del producto.",
     "read": "Leer el artículo",
     "back": "Todos los artículos",
-    "compare": "Comparativas"
+    "compare": "Comparativas",
+    "next": "Siga leyendo",
+    "try": "Pruebe Geardown %TRIAL% días, sin tarjeta"
   },
   "contact": {
     "title": "Contacto",

@@ -30,12 +30,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { href: "/legal/confidentialite", priority: 0.2, freq: "yearly" },
     { href: "/legal/cgu", priority: 0.2, freq: "yearly" },
     { href: "/legal/cookies", priority: 0.2, freq: "yearly" },
-    ...POSTS.map((p) => ({ href: { pathname: "/blog/[slug]" as const, params: { slug: p.slug } }, priority: 0.6, freq: "monthly" as const, lastModified: p.date, locales: ["fr", "en"] as const })),
+    ...POSTS.map((p) => ({ href: { pathname: "/blog/[slug]" as const, params: { slug: p.slug } }, priority: 0.6, freq: "monthly" as const, lastModified: p.updated ?? p.date, locales: ["fr", "en"] as const })),
   ];
   return pages.flatMap((p) =>
     (p.locales ?? routing.locales).map((locale) => ({
       url: absolute(p.href, locale),
-      lastModified: p.lastModified ? new Date(p.lastModified) : new Date(),
+      // only a date we know: "now" on every page at every deploy teaches search engines to ignore the field
+      ...(p.lastModified ? { lastModified: new Date(p.lastModified) } : {}),
       changeFrequency: p.freq,
       priority: p.priority,
       alternates: { languages: Object.fromEntries((p.locales ?? routing.locales).map((l) => [l, absolute(p.href, l)])) },
