@@ -1,6 +1,8 @@
 import { POSTS } from "@/content/blog";
 import { VS_PAGES } from "@/content/vs";
 import { IMPORT_PAGES } from "@/content/imports";
+import { FEATURE_KEYS, FEATURE_SLUGS } from "@/content/features";
+import en from "../../../messages/en.json";
 import { absolute, SITE_URL } from "@/lib/seo";
 
 const SITE_URL_TEXT = SITE_URL;
@@ -44,6 +46,7 @@ export function GET() {
     "## Pages",
     `- [Home](${absolute("/", "en")})`,
     `- [Features](${absolute("/fonctionnalites", "en")})`,
+    ...FEATURE_KEYS.map((k) => `  - [${en.features.items[k].title}](${absolute({ pathname: "/fonctionnalites/[slug]", params: { slug: FEATURE_SLUGS[k] } }, "en")}): ${en.features.items[k].text}`),
     `- [Pricing](${absolute("/tarifs", "en")})`,
     `- [For airlines](${absolute("/compagnies", "en")})`,
     `- [Your data](${absolute("/vos-donnees", "en")}): what is stored and how to export or delete it`,

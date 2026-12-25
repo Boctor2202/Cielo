@@ -73,6 +73,8 @@ export default function More() {
 
       <MenuGroup title={t("more.g.help")}>
         <MenuRow icon={<Ionicons name="chatbubble-ellipses" size={17} color="#fff" />} color="#34C759" label={t("report.title")} onPress={() => router.push(to("feedback"))} />
+        {/* the App Store's own review page (a link, not a custom rating prompt) */}
+        <MenuRow icon={<Ionicons name="star" size={17} color="#fff" />} color="#FF9F0A" label={t("more.rateApp")} onPress={() => void Linking.openURL("https://apps.apple.com/app/id6835045024?action=write-review")} />
         <MenuRow icon={<Ionicons name="shield-checkmark" size={17} color="#fff" />} color="#8E8E93" label={t("more.privacy")} onPress={() => router.push(to("data"))} />
       </MenuGroup>
 
