@@ -4643,5 +4643,21 @@
       "p2": "Les adresses recommandées par les pilotes Geardown",
       "alt": "Escales Geardown : les bars les mieux notés autour de l'hôtel à Genève"
     }
+  },
+  "lp": {
+    "metaTitle": "Geardown, le carnet de vol électronique",
+    "eyebrow": "Carnet de vol électronique",
+    "title": "Le carnet de vol pensé pour les pilotes professionnels.",
+    "lead": "Saisissez vos vols sur iPhone ou dans n'importe quel navigateur, reprenez votre ancien carnet et exportez-le au format de votre autorité.",
+    "points": [
+      "Import depuis LogTen, ForeFlight, mccPILOTLOG, Logger, Safelog ou tout fichier CSV ou Excel, totaux vérifiés avant d'enregistrer",
+      "Export PDF au format EASA, UK, FAA, CASA et d'autres, avec totaux de page",
+      "Temps de nuit calculé à chaque vol ; CDB, copilote et PICUS bien séparés",
+      "Formule Max : import du roster et limites EASA ORO.FTL calculées pour vous"
+    ],
+    "ctaWeb": "Commencer gratuitement sur le web",
+    "ctaDemo": "Voir la démo",
+    "note": "%TRIAL% jours gratuits · Sans carte · Votre carnet reste à vous",
+    "more": "Tout ce que fait Geardown →"
   }
 }

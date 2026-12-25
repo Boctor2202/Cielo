@@ -4643,5 +4643,21 @@
       "p2": "Lugares recomendados por los pilotos de Geardown",
       "alt": "Escalas en Geardown: los bares mejor valorados cerca del hotel en Ginebra"
     }
+  },
+  "lp": {
+    "metaTitle": "Geardown, el libro de vuelo electrónico",
+    "eyebrow": "Libro de vuelo electrónico",
+    "title": "El libro de vuelo pensado para pilotos profesionales.",
+    "lead": "Registre sus vuelos en el iPhone o en cualquier navegador, traiga su libro anterior y expórtelo con el formato de su autoridad.",
+    "points": [
+      "Importación desde LogTen, ForeFlight, mccPILOTLOG, Logger, Safelog o cualquier archivo CSV o Excel, con los totales revisados antes de guardar",
+      "Exportación en PDF con formato EASA, UK, FAA, CASA y otros, con totales por página",
+      "Tiempo nocturno calculado en cada vuelo; PIC, SIC y PICUS por separado",
+      "Plan Max: importación del roster y límites EASA ORO.FTL calculados para usted"
+    ],
+    "ctaWeb": "Empezar gratis en la web",
+    "ctaDemo": "Ver la demo",
+    "note": "%TRIAL% días gratis · Sin tarjeta · Su libro sigue siendo suyo",
+    "more": "Todo lo que hace Geardown →"
   }
 }

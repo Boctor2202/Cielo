@@ -21,6 +21,7 @@ export const routing = defineRouting({
     "/contact": "/contact",
     "/emails": "/emails",
     "/ig": "/ig",
+    "/pilot-logbook": "/pilot-logbook",
     "/a-propos": { fr: "/a-propos", en: "/about", es: "/about", de: "/about" },
     "/vs/[slug]": "/vs/[slug]",
     "/importer": { fr: "/importer", en: "/import", es: "/import", de: "/import" },

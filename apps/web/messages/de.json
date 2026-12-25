@@ -4643,5 +4643,21 @@
       "p2": "Von Geardown-Piloten empfohlene Orte",
       "alt": "Geardown-Layover: die bestbewerteten Bars rund um das Hotel in Genf"
     }
+  },
+  "lp": {
+    "metaTitle": "Geardown, das elektronische Flugbuch",
+    "eyebrow": "Elektronisches Flugbuch",
+    "title": "Das Flugbuch für Berufspiloten.",
+    "lead": "Erfassen Sie Ihre Flüge auf dem iPhone oder in jedem Browser, übernehmen Sie Ihr altes Flugbuch und exportieren Sie es im Format Ihrer Behörde.",
+    "points": [
+      "Import aus LogTen, ForeFlight, mccPILOTLOG, Logger, Safelog oder jeder CSV- oder Excel-Datei, Summen vor dem Speichern geprüft",
+      "PDF-Export im EASA-, UK-, FAA-, CASA- und weiteren Layouts, mit Seitensummen",
+      "Nachtzeit für jeden Flug berechnet; PIC, SIC und PICUS getrennt",
+      "Max-Tarif: Dienstplan-Import und EASA-ORO.FTL-Grenzen für Sie berechnet"
+    ],
+    "ctaWeb": "Kostenlos im Web starten",
+    "ctaDemo": "Demo ansehen",
+    "note": "%TRIAL% Tage kostenlos · Ohne Karte · Ihr Flugbuch bleibt Ihres",
+    "more": "Alles, was Geardown kann →"
   }
 }

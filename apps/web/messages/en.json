@@ -4643,5 +4643,21 @@
       "p2": "Places recommended by Geardown pilots",
       "alt": "Geardown layovers: the best-rated bars around the hotel in Geneva"
     }
+  },
+  "lp": {
+    "metaTitle": "Geardown, the electronic pilot logbook",
+    "eyebrow": "Electronic Pilot Logbook",
+    "title": "The pilot logbook built for professional pilots.",
+    "lead": "Log your flights on iPhone or in any browser, bring your old logbook over, and export it in your authority's layout.",
+    "points": [
+      "Import from LogTen, ForeFlight, mccPILOTLOG, Logger, Safelog or any CSV or Excel file, totals checked before saving",
+      "PDF export in EASA, UK, FAA, CASA and other layouts, with page totals",
+      "Night time worked out for every flight; PIC, SIC and PICUS kept apart",
+      "Max plan: roster import and EASA ORO.FTL limits worked out for you"
+    ],
+    "ctaWeb": "Start free on the web",
+    "ctaDemo": "See the demo",
+    "note": "%TRIAL% days free · No card · Your logbook stays yours",
+    "more": "Everything Geardown does →"
   }
 }
