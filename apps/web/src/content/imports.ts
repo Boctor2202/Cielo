@@ -49,6 +49,7 @@ export const IMPORT_PAGES: ImportPage[] = [
         "Les colonnes habituelles sont ensuite détectées : date, aérodromes de départ et d'arrivée, heures, temps total, CDB, copilote, nuit, IFR, atterrissages et remarques.",
       ],
     },
+    "foreflight",
   ),
   page(
     "logten-pro",
@@ -94,6 +95,7 @@ export const IMPORT_PAGES: ImportPage[] = [
         "Les lignes de titre au-dessus de l'en-tête sont ignorées : la première ligne qui ressemble à des noms de colonnes sert d'en-tête.",
       ],
     },
+    "crewlounge-pilotlog",
   ),
   page(
     "flylog",
@@ -138,6 +140,7 @@ export const IMPORT_PAGES: ImportPage[] = [
         "Les temps en heures:minutes comme en heures décimales sont lus.",
       ],
     },
+    "crewlounge-pilotlog",
   ),
   page(
     "myflightbook",
@@ -160,6 +163,7 @@ export const IMPORT_PAGES: ImportPage[] = [
         "Le total, le CDB, le copilote, la double commande, l'instruction, la nuit, l'IMC, la navigation et les atterrissages sont ensuite détectés.",
       ],
     },
+    "myflightbook",
   ),
   page(
     "safelog",
@@ -182,6 +186,7 @@ export const IMPORT_PAGES: ImportPage[] = [
         "Les décollages et atterrissages de jour et de nuit sont aussi détectés.",
       ],
     },
+    "safelog",
   ),
   page(
     "logbook-pro",
