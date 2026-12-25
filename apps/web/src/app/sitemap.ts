@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { POSTS } from "@/content/blog";
 import { VS_PAGES } from "@/content/vs";
 import { IMPORT_PAGES } from "@/content/imports";
+import { FEATURE_KEYS, FEATURE_SLUGS } from "@/content/features";
 import { absolute } from "@/lib/seo";
 import { routing } from "@/i18n/routing";
 
@@ -11,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: { href: Href; priority: number; freq: "weekly" | "monthly" | "yearly"; lastModified?: string; locales?: readonly ("fr" | "en")[] }[] = [
     { href: "/", priority: 1, freq: "weekly" },
     { href: "/fonctionnalites", priority: 0.9, freq: "monthly" },
+    ...FEATURE_KEYS.map((k) => ({ href: { pathname: "/fonctionnalites/[slug]" as const, params: { slug: FEATURE_SLUGS[k] } }, priority: 0.8, freq: "monthly" as const })),
     { href: "/tarifs", priority: 0.9, freq: "monthly" },
     { href: "/compagnies", priority: 0.7, freq: "monthly" },
     { href: "/blog", priority: 0.7, freq: "weekly" },

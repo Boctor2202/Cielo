@@ -40,7 +40,8 @@
     "screenAlt": "Le tableau de bord Geardown avec le temps total, les objectifs et les 12 derniers mois",
     "tabletAlt": "Le carnet Geardown sur iPad, avec ses totaux de page",
     "phoneAlt": "L'app iPhone Geardown : le carnet",
-    "iosNote": "Gratuit %TRIAL% jours sur iPhone et iPad."
+    "iosNote": "Gratuit %TRIAL% jours sur iPhone et iPad.",
+    "keyword": "Electronic Pilot Logbook · EASA · FAA · CASA"
   },
   "proof": {
     "hours": "heures loggées",
@@ -59,7 +60,8 @@
           "Toutes les colonnes de l'AMC1 FCL.050, temps de nuit au crépuscule civil.",
           "SE / ME / multipilote déduits de l'avion, décollages et atterrissages HUD.",
           "Report des totaux de vos anciens carnets, proposé dès l'inscription."
-        ]
+        ],
+        "menu": "Carnet de vol et exports"
       },
       "import": {
         "title": "Import de toutes les compagnies et de tous les logiciels",
@@ -68,7 +70,8 @@
           "Formats connus lus sans IA et contrôlés sur leurs propres totaux, les autres lus par l'IA.",
           "Écran « Vérifiez vos totaux » avant d'enregistrer.",
           "Un import se défait sans toucher au reste du carnet."
-        ]
+        ],
+        "menu": "Import du carnet"
       },
       "audit": {
         "title": "Audit automatique",
@@ -77,7 +80,8 @@
           "17 contrôles de cohérence.",
           "Bouton « Expliquer » et lien direct vers le vol.",
           "Avant chaque contrôle en vol ou embauche."
-        ]
+        ],
+        "menu": "Audit du carnet"
       },
       "licenses": {
         "title": "Licences, médical, qualifications",
@@ -86,7 +90,8 @@
           "Expérience récente FCL.060, prorogation SEP par l'expérience et suivi MEP (FCL.740.A).",
           "Récence HUD : 3 décollages et 3 atterrissages sur 90 jours.",
           "Lecture d'une licence ou d'un certificat médical en photo, avec votre consentement."
-        ]
+        ],
+        "menu": "Licences et médical"
       },
       "ftl": {
         "title": "Temps de repos et limites FTL",
@@ -95,7 +100,8 @@
           "FDP maximum selon l'heure de présentation, split duty si votre exploitant l'applique.",
           "Cumuls 7 j, 14 j, 28 j, 12 mois.",
           "Repos minimum et repos hebdomadaire."
-        ]
+        ],
+        "menu": "Repos et limites FTL"
       },
       "stats": {
         "title": "Expérience et statistiques",
@@ -104,7 +110,8 @@
           "Grand cercle exact entre 19 000 aérodromes.",
           "Périodes 7 j / 30 j / 90 j / 12 mois.",
           "Objectifs calculés depuis votre carnet et la FCL.060."
-        ]
+        ],
+        "menu": "Statistiques"
       },
       "signature": {
         "title": "Signature numérique des vols",
@@ -113,7 +120,8 @@
           "Empreinte SHA-256 : toute modification après signature est détectée.",
           "Signature sur place ou à distance par lien.",
           "Mention dans l'export PDF."
-        ]
+        ],
+        "menu": "Signature des vols"
       },
       "offline": {
         "title": "Hors ligne et synchronisé",
@@ -122,7 +130,8 @@
           "Base locale sur chaque appareil.",
           "Hébergement en Europe (Londres).",
           "Sauvegarde automatique sur votre compte."
-        ]
+        ],
+        "menu": "Hors ligne et synchro"
       },
       "jobs": {
         "title": "Offres d'emploi pilote",
@@ -131,7 +140,8 @@
           "Filtre « Sur mes types uniquement », région, licence et droit de travailler.",
           "Heures exigées, qualification de type, salaire lus dans l'annonce.",
           "% de correspondance calculé sur votre appareil : votre carnet n'est jamais envoyé."
-        ]
+        ],
+        "menu": "Offres d'emploi"
       },
       "cv": {
         "title": "CV pilote et dossier de candidature",
@@ -140,7 +150,8 @@
           "Heures par catégorie et par type, toujours à jour.",
           "Contrôle avant envoi pour les logiciels de tri (ATS), sans garantie de résultat.",
           "Export PDF, texte et JSON Resume, en français ou en anglais."
-        ]
+        ],
+        "menu": "CV pilote"
       },
       "roster": {
         "title": "Tous les plannings, synchronisés",
@@ -149,7 +160,8 @@
           "Vols, réserves, repos, simulateurs et mises en place reconnus.",
           "Doublons fusionnés, même quand le portail change ses identifiants.",
           "Planning PDF : Leon lu sans IA, les autres mises en page par l'IA (offre Max)."
-        ]
+        ],
+        "menu": "Planning (roster)"
       },
       "layovers": {
         "title": "Escales",
@@ -157,7 +169,8 @@
         "points": [
           "Restaurants, bars, plages, culture… classés par note ou par distance.",
           "Adresses recommandées par les pilotes Geardown, à partir de 2 recommandations."
-        ]
+        ],
+        "menu": "Escales"
       },
       "faa": {
         "title": "Endossements FAA et rapport 8710-1",
@@ -166,7 +179,8 @@
           "Signature avec n° CFI et date RE ou d'expiration, verrouillée par une empreinte.",
           "Échéances suivies : solo 90 jours, flight review 24 mois civils.",
           "Registre des endossements donnés pour les instructeurs (14 CFR 61.189)."
-        ]
+        ],
+        "menu": "Endossements FAA et 8710"
       },
       "roger": {
         "title": "Roger, votre assistant",
@@ -179,7 +193,8 @@
           "Uniquement l'aviation et Geardown ; 50 questions par mois."
         ],
         "demoQ": "Ajoute mon vol d'hier",
-        "demoA": "C'est prêt : Paris Charles de Gaulle → Nice sur F-HGDN, 07:12–08:41 UTC d'après l'ADS-B. Vérifiez puis enregistrez."
+        "demoA": "C'est prêt : Paris Charles de Gaulle → Nice sur F-HGDN, 07:12–08:41 UTC d'après l'ADS-B. Vérifiez puis enregistrez.",
+        "menu": "Roger, l'assistant"
       },
       "prebrief": {
         "title": "Prébriefing : NOTAM et météo de votre rotation",
@@ -188,7 +203,8 @@
           "NOTAM officiels (SIA, SOFIA-Briefing), classés : critiques, importants, à noter.",
           "« À retenir » : les trois points qui comptent pour l'étape.",
           "Rappel la veille et 2 h avant la prise de service, si vous l'activez."
-        ]
+        ],
+        "menu": "Prébriefing NOTAM et météo"
       },
       "sleep": {
         "title": "Sommeil et fatigue en escale",
@@ -197,7 +213,8 @@
           "Horloge du corps calée sur votre base, recalage d'environ 1 h par jour vers l'est et 1 h 30 vers l'ouest.",
           "Services dans le creux circadien (02:00–06:00) et débuts très tôt de la semaine.",
           "Rappels « heure de dormir » et « sieste » sur iPhone, désactivés par défaut."
-        ]
+        ],
+        "menu": "Sommeil et fatigue"
       }
     },
     "layShow": {
@@ -207,6 +224,16 @@
       "walk": "{min} min à pied",
       "km": "{km} km",
       "attribution": "Photos et notes : Google Maps"
+    },
+    "all": "Toutes les fonctionnalités",
+    "learn": "En savoir plus",
+    "others": "Les autres fonctionnalités",
+    "try": "Essayer gratuitement",
+    "kicker": "Geardown · Electronic Pilot Logbook",
+    "groups": {
+      "logbook": "Carnet de vol",
+      "flying": "Vols et planning",
+      "career": "Carrière"
     }
   },
   "pricing": {

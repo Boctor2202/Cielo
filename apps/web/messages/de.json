@@ -40,7 +40,8 @@
     "screenAlt": "Das Geardown-Dashboard mit Gesamtzeit, Zielen und den letzten 12 Monaten",
     "tabletAlt": "Das Geardown-Flugbuch auf dem iPad, mit seinen Seitensummen",
     "phoneAlt": "Die Geardown-iPhone-App: das Flugbuch",
-    "iosNote": "%TRIAL% Tage kostenlos auf iPhone und iPad."
+    "iosNote": "%TRIAL% Tage kostenlos auf iPhone und iPad.",
+    "keyword": "Electronic Pilot Logbook · EASA · FAA · CASA"
   },
   "proof": {
     "hours": "erfasste Stunden",
@@ -59,7 +60,8 @@
           "Alle Spalten nach AMC1 FCL.050, Nachtzeit ab bürgerlicher Dämmerung.",
           "SE / ME / Multi-Pilot aus dem Luftfahrzeug abgeleitet, HUD-Starts und -Landungen.",
           "Übertrag der Summen Ihrer alten Flugbücher, direkt bei der Registrierung angeboten."
-        ]
+        ],
+        "menu": "Flugbuch und Export"
       },
       "import": {
         "title": "Import von jeder Airline und jeder Flugbuch-App",
@@ -68,7 +70,8 @@
           "Bekannte Formate ohne KI gelesen und mit ihren eigenen Summen abgeglichen, die übrigen per KI.",
           "Bildschirm „Summen prüfen“ vor dem Speichern.",
           "Jeder Import lässt sich rückgängig machen, ohne den Rest zu berühren."
-        ]
+        ],
+        "menu": "Flugbuch-Import"
       },
       "audit": {
         "title": "Automatische Prüfung",
@@ -77,7 +80,8 @@
           "17 Konsistenzprüfungen.",
           "Schaltfläche „Erklären“ und direkter Link zum Flug.",
           "Vor jedem Checkflug oder Vorstellungsgespräch."
-        ]
+        ],
+        "menu": "Flugbuch-Prüfung"
       },
       "licenses": {
         "title": "Lizenzen, Tauglichkeit, Berechtigungen",
@@ -86,7 +90,8 @@
           "Fortlaufende Flugerfahrung nach FCL.060, SEP-Verlängerung durch Erfahrung und MEP-Überwachung (FCL.740.A).",
           "HUD-Recency: 3 Starts und 3 Landungen in 90 Tagen.",
           "Lizenz oder Tauglichkeitszeugnis aus einem Foto gelesen, mit Ihrer Zustimmung."
-        ]
+        ],
+        "menu": "Lizenzen und Tauglichkeit"
       },
       "ftl": {
         "title": "Ruhezeiten und FTL-Grenzen",
@@ -95,7 +100,8 @@
           "Max. FDP ab Meldezeit, geteilter Dienst, sofern Ihr Betreiber ihn anwendet.",
           "Summen über 7, 14, 28 Tage und 12 Monate.",
           "Mindestruhezeit und wöchentliche Ruhezeit."
-        ]
+        ],
+        "menu": "Ruhezeiten und FTL"
       },
       "stats": {
         "title": "Erfahrung und Statistiken",
@@ -104,7 +110,8 @@
           "Exakter Großkreis über 19.000 Flugplätze.",
           "Zeiträume 7 / 30 / 90 Tage / 12 Monate.",
           "Ziele berechnet aus Ihrem Flugbuch und FCL.060."
-        ]
+        ],
+        "menu": "Statistiken"
       },
       "signature": {
         "title": "Digitale Flugsignatur",
@@ -113,7 +120,8 @@
           "SHA-256-Fingerabdruck: Jede Änderung nach der Unterschrift wird erkannt.",
           "Unterschrift vor Ort oder per Link aus der Ferne.",
           "Im PDF-Export ausgewiesen."
-        ]
+        ],
+        "menu": "Flugsignatur"
       },
       "offline": {
         "title": "Offline und synchronisiert",
@@ -122,7 +130,8 @@
           "Lokale Datenbank auf jedem Gerät.",
           "Gehostet in Europa (London).",
           "Automatische Sicherung in Ihrem Konto."
-        ]
+        ],
+        "menu": "Offline und Sync"
       },
       "jobs": {
         "title": "Pilotenstellen",
@@ -131,7 +140,8 @@
           "Filter „Nur meine Muster“, Region, Lizenz und Arbeitserlaubnis.",
           "Geforderte Stunden, Musterberechtigung und Gehalt aus der Anzeige gelesen.",
           "Übereinstimmung in % auf Ihrem Gerät berechnet: Ihr Flugbuch wird nie übertragen."
-        ]
+        ],
+        "menu": "Pilotenjobs"
       },
       "cv": {
         "title": "Piloten-Lebenslauf und Bewerbungsunterlagen",
@@ -140,7 +150,8 @@
           "Stunden nach Kategorie und Muster, immer aktuell.",
           "Prüfung vor dem Versand für Bewerbermanagementsysteme (ATS), ohne Erfolgsgarantie.",
           "Export als PDF, Text und JSON Resume, auf Englisch oder Französisch."
-        ]
+        ],
+        "menu": "Piloten-Lebenslauf"
       },
       "roster": {
         "title": "Jeder Dienstplan, synchronisiert",
@@ -149,7 +160,8 @@
           "Flüge, Bereitschaft, Ruhezeit, Simulator und Positionierung erkannt.",
           "Duplikate zusammengeführt, auch wenn das Portal seine Kennungen ändert.",
           "PDF-Dienstpläne: Leon ohne KI gelesen, andere Layouts per KI (Tarif Max)."
-        ]
+        ],
+        "menu": "Dienstplan (Roster)"
       },
       "layovers": {
         "title": "Layovers",
@@ -157,7 +169,8 @@
         "points": [
           "Restaurants, Bars, Strände, Kultur… nach Bewertung oder Entfernung sortiert.",
           "Von Geardown-Piloten empfohlene Orte, ab 2 Empfehlungen."
-        ]
+        ],
+        "menu": "Layover"
       },
       "faa": {
         "title": "FAA-Endorsements und der Bericht 8710-1",
@@ -166,7 +179,8 @@
           "Unterschrieben mit CFI-Nummer und RE- oder Ablaufdatum, mit Fingerabdruck versiegelt.",
           "Fristen überwacht: 90-Tage-Solo, Flight Review alle 24 Kalendermonate.",
           "Verzeichnis der erteilten Endorsements für Lehrberechtigte (14 CFR 61.189)."
-        ]
+        ],
+        "menu": "FAA-Endorsements und 8710"
       },
       "roger": {
         "title": "Roger, Ihr Assistent",
@@ -179,7 +193,8 @@
           "Nur Luftfahrt und Geardown; 50 Fragen pro Monat."
         ],
         "demoQ": "Füge meinen Flug von gestern hinzu",
-        "demoA": "Fertig: Paris Charles de Gaulle → Nizza mit F-HGDN, 07:12–08:41 UTC laut ADS-B. Prüfen, dann speichern."
+        "demoA": "Fertig: Paris Charles de Gaulle → Nizza mit F-HGDN, 07:12–08:41 UTC laut ADS-B. Prüfen, dann speichern.",
+        "menu": "Roger, der Assistent"
       },
       "prebrief": {
         "title": "Prebriefing: NOTAMs und Wetter Ihrer Rotation",
@@ -188,7 +203,8 @@
           "Offizielle NOTAMs (französischer SIA, SOFIA-Briefing), geordnet: kritisch, wichtig, zu beachten.",
           "„Das Wichtigste“: die drei Punkte, die für den Abschnitt zählen.",
           "Erinnerung am Vorabend und 2 Stunden vor Dienstbeginn, wenn Sie sie einschalten."
-        ]
+        ],
+        "menu": "NOTAM- und Wetterbriefing"
       },
       "sleep": {
         "title": "Schlaf und Müdigkeit im Layover",
@@ -197,7 +213,8 @@
           "Innere Uhr auf Ihre Basis eingestellt, Umstellung um etwa 1 h pro Tag nach Osten und 1 h 30 nach Westen.",
           "Dienste im zirkadianen Tief (02:00–06:00) und sehr frühe Dienstbeginne der Woche.",
           "Erinnerungen an Schlafenszeit und Nickerchen auf dem iPhone, standardmäßig aus."
-        ]
+        ],
+        "menu": "Schlaf und Müdigkeit"
       }
     },
     "layShow": {
@@ -207,6 +224,16 @@
       "walk": "{min} Min. zu Fuß",
       "km": "{km} km",
       "attribution": "Fotos und Bewertungen: Google Maps"
+    },
+    "all": "Alle Funktionen",
+    "learn": "Mehr erfahren",
+    "others": "Weitere Funktionen",
+    "try": "Kostenlos testen",
+    "kicker": "Geardown · Electronic Pilot Logbook",
+    "groups": {
+      "logbook": "Flugbuch",
+      "flying": "Flüge und Dienstplan",
+      "career": "Karriere"
     }
   },
   "pricing": {

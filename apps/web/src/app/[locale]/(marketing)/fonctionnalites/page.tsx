@@ -1,7 +1,7 @@
 import { PageLd } from "@/components/marketing/PageLd";
 import { seoMeta } from "@/content/seo-meta";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { CtaBand, Features, PageHeader } from "@/components/marketing/sections";
+import { CtaBand, FeatureIndex, PageHeader } from "@/components/marketing/sections";
 import { pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -18,7 +18,9 @@ export default async function FeaturesPage({ params }: { params: Promise<{ local
     <>
       <PageLd route="/fonctionnalites" locale={locale} />
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
-      <Features detailed />
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
+        <FeatureIndex />
+      </section>
       <CtaBand />
     </>
   );

@@ -9,12 +9,13 @@ import { SITE } from "@/config/site";
 import { BrowserFrame, LaptopFrame, PhoneFrame, Shot } from "./Shot";
 import { FeatureTabs } from "./FeatureTabs";
 import { Reveal } from "./Reveal";
+import { FEATURE_ICONS, FEATURE_KEYS, FEATURE_SLUGS, type FeatureKey } from "@/content/features";
 
 /** features shown by a clip filmed on the real app rather than a still */
 const CLIPS: Partial<Record<(typeof FEATURE_KEYS)[number], ClipName>> = { import: "import", audit: "audit", signature: "sign", licenses: "licences", ftl: "ftl", cv: "cv", jobs: "jobs" };
 
-export const FEATURE_KEYS = ["logbook", "import", "audit", "roger", "licenses", "ftl", "roster", "prebrief", "sleep", "stats", "layovers", "signature", "faa", "offline", "jobs", "cv"] as const;
-const ICONS = { prebrief: ClipboardList, sleep: Moon, roger: Bot, faa: FileSignature, roster: CalendarRange, layovers: Hotel, logbook: FileDown, import: Upload, audit: ScanSearch, licenses: BadgeCheck, ftl: CalendarClock, stats: Map, signature: PenLine, offline: CloudOff, jobs: Briefcase, cv: FileUser };
+export { FEATURE_KEYS };
+const ICONS = FEATURE_ICONS;
 
 export function Hero() {
   const t = useTranslations("hero");
@@ -239,24 +240,59 @@ export function Features({ detailed = false }: { detailed?: boolean }) {
                   ))}
                 </ul>
               </div>
-              {k === "layovers" ? (
-                <LayoverShowcase alt={t(`items.${k}.title`)} />
-              ) : k === "roger" ? (
-                <RogerShowcase q={t("items.roger.demoQ")} a={t("items.roger.demoA")} />
-              ) : CLIPS[k] ? (
-                <div className="overflow-hidden rounded-2xl border border-border shadow-[0_40px_90px_-30px_rgba(2,6,23,.55)]">
-                  <DemoClip name={CLIPS[k]!} label={t(`items.${k}.title`)} />
-                </div>
-              ) : (
-                <BrowserFrame>
-                  <Shot name={k} alt={t(`items.${k}.title`)} className="w-full" />
-                </BrowserFrame>
-              )}
+              <FeatureMedia k={k} />
             </article>
           );
         })}
       </div>
     </section>
+  );
+}
+
+/** the screen, clip or showcase of a feature */
+export function FeatureMedia({ k }: { k: FeatureKey }) {
+  const t = useTranslations("features");
+  return k === "layovers" ? (
+    <LayoverShowcase alt={t(`items.${k}.title`)} />
+  ) : k === "roger" ? (
+    <RogerShowcase q={t("items.roger.demoQ")} a={t("items.roger.demoA")} />
+  ) : CLIPS[k] ? (
+    <div className="overflow-hidden rounded-2xl border border-border shadow-[0_40px_90px_-30px_rgba(2,6,23,.55)]">
+      <DemoClip name={CLIPS[k]!} label={t(`items.${k}.title`)} />
+    </div>
+  ) : (
+    <BrowserFrame>
+      <Shot name={k} alt={t(`items.${k}.title`)} className="w-full" />
+    </BrowserFrame>
+  );
+}
+
+/** every feature as a card leading to its own page */
+export function FeatureIndex({ exclude }: { exclude?: FeatureKey }) {
+  const t = useTranslations("features");
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {FEATURE_KEYS.filter((k) => k !== exclude).map((k) => {
+        const Icon = ICONS[k];
+        return (
+          <li key={k}>
+            <Link
+              href={{ pathname: "/fonctionnalites/[slug]", params: { slug: FEATURE_SLUGS[k] } }}
+              className="group flex h-full flex-col rounded-2xl border border-border bg-surface/40 p-6 transition-colors duration-200 hover:border-accent/60 hover:bg-surface"
+            >
+              <span className="flex items-center gap-3 text-lg font-bold tracking-tight">
+                <Icon size={22} className="shrink-0 text-accent" aria-hidden />
+                {t(`items.${k}.title`)}
+              </span>
+              <span className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-muted">{t(`items.${k}.text`)}</span>
+              <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-accent">
+                {t("learn")} <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

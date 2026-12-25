@@ -9,6 +9,7 @@ export const routing = defineRouting({
   pathnames: {
     "/": "/",
     "/fonctionnalites": { fr: "/fonctionnalites", en: "/features", es: "/features", de: "/features" },
+    "/fonctionnalites/[slug]": { fr: "/fonctionnalites/[slug]", en: "/features/[slug]", es: "/features/[slug]", de: "/features/[slug]" },
     "/tarifs": { fr: "/tarifs", en: "/pricing", es: "/pricing", de: "/pricing" },
     "/compagnies": { fr: "/compagnies", en: "/airlines", es: "/airlines", de: "/airlines" },
     "/blog": "/blog",

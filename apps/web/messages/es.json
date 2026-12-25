@@ -40,7 +40,8 @@
     "screenAlt": "El panel de Geardown con el tiempo total, los objetivos y los últimos 12 meses",
     "tabletAlt": "El libro de vuelo de Geardown en iPad, con sus totales de página",
     "phoneAlt": "La app de Geardown para iPhone: el libro de vuelo",
-    "iosNote": "Gratis %TRIAL% días en iPhone y iPad."
+    "iosNote": "Gratis %TRIAL% días en iPhone y iPad.",
+    "keyword": "Electronic Pilot Logbook · EASA · FAA · CASA"
   },
   "proof": {
     "hours": "horas registradas",
@@ -59,7 +60,8 @@
           "Todas las columnas de AMC1 FCL.050, tiempo nocturno a partir del crepúsculo civil.",
           "SE / ME / multipiloto deducidos de la aeronave, despegues y aterrizajes HUD.",
           "Traslade los totales de sus antiguos libros de vuelo, propuesto desde el registro."
-        ]
+        ],
+        "menu": "Libro de vuelo y exportación"
       },
       "import": {
         "title": "Importación desde cualquier aerolínea y cualquier app de libro de vuelo",
@@ -68,7 +70,8 @@
           "Formatos conocidos leídos sin IA y cotejados con sus propios totales, los demás leídos por IA.",
           "Pantalla «Compruebe sus totales» antes de guardar.",
           "Cualquier importación puede deshacerse sin afectar al resto."
-        ]
+        ],
+        "menu": "Importación"
       },
       "audit": {
         "title": "Auditoría automática",
@@ -77,7 +80,8 @@
           "17 comprobaciones de coherencia.",
           "Botón «Explicar» y enlace directo al vuelo.",
           "Antes de cada chequeo o entrevista."
-        ]
+        ],
+        "menu": "Auditoría del libro"
       },
       "licenses": {
         "title": "Licencias, certificado médico, habilitaciones",
@@ -86,7 +90,8 @@
           "Experiencia reciente FCL.060, revalidación SEP por experiencia y seguimiento MEP (FCL.740.A).",
           "Experiencia reciente HUD: 3 despegues y 3 aterrizajes en 90 días.",
           "Lectura de una licencia o certificado médico a partir de una foto, con su consentimiento."
-        ]
+        ],
+        "menu": "Licencias y médico"
       },
       "ftl": {
         "title": "Descanso y límites FTL",
@@ -95,7 +100,8 @@
           "FDP máximo desde la hora de presentación, actividad fraccionada si su operador la aplica.",
           "Totales de 7, 14, 28 días y 12 meses.",
           "Descanso mínimo y descanso semanal."
-        ]
+        ],
+        "menu": "Descanso y límites FTL"
       },
       "stats": {
         "title": "Experiencia y estadísticas",
@@ -104,7 +110,8 @@
           "Ortodrómica exacta sobre 19.000 aeródromos.",
           "Periodos de 7 / 30 / 90 días / 12 meses.",
           "Objetivos calculados a partir de su libro de vuelo y de FCL.060."
-        ]
+        ],
+        "menu": "Estadísticas"
       },
       "signature": {
         "title": "Firma digital de vuelos",
@@ -113,7 +120,8 @@
           "Huella SHA-256: cualquier cambio posterior a la firma se detecta.",
           "Firma en persona o a distancia mediante enlace.",
           "Visible en la exportación PDF."
-        ]
+        ],
+        "menu": "Firma de vuelos"
       },
       "offline": {
         "title": "Sin conexión y sincronizado",
@@ -122,7 +130,8 @@
           "Base de datos local en cada dispositivo.",
           "Alojado en Europa (Londres).",
           "Copia de seguridad automática en su cuenta."
-        ]
+        ],
+        "menu": "Sin conexión y sincronización"
       },
       "jobs": {
         "title": "Empleo para pilotos",
@@ -131,7 +140,8 @@
           "Filtro «Solo mis tipos», región, licencia y derecho a trabajar.",
           "Horas requeridas, habilitación de tipo y salario leídos en la oferta.",
           "Porcentaje de coincidencia calculado en su dispositivo: su libro de vuelo nunca se envía."
-        ]
+        ],
+        "menu": "Ofertas de empleo"
       },
       "cv": {
         "title": "CV de piloto y expediente de candidatura",
@@ -140,7 +150,8 @@
           "Horas por categoría y por tipo, siempre al día.",
           "Comprobación previa al envío para los sistemas de seguimiento de candidatos (ATS), sin resultado garantizado.",
           "Exportación PDF, texto y JSON Resume, en inglés o en francés."
-        ]
+        ],
+        "menu": "CV de piloto"
       },
       "roster": {
         "title": "Cualquier programación, sincronizada",
@@ -149,7 +160,8 @@
           "Vuelos, imaginarias, descansos, simulador y posicionamientos reconocidos.",
           "Duplicados fusionados, incluso cuando el portal cambia sus identificadores.",
           "Programaciones en PDF: Leon leído sin IA, otros formatos mediante IA (plan Max)."
-        ]
+        ],
+        "menu": "Planning (roster)"
       },
       "layovers": {
         "title": "Escalas",
@@ -157,7 +169,8 @@
         "points": [
           "Restaurantes, bares, playas, cultura… ordenados por valoración o distancia.",
           "Lugares recomendados por pilotos de Geardown, a partir de 2 recomendaciones."
-        ]
+        ],
+        "menu": "Escalas"
       },
       "faa": {
         "title": "Endorsements FAA y el informe 8710-1",
@@ -166,7 +179,8 @@
           "Firmado con el número de CFI y la fecha de RE o de vencimiento, sellado con una huella.",
           "Plazos controlados: solo de 90 días, flight review cada 24 meses naturales.",
           "Registro de los endorsements otorgados, para instructores (14 CFR 61.189)."
-        ]
+        ],
+        "menu": "Endosos FAA y 8710"
       },
       "roger": {
         "title": "Roger, su asistente",
@@ -179,7 +193,8 @@
           "Solo aviación y Geardown; 50 preguntas al mes."
         ],
         "demoQ": "Añade mi vuelo de ayer",
-        "demoA": "Listo: París Charles de Gaulle → Niza en F-HGDN, 07:12–08:41 UTC según ADS-B. Revíselo y guárdelo."
+        "demoA": "Listo: París Charles de Gaulle → Niza en F-HGDN, 07:12–08:41 UTC según ADS-B. Revíselo y guárdelo.",
+        "menu": "Roger, el asistente"
       },
       "prebrief": {
         "title": "Prebriefing: NOTAM y meteorología de su rotación",
@@ -188,7 +203,8 @@
           "NOTAM oficiales (SIA francés, SOFIA-Briefing), ordenados: críticos, importantes, a tener en cuenta.",
           "«Lo esencial»: los tres puntos que cuentan para el tramo.",
           "Aviso la víspera y 2 h antes de la presentación, si lo activa."
-        ]
+        ],
+        "menu": "Briefing NOTAM y meteo"
       },
       "sleep": {
         "title": "Sueño y fatiga en escala",
@@ -197,7 +213,8 @@
           "Reloj del cuerpo según su base, reajuste de 1 h al día hacia el este y 1 h 30 hacia el oeste.",
           "Servicios en el mínimo circadiano (02:00–06:00) y presentaciones muy tempranas de la semana.",
           "Recordatorios de sueño y siesta en iPhone, desactivados por defecto."
-        ]
+        ],
+        "menu": "Sueño y fatiga"
       }
     },
     "layShow": {
@@ -207,6 +224,16 @@
       "walk": "{min} min a pie",
       "km": "{km} km",
       "attribution": "Fotos y valoraciones: Google Maps"
+    },
+    "all": "Todas las funciones",
+    "learn": "Más información",
+    "others": "Las demás funciones",
+    "try": "Pruébelo gratis",
+    "kicker": "Geardown · Electronic Pilot Logbook",
+    "groups": {
+      "logbook": "Libro de vuelo",
+      "flying": "Vuelos y planning",
+      "career": "Carrera"
     }
   },
   "pricing": {

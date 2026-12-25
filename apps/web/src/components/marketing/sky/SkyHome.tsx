@@ -58,8 +58,11 @@ export function SkyHero() {
   return (
     <section className="mx-auto grid min-h-[calc(100svh-4rem)] max-w-6xl items-center gap-10 px-5 py-16 sm:px-6 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
       <div>
-        <p className="sky-rv text-xs font-semibold uppercase tracking-[0.2em] text-white/75">{t("eyebrow")}</p>
-        <h1 className={`sky-rv d1 mt-4 max-w-4xl text-balance ${serif.className} text-[2.9rem] font-medium leading-[1.02] tracking-[-0.02em] sm:text-6xl lg:text-[4.2rem]`}>{t("title")}</h1>
+        {/* the search keywords lead the page's main heading, in every language */}
+        <h1>
+          <span className="sky-rv block text-xs font-semibold uppercase tracking-[0.2em] text-white/80 sm:text-sm">{t("keyword")}</span>
+          <span className={`sky-rv d1 mt-4 block max-w-4xl text-balance ${serif.className} text-[2.9rem] font-medium leading-[1.02] tracking-[-0.02em] sm:text-6xl lg:text-[4.2rem]`}>{t("title")}</span>
+        </h1>
         <p className={`sky-rv d2 ${lead}`}>{t("subtitle")}</p>
         <div className="sky-rv d2 mt-9 flex flex-wrap items-center gap-4">
           <Link href="/inscription" className="btn min-h-12 !bg-white !px-6 text-base !text-[#0A1626] hover:!bg-white/90">
