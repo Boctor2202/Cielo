@@ -1,3 +1,5 @@
+import { Link } from "@/i18n/navigation";
+import { FOUNDER } from "@/content/founder";
 import { useLocale, useTranslations } from "next-intl";
 import { SITE } from "@/config/site";
 
@@ -50,25 +52,26 @@ export function ThirdPartyProof() {
   );
 }
 
-/** The founder, with face and bio. Hidden until SITE.founder is filled. */
-export function FounderBlock() {
-  const t = useTranslations("trust");
-  const locale = useLocale();
-  const f = SITE.founder;
-  if (!f) return null;
-  const bio = f.bio[locale] ?? f.bio.en;
-  const role = f.role[locale] ?? f.role.en;
-  if (!bio) return null;
+/** The founder, with face and story: in full on the about page, a short version with a link on the home page. */
+export function FounderBlock({ short = false }: { short?: boolean }) {
+  const f = FOUNDER.text[useLocale() as keyof typeof FOUNDER.text];
   return (
-    <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <h2 className="text-3xl font-bold tracking-tight">{t("founder")}</h2>
-      <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-start">
+    <section className={`mx-auto px-4 sm:px-6 ${short ? "max-w-3xl py-16" : "max-w-5xl py-12"}`}>
+      <div className={`grid items-start gap-8 ${short ? "sm:grid-cols-[180px_1fr]" : "md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={f.photo} alt={SITE.company.publisher} width={128} height={128} className="h-32 w-32 shrink-0 rounded-2xl object-cover" />
+        <img src={FOUNDER.photo} alt={`${SITE.company.publisher}, ${f.role}`} width={FOUNDER.width} height={FOUNDER.height} loading={short ? "lazy" : undefined} className={`h-auto w-full rounded-2xl ${short ? "max-w-[220px]" : "max-w-md md:sticky md:top-24"}`} />
         <div>
-          <p className="font-semibold">{SITE.company.publisher}</p>
-          {role && <p className="text-sm text-muted">{role}</p>}
-          <p className="mt-4 leading-relaxed">{bio}</p>
+          <h2 className={`font-bold tracking-tight ${short ? "text-2xl" : "text-3xl"}`}>{f.heading}</h2>
+          <p className="mt-3 font-semibold">{SITE.company.publisher}</p>
+          <p className="text-sm text-muted">{f.role}</p>
+          {(short ? [f.short] : f.bio).map((x) => (
+            <p key={x.slice(0, 24)} className="mt-4 leading-relaxed">{x}</p>
+          ))}
+          {short && (
+            <p className="mt-4">
+              <Link href="/a-propos" className="font-semibold text-accent">{f.more} →</Link>
+            </p>
+          )}
         </div>
       </div>
     </section>

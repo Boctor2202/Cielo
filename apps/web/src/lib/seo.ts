@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { SITE } from "@/config/site";
+import { FOUNDER } from "@/content/founder";
 
 /** Public site URL (canonical links, sitemap, Open Graph). Set NEXT_PUBLIC_SITE_URL once the custom domain is live. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://geardown.app").replace(/\/$/, "");
@@ -58,7 +59,7 @@ export function seoTitle(title: string, where: string) {
 
 /** The person behind the articles (the site's publisher, named in the legal notice). */
 export function authorLd(locale: string) {
-  return { "@type": "Person", name: SITE.company.publisher, url: absolute("/a-propos", locale), worksFor: { "@id": `${SITE_URL}/#organization` } };
+  return { "@type": "Person", name: SITE.company.publisher, jobTitle: FOUNDER.text[locale as Locale]?.role ?? FOUNDER.text.en.role, image: SITE_URL + FOUNDER.photo, url: absolute("/a-propos", locale), worksFor: { "@id": `${SITE_URL}/#organization` } };
 }
 
 export function organizationLd() {

@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/marketing/sections";
 import { FounderBlock } from "@/components/marketing/Trust";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/config/site";
-import { organizationLd, pageMeta } from "@/lib/seo";
+import { authorLd, organizationLd, pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -23,7 +23,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   return (
     <>
       <PageLd route="/a-propos" locale={locale} />
-      <JsonLd nodes={[organizationLd()]} />
+      <JsonLd nodes={[organizationLd(), authorLd(locale)]} />
       <PageHeader title={t("title")} subtitle={t("lead")} />
       <FounderBlock />
       <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6">

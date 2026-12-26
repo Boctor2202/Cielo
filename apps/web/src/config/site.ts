@@ -72,11 +72,6 @@ export const SITE = {
    * Hidden while empty. e.g. { label: "App Store", value: "4.8 / 5 (42 ratings)", date: "2027-01", url: "https://…" }
    */
   thirdParty: [] as { label: string; value: string; date: string; url?: string }[],
-  /**
-   * The founder block on the about page and the home page (TO FILL: photo in /public and a short bio in each language).
-   * Hidden while photo or bio is missing. e.g. { photo: "/founder.webp", role: { fr: "Pilote de ligne…", en: "…" }, bio: { fr: "…", en: "…" } }
-   */
-  founder: null as { photo: string; role: Record<string, string>; bio: Record<string, string> } | null,
   /** profiles the company owns, for the Organization's sameAs (add X, YouTube, GitHub, Crunchbase… once they exist) */
   get sameAs(): string[] {
     return [this.social.linkedin, this.social.instagram, this.social.youtube, this.social.x, this.stores.appStoreUrl, this.stores.playStoreUrl].filter((u) => u && u !== "#");

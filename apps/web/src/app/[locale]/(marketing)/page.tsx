@@ -47,7 +47,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </SkyPanel>
         <SkyPanel>
           <OwnershipBlock />
-          <FounderBlock />
+          <FounderBlock short />
           <Faq />
         </SkyPanel>
         <SkyEnd />
