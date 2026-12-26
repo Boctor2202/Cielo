@@ -160,7 +160,7 @@ How many hours do you have left? 👇
 
 #pilotlife #airlinepilot #easa #faa #flighttimelimitations #pilotlogbook #avgeek #pilotsofinstagram
 
-## Medical: the 45-day window (42 s, music)
+## Medical: the 45-day window (48 s, music)
 Video: `medical-45-reel.mp4` · cover: `medical-45-cover.jpg`
 
 One day too early, and your medical loses 6 weeks. 🩺
@@ -174,7 +174,7 @@ Within the last 45 days, it's a revalidation: the new period starts from your ol
 Same trap for your type rating, with a 3-month window (FCL.740). Under the FAA there is no window: a medical always runs from the month of the exam (14 CFR 61.23).
 Not sure? Ask your AME before you book.
 
-Geardown keeps every expiry date in one place and reminds you before each one. Now on the App Store, link in bio.
+New in Geardown: a reminder on the first day you can revalidate without losing a single day (EASA medicals, class, type and IR ratings). Now on the App Store, link in bio.
 
 When does your medical expire? 👇
 

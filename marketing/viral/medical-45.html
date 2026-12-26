@@ -22,6 +22,13 @@
 .bx{margin:0 70px;border-radius:40px;padding:40px 44px;text-align:left;font-size:58px;font-weight:800;line-height:1.18;background:#0F2238;border:5px solid}
 .bx small{display:block;font-size:42px;font-weight:700;color:#B9C8D8;margin-top:14px;line-height:1.25}
 .ref{font-size:32px;letter-spacing:.06em;color:#93A6BC;font-weight:700;margin-top:60px}
+.ph{position:absolute;left:120px;right:120px;top:600px;height:856px;border-radius:70px;border:5px solid rgba(147,166,188,.45);background:linear-gradient(170deg,#17406b,#0c2036 62%,#0a1a2c);box-shadow:0 40px 120px rgba(0,0,0,.55);text-align:center;box-sizing:border-box;padding-top:44px}
+.ph .d{font-size:36px;font-weight:700;color:#C9D8E8}.ph .t{font-size:150px;font-weight:800;line-height:1.05}
+.nt{position:absolute;left:28px;right:28px;top:300px;border-radius:40px;background:rgba(240,245,250,.96);color:#07111F;text-align:left;padding:30px 34px}
+.nt .a{display:flex;align-items:center;gap:16px;font-size:30px;font-weight:700;color:#5C6F85}.nt .a .logo svg{width:44px;height:44px}.nt .a span:last-child{margin-left:auto}
+.nt b{display:block;font-size:44px;font-weight:800;line-height:1.15;margin-top:14px}.nt p{margin:10px 0 0;font-size:38px;font-weight:600;line-height:1.25;color:#24384D}
+.dc{position:absolute;left:28px;right:28px;top:648px;border-radius:40px;background:#0F2238;border:3px solid rgba(147,166,188,.3);text-align:left;padding:28px 34px;box-sizing:border-box}
+.dc .a{display:flex;justify-content:space-between;align-items:center;font-size:44px;font-weight:800}.dc .a span{font-size:32px;color:#F5B942}.dc p{margin:12px 0 0;font-size:33px;font-weight:700;line-height:1.25;color:#22C55E}
 </style></head><body>
 <div class="bg"></div><canvas id="fx" width="1080" height="1920"></canvas>
 
@@ -62,19 +69,28 @@
   <div class="ref" id="v2">EASA FCL.740 · 14 CFR 61.23</div>
 </div></div>
 
-<div class="scene" id="s5"><div class="center">
+<div class="scene" id="s5">
+  <div class="top"><div class="k">New in Geardown</div><div class="h" style="margin-top:18px;font-size:84px">It tells you<br><span class="g">the right day.</span></div></div>
+  <div class="ph" id="n0"><div class="d">Sunday 16 May</div><div class="t">9:00</div>
+    <div class="nt" id="n1"><div class="a"><span>GEARDOWN</span><span>now</span></div><b>Class 1: you can revalidate from today</b><p>The new validity will run from 30 June 2027</p></div>
+    <div class="dc" id="n2"><div class="a">Class 1<span>45 days left</span></div><p>You can revalidate now ✓</p></div></div>
+  <div class="q" style="top:1480px;font-size:46px;color:#B9C8D8" id="n3">EASA medicals, class, type and IR ratings</div>
+</div>
+
+<div class="scene" id="s6"><div class="center">
   <span class="wm" style="font-size:80px" id="e0"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
-  <div class="ask" style="font-size:66px" id="e1">Every expiry date in one place.<br><span class="g">A reminder before each one.</span></div>
+  <div class="ask" style="font-size:59px" id="e1">Every expiry date in one place.<br><span class="g">A reminder on the right day.</span></div>
   <div class="ask" style="font-size:86px;margin-top:80px" id="e2">When does your<br>medical expire? 👇</div>
   <div class="soon" style="letter-spacing:.14em" id="e3">Now on the App Store</div>
 </div></div>
 
 <script>
-const T=[0,4.8,12.4,21,29,35.6],$=(i)=>document.getElementById(i);
-window.DURATION=42;
+const T=[0,4.8,12.4,21,29,35.6,42.4],$=(i)=>document.getElementById(i);
+window.DURATION=48;
 // the dates in the example, checked: 45 and 46 days before 30 June 2027
 const dd=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 if(dd('2027-05-16','2027-06-30')!==45||dd('2027-05-15','2027-06-30')!==46||dd('2028-05-15','2028-06-30')<42)throw new Error('dates');
+if(new Date('2027-05-16').getUTCDay()!==0)throw new Error('weekday');
 const show=(id,x,d=.3)=>{$(id).style.opacity=cl(x/d);};
 const popIn=(id,x)=>{$(id).style.opacity=cl(x/.12);$(id).style.transform=`scale(${x<0?.6:.6+.4*pop(x/.45)})`;};
 const slide=(id,x,s=-1)=>{$(id).style.opacity=cl(x/.2);$(id).style.transform=`translateX(${90*s*(1-ease(x/.45))}px)`;};
@@ -97,7 +113,8 @@ window.setT=(t)=>{
   // why
   const d=t-T[3];slide('w0',d-.4);slide('w1',d-3,1);show('w2',d-4.4);
   const g=t-T[4];slide('v0',g-.4);slide('v1',g-2.8,1);show('v2',g-3.8);
-  const z=t-T[5];$('e0').style.transform=`scale(${z<.1?0:pop((z-.1)/.5)})`;show('e1',z-.5);popIn('e2',z-2);show('e3',z-3);
+  const n=t-T[5];show('n0',n-.2,.4);popIn('n1',n-1.2);slide('n2',n-3);show('n3',n-4);
+  const z=t-T[6];$('e0').style.transform=`scale(${z<.1?0:pop((z-.1)/.5)})`;show('e1',z-.5);popIn('e2',z-2);show('e3',z-3);
 };
 </script>
 <script src="common.js"></script>

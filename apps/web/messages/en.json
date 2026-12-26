@@ -175,9 +175,10 @@
       },
       "licenses": {
         "title": "Licences, medical, ratings",
-        "text": "Licences, medical certificate, SEP, MEP, TR, IR, FI, LPE… A photo of your licence or medical certificate fills in the entries (Max plan), which you check before saving. Alerts 90, 30 and 7 days before every expiry, by notification and e-mail.",
+        "text": "Licences, medical certificate, SEP, MEP, TR, IR, FI, LPE… A photo of your licence or medical certificate fills in the entries (Max plan), which you check before saving. Alerts 90, 30 and 7 days before every expiry, and on the day you can revalidate without losing validity (EASA), by notification and e-mail.",
         "points": [
           "FCL.060 recent experience, SEP revalidation by experience and MEP tracking (FCL.740.A).",
+          "Medical and ratings: a reminder on the first day you can revalidate without shortening the new validity (EASA).",
           "HUD recency: 3 takeoffs and 3 landings in 90 days.",
           "Read a licence or medical certificate from a photo, with your consent."
         ],
@@ -189,6 +190,10 @@
               "p": "Licence, medical certificate, class and type ratings (SEP, MEP, TR), IR, FI, language proficiency (LPE)… Each document has its expiry date, and Geardown reminds you 90, 30 and 7 days before, by notification and e-mail."
             },
             {
+              "h": "The right day to revalidate",
+              "p": "Take your medical 46 days before it expires and you lose six weeks; 45 days before, you lose nothing. Geardown works out that day for EASA medicals, and the 3 months before expiry for class, type and instrument ratings. It shows the date on the document and tells you when it comes."
+            },
+            {
               "h": "Recency worked out for you",
               "p": "The FCL.060 3 takeoffs and 3 landings in 90 days, SEP revalidation by experience, MEP tracking under FCL.740.A and HUD recency are worked out from your logbook, with the date each condition lapses."
             },
@@ -198,6 +203,10 @@
             }
           ],
           "faq": [
+            {
+              "q": "How early can I revalidate my medical without losing validity?",
+              "a": "Under EASA rules (MED.A.045), up to 45 days before it expires: the new period then runs from the old expiry date. Any earlier, it runs from the day of the examination. For class, type and instrument ratings, the check can be taken in the 3 months before expiry. An FAA medical has no such window: it runs from the month of the examination."
+            },
             {
               "q": "Do reminders arrive without opening the app?",
               "a": "Yes, by e-mail as well as notifications."
@@ -4472,7 +4481,7 @@
       "licences": {
         "label": "Licences",
         "title": "Licences, medical and recency under control",
-        "text": "Every expiry is tracked, with a reminder before it lapses. Recent experience (passengers, night) is checked with each flight.",
+        "text": "Every expiry is tracked, with a reminder before it lapses and on the day you can revalidate without losing validity (EASA). Recent experience (passengers, night) is checked with each flight.",
         "tags": "Expiry reminders|Medical|Recency"
       },
       "signature": {

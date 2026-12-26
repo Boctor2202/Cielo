@@ -96,7 +96,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ locale
         <section className="border-y border-border bg-surface/40">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("howTitle")}</h2>
-            <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
+            <ol className={`mt-10 grid gap-10 md:gap-8 ${detail.sections.length === 4 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
               {detail.sections.map((s, i) => (
                 <li key={s.h}>
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/15 text-sm font-bold text-accent" aria-hidden>{i + 1}</span>

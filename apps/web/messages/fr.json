@@ -175,9 +175,10 @@
       },
       "licenses": {
         "title": "Licences, médical, qualifications",
-        "text": "Licences, aptitude médicale, SEP, MEP, TR, IR, FI, LPE… Une photo de votre licence ou de votre certificat médical suffit pour remplir les fiches (offre Max), que vous vérifiez avant d'enregistrer. Alertes à 90, 30 et 7 jours avant chaque échéance, par notification et e-mail.",
+        "text": "Licences, aptitude médicale, SEP, MEP, TR, IR, FI, LPE… Une photo de votre licence ou de votre certificat médical suffit pour remplir les fiches (offre Max), que vous vérifiez avant d'enregistrer. Alertes à 90, 30 et 7 jours avant chaque échéance, et le jour où vous pouvez revalider sans perdre de validité (EASA), par notification et e-mail.",
         "points": [
           "Expérience récente FCL.060, prorogation SEP par l'expérience et suivi MEP (FCL.740.A).",
+          "Médical et qualifications : un rappel le premier jour où vous pouvez revalider sans écourter la nouvelle validité (EASA).",
           "Récence HUD : 3 décollages et 3 atterrissages sur 90 jours.",
           "Lecture d'une licence ou d'un certificat médical en photo, avec votre consentement."
         ],
@@ -189,6 +190,10 @@
               "p": "Licence, certificat médical, qualifications de classe et de type (SEP, MEP, TR), IR, FI, niveau d'anglais (LPE)… Chaque document a sa date d'échéance, et Geardown vous prévient 90, 30 et 7 jours avant, par notification et par e-mail."
             },
             {
+              "h": "Le bon jour pour revalider",
+              "p": "Passez votre visite médicale 46 jours avant l'échéance et vous perdez six semaines ; 45 jours avant, vous ne perdez rien. Geardown calcule ce jour pour le médical EASA, et les 3 mois avant l'échéance pour les qualifications de classe, de type et l'IR. La date s'affiche sur le document et vous êtes prévenu quand elle arrive."
+            },
+            {
               "h": "L'expérience récente calculée pour vous",
               "p": "Les 3 décollages et 3 atterrissages sur 90 jours de la FCL.060, la prorogation SEP par l'expérience, le suivi MEP selon la FCL.740.A et la récence HUD sont calculés depuis votre carnet, avec la date à laquelle chaque condition tombe."
             },
@@ -198,6 +203,10 @@
             }
           ],
           "faq": [
+            {
+              "q": "Combien de temps à l'avance puis-je revalider mon médical sans perdre de validité ?",
+              "a": "Selon les règles EASA (MED.A.045), jusqu'à 45 jours avant l'échéance : la nouvelle période part alors de l'ancienne échéance. Plus tôt, elle part du jour de l'examen. Pour les qualifications de classe, de type et l'IR, le contrôle peut être passé dans les 3 mois avant l'échéance. Un médical FAA n'a pas cette fenêtre : il court à partir du mois de l'examen."
+            },
             {
               "q": "Les rappels arrivent-ils sans ouvrir l'app ?",
               "a": "Oui, par e-mail en plus des notifications."
@@ -4472,7 +4481,7 @@
       "licences": {
         "label": "Licences",
         "title": "Licences, médical et expérience récente sous contrôle",
-        "text": "Chaque échéance est suivie, avec une alerte avant qu'elle n'expire. L'expérience récente (passagers, nuit) est vérifiée à chaque vol.",
+        "text": "Chaque échéance est suivie, avec une alerte avant qu'elle n'expire et le jour où vous pouvez revalider sans perdre de validité (EASA). L'expérience récente (passagers, nuit) est vérifiée à chaque vol.",
         "tags": "Rappels d'échéance|Médical|Expérience récente"
       },
       "signature": {

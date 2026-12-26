@@ -206,14 +206,14 @@ export function FtlLive({ className = "" }: { className?: string }) {
   );
 }
 
-/** Licences and medical: the next expiries come in, the one due soon lights up. */
+/** Licences and medical: the next expiries come in, the one due soon lights up; the day each can be revalidated without loss. */
 export function LicencesLive({ className = "" }: { className?: string }) {
   const { ref, on } = useLive<HTMLDivElement>();
   const f = useFr();
   const rows = [
-    ["Class 1", f ? "Médical" : "Medical", 25, C.amber],
-    ["TR A320 + IR", f ? "Qualification" : "Rating", 139, C.accent],
-    ["SEP (land)", f ? "Qualification" : "Rating", 299, C.accent],
+    ["Class 1", f ? "Revalidation possible maintenant, sans perte" : "Revalidate now, no validity lost", 25, C.amber],
+    ["TR A320 + IR", f ? "Revalidation sans perte dans 47 j" : "Revalidate without loss in 47 d", 139, C.accent],
+    ["SEP (land)", f ? "Revalidation sans perte dans 207 j" : "Revalidate without loss in 207 d", 299, C.accent],
     ["ATPL(A)", "Licence", null, C.accent],
   ] as const;
   return (
@@ -225,7 +225,7 @@ export function LicencesLive({ className = "" }: { className?: string }) {
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: col }} />
               <div className="flex-1">
                 <b className="text-[14px]">{code}</b>
-                <p className="text-[11px]" style={{ color: C.muted }}>{kind}</p>
+                <p className="text-[11px]" style={{ color: days === 25 ? C.accent2 : C.muted }}>{kind}</p>
               </div>
               <motion.span className="rounded-full px-2.5 py-1 text-[11px] font-bold" style={{ background: `${col}26`, color: col }} initial={{ scale: 0 }} animate={on ? { scale: days === 25 ? [0, 1.25, 1] : 1 } : {}} transition={{ duration: 0.5, delay: 0.5 + i * 0.15 }}>
                 {days === null ? (f ? "sans échéance" : "no expiry") : f ? `${days} j restants` : `${days} d left`}

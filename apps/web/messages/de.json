@@ -175,9 +175,10 @@
       },
       "licenses": {
         "title": "Lizenzen, Tauglichkeit, Berechtigungen",
-        "text": "Lizenzen, Tauglichkeitszeugnis, SEP, MEP, TR, IR, FI, LPE… Ein Foto Ihrer Lizenz oder Ihres Tauglichkeitszeugnisses füllt die Einträge aus (Tarif Max), die Sie vor dem Speichern prüfen. Erinnerungen 90, 30 und 7 Tage vor jedem Ablauf, per Benachrichtigung und E-Mail.",
+        "text": "Lizenzen, Tauglichkeitszeugnis, SEP, MEP, TR, IR, FI, LPE… Ein Foto Ihrer Lizenz oder Ihres Tauglichkeitszeugnisses füllt die Einträge aus (Tarif Max), die Sie vor dem Speichern prüfen. Erinnerungen 90, 30 und 7 Tage vor jedem Ablauf und an dem Tag, ab dem Sie ohne Verlust an Gültigkeit verlängern können (EASA), per Benachrichtigung und E-Mail.",
         "points": [
           "Fortlaufende Flugerfahrung nach FCL.060, SEP-Verlängerung durch Erfahrung und MEP-Überwachung (FCL.740.A).",
+          "Tauglichkeit und Berechtigungen: eine Erinnerung am ersten Tag, an dem Sie verlängern können, ohne die neue Gültigkeit zu verkürzen (EASA).",
           "HUD-Recency: 3 Starts und 3 Landungen in 90 Tagen.",
           "Lizenz oder Tauglichkeitszeugnis aus einem Foto gelesen, mit Ihrer Zustimmung."
         ],
@@ -189,6 +190,10 @@
               "p": "Lizenz, Tauglichkeitszeugnis, Klassen- und Musterberechtigungen (SEP, MEP, TR), IR, FI, Sprachkompetenz (LPE)… Jedes Dokument hat sein Ablaufdatum, und Geardown erinnert Sie 90, 30 und 7 Tage vorher per Mitteilung und E-Mail."
             },
             {
+              "h": "Der richtige Tag zum Verlängern",
+              "p": "46 Tage vor Ablauf zur Untersuchung: Sie verlieren sechs Wochen. 45 Tage vorher: Sie verlieren nichts. Geardown berechnet diesen Tag für das EASA-Tauglichkeitszeugnis und die 3 Monate vor Ablauf für Klassen-, Muster- und Instrumentenflugberechtigungen. Das Datum steht beim Dokument, und Sie werden erinnert, wenn es so weit ist."
+            },
+            {
               "h": "Die Flugerfahrung für Sie berechnet",
               "p": "Die 3 Starts und 3 Landungen in 90 Tagen nach FCL.060, die SEP-Verlängerung durch Erfahrung, die MEP-Überwachung nach FCL.740.A und die HUD-Erfahrung werden aus Ihrem Flugbuch berechnet, mit dem Datum, an dem jede Bedingung entfällt."
             },
@@ -198,6 +203,10 @@
             }
           ],
           "faq": [
+            {
+              "q": "Wie früh kann ich mein Tauglichkeitszeugnis verlängern, ohne Gültigkeit zu verlieren?",
+              "a": "Nach den EASA-Regeln (MED.A.045) bis zu 45 Tage vor Ablauf: Der neue Zeitraum zählt dann ab dem bisherigen Ablaufdatum. Früher zählt er ab dem Tag der Untersuchung. Bei Klassen-, Muster- und Instrumentenflugberechtigungen ist die Überprüfung in den 3 Monaten vor Ablauf möglich. Ein FAA-Medical hat kein solches Fenster: Es zählt ab dem Monat der Untersuchung."
+            },
             {
               "q": "Kommen Erinnerungen, ohne die App zu öffnen?",
               "a": "Ja, per E-Mail zusätzlich zu den Mitteilungen."
@@ -4472,7 +4481,7 @@
       "licences": {
         "label": "Lizenzen",
         "title": "Lizenzen, Tauglichkeit und Recency im Griff",
-        "text": "Jeder Ablauf wird überwacht, mit einer Erinnerung, bevor er verfällt. Die fortlaufende Flugerfahrung (Fluggäste, Nacht) wird mit jedem Flug geprüft.",
+        "text": "Jeder Ablauf wird überwacht, mit einer Erinnerung, bevor er verfällt, und an dem Tag, ab dem Sie ohne Verlust an Gültigkeit verlängern können (EASA). Die fortlaufende Flugerfahrung (Fluggäste, Nacht) wird mit jedem Flug geprüft.",
         "tags": "Ablauferinnerungen|Tauglichkeit|Recency"
       },
       "signature": {

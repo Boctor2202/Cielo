@@ -175,9 +175,10 @@
       },
       "licenses": {
         "title": "Licencias, certificado médico, habilitaciones",
-        "text": "Licencias, certificado médico, SEP, MEP, TR, IR, FI, LPE… Una foto de su licencia o certificado médico rellena los datos (plan Max), que usted comprueba antes de guardar. Avisos 90, 30 y 7 días antes de cada vencimiento, por notificación y correo electrónico.",
+        "text": "Licencias, certificado médico, SEP, MEP, TR, IR, FI, LPE… Una foto de su licencia o certificado médico rellena los datos (plan Max), que usted comprueba antes de guardar. Avisos 90, 30 y 7 días antes de cada vencimiento, y el día en que puede revalidar sin perder validez (EASA), por notificación y correo electrónico.",
         "points": [
           "Experiencia reciente FCL.060, revalidación SEP por experiencia y seguimiento MEP (FCL.740.A).",
+          "Certificado médico y habilitaciones: un aviso el primer día en que puede revalidar sin acortar la nueva validez (EASA).",
           "Experiencia reciente HUD: 3 despegues y 3 aterrizajes en 90 días.",
           "Lectura de una licencia o certificado médico a partir de una foto, con su consentimiento."
         ],
@@ -189,6 +190,10 @@
               "p": "Licencia, certificado médico, habilitaciones de clase y de tipo (SEP, MEP, TR), IR, FI, nivel de idioma (LPE)… Cada documento tiene su fecha de vencimiento, y Geardown le avisa 90, 30 y 7 días antes, por notificación y por correo."
             },
             {
+              "h": "El día adecuado para revalidar",
+              "p": "Pase el reconocimiento médico 46 días antes del vencimiento y pierde seis semanas; 45 días antes, no pierde nada. Geardown calcula ese día para el certificado médico EASA, y los 3 meses antes del vencimiento para las habilitaciones de clase, de tipo y el IR. La fecha aparece en el documento y recibe un aviso cuando llega."
+            },
+            {
               "h": "La experiencia reciente, calculada por usted",
               "p": "Los 3 despegues y 3 aterrizajes en 90 días de FCL.060, la revalidación SEP por experiencia, el seguimiento MEP según FCL.740.A y la experiencia reciente HUD se calculan desde su libro, con la fecha en que vence cada condición."
             },
@@ -198,6 +203,10 @@
             }
           ],
           "faq": [
+            {
+              "q": "¿Con cuánta antelación puedo revalidar mi certificado médico sin perder validez?",
+              "a": "Según las normas EASA (MED.A.045), hasta 45 días antes del vencimiento: el nuevo periodo cuenta entonces desde el vencimiento anterior. Antes, cuenta desde el día del reconocimiento. Para las habilitaciones de clase, de tipo y el IR, la verificación puede hacerse en los 3 meses previos al vencimiento. Un certificado médico FAA no tiene esta ventana: cuenta desde el mes del reconocimiento."
+            },
             {
               "q": "¿Llegan los avisos sin abrir la app?",
               "a": "Sí, por correo además de las notificaciones."
@@ -4472,7 +4481,7 @@
       "licences": {
         "label": "Licencias",
         "title": "Licencias, certificado médico y experiencia reciente bajo control",
-        "text": "Cada vencimiento se controla, con un recordatorio antes de que caduque. La experiencia reciente (pasajeros, noche) se comprueba con cada vuelo.",
+        "text": "Cada vencimiento se controla, con un recordatorio antes de que caduque y el día en que puede revalidar sin perder validez (EASA). La experiencia reciente (pasajeros, noche) se comprueba con cada vuelo.",
         "tags": "Recordatorios de vencimiento|Certificado médico|Experiencia reciente"
       },
       "signature": {
