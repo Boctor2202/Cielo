@@ -11,6 +11,7 @@
 | Block time: "Your flight time does NOT start at takeoff" | `block-time.html` | 22 s | 1.5 s |
 | 90-day recency: "Your 90 days do NOT start from your last landing" (voice-over) | `recency-90.html` | 53.6 s | 13.5 s |
 | January 1st: "your flight hours do NOT go back to zero" (music) | `january-reset.html` | 46 s | 4.25 s |
+| Medical: "One day too early, and your medical loses 6 weeks" (music) | `medical-45.html` | 42 s | 4.2 s |
 
 Shared: `common.css`, `common.js` (wordmark, particles, timing helpers).
 
@@ -39,3 +40,7 @@ January reset (`january-reset.html`): EASA ORO.FTL.210(b), 100 h in 28 days, 900
 calendar months; FAA 14 CFR 117.23(b). Illustrative example: Jan and Feb 2026 20 h each, Mar to Dec 85 h a month (890 h), Jan 2027 90 h:
 Mar 2026 to Jan 2027 = 940 h, so 60 h left for February. Sums are checked in the page. Music: `true-false-01-music.mp3`
 (branch claude/reel-vrai-faux-nuit). Render: `node render-fast.cjs january-reset 4.25` (4 pages in parallel, JPEG frames).
+
+Medical (`medical-45.html`): EASA MED.A.045, revalidation up to 45 days before expiry counts from the previous expiry date, otherwise a
+renewal counts from the examination. 16 May and 15 May 2027 are 45 and 46 days before 30 June 2027 (checked in the page). Type rating:
+FCL.740, 3 months. FAA: 14 CFR 61.23, counted from the month of the examination. Music: same track, from 44 s.

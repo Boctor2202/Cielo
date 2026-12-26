@@ -1,0 +1,104 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+.no{color:#F2555A}.am{color:#F5B942}
+.top{position:absolute;left:50px;right:50px;top:250px;text-align:center}
+.card{position:relative;width:760px;height:430px;border-radius:44px;background:#E8EEF5;color:#07111F;text-align:left;box-shadow:0 30px 90px rgba(0,0,0,.5);overflow:visible}
+.card .hd{height:100px;border-radius:44px 44px 0 0;background:#1F6FB5;color:#fff;font-size:42px;font-weight:800;letter-spacing:.08em;display:flex;align-items:center;padding:0 40px;justify-content:space-between}
+.card .ln{position:absolute;left:40px;font-size:36px;font-weight:700;color:#5C6F85}.card .vl{position:absolute;left:40px;font-size:76px;font-weight:800;line-height:1}
+.stamp{position:absolute;right:-50px;top:292px;padding:12px 36px;border:10px solid #F2555A;color:#F2555A;font-size:92px;font-weight:800;border-radius:22px;background:rgba(255,255,255,.92);white-space:nowrap}
+.pk{position:absolute;left:70px;right:70px;border-radius:40px;background:#0F2238;border:4px solid rgba(147,166,188,.3);padding:34px 44px;box-sizing:border-box}
+.pk .a{display:flex;justify-content:space-between;align-items:baseline}.pk .a b{font-size:82px;font-weight:800;line-height:1}.pk .a span{font-size:40px;font-weight:700;color:#93A6BC}
+.bar{position:relative;height:56px;margin-top:30px;border-radius:18px;background:rgba(147,166,188,.16);overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:18px;background:#22C55E}
+.bar em{position:absolute;top:0;bottom:0;right:0;background:repeating-linear-gradient(45deg,#F2555A 0 14px,rgba(242,85,90,.35) 14px 28px)}
+.pk .r{margin-top:24px;font-size:50px;font-weight:800;display:flex;justify-content:space-between}
+.q{position:absolute;left:40px;right:40px;text-align:center;font-size:68px;font-weight:800;line-height:1.15}
+.tl{position:absolute;left:90px;right:90px;top:1130px;height:200px}
+.tl .ax{position:absolute;left:0;right:0;top:80px;height:44px;border-radius:22px;background:rgba(242,85,90,.35)}
+.tl .ok{position:absolute;right:0;top:80px;height:44px;border-radius:0 22px 22px 0;background:#22C55E}
+.tl b{position:absolute;font-size:38px;font-weight:800;white-space:nowrap}
+.bx{margin:0 70px;border-radius:40px;padding:40px 44px;text-align:left;font-size:58px;font-weight:800;line-height:1.18;background:#0F2238;border:5px solid}
+.bx small{display:block;font-size:42px;font-weight:700;color:#B9C8D8;margin-top:14px;line-height:1.25}
+.ref{font-size:32px;letter-spacing:.06em;color:#93A6BC;font-weight:700;margin-top:60px}
+</style></head><body>
+<div class="bg"></div><canvas id="fx" width="1080" height="1920"></canvas>
+
+<div class="scene" id="s0"><div class="center">
+  <div class="k">EASA pilots, check your dates</div>
+  <div class="h" style="margin-top:30px;font-size:106px" id="h1"><span class="am">One day</span> too early,<br>and your medical<br>loses <span class="no">6 weeks.</span></div>
+  <div class="card" style="margin-top:100px" id="cd"><div class="hd"><span>MEDICAL</span><span>CLASS 1</span></div>
+    <div class="ln" style="top:140px">Expiry date</div><div class="vl" style="top:195px">30 June 2027</div>
+    <div class="ln" style="top:345px">12 months, then back to the doctor</div><div class="stamp" id="st">− 6 WEEKS</div></div>
+</div></div>
+
+<div class="scene" id="s1">
+  <div class="top"><div class="k">Example</div><div class="h" style="margin-top:18px;font-size:84px">Your medical expires<br>on <span class="am">30 June 2027.</span></div></div>
+  <div class="q" style="top:600px" id="q0">Which day do you<br>see the doctor?</div>
+  <div class="pk" style="top:830px" id="o0"><div class="a"><b>A) 15 May</b><span>46 days before</span></div></div>
+  <div class="pk" style="top:1020px" id="o1"><div class="a"><b>B) 16 May</b><span>45 days before</span></div></div>
+  <div class="q" style="top:1270px;font-size:62px" id="q1">One day apart. Same result? 🤔</div>
+</div>
+
+<div class="scene" id="s2">
+  <div class="top"><div class="k">Your next expiry date</div><div class="h" style="margin-top:18px;font-size:76px">Same doctor. Same exam.<br><span class="no">Not the same date.</span></div></div>
+  <div class="pk" style="top:620px" id="p1"><div class="a"><b>16 May</b><span>45 days before</span></div><div class="bar"><i id="b1"></i></div><div class="r"><span>Valid until</span><span class="g">30 June 2028 ✓</span></div></div>
+  <div class="pk" style="top:980px" id="p0"><div class="a"><b>15 May</b><span>46 days before</span></div><div class="bar"><em id="x0"></em><i id="b0"></i></div><div class="r"><span>Valid until</span><span class="no">mid-May 2028 ✗</span></div></div>
+  <div class="q" style="top:1350px" id="q2">More than <span class="no">6 weeks</span> gone. 😬</div>
+</div>
+
+<div class="scene" id="s3"><div class="center" style="align-items:stretch">
+  <div class="k">Why? The 45-day window</div>
+  <div class="bx" style="border-color:#22C55E;margin-top:54px" id="w0">Within the last 45 days<small>Revalidation: the new period starts from your <span class="g">old expiry date.</span></small></div>
+  <div class="bx" style="border-color:#F2555A;margin-top:36px" id="w1">Any earlier, or expired<small>Renewal: the new period starts from the <span class="no">day of the exam.</span></small></div>
+  <div class="ref" id="w2">EASA MED.A.045</div>
+</div></div>
+
+<div class="scene" id="s4"><div class="center" style="align-items:stretch">
+  <div class="k">Not only your medical</div>
+  <div class="bx" style="border-color:#F5B942;margin-top:54px" id="v0">Type rating: 3 months<small>Take the check earlier and the new year starts on the day of the check.</small></div>
+  <div class="bx" style="border-color:#5BA8F5;margin-top:36px" id="v1">FAA medical: no window<small>It always runs from the month of your exam.</small></div>
+  <div class="ref" id="v2">EASA FCL.740 · 14 CFR 61.23</div>
+</div></div>
+
+<div class="scene" id="s5"><div class="center">
+  <span class="wm" style="font-size:80px" id="e0"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
+  <div class="ask" style="font-size:66px" id="e1">Every expiry date in one place.<br><span class="g">A reminder before each one.</span></div>
+  <div class="ask" style="font-size:86px;margin-top:80px" id="e2">When does your<br>medical expire? 👇</div>
+  <div class="soon" style="letter-spacing:.14em" id="e3">Now on the App Store</div>
+</div></div>
+
+<script>
+const T=[0,4.8,12.4,21,29,35.6],$=(i)=>document.getElementById(i);
+window.DURATION=42;
+// the dates in the example, checked: 45 and 46 days before 30 June 2027
+const dd=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+if(dd('2027-05-16','2027-06-30')!==45||dd('2027-05-15','2027-06-30')!==46||dd('2028-05-15','2028-06-30')<42)throw new Error('dates');
+const show=(id,x,d=.3)=>{$(id).style.opacity=cl(x/d);};
+const popIn=(id,x)=>{$(id).style.opacity=cl(x/.12);$(id).style.transform=`scale(${x<0?.6:.6+.4*pop(x/.45)})`;};
+const slide=(id,x,s=-1)=>{$(id).style.opacity=cl(x/.2);$(id).style.transform=`translateX(${90*s*(1-ease(x/.45))}px)`;};
+window.setT=(t)=>{
+  fx(t);
+  T.forEach((a,i)=>$('s'+i).style.opacity=win(t,a,T[i+1]??999,.3));
+  // hook: the stamp slams on the certificate
+  $('h1').style.transform=`scale(${.94+.06*ease(t/.5)})`;
+  const u=t-1.7,sh=u>.18?Math.max(0,1-(u-.18)/.5):0;
+  $('st').style.opacity=cl(u/.08);$('st').style.transform=`rotate(-10deg) scale(${1+2*(1-ease(u/.2))})`;
+  $('cd').style.transform=`translate(${10*sh*Math.sin(t*70)}px,${8*sh*Math.cos(t*60)}px) rotate(${-2*ease((t-.2)/.5)}deg)`;
+  // the question
+  const b=t-T[1];show('q0',b-1.2);slide('o0',b-2);slide('o1',b-2.5,1);popIn('q1',b-3.8);
+  // the two results
+  const c=t-T[2];slide('p1',c-.6);slide('p0',c-2.6,1);
+  $('b1').style.width=(100*ease((c-1)/1.3))+'%';$('b0').style.width=(86*ease((c-3)/1.2))+'%';
+  $('x0').style.width=(14*ease((c-4.3)/.6))+'%';
+  $('p1').style.borderColor=c>2.1?'#22C55E':'rgba(147,166,188,.3)';$('p0').style.borderColor=c>4.4?'#F2555A':'rgba(147,166,188,.3)';
+  popIn('q2',c-5);
+  // why
+  const d=t-T[3];slide('w0',d-.4);slide('w1',d-3,1);show('w2',d-4.4);
+  const g=t-T[4];slide('v0',g-.4);slide('v1',g-2.8,1);show('v2',g-3.8);
+  const z=t-T[5];$('e0').style.transform=`scale(${z<.1?0:pop((z-.1)/.5)})`;show('e1',z-.5);popIn('e2',z-2);show('e3',z-3);
+};
+</script>
+<script src="common.js"></script>
+</body></html>

@@ -159,3 +159,23 @@ Geardown counts the EASA limits from your own flights. Now on the App Store, lin
 How many hours do you have left? 👇
 
 #pilotlife #airlinepilot #easa #faa #flighttimelimitations #pilotlogbook #avgeek #pilotsofinstagram
+
+## Medical: the 45-day window (42 s, music)
+Video: `medical-45-reel.mp4` · cover: `medical-45-cover.jpg`
+
+One day too early, and your medical loses 6 weeks. 🩺
+
+Example: a class 1 that expires on 30 June 2027.
+✅ Exam on 16 May, 45 days before: valid until 30 June 2028
+❌ Exam on 15 May, 46 days before: valid until mid-May 2028
+
+Within the last 45 days, it's a revalidation: the new period starts from your old expiry date. Any earlier, it's a renewal: it starts from the day of the exam. (EASA MED.A.045)
+
+Same trap for your type rating, with a 3-month window (FCL.740). Under the FAA there is no window: a medical always runs from the month of the exam (14 CFR 61.23).
+Not sure? Ask your AME before you book.
+
+Geardown keeps every expiry date in one place and reminds you before each one. Now on the App Store, link in bio.
+
+When does your medical expire? 👇
+
+#pilotlife #pilotmedical #easa #faa #airlinepilot #studentpilot #flightinstructor #avgeek #pilotsofinstagram
