@@ -12,7 +12,10 @@ import { escapeHtml, licenseAlertText, type Locale } from "../_shared/i18n.ts";
 interface LicenseRow {
   id: string;
   pilot_id: string;
+  kind: string;
   code: string;
+  authority: string | null;
+  pilots: { regulatory_framework: string | null; authority: string | null } | null;
   valid_until: string | null;
   alert_days: number[] | null;
   deleted_at: string | null;
@@ -23,6 +26,8 @@ interface Alert {
   code: string;
   validUntil: string;
   daysLeft: number;
+  opens?: boolean;
+  opensOn?: string;
 }
 
 Deno.serve(async (req) => {
@@ -41,20 +46,21 @@ Deno.serve(async (req) => {
   for (let from = 0; ; from += 1000) {
     const { data, error } = await admin
       .from("licenses")
-      .select("id, pilot_id, code, valid_until, alert_days, deleted_at")
+      .select("id, pilot_id, kind, code, authority, valid_until, alert_days, deleted_at, pilots!inner(regulatory_framework, authority)")
       .is("deleted_at", null)
       .gte("valid_until", today)
       .lte("valid_until", horizon)
       .order("id")
       .range(from, from + 999);
     if (error) return errorResponse(500, `licenses: ${error.message}`);
-    rows.push(...(data as LicenseRow[]));
+    rows.push(...(data as unknown as LicenseRow[]));
     if (!data || data.length < 1000) break;
   }
 
   const due = alertsDueToday(
     rows.map((r) => ({ ...r, validUntil: r.valid_until, alertDays: r.alert_days ?? DEFAULT_ALERT_DAYS, deletedAt: r.deleted_at })),
     today,
+    (l) => l.pilots && { regulatoryFramework: l.pilots.regulatory_framework, authority: l.pilots.authority },
   );
   if (due.length === 0) return json({ date: today, alerts: 0 });
 
@@ -70,10 +76,10 @@ Deno.serve(async (req) => {
   const claimedIds = new Set((claimed ?? []).map((c) => c.license_id as string));
 
   const byPilot = new Map<string, Alert[]>();
-  for (const { license, daysLeft } of due) {
+  for (const { license, daysLeft, opens, opensOn } of due) {
     if (!claimedIds.has(license.id)) continue;
     const list = byPilot.get(license.pilot_id) ?? [];
-    list.push({ licenseId: license.id, code: license.code, validUntil: license.valid_until!, daysLeft });
+    list.push({ licenseId: license.id, code: license.code, validUntil: license.valid_until!, daysLeft, opens, opensOn });
     byPilot.set(license.pilot_id, list);
   }
 
@@ -112,13 +118,13 @@ async function sendEmail(to: string, locale: Locale, alerts: Alert[]): Promise<b
     console.warn("license-alerts: RESEND_API_KEY / ALERTS_FROM_EMAIL not set, e-mail skipped");
     return false;
   }
-  const lines = alerts.map((a) => licenseAlertText(locale, a.code, a.daysLeft, a.validUntil));
+  const lines = alerts.map((a) => licenseAlertText(locale, a.code, a.daysLeft, a.validUntil, a.opens, a.opensOn));
   const subject = alerts.length === 1
     ? lines[0]!.title
-    : locale === "en" ? `${alerts.length} documents are about to expire` : `${alerts.length} documents arrivent à échéance`;
+    : locale === "en" ? `${alerts.length} documents to plan for` : `${alerts.length} documents à prévoir`;
   const appUrl = Deno.env.get("APP_URL");
   const cta = appUrl
-    ? `<p><a href="${escapeHtml(appUrl)}/licenses">${locale === "en" ? "Open Geardown" : "Ouvrir Geardown"}</a></p>`
+    ? `<p><a href="${escapeHtml(appUrl)}/app/documents">${locale === "en" ? "Open Geardown" : "Ouvrir Geardown"}</a></p>`
     : "";
   const html = `<p>${lines.map((l) => escapeHtml(l.body)).join("<br>")}</p>${cta}`;
   const text = lines.map((l) => l.body).join("\n");
@@ -144,7 +150,7 @@ async function sendPush(admin: ReturnType<typeof adminClient>, pilotId: string, 
 
   const messages = tokens.flatMap(({ token }) =>
     alerts.map((a) => {
-      const { title, body } = licenseAlertText(locale, a.code, a.daysLeft, a.validUntil);
+      const { title, body } = licenseAlertText(locale, a.code, a.daysLeft, a.validUntil, a.opens, a.opensOn);
       return { to: token as string, title, body, sound: "default", data: { type: "license_alert", licenseId: a.licenseId } };
     })
   );

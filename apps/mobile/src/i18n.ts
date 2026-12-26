@@ -674,6 +674,10 @@ const en = {
   "docs.invalid": "Code is required; dates must be YYYY-MM-DD.",
   "docs.notifTitle": "{code} expires in {n} days",
   "docs.notifTitleToday": "{code} expires today",
+  "docs.revalFrom": "Revalidate from {date} without shortening the validity",
+  "docs.revalOpen": "You can revalidate now: the new validity will run from {date}",
+  "docs.notifReval": "{code}: you can revalidate from today",
+  "docs.notifBodyFrom": "Valid until {date}. Revalidate from {from}: any earlier shortens the new validity.",
   "docs.notifBody": "Valid until {date}. Plan the renewal.",
   "docs.notifDenied": "Notifications are disabled: reminders will only show in the app.",
 
@@ -3115,6 +3119,10 @@ const fr: Dict = {
   "docs.invalid": "Le code est obligatoire ; les dates au format AAAA-MM-JJ.",
   "docs.notifTitle": "{code} expire dans {n} jours",
   "docs.notifTitleToday": "{code} expire aujourd'hui",
+  "docs.revalFrom": "Revalidation sans perte à partir du {date}",
+  "docs.revalOpen": "Revalidation possible maintenant : la nouvelle validité partira du {date}",
+  "docs.notifReval": "{code} : revalidation possible dès aujourd'hui",
+  "docs.notifBodyFrom": "Valide jusqu'au {date}. Revalidez à partir du {from} : plus tôt, la nouvelle validité serait écourtée.",
   "docs.notifBody": "Valide jusqu'au {date}. Pensez au renouvellement.",
   "docs.notifDenied": "Notifications désactivées : les rappels n'apparaîtront que dans l'app.",
 

@@ -22,14 +22,71 @@ export function licenseStatus(l: Pick<License, "validUntil" | "alertDays">, toda
   return { state: daysLeft <= max ? "expiring" : "valid", daysLeft, threshold: crossed };
 }
 
-/** Alerts due today: a license crosses one of its thresholds exactly today, or expires today. */
-export function alertsDueToday(licenses: License[], today: string): { license: License; daysLeft: number }[] {
-  const out: { license: License; daysLeft: number }[] = [];
+/** Days before the expiry at which an EASA medical examination becomes a revalidation (MED.A.045(b)). */
+export const MEDICAL_REVALIDATION_DAYS = 45;
+
+type RevalidationDoc = Pick<License, "kind" | "code" | "validUntil"> & { authority?: string | null };
+type RevalidationPilot = { regulatoryFramework?: string | null; authority?: string | null } | null;
+
+/**
+ * First day on which a document can be revalidated without shortening its validity: the new period then runs from the
+ * current expiry. 45 days before for a medical (MED.A.045(b)); 3 months before for class, type and instrument ratings
+ * (FCL.740, FCL.625, FCL.835: proficiency check). Null for other documents and for rules other than Part-FCL / Part-MED.
+ */
+export function revalidationOpensOn(l: RevalidationDoc, pilot?: RevalidationPilot): string | null {
+  if (!l.validUntil) return null;
+  if (pilot?.regulatoryFramework && pilot.regulatoryFramework !== "EASA") return null;
+  if (pilot?.authority && !["EASA", "UKCAA", "FOCA"].includes(pilot.authority)) return null;
+  if (/\b(FAA|CASA|TCCA|Transport Canada)\b/i.test(l.authority ?? "")) return null;
+  const code = l.code.trim();
+  if (l.kind === "medical") return new Date(Date.parse(l.validUntil.slice(0, 10)) - MEDICAL_REVALIDATION_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const instrument = /^(IR|EIR|CB-?IR|BIR)\b/i.test(code);
+  const rating = l.kind === "type_rating" || l.kind === "class_rating" || (l.kind === "rating" && /^(TR|SEP|MEP|SET|TMG|SE|ME)\b/i.test(code));
+  return instrument && /rating$/.test(l.kind) || rating ? addMonths(l.validUntil, -3).date : null;
+}
+
+/** Where the pilot stands today: the window's first day and whether it is open. Null when expired or without a window. */
+export function revalidationWindow(l: RevalidationDoc, today: string, pilot?: RevalidationPilot): { opensOn: string; open: boolean } | null {
+  const opensOn = revalidationOpensOn(l, pilot);
+  return !opensOn || l.validUntil!.slice(0, 10) < today ? null : { opensOn, open: opensOn <= today };
+}
+
+export interface DocumentAlert {
+  daysLeft: number;
+  /** the day the document can be revalidated without shortening its validity */
+  opens?: boolean;
+  /** an alert before that day: when it comes */
+  opensOn?: string;
+}
+
+/**
+ * The alerts of a document, furthest first: its thresholds, the expiry day, and the day its revalidation opens. A
+ * threshold within 3 days of that day is dropped: one message rather than two.
+ */
+export function documentAlerts(l: RevalidationDoc & { alertDays?: number[] | null }, pilot?: RevalidationPilot): DocumentAlert[] {
+  if (!l.validUntil) return [];
+  const opensOn = revalidationOpensOn(l, pilot);
+  const w = opensOn ? daysBetween(opensOn, l.validUntil) : null;
+  const days = new Set([...(l.alertDays?.length ? l.alertDays : DEFAULT_ALERT_DAYS), 0]);
+  const out: DocumentAlert[] = [...days]
+    .filter((d) => w === null || d === 0 || Math.abs(d - w) > 3)
+    .map((d) => (w !== null && d > w ? { daysLeft: d, opensOn: opensOn! } : { daysLeft: d }));
+  if (w !== null) out.push({ daysLeft: w, opens: true });
+  return out.sort((a, b) => b.daysLeft - a.daysLeft);
+}
+
+/** Alerts due today: a document crosses one of its thresholds exactly today, expires today, or can be revalidated from today. */
+export function alertsDueToday<L extends RevalidationDoc & { alertDays?: number[] | null; deletedAt?: string | null }>(
+  licenses: L[],
+  today: string,
+  pilotOf?: (l: L) => RevalidationPilot | undefined,
+): ({ license: L } & DocumentAlert)[] {
+  const out: ({ license: L } & DocumentAlert)[] = [];
   for (const l of licenses) {
     if (l.deletedAt || !l.validUntil) continue;
     const d = daysBetween(today, l.validUntil);
-    const th = l.alertDays?.length ? l.alertDays : DEFAULT_ALERT_DAYS;
-    if (th.includes(d) || d === 0) out.push({ license: l, daysLeft: d });
+    const due = documentAlerts(l, pilotOf?.(l)).find((a) => a.daysLeft === d);
+    if (due) out.push({ license: l, ...due });
   }
   return out;
 }
@@ -134,9 +191,6 @@ export function medicalValidityMonths(cls: MedicalClass, age: AgeBand, singlePil
   if (cls === "Class 2") return age === "u40" ? 60 : age === "40to49" ? 24 : 12;
   return age === "u40" ? 60 : 24;
 }
-
-/** Revalidation: the examination may be taken up to this many days before the expiry (MED.A.045(b)). */
-export const MEDICAL_REVALIDATION_DAYS = 45;
 
 /** A date moved by whole months, kept in its month (31 August + 6 months: 28 February). */
 function addMonths(iso: string, months: number): { date: string; clamped: boolean } {

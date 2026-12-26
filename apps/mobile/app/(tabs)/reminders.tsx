@@ -27,7 +27,7 @@ const HOURS = [7, 8, 9, 12, 18];
  * followed and the next reminders planned on this phone.
  */
 export default function Reminders() {
-  const { t, licenses, locale, rosterEvents, flights } = useApp();
+  const { t, licenses, locale, rosterEvents, flights, pilot } = useApp();
   const [logOn, setLogOn] = useState(logRemindersOn);
   const c = useTheme();
   const [prefs, setPrefs] = useState<ReminderPrefs>(DEFAULT_REMINDER_PREFS);
@@ -53,7 +53,7 @@ export default function Reminders() {
     setPrefs(next);
     setBusy(true);
     await saveReminderPrefs(next);
-    await scheduleLicenseAlerts(licenses, t, locale, next.enabled).catch(() => undefined);
+    await scheduleLicenseAlerts(licenses, t, locale, next.enabled, pilot).catch(() => undefined);
     await refresh();
     setBusy(false);
   };

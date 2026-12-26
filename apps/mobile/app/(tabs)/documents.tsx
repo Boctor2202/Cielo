@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { FlatList, Pressable, View } from "react-native";
 import { router } from "expo-router";
-import { licenseStatus } from "@cielo/core";
+import { licenseStatus, revalidationWindow } from "@cielo/core";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useWide, Appear, Button, Card, Dot, EmptyState, Fab, Row, Txt, statusColor, tap } from "../../src/components/ui";
 import { Track } from "../../src/components/Bars";
@@ -14,7 +14,7 @@ const ORDER = { expired: 0, expiring: 1, valid: 2, no_expiry: 3 } as const;
 const ICON = { licence: ["card", "#0A84FF"], medical: ["medkit", "#FF453A"], rating: ["airplane", "#5E5CE6"], class_rating: ["airplane-outline", "#5E5CE6"], type_rating: ["airplane", "#5E5CE6"], skill_rating: ["star", "#BF5AF2"], radio: ["radio", "#64D2FF"], insurance: ["shield-checkmark", "#34C759"], endorsement: ["ribbon", "#FF9F0A"], language: ["chatbubbles", "#30B0C7"], other: ["document-text", "#8E8E93"] } as const;
 
 export default function Documents() {
-  const { access, t, locale, licenses } = useApp();
+  const { access, t, locale, licenses, pilot } = useApp();
   const wide = useWide();
   const c = useTheme();
   const today = todayUtc();
@@ -105,6 +105,7 @@ export default function Documents() {
         renderItem={({ item: { l, s } }) => {
           const color = statusColor(c, s.state);
           const [icon, tile] = ICON[l.kind] ?? ICON.other;
+          const reval = revalidationWindow(l, today, pilot);
           // share of the validity still ahead (from issue, or from a year before expiry when the issue date is unknown)
           const start = l.issuedOn ? Date.parse(l.issuedOn) : l.validUntil ? Date.parse(l.validUntil) - 365 * 86_400_000 : 0;
           const left = l.validUntil ? Math.max(0, Math.min(1, (Date.parse(l.validUntil) - Date.now()) / Math.max(1, Date.parse(l.validUntil) - start))) : null;
@@ -136,6 +137,11 @@ export default function Documents() {
                 </View>
               </Row>
               {left !== null ? <Track ratio={left} color={color} /> : null}
+              {reval ? (
+                <Txt variant="small" color={reval.open ? statusColor(c, "valid") : undefined} style={reval.open ? { fontWeight: "600" } : undefined}>
+                  {reval.open ? t("docs.revalOpen", { date: formatDate(l.validUntil!, locale) }) : t("docs.revalFrom", { date: formatDate(reval.opensOn, locale) })}
+                </Txt>
+              ) : null}
             </Card>
           );
         }}

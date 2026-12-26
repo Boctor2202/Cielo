@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import Storage from "expo-sqlite/kv-store";
-import { DEFAULT_ALERT_DAYS, addDays, isoDate, type License } from "@cielo/core";
+import { addDays, documentAlerts, isoDate, type License, type Pilot } from "@cielo/core";
 import { formatDate, type TFunction } from "./i18n";
 import type { Locale } from "@cielo/core";
 
@@ -58,10 +58,10 @@ export async function ensureNotificationPermission(): Promise<boolean> {
 
 /**
  * (Re)schedules one local notification per document and alert threshold (default 90/30/7 days, plus
- * the expiry day), at the chosen local hour. Thresholds come from the document's alertDays.
+ * the expiry day and the day its revalidation opens), at the chosen local hour. Thresholds come from alertDays.
  * `ask`: whether the permission prompt may be shown (not at launch, only after a user action).
  */
-export async function scheduleLicenseAlerts(licenses: License[], t: TFunction, locale: Locale, ask = true): Promise<boolean> {
+export async function scheduleLicenseAlerts(licenses: License[], t: TFunction, locale: Locale, ask = true, pilot?: Pick<Pilot, "regulatoryFramework" | "authority">): Promise<boolean> {
   const prefs = await loadReminderPrefs();
   const pending = await Notifications.getAllScheduledNotificationsAsync().catch(() => []);
   await Promise.all(
@@ -76,8 +76,7 @@ export async function scheduleLicenseAlerts(licenses: License[], t: TFunction, l
   const plans: { licenseId: string; id: string; at: Date; title: string; body: string }[] = [];
   for (const l of licenses) {
     if (l.deletedAt || !l.validUntil || l.validUntil < today) continue;
-    const thresholds = new Set([...(l.alertDays?.length ? l.alertDays : DEFAULT_ALERT_DAYS), 0]);
-    for (const d of thresholds) {
+    for (const { daysLeft: d, opens, opensOn } of documentAlerts(l, pilot)) {
       const day = addDays(l.validUntil, -d);
       const [y, m, dd] = day.split("-").map(Number) as [number, number, number];
       const at = new Date(y, m - 1, dd, prefs.hour, 0, 0);
@@ -86,8 +85,12 @@ export async function scheduleLicenseAlerts(licenses: License[], t: TFunction, l
         licenseId: l.id,
         id: `${PREFIX}${l.id}:${d}`,
         at,
-        title: d === 0 ? t("docs.notifTitleToday", { code: docName(l, t) }) : t("docs.notifTitle", { code: docName(l, t), n: d }),
-        body: t("docs.notifBody", { date: formatDate(l.validUntil, locale) }),
+        title: opens ? t("docs.notifReval", { code: docName(l, t) }) : d === 0 ? t("docs.notifTitleToday", { code: docName(l, t) }) : t("docs.notifTitle", { code: docName(l, t), n: d }),
+        body: opens
+          ? t("docs.revalOpen", { date: formatDate(l.validUntil, locale) })
+          : opensOn
+            ? t("docs.notifBodyFrom", { date: formatDate(l.validUntil, locale), from: formatDate(opensOn, locale) })
+            : t("docs.notifBody", { date: formatDate(l.validUntil, locale) }),
       });
     }
   }

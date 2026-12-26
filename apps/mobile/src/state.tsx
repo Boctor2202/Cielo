@@ -114,7 +114,7 @@ export function AppProvider({ children, fallback }: { children: React.ReactNode;
       setStore(s);
       // Re-arm expiry reminders at launch (they may have been cleared by the OS or a reinstall).
       if (loaded.licenses.some((l) => l.validUntil)) {
-        void scheduleLicenseAlerts(loaded.licenses, translator(loaded.pilot.locale), loaded.pilot.locale, false).catch(() => undefined);
+        void scheduleLicenseAlerts(loaded.licenses, translator(loaded.pilot.locale), loaded.pilot.locale, false, loaded.pilot).catch(() => undefined);
       }
       void scheduleCurrencyAlerts(currencyFor(loaded.flights, loaded.aircraftTypes, loaded.licenses, loaded.pilot), translator(loaded.pilot.locale), loaded.pilot.locale).catch(() => undefined);
     })().catch((e: unknown) => setError(e instanceof Error ? e : new Error(String(e))));
@@ -125,7 +125,7 @@ export function AppProvider({ children, fallback }: { children: React.ReactNode;
     const next = await loadAll(store);
     setData(next);
     // documents may have arrived from the cloud: keep the reminders in step (no permission prompt here)
-    void scheduleLicenseAlerts(next.licenses, translator(next.pilot.locale), next.pilot.locale, false).catch(() => undefined);
+    void scheduleLicenseAlerts(next.licenses, translator(next.pilot.locale), next.pilot.locale, false, next.pilot).catch(() => undefined);
     void scheduleCurrencyAlerts(currencyFor(next.flights, next.aircraftTypes, next.licenses, next.pilot), translator(next.pilot.locale), next.pilot.locale).catch(() => undefined);
   }, [store]);
 
@@ -181,7 +181,7 @@ export function AppProvider({ children, fallback }: { children: React.ReactNode;
       }
       const next = await loadAll(store);
       setData(next);
-      if (table === "licenses") void scheduleLicenseAlerts(next.licenses, t, locale).catch(() => undefined);
+      if (table === "licenses") void scheduleLicenseAlerts(next.licenses, t, locale, true, next.pilot).catch(() => undefined);
       if (table === "flights" || table === "licenses" || table === "pilots")
         void scheduleCurrencyAlerts(currencyFor(next.flights, next.aircraftTypes, next.licenses, next.pilot), t, locale).catch(() => undefined);
       void syncRef.current?.refresh().catch(() => undefined);

@@ -9,9 +9,9 @@ import { useTypes } from "@/lib/hooks";
 import { AuthorityInput } from "@/components/app/AuthorityInput";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { DOCUMENT_KINDS, alertsDueToday, computeRecency, DEFAULT_ALERT_DAYS, LICENSE_CATALOGUE, licenseStatus, LPE_LANGUAGES, DOCUMENT_FORMS, MEDICAL_CLASSES, MEDICAL_LIMITATIONS, AGE_BANDS, medicalValidUntil, isMedicalRevalidation, previousMedicalExpiry, type AgeBand, type MedicalClass, lpeCode, lpeValidUntil, parseLpe, type License, type LicenseKind } from "@cielo/core";
+import { DOCUMENT_KINDS, alertsDueToday, computeRecency, DEFAULT_ALERT_DAYS, LICENSE_CATALOGUE, licenseStatus, LPE_LANGUAGES, DOCUMENT_FORMS, MEDICAL_CLASSES, MEDICAL_LIMITATIONS, AGE_BANDS, medicalValidUntil, isMedicalRevalidation, previousMedicalExpiry, revalidationWindow, type AgeBand, type MedicalClass, lpeCode, lpeValidUntil, parseLpe, type License, type LicenseKind } from "@cielo/core";
 import { Badge, Card, Empty, Field, Modal, PageTitle, type Level } from "@/components/app/ui";
-import { useFlights, useFormatDate, useTable, useToday } from "@/lib/hooks";
+import { useFlights, useFormatDate, usePilot, useTable, useToday } from "@/lib/hooks";
 import { saveLicense, softDelete } from "@/lib/repo";
 import { localStore } from "@/lib/db";
 
@@ -46,6 +46,7 @@ export default function DocumentsPage() {
   const licenses = useTable("licenses");
   const flights = useFlights();
   const today = useToday();
+  const pilot = usePilot();
   const fd = useFormatDate();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [scan, setScan] = useState(false);
@@ -55,15 +56,18 @@ export default function DocumentsPage() {
 
   // Local reminders: once a day, notify for thresholds crossed today.
   useEffect(() => {
-    if (!licenses || perm !== "granted") return;
+    if (!licenses || !pilot || perm !== "granted") return;
     (async () => {
       if ((await localStore.getMeta("lastLicenseAlert")) === today) return;
-      for (const { license, daysLeft } of alertsDueToday(licenses, today)) {
-        new Notification(`Geardown · ${license.code}`, { body: daysLeft === 0 ? t("daysLeft", { count: 0 }) : t("daysLeft", { count: daysLeft }), icon: "/icon.svg" });
+      for (const { license, daysLeft, opens } of alertsDueToday(licenses, today, () => pilot)) {
+        if (opens) new Notification(t("revalTitle", { code: license.code }), { body: t("revalOpen", { date: fd(license.validUntil!) }), icon: "/icon.svg" });
+        else new Notification(`Geardown · ${license.code}`, { body: daysLeft === 0 ? t("daysLeft", { count: 0 }) : t("daysLeft", { count: daysLeft }), icon: "/icon.svg" });
       }
       await localStore.setMeta("lastLicenseAlert", today);
     })();
-  }, [licenses, perm, today, t]);
+    // fd changes at each render: left out, or the same alert could show twice
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [licenses, perm, today, t, pilot]);
 
   const groups = useMemo(() => {
     const list = (licenses ?? []).map((l) => ({ l, s: licenseStatus(l, today) }));
@@ -152,6 +156,7 @@ export default function DocumentsPage() {
                     const lvl = level(s);
                     const tone = STATE_TONE[lvl];
                     const ratio = left(l, s);
+                    const reval = revalidationWindow(l, today, pilot);
                     return (
                       <button key={l.id} type="button" onClick={() => setDraft(l)} className="group relative overflow-hidden rounded-2xl border border-border bg-surface/70 p-4 text-left backdrop-blur transition hover:-translate-y-0.5 hover:border-[color:var(--accent)]/40">
                         <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: tone }} />
@@ -170,6 +175,7 @@ export default function DocumentsPage() {
                               <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${Math.max(3, ratio * 100)}%`, background: tone }} />
                             </div>
                             <p className="num mt-1.5 text-xs text-muted">{t("validUntil")} {fd(l.validUntil!)}</p>
+                            {reval && <p className={`mt-1 text-xs ${reval.open ? "font-semibold text-success" : "text-muted"}`}>{reval.open ? t("revalOpen", { date: fd(l.validUntil!) }) : t("revalFrom", { date: fd(reval.opensOn) })}</p>}
                           </div>
                         ) : (
                           <p className="mt-4 pl-1 text-xs text-muted">{t("noExpiryHint")}</p>
