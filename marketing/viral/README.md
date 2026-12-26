@@ -10,6 +10,7 @@
 | Launch: "Pilots, stop everything!" | `launch.html` | 36 s | 35.6 s |
 | Block time: "Your flight time does NOT start at takeoff" | `block-time.html` | 22 s | 1.5 s |
 | 90-day recency: "Your 90 days do NOT start from your last landing" (voice-over) | `recency-90.html` | 53.6 s | 13.5 s |
+| January 1st: "your flight hours do NOT go back to zero" (music) | `january-reset.html` | 46 s | 4.25 s |
 
 Shared: `common.css`, `common.js` (wordmark, particles, timing helpers).
 
@@ -33,3 +34,8 @@ days, same type or class, 1 at night to carry passengers at night unless IR (EAS
 Recency voice-over: Buzzy, MiniMax speech-2.8-hd, voice English_Trustworthy_Man, 7 clips trimmed and sped up 1.05×,
 cues in `recency-90.html` (`C`); music `true-false-01-music.mp3` (branch claude/reel-vrai-faux-nuit) at 13 %, fade out
 at 51.6 s. Mixed track: `marketing/audio/recency-90-mix.m4a`.
+
+January reset (`january-reset.html`): EASA ORO.FTL.210(b), 100 h in 28 days, 900 h per calendar year, 1,000 h in 12 consecutive
+calendar months; FAA 14 CFR 117.23(b). Illustrative example: Jan and Feb 2026 20 h each, Mar to Dec 85 h a month (890 h), Jan 2027 90 h:
+Mar 2026 to Jan 2027 = 940 h, so 60 h left for February. Sums are checked in the page. Music: `true-false-01-music.mp3`
+(branch claude/reel-vrai-faux-nuit). Render: `node render-fast.cjs january-reset 4.25` (4 pages in parallel, JPEG frames).

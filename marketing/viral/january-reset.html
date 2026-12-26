@@ -1,0 +1,136 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+.no{color:#F2555A}.am{color:#F5B942}
+.top{position:absolute;left:50px;right:50px;top:250px;text-align:center}
+.flip{display:inline-block;width:460px;height:420px;border-radius:48px;background:#E8EEF5;color:#07111F;position:relative;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.5)}
+.flip:before{content:"";position:absolute;left:0;right:0;top:0;height:100px;background:#F2555A}
+.flip i{position:absolute;left:0;right:0;top:22px;text-align:center;font-style:normal;color:#fff;font-size:46px;font-weight:800;letter-spacing:.14em}
+.flip b{position:absolute;left:0;right:0;top:112px;text-align:center;font-size:260px;font-weight:800;line-height:1}
+.cards{position:absolute;left:70px;right:70px;top:590px;display:flex;flex-direction:column;gap:34px}
+.cd{position:relative;height:230px;border-radius:40px;background:#0F2238;border:4px solid rgba(147,166,188,.3);padding:0 44px;display:flex;align-items:center;gap:36px}
+.cd b{font-size:104px;font-weight:800;line-height:1;width:400px;white-space:nowrap}.cd b s{text-decoration:none;font-size:56px;color:#93A6BC}
+.cd span{font-size:46px;font-weight:700;line-height:1.15}
+.tag{position:absolute;right:28px;top:-30px;font-size:36px;font-weight:800;letter-spacing:.08em;padding:10px 26px;border-radius:999px;color:#07111F}
+.q{position:absolute;left:40px;right:40px;top:1420px;text-align:center;font-size:68px;font-weight:800;line-height:1.12}
+.strip{position:absolute;left:70px;right:70px;top:720px;height:250px}
+.dy{position:absolute;bottom:0;width:22px;border-radius:7px 7px 0 0;background:#22C55E;transform-origin:bottom}
+.lab{position:absolute;font-size:34px;font-weight:800;color:#93A6BC;white-space:nowrap}
+.win{position:absolute;border-radius:26px;border:5px solid #F5B942;background:rgba(245,185,66,.1)}
+.win span{position:absolute;left:0;right:0;top:-54px;text-align:center;font-size:34px;font-weight:800;color:#F5B942;letter-spacing:.06em;white-space:nowrap}
+.big{position:absolute;left:0;right:0;text-align:center;font-weight:800;line-height:1.08}
+.two{position:absolute;left:60px;right:60px;top:1130px;display:flex;flex-direction:column;gap:28px}
+.rw{display:flex;align-items:center;justify-content:space-between;border-radius:36px;background:#0F2238;border:4px solid rgba(147,166,188,.3);padding:28px 42px;font-size:44px;font-weight:700;line-height:1.15}
+.rw b{font-size:88px;font-weight:800;line-height:1;white-space:nowrap}
+.rw small{display:block;margin-top:8px;font-size:38px;color:#93A6BC;font-weight:700}
+</style></head><body>
+<div class="bg"></div><canvas id="fx" width="1080" height="1920"></canvas>
+
+<div class="scene" id="s0"><div class="center">
+  <div class="k">Airline pilots, read this</div>
+  <div class="h" style="margin-top:30px;font-size:104px" id="h1">On January 1st,<br>your flight hours<br>do <span class="no">NOT</span> go back<br>to zero.</div>
+  <div style="margin-top:80px;perspective:1200px" id="h2"><span class="flip" id="fl"><i id="fm">DEC 2026</i><b id="fd">31</b></span></div>
+</div></div>
+
+<div class="scene" id="s1">
+  <div class="top"><div class="k">EASA airline flying</div><div class="h" style="margin-top:18px;font-size:84px">3 flight time limits.<br><span class="g" id="t1">Only ONE resets.</span></div></div>
+  <div class="cards">
+    <div class="cd" id="c0"><b>100<s> h</s></b><span>in any<br>28 days</span><div class="tag" id="g0" style="background:#F2555A">KEEPS COUNTING</div></div>
+    <div class="cd" id="c1"><b id="yr">900<s> h</s></b><span>per calendar<br>year</span><div class="tag" id="g1" style="background:#22C55E">RESETS ✓</div></div>
+    <div class="cd" id="c2"><b>1,000<s> h</s></b><span>in any 12<br>calendar months</span><div class="tag" id="g2" style="background:#F2555A">KEEPS COUNTING</div></div>
+  </div>
+  <div class="q" id="q1">Which one? 🤔</div>
+</div>
+
+<div class="scene" id="s2">
+  <div class="top"><div class="k">Limit 1 · 100 h in 28 days</div><div class="h" style="margin-top:18px;font-size:84px">December still counts<br>in January.</div></div>
+  <div class="strip" id="st"><div class="win" id="w28" style="top:-30px;bottom:-14px"><span id="w28l">LAST 28 DAYS</span></div></div>
+  <div class="lab" style="left:70px;top:1000px">5 Dec</div><div class="lab" style="left:0;right:0;text-align:center;top:1000px;font-size:30px">Example · block hours per day</div><div class="lab" style="right:70px;top:1000px;color:#E8EEF5">1 Jan</div>
+  <div class="big" style="top:1110px;font-size:62px" id="a0">Already used on 1 January:</div>
+  <div class="big am" style="top:1190px;font-size:170px" id="a1">0 h</div>
+  <div class="big" style="top:1400px;font-size:70px" id="a2">Only <span class="no">22 h</span> left that day 😬</div>
+</div>
+
+<div class="scene" id="s3">
+  <div class="top"><div class="k">Limit 2 · 1,000 h in 12 months</div><div class="h" style="margin-top:18px;font-size:84px">The trap comes<br>in <span class="no">February.</span></div></div>
+  <div class="strip" id="mt"><div class="win" id="wy" style="top:-20px;bottom:-66px"><span id="wyl">12 MONTHS</span></div></div>
+  <div class="lab" style="left:300px;top:1046px;font-size:30px">Example · block hours per month</div>
+  <div class="two">
+    <div class="rw" id="r0"><div>Calendar year says<small>90 h of 900 used</small></div><b class="g">810 h left</b></div>
+    <div class="rw" id="r1"><div>12 months say<small id="r1s">940 h of 1,000 used</small></div><b class="no">60 h left</b></div>
+  </div>
+  <div class="q" style="top:1505px;font-size:58px" id="q3">The smallest number wins.</div>
+</div>
+
+<div class="scene" id="s4"><div class="center">
+  <div class="k">Flying under FAA Part 117?</div>
+  <div class="h" style="margin-top:34px;font-size:104px"><span class="no">Nothing</span> resets<br>on January 1st.</div>
+  <div class="sub" style="font-size:54px;line-height:1.35" id="f1">100 h in any 672 hours<br>1,000 h in any 365 days</div>
+  <div class="lab" style="position:static;margin-top:80px;font-size:32px;letter-spacing:.06em" id="f2">EASA ORO.FTL.210(b) · 14 CFR 117.23(b)</div>
+</div></div>
+
+<div class="scene" id="s5"><div class="center">
+  <span class="wm" style="font-size:80px" id="e0"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
+  <div class="ask" style="font-size:66px" id="e1">EASA limits, counted<br><span class="g">from your own flights.</span></div>
+  <div class="ask" style="font-size:86px;margin-top:80px" id="e2">How many hours do<br>you have left? 👇</div>
+  <div class="soon" style="letter-spacing:.14em" id="e3">Now on the App Store</div>
+</div></div>
+<canvas id="cf" width="1080" height="1920" style="position:absolute;inset:0;pointer-events:none"></canvas>
+
+<script>
+// scene starts (s); block hours by month, Jan 2026 to Feb 2027 (February 2027 still to fly)
+const T=[0,4.6,13.6,21.2,34,39.4], $=(i)=>document.getElementById(i);
+window.DURATION=46;
+const H=[20,20,85,85,85,85,85,85,85,85,85,85,90,0], MO='JFMAMJJASONDJF';
+// last 28 days on 1 January: 5 Dec to 1 Jan, 78 h in all
+const D=[5,6,0,4,5,3,0,0,6,5,4,0,3,6,5,0,0,4,6,5,0,0,0,5,6,0,0,0];
+if(D.reduce((a,b)=>a+b)!==78||D.length!==28)throw new Error('28 days: '+D.reduce((a,b)=>a+b));
+if(H.slice(0,12).reduce((a,b)=>a+b)!==890||H.slice(2,14).reduce((a,b)=>a+b)!==940)throw new Error('months');
+D.forEach((h,i)=>{const e=document.createElement('div');e.className='dy';e.style.left=(8+i*33.2)+'px';e.style.height=(h?h*34:6)+'px';if(!h)e.style.background='rgba(147,166,188,.4)';e.id='d'+i;$('st').append(e);});
+const MW=66.4;
+H.forEach((h,i)=>{const e=document.createElement('div');e.className='dy';e.style.left=(6+i*MW)+'px';e.style.width='52px';e.style.height=(h?h*2.3:170)+'px';e.id='m'+i;
+  if(i>11)e.style.background='#5BA8F5';if(!h)e.style.cssText+=';background:none;border:4px dashed #F2555A;box-sizing:border-box';$('mt').append(e);
+  const l=document.createElement('div');l.className='lab';l.style.cssText=`left:${6+i*MW}px;width:52px;text-align:center;top:260px;font-size:30px;${i>11?'color:#5BA8F5':''}`;l.textContent=MO[i];$('mt').append(l);
+  if(i===0||i===12){const y=document.createElement('div');y.className='lab';y.style.cssText=`left:${6+i*MW}px;top:326px;font-size:30px;${i?'color:#5BA8F5':''}`;y.textContent=i?'2027':'2026';$('mt').append(y);}});
+function confetti(t,a,x0,y0){const cx=$('cf').getContext('2d');cx.clearRect(0,0,1080,1920);const u=t-a;if(u<0||u>2.2)return;
+  const col=['#22C55E','#F5B942','#E8EEF5','#4ADE80','#5BA8F5','#F2555A'];
+  for(let k=0;k<90;k++){const an=(k*137.5)%360*Math.PI/180,sp=500+(k*53)%700,x=x0+Math.cos(an)*sp*u,y=y0+(Math.sin(an)*sp-700)*u+900*u*u;
+    cx.save();cx.globalAlpha=cl(1-(u-1.4)/.8);cx.translate(x,y);cx.rotate(u*8+k);cx.fillStyle=col[k%6];cx.fillRect(-9,-5,18,10);cx.restore();}}
+const show=(id,x,d=.3)=>{$(id).style.opacity=cl(x/d);};
+const popIn=(id,x)=>{$(id).style.opacity=cl(x/.12);$(id).style.transform=`scale(${x<0?.6:.6+.4*pop(x/.45)})`;};
+window.setT=(t)=>{
+  fx(t);
+  T.forEach((a,i)=>$('s'+i).style.opacity=win(t,a,T[i+1]??999,.3));
+  // hook: the calendar page turns to 1 January
+  $('h1').style.transform=`scale(${.94+.06*ease(t/.5)})`;
+  const f=cl((t-1.5)/.7),half=f>=.5;$('fl').style.transform=`rotateX(${half?-90+180*(f-.5):-0+180*f*-1}deg)`;
+  $('fm').textContent=half?'JAN 2027':'DEC 2026';$('fd').textContent=half?'1':'31';
+  confetti(t,t<T[1]?2.1:T[1]+5.6,540,t<T[1]?1350:1010);
+  // three limits, then the one that resets
+  const b=t-T[1];
+  [.3,.9,1.5].forEach((a,k)=>{const e=$('c'+k);e.style.opacity=cl((b-a)/.2);e.style.transform=`translateX(${-90*(1-ease((b-a)/.45))}px)`;});
+  show('t1',b-2.3);$('q1').style.opacity=cl((b-2.7)/.3)*(1-cl((b-5.1)/.3));$('q1').style.transform=`scale(${1+.03*Math.sin(b*5)})`;
+  const r=b>=5.4;$('c1').style.borderColor=r?'#22C55E':'rgba(147,166,188,.3)';$('c1').style.background=r?'rgba(34,197,94,.2)':'#0F2238';
+  popIn('g1',b-5.4);popIn('g0',b-6.5);popIn('g2',b-6.8);
+  ['c0','c2'].forEach((id,k)=>{$(id).style.borderColor=b>=6.5+k*.3?'#F2555A':'rgba(147,166,188,.3)';});
+  // 28 days
+  const c=t-T[2];let used=0;
+  D.forEach((h,i)=>{const g=ease((c-.5-i*.06)/.35);$('d'+i).style.transform=`scaleY(${g})`;used+=h*g;});
+  const w=$('w28');w.style.left='-8px';w.style.width=(956*ease((c-.4)/1.9))+'px';w.style.opacity=cl((c-.4)/.2);show('w28l',c-1.4);
+  show('a0',c-1);show('a1',c-1);$('a1').textContent=Math.round(used)+' h';popIn('a2',c-3.4);
+  // 12 months: the window slides from the calendar year 2026 to March 2026 - February 2027
+  const e=t-T[3];
+  H.forEach((h,i)=>{$('m'+i).style.transform=`scaleY(${ease((e-.3-i*.07)/.4)})`;});
+  const s=ease((e-2.4)/1.8)*2,wy=$('wy');wy.style.left=(-2+s*MW)+'px';wy.style.width=(12*MW-6)+'px';wy.style.opacity=cl((e-1.4)/.3);
+  $('wyl').textContent=e<2.4?'JAN → DEC 2026: 890 h':(e>4?'MAR 2026 → FEB 2027':'12 MONTHS SLIDE →');
+  [0,1].forEach(i=>$('m'+i).style.opacity=1-.7*cl((s-i-.3)/.5));
+  popIn('r0',e-5);popIn('r1',e-7);$('r1').style.borderColor='#F2555A';show('q3',e-9.4);
+  // FAA
+  const g=t-T[4];show('f1',g-.9);show('f2',g-1.6);
+  // end
+  const z=t-T[5];$('e0').style.transform=`scale(${z<.1?0:pop((z-.1)/.5)})`;show('e1',z-.5);popIn('e2',z-2);show('e3',z-3);
+};
+</script>
+<script src="common.js"></script>
+</body></html>

@@ -138,3 +138,24 @@ thank you.
 Merry Christmas from all of us. 🌙
 
 #merrychristmas #pilotlife #crewlife #avgeek #pilotsofinstagram #cabincrew #christmaseve
+
+## January 1st: which flight time limit resets (46 s, music)
+Video: `january-reset-reel.mp4` · cover: `january-reset-cover.jpg`
+
+On January 1st, your flight hours do NOT go back to zero. 📅
+
+EASA airline flying has 3 flight time limits, and only one resets:
+✅ 900 h per calendar year: back to zero
+❌ 100 h in any 28 days: December still counts
+❌ 1,000 h in any 12 consecutive calendar months: most of 2026 still counts
+
+The trap comes in February. In our example, the calendar year says 810 h left, the 12 months say 60 h. The smallest number wins.
+
+Flying under FAA Part 117? Nothing resets: 100 h in any 672 hours, 1,000 h in any 365 days.
+EASA ORO.FTL.210(b) · 14 CFR 117.23(b). Your operator's limits may be stricter.
+
+Geardown counts the EASA limits from your own flights. Now on the App Store, link in bio.
+
+How many hours do you have left? 👇
+
+#pilotlife #airlinepilot #easa #faa #flighttimelimitations #pilotlogbook #avgeek #pilotsofinstagram
