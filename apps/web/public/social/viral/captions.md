@@ -160,7 +160,7 @@ How many hours do you have left? 👇
 
 #pilotlife #airlinepilot #easa #faa #flighttimelimitations #pilotlogbook #avgeek #pilotsofinstagram
 
-## Medical: the 45-day window (48 s, music)
+## Medical: the 45-day window (52.5 s, voice-over)
 Video: `medical-45-reel.mp4` · cover: `medical-45-cover.jpg`
 
 One day too early, and your medical loses 6 weeks. 🩺
