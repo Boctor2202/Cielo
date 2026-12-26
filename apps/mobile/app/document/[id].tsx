@@ -18,6 +18,7 @@ import {
   MEDICAL_LIMITATIONS,
   AGE_BANDS,
   isMedicalRevalidation,
+  medicalClassOf,
   medicalValidUntil,
   previousMedicalExpiry,
   type AgeBand,
@@ -93,9 +94,7 @@ function DocumentForm() {
       : null) ??
     "";
   const form = DOCUMENT_FORMS[kind];
-  const medCls = (MEDICAL_CLASSES as string[]).includes(code)
-    ? (code as MedicalClass)
-    : "Class 1";
+  const medCls = medicalClassOf(code);
   const [showExpiry, setShowExpiry] = useState(false);
 
   const suggestions = useMemo(
@@ -228,9 +227,7 @@ function DocumentForm() {
           ) : null}
           {kind === "medical" ? (
             (() => {
-              const cls = (MEDICAL_CLASSES as string[]).includes(code)
-                ? (code as MedicalClass)
-                : "Class 1";
+              const cls = medicalClassOf(code);
               const recompute = (
                 c: MedicalClass,
                 exam: string,

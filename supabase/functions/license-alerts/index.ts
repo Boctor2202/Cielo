@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
   for (let from = 0; ; from += 1000) {
     const { data, error } = await admin
       .from("licenses")
-      .select("id, pilot_id, kind, code, authority, valid_until, alert_days, deleted_at, pilots!inner(regulatory_framework, authority)")
+      .select("id, pilot_id, kind, code, authority, valid_until, alert_days, deleted_at, pilots!licenses_pilot_id_fkey(regulatory_framework, authority)")
       .is("deleted_at", null)
       .gte("valid_until", today)
       .lte("valid_until", horizon)

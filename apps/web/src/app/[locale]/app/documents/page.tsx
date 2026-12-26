@@ -9,7 +9,7 @@ import { useTypes } from "@/lib/hooks";
 import { AuthorityInput } from "@/components/app/AuthorityInput";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { DOCUMENT_KINDS, alertsDueToday, computeRecency, DEFAULT_ALERT_DAYS, LICENSE_CATALOGUE, licenseStatus, LPE_LANGUAGES, DOCUMENT_FORMS, MEDICAL_CLASSES, MEDICAL_LIMITATIONS, AGE_BANDS, medicalValidUntil, isMedicalRevalidation, previousMedicalExpiry, revalidationWindow, type AgeBand, type MedicalClass, lpeCode, lpeValidUntil, parseLpe, type License, type LicenseKind } from "@cielo/core";
+import { DOCUMENT_KINDS, alertsDueToday, computeRecency, DEFAULT_ALERT_DAYS, LICENSE_CATALOGUE, licenseStatus, LPE_LANGUAGES, DOCUMENT_FORMS, MEDICAL_CLASSES, MEDICAL_LIMITATIONS, AGE_BANDS, medicalClassOf, medicalValidUntil, isMedicalRevalidation, previousMedicalExpiry, revalidationWindow, type AgeBand, type MedicalClass, lpeCode, lpeValidUntil, parseLpe, type License, type LicenseKind } from "@cielo/core";
 import { Badge, Card, Empty, Field, Modal, PageTitle, type Level } from "@/components/app/ui";
 import { useFlights, useFormatDate, usePilot, useTable, useToday } from "@/lib/hooks";
 import { saveLicense, softDelete } from "@/lib/repo";
@@ -387,10 +387,10 @@ function MedicalFields({ draft, setDraft, licenses }: { draft: Draft; setDraft: 
   // expiry of the previous certificate: found in the documents until the pilot types one
   const [typedPrev, setTypedPrev] = useState<string | null>(null);
   const prevFor = (c: MedicalClass, exam: string | null | undefined, typed = typedPrev) => typed ?? previousMedicalExpiry(c, exam, licenses, draft.id);
-  const cls = (MEDICAL_CLASSES as string[]).includes(draft.code) ? (draft.code as MedicalClass) : "Class 1";
+  const cls = medicalClassOf(draft.code);
   const recompute = (patch: Partial<Draft>, a = age, sp = spPax, typed = typedPrev) => {
     const next = { ...draft, ...patch };
-    const c = (MEDICAL_CLASSES as string[]).includes(next.code) ? (next.code as MedicalClass) : "Class 1";
+    const c = medicalClassOf(next.code);
     setDraft({ ...next, validUntil: next.issuedOn ? medicalValidUntil(c, next.issuedOn, a, sp, prevFor(c, next.issuedOn, typed)) : next.validUntil });
   };
   const prev = prevFor(cls, draft.issuedOn);

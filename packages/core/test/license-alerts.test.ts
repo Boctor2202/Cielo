@@ -4,6 +4,11 @@ import * as edge from "../../../supabase/functions/_shared/licenses";
 
 const doc = (kind: string, code: string, validUntil: string, alertDays: number[] | null = [90, 30, 7]) => ({ id: "x", kind: kind as "medical", code, validUntil, alertDays });
 
+it("reads the medical class of French titles", () => {
+  expect(["Classe 1", "Class 2", "Classe 2", "CLASS II", "LAPL medical", ""].map(core.medicalClassOf)).toEqual(["Class 1", "Class 2", "Class 2", "Class 2", "LAPL medical", "Class 1"]);
+  expect(core.previousMedicalExpiry("Class 2", "2027-05-16", [doc("medical", "Classe 2", "2027-06-30")])).toBe("2027-06-30");
+});
+
 describe("revalidation without shortening the validity", () => {
   it("opens 45 days before a medical and 3 months before a rating", () => {
     expect(core.revalidationOpensOn(doc("medical", "Class 1", "2027-06-30"))).toBe("2027-05-16");

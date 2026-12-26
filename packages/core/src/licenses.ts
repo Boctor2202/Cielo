@@ -175,6 +175,11 @@ export function parseLpe(code: string): { language: string; level?: number } {
 
 export type MedicalClass = "Class 1" | "Class 2" | "LAPL medical";
 export const MEDICAL_CLASSES: MedicalClass[] = ["Class 1", "Class 2", "LAPL medical"];
+/** The class behind a stored title, also as printed on French certificates ("Classe 2"). Class 1 when unknown. */
+export function medicalClassOf(code: string | null | undefined): MedicalClass {
+  const c = (code ?? "").toUpperCase();
+  return /LAPL/.test(c) ? "LAPL medical" : /\b(2|II)\b/.test(c) ? "Class 2" : "Class 1";
+}
 /** Age at the examination, in the bands the validity depends on. */
 export type AgeBand = "u40" | "40to49" | "50to59" | "60plus";
 export const AGE_BANDS: AgeBand[] = ["u40", "40to49", "50to59", "60plus"];
@@ -231,7 +236,7 @@ export function previousMedicalExpiry(
   editedId?: string,
 ): string | null {
   if (!examOn) return null;
-  const known = licenses.filter((l) => l.kind === "medical" && l.code === cls && l.validUntil).map((l) => ({ id: l.id, until: l.validUntil!.slice(0, 10) }));
+  const known = licenses.filter((l) => l.kind === "medical" && medicalClassOf(l.code) === cls && l.validUntil).map((l) => ({ id: l.id, until: l.validUntil!.slice(0, 10) }));
   const direct = known.filter((l) => isMedicalRevalidation(examOn, l.until)).map((l) => l.until).sort();
   if (direct.length) return direct[direct.length - 1]!;
   const own = editedId ? known.find((l) => l.id === editedId)?.until : undefined;
