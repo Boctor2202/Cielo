@@ -9,7 +9,7 @@ import { useTypes } from "@/lib/hooks";
 import { AuthorityInput } from "@/components/app/AuthorityInput";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { DOCUMENT_KINDS, alertsDueToday, computeRecency, DEFAULT_ALERT_DAYS, LICENSE_CATALOGUE, licenseStatus, LPE_LANGUAGES, DOCUMENT_FORMS, MEDICAL_CLASSES, MEDICAL_LIMITATIONS, AGE_BANDS, medicalValidUntil, type AgeBand, type MedicalClass, lpeCode, lpeValidUntil, parseLpe, type License, type LicenseKind } from "@cielo/core";
+import { DOCUMENT_KINDS, alertsDueToday, computeRecency, DEFAULT_ALERT_DAYS, LICENSE_CATALOGUE, licenseStatus, LPE_LANGUAGES, DOCUMENT_FORMS, MEDICAL_CLASSES, MEDICAL_LIMITATIONS, AGE_BANDS, medicalValidUntil, isMedicalRevalidation, previousMedicalExpiry, type AgeBand, type MedicalClass, lpeCode, lpeValidUntil, parseLpe, type License, type LicenseKind } from "@cielo/core";
 import { Badge, Card, Empty, Field, Modal, PageTitle, type Level } from "@/components/app/ui";
 import { useFlights, useFormatDate, useTable, useToday } from "@/lib/hooks";
 import { saveLicense, softDelete } from "@/lib/repo";
@@ -240,7 +240,7 @@ export default function DocumentsPage() {
               {draft.kind === "language" ? (
                 <LpeFields draft={draft} setDraft={setDraft} />
               ) : draft.kind === "medical" ? (
-                <MedicalFields draft={draft} setDraft={setDraft} />
+                <MedicalFields key={draft.id ?? "new"} draft={draft} setDraft={setDraft} licenses={licenses ?? []} />
               ) : (
                 <Field label={t(`titleFor.${draft.kind}`)}>
                   <input className="input" required list="lic-cat" value={draft.code} onChange={(e) => setDraft({ ...draft, code: e.target.value })} />
@@ -374,16 +374,20 @@ function LpeFields({ draft, setDraft }: { draft: Draft; setDraft: (d: Draft) => 
 }
 
 /** Medical: class, examination date and age band give the validity (MED.A.045); limitations go in the notes. */
-function MedicalFields({ draft, setDraft }: { draft: Draft; setDraft: (d: Draft) => void }) {
+function MedicalFields({ draft, setDraft, licenses }: { draft: Draft; setDraft: (d: Draft) => void; licenses: License[] }) {
   const t = useTranslations("app.documents");
   const [age, setAge] = useState<AgeBand>("u40");
   const [spPax, setSpPax] = useState(false);
+  // expiry of the previous certificate: found in the documents until the pilot types one
+  const [typedPrev, setTypedPrev] = useState<string | null>(null);
+  const prevFor = (c: MedicalClass, exam: string | null | undefined, typed = typedPrev) => typed ?? previousMedicalExpiry(c, exam, licenses, draft.id);
   const cls = (MEDICAL_CLASSES as string[]).includes(draft.code) ? (draft.code as MedicalClass) : "Class 1";
-  const recompute = (patch: Partial<Draft>, a = age, sp = spPax) => {
+  const recompute = (patch: Partial<Draft>, a = age, sp = spPax, typed = typedPrev) => {
     const next = { ...draft, ...patch };
     const c = (MEDICAL_CLASSES as string[]).includes(next.code) ? (next.code as MedicalClass) : "Class 1";
-    setDraft({ ...next, validUntil: next.issuedOn ? medicalValidUntil(c, next.issuedOn, a, sp) : next.validUntil });
+    setDraft({ ...next, validUntil: next.issuedOn ? medicalValidUntil(c, next.issuedOn, a, sp, prevFor(c, next.issuedOn, typed)) : next.validUntil });
   };
+  const prev = prevFor(cls, draft.issuedOn);
   const lims = (draft.notes ?? "").match(/^Limitations?: (.*)$/m)?.[1]?.split(/,\s*/).filter(Boolean) ?? [];
   const toggleLim = (l: string) => {
     const set = lims.includes(l) ? lims.filter((x) => x !== l) : [...lims, l];
@@ -402,6 +406,9 @@ function MedicalFields({ draft, setDraft }: { draft: Draft; setDraft: (d: Draft)
       </Field>
       <Field label={t("dates.examOn")}>
         <DateInput className="input num" value={draft.issuedOn ?? ""} onChange={(e) => recompute({ issuedOn: e.target.value || null })} />
+      </Field>
+      <Field label={t("medical.previous")} className="sm:col-span-2" hint={t(draft.issuedOn && isMedicalRevalidation(draft.issuedOn, prev) ? "medical.previousUsed" : "medical.previousHint")}>
+        <DateInput className="input num" value={prev ?? ""} onChange={(e) => (setTypedPrev(e.target.value), recompute({}, age, spPax, e.target.value))} />
       </Field>
       <Field label={t("medical.age")} className="sm:col-span-2" hint={t("medical.ageHint")}>
         <div className="flex flex-wrap gap-2">

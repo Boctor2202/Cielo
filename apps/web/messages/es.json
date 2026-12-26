@@ -2173,6 +2173,9 @@
           "LAPLmedical": "LAPL"
         },
         "age": "Edad en la fecha del reconocimiento",
+        "previous": "Vencimiento del certificado anterior (opcional)",
+        "previousHint": "Examen en los 45 días anteriores a esta fecha: la validez cuenta desde esta fecha, no desde el examen (MED.A.045).",
+        "previousUsed": "Revalidación: la validez se cuenta desde esta fecha (MED.A.045).",
         "ageHint": "Sirve para calcular la validez (MED.A.045). Puede seguir cambiando la fecha.",
         "ages": {
           "u40": "menos de 40",

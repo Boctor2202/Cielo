@@ -404,6 +404,28 @@ describe("medical validity", () => {
     expect(medicalValidityMonths("LAPL medical", "50to59")).toBe(24);
     expect(medicalValidUntil("Class 1", "2026-03-11", "u40")).toBe("2027-03-10");
   });
+
+  it("counts a medical revalidation from the previous expiry (45 days, MED.A.045)", async () => {
+    const { medicalValidUntil, previousMedicalExpiry } = await import("../src/licenses");
+    const prev = "2027-06-30";
+    expect(medicalValidUntil("Class 1", "2027-05-16", "u40", false, prev)).toBe("2028-06-30"); // 45 days before
+    expect(medicalValidUntil("Class 1", "2027-05-15", "u40", false, prev)).toBe("2028-05-14"); // 46: renewal
+    expect(medicalValidUntil("Class 1", "2027-06-30", "u40", false, prev)).toBe("2028-06-30"); // on the last day
+    expect(medicalValidUntil("Class 1", "2027-07-01", "u40", false, prev)).toBe("2028-06-30"); // expired: from the examination
+    expect(medicalValidUntil("Class 1", "2027-07-20", "u40", false, prev)).toBe("2028-07-19");
+    expect(medicalValidUntil("Class 1", "2027-06-01", "60plus", false, prev)).toBe("2027-12-30");
+    // short months
+    expect(medicalValidUntil("Class 1", "2026-08-31", "60plus")).toBe("2027-02-28");
+    expect(medicalValidUntil("Class 1", "2026-08-01", "60plus", false, "2026-08-31")).toBe("2027-02-28");
+    // found in the pilot's documents
+    const doc = (id: string, validUntil: string, code = "Class 1") => ({ id, kind: "medical" as const, code, validUntil });
+    expect(previousMedicalExpiry("Class 1", "2027-05-16", [doc("a", prev)], "a")).toBe(prev); // same document, new examination
+    expect(previousMedicalExpiry("Class 1", "2027-05-16", [doc("a", prev)])).toBe(prev); // a new document
+    expect(previousMedicalExpiry("Class 1", "2027-05-15", [doc("a", prev)])).toBeNull();
+    expect(previousMedicalExpiry("Class 1", "2027-05-16", [doc("a", prev, "Class 2")])).toBeNull(); // another class
+    expect(previousMedicalExpiry("Class 1", "2027-05-16", [doc("a", "2028-06-30")], "a")).toBe(prev); // reopened after the change
+    expect(previousMedicalExpiry("Class 1", "2027-05-16", [doc("a", "2028-05-15")], "a")).toBeNull(); // counted from the examination
+  });
 });
 
 describe("Subpart Q", () => {

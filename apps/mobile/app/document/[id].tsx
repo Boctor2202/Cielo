@@ -17,7 +17,9 @@ import {
   MEDICAL_CLASSES,
   MEDICAL_LIMITATIONS,
   AGE_BANDS,
+  isMedicalRevalidation,
   medicalValidUntil,
+  previousMedicalExpiry,
   type AgeBand,
   type MedicalClass,
   lpeCode,
@@ -82,7 +84,18 @@ function DocumentForm() {
   const [error, setError] = useState(false);
   const [age, setAge] = useState<AgeBand>("u40");
   const [spPax, setSpPax] = useState(false);
+  // expiry of the previous medical certificate: found in the documents until the pilot types one
+  const [typedPrev, setTypedPrev] = useState<string | null>(null);
+  const prevFor = (cls: MedicalClass, exam: string, typed = typedPrev) =>
+    typed ??
+    (DATE_RE.test(exam)
+      ? previousMedicalExpiry(cls, exam, licenses, existing?.id)
+      : null) ??
+    "";
   const form = DOCUMENT_FORMS[kind];
+  const medCls = (MEDICAL_CLASSES as string[]).includes(code)
+    ? (code as MedicalClass)
+    : "Class 1";
   const [showExpiry, setShowExpiry] = useState(false);
 
   const suggestions = useMemo(
@@ -197,6 +210,7 @@ function DocumentForm() {
                   setIssuedOn("");
                   setValidUntil("");
                   setLastCheckOn("");
+                  setTypedPrev(null);
                   setNotes((n) =>
                     n.replace(/^Limitations?: .*$\n?/m, "").trim(),
                   );
@@ -224,7 +238,9 @@ function DocumentForm() {
                 sp: boolean,
               ) => {
                 if (exam.length === 10 && validDate(exam))
-                  setValidUntil(medicalValidUntil(c, exam, a, sp) ?? "");
+                  setValidUntil(
+                    medicalValidUntil(c, exam, a, sp, prevFor(c, exam)) ?? "",
+                  );
               };
               const lims =
                 notes
@@ -417,12 +433,11 @@ function DocumentForm() {
                 if (kind === "medical")
                   setValidUntil(
                     medicalValidUntil(
-                      (MEDICAL_CLASSES as string[]).includes(code)
-                        ? (code as MedicalClass)
-                        : "Class 1",
+                      medCls,
                       v,
                       age,
                       spPax,
+                      prevFor(medCls, v),
                     ) ?? "",
                   );
               }}
@@ -438,6 +453,32 @@ function DocumentForm() {
               />
             ) : null}
           </Row>
+          {kind === "medical" ? (
+            <View style={{ gap: 4 }}>
+              <DateField
+                label={t("med.previous")}
+                value={prevFor(medCls, issuedOn ?? "")}
+                onChange={(v) => {
+                  setTypedPrev(v);
+                  if ((v === "" || DATE_RE.test(v)) && DATE_RE.test(issuedOn ?? ""))
+                    setValidUntil(
+                      medicalValidUntil(medCls, issuedOn, age, spPax, v) ?? "",
+                    );
+                }}
+              />
+              <Txt variant="small">
+                {t(
+                  DATE_RE.test(issuedOn ?? "") &&
+                    isMedicalRevalidation(
+                      issuedOn ?? "",
+                      prevFor(medCls, issuedOn ?? ""),
+                    )
+                    ? "med.previousUsed"
+                    : "med.previousHint",
+                )}
+              </Txt>
+            </View>
+          ) : null}
           {form.validity === "optional" && !showExpiry && !validUntil ? (
             <View style={{ gap: 4 }}>
               <Txt variant="small">{t("docs.noExpiryLicence")}</Txt>

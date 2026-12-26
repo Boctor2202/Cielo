@@ -135,13 +135,57 @@ export function medicalValidityMonths(cls: MedicalClass, age: AgeBand, singlePil
   return age === "u40" ? 60 : 24;
 }
 
-/** Valid until the end of the period counted from the examination date (the day before the anniversary). */
-export function medicalValidUntil(cls: MedicalClass, examOn: string | null | undefined, age: AgeBand, singlePilotPax = false): string | null {
+/** Revalidation: the examination may be taken up to this many days before the expiry (MED.A.045(b)). */
+export const MEDICAL_REVALIDATION_DAYS = 45;
+
+/** A date moved by whole months, kept in its month (31 August + 6 months: 28 February). */
+function addMonths(iso: string, months: number): { date: string; clamped: boolean } {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number) as [number, number, number];
+  const last = new Date(Date.UTC(y, m + months, 0)).getUTCDate();
+  return { date: new Date(Date.UTC(y, m - 1 + months, Math.min(d, last))).toISOString().slice(0, 10), clamped: d > last };
+}
+
+/** true when an examination revalidates a certificate: on its expiry date or within the 45 days before. */
+export function isMedicalRevalidation(examOn: string, previousUntil: string | null | undefined): boolean {
+  if (!previousUntil) return false;
+  const days = (Date.parse(previousUntil.slice(0, 10)) - Date.parse(examOn.slice(0, 10))) / 86_400_000;
+  return days >= 0 && days <= MEDICAL_REVALIDATION_DAYS;
+}
+
+/**
+ * Last day of validity of a medical certificate (MED.A.045). Revalidation (examination within the 45 days before the
+ * previous expiry): the period runs from that expiry. Otherwise, initial issue or renewal: from the examination date
+ * (the day before the anniversary).
+ */
+export function medicalValidUntil(cls: MedicalClass, examOn: string | null | undefined, age: AgeBand, singlePilotPax = false, previousUntil?: string | null): string | null {
   if (!examOn) return null;
-  const d = new Date(`${examOn.slice(0, 10)}T12:00:00Z`);
-  d.setUTCMonth(d.getUTCMonth() + medicalValidityMonths(cls, age, singlePilotPax));
-  d.setUTCDate(d.getUTCDate() - 1);
-  return d.toISOString().slice(0, 10);
+  const months = medicalValidityMonths(cls, age, singlePilotPax);
+  if (previousUntil && isMedicalRevalidation(examOn, previousUntil)) return addMonths(previousUntil, months).date;
+  const { date, clamped } = addMonths(examOn, months);
+  return clamped ? date : new Date(Date.parse(date) - 86_400_000).toISOString().slice(0, 10);
+}
+
+/**
+ * The expiry an examination revalidates, found in the pilot's own documents: the saved date of the certificate being
+ * edited, another certificate of the same class, or, for a certificate already revalidated, the expiry its own validity
+ * was counted from. Null when the examination revalidates nothing known.
+ */
+export function previousMedicalExpiry(
+  cls: MedicalClass,
+  examOn: string | null | undefined,
+  licenses: Pick<License, "id" | "kind" | "code" | "validUntil">[],
+  editedId?: string,
+): string | null {
+  if (!examOn) return null;
+  const known = licenses.filter((l) => l.kind === "medical" && l.code === cls && l.validUntil).map((l) => ({ id: l.id, until: l.validUntil!.slice(0, 10) }));
+  const direct = known.filter((l) => isMedicalRevalidation(examOn, l.until)).map((l) => l.until).sort();
+  if (direct.length) return direct[direct.length - 1]!;
+  const own = editedId ? known.find((l) => l.id === editedId)?.until : undefined;
+  if (own) for (const m of [6, 12, 24, 60]) {
+    const from = addMonths(own, -m).date;
+    if (isMedicalRevalidation(examOn, from)) return from;
+  }
+  return null;
 }
 
 /** Which fields a document form shows, by category. */

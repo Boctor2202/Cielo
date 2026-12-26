@@ -2173,6 +2173,9 @@
           "LAPLmedical": "LAPL"
         },
         "age": "Alter am Untersuchungsdatum",
+        "previous": "Vorheriges Zeugnis gültig bis (optional)",
+        "previousHint": "Untersuchung innerhalb der 45 Tage vor diesem Datum: Die Gültigkeit läuft ab diesem Datum, nicht ab der Untersuchung (MED.A.045).",
+        "previousUsed": "Verlängerung: Die Gültigkeit zählt ab diesem Datum (MED.A.045).",
         "ageHint": "Dient zur Berechnung der Gültigkeit (MED.A.045). Sie können das Datum weiterhin ändern.",
         "ages": {
           "u40": "unter 40",

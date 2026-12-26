@@ -2173,6 +2173,9 @@
           "LAPLmedical": "LAPL"
         },
         "age": "Age on the examination date",
+        "previous": "Previous certificate valid until (optional)",
+        "previousHint": "Examination within the 45 days before this date: the validity runs from this date, not from the examination (MED.A.045).",
+        "previousUsed": "Revalidation: the validity is counted from this date (MED.A.045).",
         "ageHint": "Used to compute the validity (MED.A.045). You can still change the date.",
         "ages": {
           "u40": "under 40",
