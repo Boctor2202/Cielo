@@ -19,9 +19,9 @@ export function GET() {
   const lines = [
     "# Geardown",
     "",
-    "> Geardown is an electronic pilot logbook for airline, business and general aviation pilots, on the web and as an iPhone app, in English, French, Spanish and German. It keeps the logbook right column by column (EASA, FAA and CASA formats), works out night time, tracks licences, medical and recency, flight time limitations (EASA ORO.FTL and EU-OPS Subpart Q) and builds a pilot CV.",
+    "> Geardown is an electronic pilot logbook for airline, business and general aviation pilots, on the web and as an iPhone and iPad app, in English, French, Spanish and German. It keeps the logbook right column by column (EASA, FAA and CASA formats), works out night time, tracks licences, medical and recency, flight time limitations (EASA ORO.FTL and EU-OPS Subpart Q) and builds a pilot CV.",
     "",
-    `Where: ${SITE_URL_TEXT} in any browser (also on Android phones), and the iPhone app on the App Store (${SITE.stores.appStoreUrl}). Web and iPhone share the same logbook, synced, and work offline. No Android app yet.`,
+    `Where: ${SITE_URL_TEXT} in any browser (also on Android phones), and the iPhone and iPad app on the App Store (${SITE.stores.appStoreUrl}). Web and iPhone share the same logbook, synced, and work offline. No Android app yet.`,
     "",
     "Geardown is an aid: the pilot remains responsible for the accuracy of their logbook. It is not affiliated with any aviation authority.",
     "",
