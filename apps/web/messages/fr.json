@@ -2888,30 +2888,24 @@
     },
     "admin": {
       "title": "Admin",
-      "subtitle": "Abonnés, signalements et réglages de la plateforme.",
+      "subtitle": "Ce qui demande votre attention, les pilotes et la plateforme.",
       "denied": "Cette page est réservée aux administrateurs de Geardown.",
       "tabs": {
         "overview": "Vue d'ensemble",
-        "users": "Abonnés",
+        "users": "Pilotes",
         "reports": "Signalements",
         "platform": "Plateforme",
         "apis": "API"
       },
       "overview": {
         "error": "Impossible de charger les chiffres.",
-        "mrr": "Revenu mensuel récurrent",
+        "mrr": "Revenu par mois",
         "mrrSub": "{basic} Basic · {max} Max",
         "paying": "Abonnés payants",
         "sources": "Web {stripe} · App Store {apple} · Google Play {google}",
         "trials": "Essais en cours",
-        "comped": "{n} accès offerts · {ended} essais terminés",
-        "pilots": "Comptes",
-        "signups": "+{d7} en 7 j · +{d30} en 30 j",
-        "active7": "Actifs (7 derniers jours)",
-        "flights": "Vols enregistrés",
-        "openReports": "Signalements à traiter",
-        "canceled": "{n} résiliations en 30 j",
-        "signupsChart": "Inscriptions (30 derniers jours)",
+        "active7": "Pilotes actifs, 7 jours",
+        "signupsChart": "Inscriptions par jour",
         "thresholds": {
           "title": "Seuils de la micro-entreprise ({year})",
           "tolerance": "majoré {max}",
@@ -2938,14 +2932,13 @@
           "disclaimer": "Seuils en vigueur pour 2026, à vérifier chaque année avec un expert-comptable. Paiements réels uniquement (les tests sont exclus)."
         },
         "visitors": {
-          "title": "Visiteurs du site",
-          "today": "Aujourd'hui",
-          "d7": "7 derniers jours",
-          "d30": "30 derniers jours",
-          "sources": "D'où ils viennent (30 j)",
-          "pages": "Page d'arrivée (30 j)",
+          "title": "Visiteurs du site par jour",
+          "sources": "D'où viennent les visiteurs",
+          "pages": "Première page vue",
           "direct": "Accès direct ou application",
-          "note": "Un visiteur = un navigateur par jour, sans cookie. Les robots et tes navigateurs (ceux où tu as ouvert l'admin) ne sont pas comptés, ni les visiteurs qui demandent à ne pas être suivis."
+          "note": "Un visiteur = un navigateur par jour, sans cookie. Les robots et vos navigateurs (ceux où vous avez ouvert l'admin) ne sont pas comptés, ni les visiteurs qui demandent à ne pas être suivis.",
+          "total": "{n} en 30 jours · {today} aujourd'hui",
+          "countries": "Pays des visiteurs"
         },
         "channels": {
           "title": "Inscriptions et usage : app ou site",
@@ -2967,15 +2960,66 @@
           "demo": "Démo",
           "rate": "{n} % des visiteurs",
           "note": "Un clic par visiteur, jour et bouton. Les installations elles-mêmes sont comptées par Apple (App Store Connect)."
+        },
+        "revenue30": "Encaissé en 30 jours",
+        "revenueSub": "30 jours d'avant : {amount}",
+        "conversion": "Abonnés après l'essai",
+        "conversionSub": "{paid} sur {over} essais terminés",
+        "signups7": "Inscriptions, 7 jours",
+        "previous7": "7 jours d'avant : {n}",
+        "trialsSub": "{n} se terminent sous 7 jours",
+        "activeSub": "{d30} en 30 jours, sur {all}",
+        "visitors7": "Visiteurs du site, 7 jours",
+        "total30": "{n} en 30 jours",
+        "attention": {
+          "title": "À regarder",
+          "none": "Rien à signaler.",
+          "reports": "Signalements à traiter",
+          "reportsSub": "Problèmes, idées et erreurs techniques",
+          "api": "Erreurs d'API en 7 jours",
+          "import_failed": {
+            "title": "Import en échec, aucun vol"
+          },
+          "trial_ending": {
+            "title": "Fin d'essai sous 7 jours"
+          },
+          "empty": {
+            "title": "Inscrits sans aucun vol"
+          },
+          "unconfirmed": {
+            "title": "Adresse e-mail jamais confirmée"
+          }
+        },
+        "funnel": {
+          "title": "De l'inscription à l'abonnement (30 jours)",
+          "signups": "Inscrits",
+          "signupsHint": "{rate} des {visitors} visites du site (l'App Store compte à part)",
+          "confirmed": "Adresse confirmée",
+          "flights": "Au moins un vol",
+          "paying": "Abonnés",
+          "of": "{rate} des inscrits",
+          "note": "Les inscrits récents sont encore en essai : la dernière étape se remplit après 30 jours."
+        },
+        "adoption": {
+          "title": "Ce que les pilotes utilisent",
+          "flights": "Carnet avec des vols",
+          "documents": "Licences et médical",
+          "roster": "Roster",
+          "push": "Notifications sur iPhone",
+          "roger": "Roger ce mois-ci",
+          "note": "Sur {n} comptes confirmés · {flights} vols au total."
+        },
+        "mails": {
+          "title": "E-mails automatiques envoyés",
+          "withFlights": "{n} destinataires ont des vols aujourd'hui",
+          "note": "Envoyés aux comptes encore ouverts. L'arrivée et l'ouverture des e-mails se lisent dans Resend."
         }
       },
       "users": {
         "search": "E-mail ou nom",
-        "searchBtn": "Rechercher",
         "error": "Impossible de charger les comptes.",
         "pilot": "Pilote",
         "plan": "Offre",
-        "store": "Abonnement",
         "flights": "Vols",
         "signedUp": "Inscription",
         "lastActivity": "Dernière activité",
@@ -2988,22 +3032,17 @@
         "confirmRevoke": "Retirer l'accès de {who} ? Son carnet passera en lecture seule.",
         "none": "Aucun compte.",
         "compNote": "Un accès offert n'est lié à aucun paiement. S'il souscrit ensuite un abonnement, c'est l'abonnement qui prend le relais.",
-        "subscribers": "Abonnés ({n})",
+        "subscribers": "Pilotes ({n})",
         "all": "Tous",
         "phase": "Phase",
-        "since": "Depuis",
-        "next": "Échéance",
         "today": "aujourd'hui",
         "daysAgo": "il y a {n} j",
         "inDays": "dans {n} j",
         "noCard": "sans carte",
-        "trialEnds": "Fin de l'essai",
         "renews": "Renouvellement",
         "endsOn": "Se termine le",
         "trialEnded": "Essai terminé le {date}",
         "noEnd": "sans date de fin",
-        "compedTitle": "Accès offerts ({n})",
-        "noneComped": "Aucun accès offert.",
         "adminsHidden": "{n, plural, one {# compte admin exclu} other {# comptes admin exclus}} de la liste et des chiffres ; les comptes test sont en bas.",
         "stage": {
           "trial": "Essai",
@@ -3024,7 +3063,6 @@
         },
         "markTest": "Marquer comme compte test",
         "untest": "Ce n'est pas un compte test",
-        "testError": "Impossible pour l'instant : la migration 0032 n'est pas appliquée.",
         "testTitle": "Comptes test ({n})",
         "testNote": "exclus de la liste et des chiffres",
         "viewAs": "Voir ses écrans",
@@ -3034,7 +3072,6 @@
         "viewCopy": "Copier",
         "viewDone": "Fermer",
         "channel": {
-          "title": "Canal",
           "app": "App iPhone",
           "web": "Site",
           "usedApp": "App : {ago}",
@@ -3047,6 +3084,51 @@
           "done": "Importé",
           "error": "Import en échec",
           "tries": "{n, plural, =0 {Aucun document essayé} one {# document essayé} other {# documents essayés}} en 90 jours"
+        },
+        "filter": "Filtrer les pilotes",
+        "saveError": "La modification n'a pas été enregistrée.",
+        "flag": {
+          "import_failed": "Import en échec",
+          "trial_ending": "Essai finit bientôt",
+          "empty": "Aucun vol",
+          "unconfirmed": "Non confirmés"
+        },
+        "sort": {
+          "label": "Trier",
+          "newest": "Inscrits récents d'abord",
+          "activity": "Actifs récemment d'abord",
+          "trialEnd": "Fin d'essai la plus proche",
+          "flights": "Plus de vols d'abord"
+        },
+        "trialEndsIn": "Essai : fin {when}",
+        "nFlights": "{n, plural, =0 {Aucun vol} one {# vol} other {# vols}}",
+        "notConfirmed": "E-mail non confirmé",
+        "seen": "Vu :",
+        "never": "jamais connecté",
+        "lastUse": "Dernière utilisation",
+        "import": "Import",
+        "noImport": "Aucune trace d'essai",
+        "yearly": "annuel",
+        "monthly": "mensuel",
+        "uses": "Utilise aussi",
+        "roster": "roster",
+        "documents": "{n, plural, one {# document} other {# documents}}",
+        "push": "notifications",
+        "roger": "Roger ({n} ce mois)",
+        "nothingElse": "rien d'autre pour l'instant",
+        "language": "Langue",
+        "mails": "E-mails automatiques",
+        "noMail": "Aucun",
+        "tipsOff": "A désactivé ces e-mails",
+        "write": "Écrire",
+        "mail": {
+          "welcome": "Bienvenue",
+          "import_d2": "Import, jour 2",
+          "roster_d5": "Roster, jour 5",
+          "import_d10": "Import, jour 10",
+          "import_d18": "Import, jour 18",
+          "trial_7": "Fin d'essai dans 7 jours",
+          "trial_1": "Fin d'essai demain"
         }
       },
       "reports": {
@@ -3201,7 +3283,8 @@
           "adzuna": "Adzuna API (12 £ / mois)"
         },
         "disclaimer": "Estimations à partir des tarifs publics (USD) et des appels comptés par le serveur ; la facture réelle de chaque service fait foi. Vercel, Stripe (commission sur les paiements) et les cartes Google affichées dans le navigateur ne sont pas comptés ici."
-      }
+      },
+      "refresh": "Actualiser"
     },
     "weather": {
       "title": "Météo {icao}",

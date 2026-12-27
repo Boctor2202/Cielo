@@ -2888,30 +2888,24 @@
     },
     "admin": {
       "title": "Admin",
-      "subtitle": "Subscribers, reports and platform settings.",
+      "subtitle": "What needs your attention, the pilots and the platform.",
       "denied": "This page is for Geardown administrators only.",
       "tabs": {
         "overview": "Overview",
-        "users": "Subscribers",
+        "users": "Pilots",
         "reports": "Reports",
         "platform": "Platform",
         "apis": "APIs"
       },
       "overview": {
         "error": "Could not load the figures.",
-        "mrr": "Monthly recurring revenue",
+        "mrr": "Monthly revenue",
         "mrrSub": "{basic} Basic · {max} Max",
         "paying": "Paying subscribers",
         "sources": "Web {stripe} · App Store {apple} · Google Play {google}",
         "trials": "Trials in progress",
-        "comped": "{n} complimentary · {ended} trials over",
-        "pilots": "Accounts",
-        "signups": "+{d7} in 7 d · +{d30} in 30 d",
-        "active7": "Active (last 7 days)",
-        "flights": "Flights logged",
-        "openReports": "Reports to handle",
-        "canceled": "{n} cancellations in 30 d",
-        "signupsChart": "Sign-ups (last 30 days)",
+        "active7": "Active pilots, 7 days",
+        "signupsChart": "Sign-ups per day",
         "thresholds": {
           "title": "Micro-entreprise thresholds ({year})",
           "tolerance": "raised {max}",
@@ -2938,14 +2932,13 @@
           "disclaimer": "Thresholds in force for 2026, to check every year with an accountant. Real payments only (tests excluded)."
         },
         "visitors": {
-          "title": "Website visitors",
-          "today": "Today",
-          "d7": "Last 7 days",
-          "d30": "Last 30 days",
-          "sources": "Where they come from (30 d)",
-          "pages": "Landing page (30 d)",
+          "title": "Website visitors per day",
+          "sources": "Where visitors come from",
+          "pages": "First page seen",
           "direct": "Direct or app",
-          "note": "One visitor = one browser per day, without cookies. Robots and your own browsers (where you opened the admin) are not counted, nor visitors asking not to be tracked."
+          "note": "One visitor = one browser per day, without cookies. Robots and your own browsers (where you opened the admin) are not counted, nor visitors asking not to be tracked.",
+          "total": "{n} in 30 days · {today} today",
+          "countries": "Visitors' countries"
         },
         "channels": {
           "title": "Sign-ups and use: app or website",
@@ -2967,15 +2960,66 @@
           "demo": "Demo",
           "rate": "{n} % of visitors",
           "note": "One click per visitor, day and button. App Store installs themselves are counted by Apple (App Store Connect)."
+        },
+        "revenue30": "Received in 30 days",
+        "revenueSub": "30 days before: {amount}",
+        "conversion": "Subscribed after the trial",
+        "conversionSub": "{paid} of {over} trials over",
+        "signups7": "Sign-ups, 7 days",
+        "previous7": "7 days before: {n}",
+        "trialsSub": "{n} end within 7 days",
+        "activeSub": "{d30} in 30 days, of {all}",
+        "visitors7": "Website visitors, 7 days",
+        "total30": "{n} in 30 days",
+        "attention": {
+          "title": "To look at",
+          "none": "Nothing to report.",
+          "reports": "Reports to handle",
+          "reportsSub": "Problems, ideas and technical errors",
+          "api": "API errors in 7 days",
+          "import_failed": {
+            "title": "Import failed, no flight"
+          },
+          "trial_ending": {
+            "title": "Trial ends within 7 days"
+          },
+          "empty": {
+            "title": "Signed up, no flight yet"
+          },
+          "unconfirmed": {
+            "title": "E-mail address never confirmed"
+          }
+        },
+        "funnel": {
+          "title": "From sign-up to subscription (30 days)",
+          "signups": "Signed up",
+          "signupsHint": "{rate} of the {visitors} website visits (the App Store counts separately)",
+          "confirmed": "Address confirmed",
+          "flights": "At least one flight",
+          "paying": "Subscribed",
+          "of": "{rate} of sign-ups",
+          "note": "Recent sign-ups are still on their trial: the last step fills in after 30 days."
+        },
+        "adoption": {
+          "title": "What pilots use",
+          "flights": "Logbook with flights",
+          "documents": "Licences and medical",
+          "roster": "Roster",
+          "push": "iPhone notifications",
+          "roger": "Roger this month",
+          "note": "Of {n} confirmed accounts · {flights} flights in total."
+        },
+        "mails": {
+          "title": "Automatic e-mails sent",
+          "withFlights": "{n} recipients have flights today",
+          "note": "Sent to accounts still open. Delivery and opens are shown in Resend."
         }
       },
       "users": {
         "search": "E-mail or name",
-        "searchBtn": "Search",
         "error": "Could not load the accounts.",
         "pilot": "Pilot",
         "plan": "Plan",
-        "store": "Subscription",
         "flights": "Flights",
         "signedUp": "Signed up",
         "lastActivity": "Last activity",
@@ -2988,22 +3032,17 @@
         "confirmRevoke": "Remove access for {who}? Their logbook becomes read-only.",
         "none": "No accounts.",
         "compNote": "Complimentary access is not tied to any payment. If the pilot then subscribes, the subscription takes over.",
-        "subscribers": "Subscribers ({n})",
+        "subscribers": "Pilots ({n})",
         "all": "All",
         "phase": "Stage",
-        "since": "Since",
-        "next": "Next date",
         "today": "today",
         "daysAgo": "{n} d ago",
         "inDays": "in {n} d",
         "noCard": "no card",
-        "trialEnds": "Trial ends",
         "renews": "Renews",
         "endsOn": "Ends on",
         "trialEnded": "Trial ended {date}",
         "noEnd": "no end date",
-        "compedTitle": "Complimentary access ({n})",
-        "noneComped": "No complimentary access.",
         "adminsHidden": "{n, plural, one {# admin account} other {# admin accounts}} left out of the list and the figures; test accounts are at the bottom.",
         "stage": {
           "trial": "Trial",
@@ -3024,7 +3063,6 @@
         },
         "markTest": "Mark as test account",
         "untest": "Not a test account",
-        "testError": "Not possible yet: migration 0032 is not applied.",
         "testTitle": "Test accounts ({n})",
         "testNote": "left out of the list and the figures",
         "viewAs": "See their screens",
@@ -3034,7 +3072,6 @@
         "viewCopy": "Copy",
         "viewDone": "Close",
         "channel": {
-          "title": "Channel",
           "app": "iPhone app",
           "web": "Website",
           "usedApp": "App: {ago}",
@@ -3047,6 +3084,51 @@
           "done": "Imported",
           "error": "Import failed",
           "tries": "{n, plural, =0 {No document tried} one {# document tried} other {# documents tried}} in 90 days"
+        },
+        "filter": "Filter the pilots",
+        "saveError": "The change was not saved.",
+        "flag": {
+          "import_failed": "Import failed",
+          "trial_ending": "Trial ending soon",
+          "empty": "No flight",
+          "unconfirmed": "Not confirmed"
+        },
+        "sort": {
+          "label": "Sort",
+          "newest": "Newest first",
+          "activity": "Recently active first",
+          "trialEnd": "Nearest trial end",
+          "flights": "Most flights first"
+        },
+        "trialEndsIn": "Trial ends {when}",
+        "nFlights": "{n, plural, =0 {No flight} one {# flight} other {# flights}}",
+        "notConfirmed": "E-mail not confirmed",
+        "seen": "Seen:",
+        "never": "never signed in",
+        "lastUse": "Last used",
+        "import": "Import",
+        "noImport": "No sign of a try",
+        "yearly": "yearly",
+        "monthly": "monthly",
+        "uses": "Also uses",
+        "roster": "roster",
+        "documents": "{n, plural, one {# document} other {# documents}}",
+        "push": "notifications",
+        "roger": "Roger ({n} this month)",
+        "nothingElse": "nothing else yet",
+        "language": "Language",
+        "mails": "Automatic e-mails sent",
+        "noMail": "None",
+        "tipsOff": "Turned these e-mails off",
+        "write": "Write",
+        "mail": {
+          "welcome": "Welcome",
+          "import_d2": "Import, day 2",
+          "roster_d5": "Roster, day 5",
+          "import_d10": "Import, day 10",
+          "import_d18": "Import, day 18",
+          "trial_7": "Trial ends in 7 days",
+          "trial_1": "Trial ends tomorrow"
         }
       },
       "reports": {
@@ -3201,7 +3283,8 @@
           "adzuna": "Adzuna API (£12 / month)"
         },
         "disclaimer": "Estimates from public price lists (USD) and the calls counted by the server; each service's own invoice is what counts. Vercel, Stripe (fees on payments) and the Google maps shown in the browser are not counted here."
-      }
+      },
+      "refresh": "Refresh"
     },
     "weather": {
       "title": "Weather {icao}",
