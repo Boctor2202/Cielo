@@ -1,0 +1,27 @@
+const {chromium}=require('playwright'),fs=require('fs');
+const src=fs.readFileSync(__dirname+'/appweb/apps/mobile/src/i18n.ts','utf8');const cut=src.indexOf('const fr: Dict');
+const dict=(t)=>{const o={};for(const m of t.matchAll(/^\s*"([\w.]+)":\s*("(?:[^"\\]|\\.)*")/gm))o[m[1]]=JSON.parse(m[2]);return o};
+const D={en:dict(src.slice(0,cut)),fr:dict(src.slice(cut))};
+const U='11111111-1111-4111-8111-111111111111';
+const user={id:U,aud:'authenticated',role:'authenticated',email:'thomas.mercier@example.com',email_confirmed_at:new Date().toISOString(),created_at:new Date().toISOString(),app_metadata:{provider:'email'},user_metadata:{},identities:[]};
+const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
+const jwt=b64({alg:'HS256',typ:'JWT'})+'.'+b64({sub:U,role:'authenticated',exp:Math.floor(Date.now()/1e3)+86400})+'.x';
+const session={access_token:jwt,refresh_token:'r',token_type:'bearer',expires_in:86400,expires_at:Math.floor(Date.now()/1e3)+86400,user};
+exports.D=D;
+exports.dump=p=>p.evaluate(()=>{const s=window.__store,db={tables:{},meta:{}};for(const t in s.t)db.tables[t]=[...s.t[t].values()];for(const[k,v]of s.m)db.meta[k]=v;const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls[k]=localStorage.getItem(k)}return{db,ls}});
+exports.open=async(lang,opt={})=>{const b=await chromium.launch();
+ const c=await b.newContext({viewport:{width:402,height:874},deviceScaleFactor:opt.scale||1,locale:lang==='fr'?'fr-FR':'en-GB',timezoneId:'Europe/Paris',colorScheme:'dark'});
+ const p=await c.newPage();p.setDefaultTimeout(8000);
+ p.on('pageerror',e=>console.log('ERR',e.message.slice(0,200)));
+ const J=(r,o,s=200)=>r.fulfill({status:s,contentType:'application/json',headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'},body:JSON.stringify(o)});
+ await p.route('**/*',r=>{const q=r.request(),u=q.url();if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'}});
+  if(u.includes('/sb/')){if(u.includes('/settings'))return J(r,{external:{apple:true,google:true}});if(u.includes('/signup'))return J(r,{...user,email_confirmed_at:null,confirmation_sent_at:new Date().toISOString()});if(u.includes('/verify')||u.includes('/token'))return J(r,session);if(u.includes('/user'))return J(r,user);if(u.includes('/rest/')){return q.method()==='GET'?J(r,[]):J(r,[],201)}return J(r,{})}
+  if(u.startsWith('http://localhost:4177'))return r.continue();
+  if(u.includes('/api/calendar-feed'))return r.fulfill({status:200,contentType:'text/calendar',headers:{'access-control-allow-origin':'*'},body:opt.ics||''});
+  if(u.includes('/api/roger'))return J(r,q.method()==='GET'?{enabled:true,usage:{used:0,limit:50,paused:false}}:{});
+  if(u.includes('geardown.app/api/'))return J(r,{error:'x'},404);
+  return r.abort()});
+ if(opt.state)await p.addInitScript(x=>{window.__seed=x.db;if(!localStorage.getItem('kv:seeded')){for(const k in x.ls)localStorage.setItem(k,x.ls[k]);localStorage.setItem('kv:seeded','1')}},opt.state);
+ if(opt.csv)await p.addInitScript(x=>{window.__csv=x},opt.csv);
+ await p.addInitScript(()=>addEventListener('DOMContentLoaded',()=>{const e=document.createElement('style');e.textContent='div[style*="z-index: -1"]:has(> [inert]){visibility:hidden!important} div[style*="z-index: -1"]:has(> [inert]) *{visibility:hidden!important} *{scrollbar-width:none!important} html,body{overflow:hidden!important;background:#04070f!important} input{outline:none!important;letter-spacing:-.35px} input[maxlength="10"]{font-size:14px!important;padding-left:9px!important;padding-right:4px!important}';document.head.append(e)}));
+ await p.goto('http://localhost:4177/');await p.waitForTimeout(8500);return{b,p,t:(k,v={})=>{let s=D[lang][k];if(s===undefined)throw new Error('no key '+k);for(const x in v)s=s.replace('{'+x+'}',v[x]);return s}}};

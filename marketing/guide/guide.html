@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Getting started with Geardown</title>
+<!-- Getting-started video, 1080×1920. The screens are captures of the real iPhone app (see README.md), laid out here
+     with a title, taps and zooms. ?lang=en|fr -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../viral/common.css">
+<style>
+#stage{position:absolute;left:0;right:0;top:352px;bottom:0;overflow:hidden}
+#dev{position:absolute;left:50%;top:0;width:680px;height:1479px;margin-left:-340px;transform-origin:50% 0;border-radius:92px;background:#04070f;border:9px solid #2A3442;box-shadow:0 0 0 3px #0d141f,0 40px 120px rgba(0,0,0,.6);overflow:hidden}
+#dev canvas{position:absolute;inset:0;width:100%;height:100%}
+#bar{position:absolute;left:0;right:0;top:0;height:92px;font:700 28px Manrope;color:#fff}
+#bar span{position:absolute;left:62px;top:32px}#bar i{position:absolute;left:50%;top:20px;width:206px;height:60px;margin-left:-103px;border-radius:40px;background:#000}
+#bar b{position:absolute;right:58px;top:38px;width:44px;height:22px;border:3px solid rgba(255,255,255,.6);border-radius:8px;box-sizing:border-box}#bar b:after{content:"";position:absolute;inset:2px;background:#fff;border-radius:3px}
+#tap{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:rgba(255,255,255,.38);border:4px solid #fff;opacity:0;box-shadow:0 0 30px rgba(34,197,94,.8)}
+#head{position:absolute;left:64px;right:64px;top:92px}
+#prog{display:flex;gap:9px;margin-bottom:28px}#prog u{flex:1;height:9px;border-radius:9px;background:rgba(255,255,255,.16);overflow:hidden}#prog u:after{content:"";display:block;height:100%;width:var(--p,0%);background:#22C55E}
+#step{font-size:30px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#22C55E;white-space:nowrap}
+#cap{font-size:47px;font-weight:800;line-height:1.16;letter-spacing:-.015em;margin-top:10px;text-wrap:balance}
+#fadeb{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,#07111F)}
+.big{font-size:104px;font-weight:800;line-height:1.05;letter-spacing:-.025em;margin-top:60px;padding:0 60px;text-wrap:balance}
+.list{margin-top:56px;text-align:left;font-size:44px;font-weight:700;line-height:1.72}.list b{color:#22C55E;display:inline-block;width:66px}
+.url{font-size:62px;font-weight:800;color:#07111F;background:#22C55E;border-radius:99px;padding:22px 60px;margin-top:64px}
+</style></head><body><div class="bg"></div><canvas id="fx" width="1080" height="1920"></canvas>
+<div class="scene" id="guide"><div id="stage"><div id="dev"><canvas id="cv" width="1005" height="2185"></canvas><div id="bar"><span>9:41</span><i></i><b></b></div><div id="tap"></div></div><div id="fadeb"></div></div>
+<div id="head"><div id="prog"></div><div id="step"></div><div id="cap"></div></div></div>
+<div class="scene center" id="intro"><span class="wm" style="font-size:70px"><b>GEARD</b><span class="logo"></span><i>WN</i></span><div class="big" id="it"></div><div class="sub" id="is"></div></div>
+<div class="scene center" id="outro"><span class="wm" style="font-size:62px"><b>GEARD</b><span class="logo"></span><i>WN</i></span><div class="big" id="ot" style="font-size:84px;margin-top:44px"></div><div class="list" id="ol"></div><div class="url">geardown.app</div><div class="sub" id="os" style="margin-top:34px"></div></div>
+<script src="../viral/common.js"></script><script src="text.js"></script>
+<script>
+const lang=new URLSearchParams(location.search).get('lang')||'en',X=TEXT[lang],$=i=>document.getElementById(i);
+$('it').innerHTML=X.intro[0];$('is').innerHTML=X.intro[1];$('ot').innerHTML=X.outro[0];$('os').innerHTML=X.outro[1];
+$('ol').innerHTML=X.steps.map((s,i)=>`<div><b>${i+1}</b>${s}</div>`).join('');$('prog').innerHTML=X.steps.map(()=>'<u></u>').join('');
+const INTRO=3.4,OUTRO=6,TR=.28;let T=[],caps=[],img={};
+window.ready=(async()=>{let t=INTRO;
+  for(let c=0;c<CH.length;c++){const beats=await(await fetch(`cap/${lang}/${CH[c]}/beats.json`)).json();
+    for(const b of beats){const cap=X.caps[b.id];const len=b.frames.reduce((a,f)=>a+f.dur,0);
+      const need=cap?Math.max(2.2,cap.replace(/<[^>]+>/g,'').length*.062):0; // time to read the caption
+      if(len<need)b.frames[b.frames.length-1].dur+=need-len;
+      caps.push({t,c,cap,id:b.id});
+      for(const f of b.frames){T.push({t,d:f.dur,f:f.f,tap:f.tap,c,z:ZOOM[b.id]||[1,0]});t+=f.dur}}}
+  window.END=t;window.DURATION=t+OUTRO;
+  await Promise.all([...new Set(T.map(x=>x.f))].map(async f=>{const i=new Image();i.src=`cap/${lang}/${f}`;await i.decode();img[f]=i}))})();
+const at=(L,t)=>{let i=0;while(i+1<L.length&&L[i+1].t<=t)i++;return i};
+const cx=$('cv').getContext('2d');
+window.setT=t=>{fx(t);const E=window.END;
+  $('intro').style.opacity=win(t,0,INTRO,.4);$('outro').style.opacity=cl((t-E)/.4);$('guide').style.opacity=t<INTRO?0:Math.min((t-INTRO)/.4,1-cl((t-E)/.3),1);
+  [...$('ol').children].forEach((e,i)=>{e.style.opacity=cl((t-E-.4-i*.13)/.3)});
+  if(t<INTRO||t>E+.4)return;
+  const i=at(T,Math.min(t,E-.01)),s=T[i],p=T[i-1],j=at(caps,Math.min(t,E-.01)),k=caps[j];
+  cx.globalAlpha=1;cx.drawImage(img[s.f],0,0);
+  if(p&&p.d>.3&&t-s.t<.16){cx.globalAlpha=1-(t-s.t)/.16;cx.drawImage(img[p.f],0,0);cx.globalAlpha=1}
+  // camera: eases from the previous beat's framing to this one
+  const zp=ZOOM[(caps[j-1]||k).id]||[1,0],z=ZOOM[k.id]||[1,0],e=cl((t-k.t)/.7),q=e*e*(3-2*e),Z=zp[0]+(z[0]-zp[0])*q,Y=zp[1]+(z[1]-zp[1])*q;
+  $('dev').style.transform=`translateY(${-Y*Z*1.6468}px) scale(${Z})`;
+  const tp=$('tap');tp.style.opacity=0;
+  if(s.tap){const u=t-(s.t+s.d-TR-.3);if(u>0){tp.style.opacity=cl(u/.15);const g=u<.3?1.35-.35*ease(u/.3):1-.18*Math.sin((u-.3)/TR*Math.PI);tp.style.transform=`scale(${g})`;tp.style.left=s.tap.x*1.6468+'px';tp.style.top=s.tap.y*1.6468+'px'}}
+  $('step').textContent=`${k.c+1} · ${X.steps[k.c]}`;$('cap').innerHTML=k.cap||'';const f=ease((t-k.t)/.35);$('cap').style.opacity=f;$('cap').style.transform=`translateY(${(1-f)*16}px)`;
+  const a=T.find(x=>x.c===k.c).t,n=T.find(x=>x.c===k.c+1),bEnd=n?n.t:E;[...$('prog').children].forEach((u,m)=>u.style.setProperty('--p',(m<k.c?100:m>k.c?0:100*cl((t-a)/(bEnd-a)))+'%'));
+};
+</script></body></html>
