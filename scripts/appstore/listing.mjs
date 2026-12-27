@@ -23,51 +23,72 @@ const SHOT_LOCALE = { "fr-FR": "fr", "en-US": "en" };
 
 const TEXT = {
   "fr-FR": {
-    subtitle: "Carnet de vol pilote EASA FAA",
-    keywords: "carnet de vol,heures,ftl,roster,compagnie,atpl,cpl,ppl,équipage,commandant,copilote,instructeur",
+    name: "Geardown - Pilot Logbook",
+    subtitle: "Carnet de vol, FTL et roster",
+    keywords: "pilote,easa,dgac,faa,atpl,cpl,ppl,ifr,compagnie,équipage,commandant,copilote,instructeur,heures",
     privacyPolicyUrl: "https://geardown.app/fr/legal/confidentialite",
     supportUrl: "https://geardown.app/fr/contact",
     marketingUrl: "https://geardown.app/fr",
+    promotionalText: "Nouveau : vos prochains services en premier, vos heures de vol restantes et une saisie plus courte. Toutes les fonctions gratuites pendant 30 jours, sans carte.",
+    whatsNew: `• Saisie de vol plus courte : l'essentiel d'abord, votre dernière fonction déjà choisie
+• Vos prochains services en haut d'Activité
+• FTL : les heures qu'il vous reste sous chaque limite, et celle qui arrive en premier
+• Prorogation : le premier jour où renouveler sans raccourcir votre validité
+• Un tutoriel qui montre où se trouvent les choses, et les nouveautés à leur arrivée
+• Votre rétrospective de l'année
+• L'import lit davantage de formats de carnet
+• Roster corrigé : un jour vide n'est plus affiché comme jour OFF, et une option confirmée devient un vol
+• Textes et boutons agrandis`,
     description: `Geardown est le carnet de vol électronique des pilotes de ligne, d'affaires et privés, des élèves et des instructeurs. Saisissez un vol en quelques secondes, gardez des totaux justes et soyez prêt pour votre prochain contrôle, entretien ou dossier de licence.
 
 SAISIR PLUS VITE
-• Tapez l'immatriculation : Geardown remplit l'avion, les aéroports et les heures qu'il trouve
-• « Je vole maintenant » : cale, décollage, atterrissage et calage notés d'un geste, l'aéroport trouvé par GPS
-• Fonctionne hors ligne, en vol ou en escale, et se synchronise avec geardown.app au retour du réseau
+• Un formulaire court, avec votre dernier avion et votre dernière fonction déjà remplis
+• Tapez l'immatriculation : Geardown remplit les aéroports et les heures qu'il trouve
+• « Je vole maintenant » : départ bloc, décollage, atterrissage et arrivée bloc notés d'un geste
+• Temps de nuit, décollages et atterrissages calculés pour vous
+• Fonctionne hors ligne et se synchronise avec geardown.app au retour du réseau
 
-TOUT IMPORTER
-• Relevés de compagnie (Air France EP4 et EP5 lus directement), exports d'apps de carnet et d'équipage (LogTen, Leon…), CSV et Excel
-• Photos des pages de votre carnet papier
+IMPORTER VOTRE HISTORIQUE
+• Relevés de compagnie, exports d'autres apps de carnet et d'équipage, CSV et Excel
+• Photos des pages de votre carnet papier (formule Max)
 • Chaque vol est affiché pour vérification avant d'être enregistré
 
-UN CARNET QUI SE VÉRIFIE
-• Audit automatique : chevauchements, doublons, heures incohérentes, nuit supérieure au total, continuité rompue, chacun avec sa raison
+RESTER À JOUR
 • Expérience récente : 3 décollages et atterrissages en 90 jours, prorogation SEP / MEP par l'expérience
-• Licences, médical et qualifications avec leurs échéances et rappels
+• Licences, médical et qualifications avec rappels d'échéance
+• Le premier jour où proroger sans raccourcir votre validité
 
-EXPORTS ET OUTILS FAA
+EXPORTS ET SIGNATURES
 • Exports PDF aux formats EASA, FAA, CASA, UK CAA et Transport Canada, plus CSV et Excel
-• Signature numérique des vols par votre instructeur ou commandant, à l'écran ou par lien
-• Les 96 modèles d'endossement de l'AC 61-65K de la FAA, signés à l'écran ou par lien, et le tableau du formulaire 8710-1 calculé depuis votre carnet
+• Vols signés par votre instructeur ou votre commandant, à l'écran ou par lien
+• Modèles d'endossement de l'AC 61-65K de la FAA, et tableau du formulaire 8710-1 calculé depuis votre carnet
+
+STATISTIQUES
+• Totaux sur 28 jours, 90 jours et 12 mois, carte de vos routes, objectifs et badges
+• Votre rétrospective de l'année
 
 POUR LES PILOTES DE LIGNE ET D'AFFAIRES (FORMULE MAX)
-• Roster depuis votre lien de calendrier (iCloud, Google, Outlook, portails équipage) ou un fichier .ics / PDF
-• Repos et limitations FTL indicatifs (EASA ORO.FTL, EU-OPS sous-partie Q) : une aide, qui ne remplace pas les outils de votre exploitant
-• Prébriefing de chaque rotation : NOTAM classés par importance avec un titre en clair, météo, dégagements et carte des NOTAM
-• Sommeil et fatigue en escale : quand dormir, sieste avant un service de nuit, jours de recalage, d'après votre base (rappels désactivés par défaut)
-• Escales : METAR et TAF, heure locale, hôtel, contacts et les meilleurs endroits autour
-• Radar en direct et trace ADS-B de vos vols
+• Roster depuis votre lien de calendrier ou un fichier .ics, CSV ou PDF : vos prochains services ouvrent l'onglet Activité
+• Limites de temps de vol : les heures qu'il vous reste sous chaque limite et celle qui arrive en premier (EASA ORO.FTL, EU-OPS sous-partie Q). À titre indicatif : ne remplace pas les outils de votre exploitant
+• Prébriefing : NOTAM classés par importance, météo et dégagements
+• Conseils de sommeil et de fatigue en escale
+• Escales : METAR et TAF, heure locale, hôtel et les meilleurs endroits autour
+• Radar en direct et trace ADS-B de vos vols, là où la couverture le permet
+• Audit automatique : chevauchements, doublons et heures incohérentes
+• Roger, l'assistant intégré : interrogez votre carnet ou ajoutez un vol en une phrase
 • Offres d'emploi pilote comparées à votre carnet, et un CV construit à partir de vos heures
 
 VOS DONNÉES VOUS APPARTIENNENT
-Exportez tout votre carnet à tout moment. Aucune publicité.
+Exportez tout votre carnet à tout moment. Aucune publicité. Disponible en français, anglais, allemand et espagnol.
 
-ABONNEMENTS
-Geardown propose les formules Basic et Max, au mois ou à l'année, avec un essai gratuit. Le paiement est débité de votre identifiant Apple à la confirmation de l'achat. L'abonnement se renouvelle automatiquement sauf annulation au moins 24 heures avant la fin de la période en cours ; gérez-le ou annulez-le dans les réglages de votre compte App Store.
+ESSAI GRATUIT ET ABONNEMENTS
+Un nouveau compte donne accès à toutes les fonctions pendant 30 jours, gratuitement et sans carte. Choisissez ensuite Basic ou Max, au mois ou à l'année. Sans abonnement, votre carnet reste lisible et exportable.
+Le paiement est débité de votre compte Apple à la confirmation de l'achat. L'abonnement se renouvelle automatiquement sauf annulation au moins 24 heures avant la fin de la période en cours ; gérez-le ou annulez-le dans les réglages de votre compte App Store.
 Conditions : https://geardown.app/fr/legal/cgu
 Confidentialité : https://geardown.app/fr/legal/confidentialite`,
   },
   "en-US": {
+    name: "Geardown - Pilot Logbook",
     subtitle: "Flight log, FTL & crew roster",
     keywords: "easa,faa,casa,atpl,cpl,ppl,ifr,airline,aviation,hours,recency,captain,instructor,student,8710,notam",
     privacyPolicyUrl: "https://geardown.app/en/legal/privacy",
@@ -177,9 +198,9 @@ async function main() {
     const l = infoLocs.find((x) => x.attributes.locale === locale);
     log(`  ${locale}: name "${l?.attributes.name ?? "-"}", subtitle "${l?.attributes.subtitle ?? "-"}", privacy policy ${l?.attributes.privacyPolicyUrl ?? "none"}`);
     if (CHECK) continue;
-    if (l) await api("PATCH", `/v1/appInfoLocalizations/${l.id}`, { data: { type: "appInfoLocalizations", id: l.id, attributes: { privacyPolicyUrl: t.privacyPolicyUrl, subtitle: t.subtitle } } });
+    if (l) await api("PATCH", `/v1/appInfoLocalizations/${l.id}`, { data: { type: "appInfoLocalizations", id: l.id, attributes: { name: t.name, privacyPolicyUrl: t.privacyPolicyUrl, subtitle: t.subtitle } } });
     else await api("POST", "/v1/appInfoLocalizations", { data: { type: "appInfoLocalizations", attributes: { locale, name: app.attributes.name, privacyPolicyUrl: t.privacyPolicyUrl, subtitle: t.subtitle }, relationships: { appInfo: { data: { type: "appInfos", id: info.id } } } } });
-    log(`  ${locale}: privacy policy and subtitle "${t.subtitle}" set`);
+    log(`  ${locale}: name "${t.name}", privacy policy and subtitle "${t.subtitle}" set`);
   }
 
   // description: on the iOS version being prepared

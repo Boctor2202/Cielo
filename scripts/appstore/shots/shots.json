@@ -1,74 +1,114 @@
 [
   {
     "file": {
-      "en": "en/home.jpg"
+      "en": "en/home.jpg",
+      "fr": "fr/home.jpg"
     },
     "en": {
       "title": "Your pilot <em>logbook</em>.",
       "text": "Total, night, IFR, 28 and 90 days, added up."
+    },
+    "fr": {
+      "title": "Votre<br><em>carnet de vol</em>.",
+      "text": "Total, nuit, IFR, 28 et 90 jours : tout est calculé."
     }
   },
   {
     "file": {
-      "en": "en/import.jpg"
+      "en": "en/import.jpg",
+      "fr": "fr/import.jpg"
     },
     "en": {
       "title": "Import your <em>old logbook</em>.",
       "text": "PDF, CSV, Excel, or photos with the Max plan."
+    },
+    "fr": {
+      "title": "Importez votre <em>ancien carnet</em>.",
+      "text": "PDF, CSV, Excel, ou photos avec la formule Max."
     }
   },
   {
     "file": {
-      "en": "en/ftl.jpg"
+      "en": "en/ftl.jpg",
+      "fr": "fr/ftl.jpg"
     },
     "en": {
       "title": "See your <em>FTL hours left</em>.",
       "text": "EASA limits, for guidance. Max plan."
+    },
+    "fr": {
+      "title": "Vos <em>heures FTL restantes</em>.",
+      "text": "Limites EASA, à titre indicatif. Formule Max."
     }
   },
   {
     "file": {
-      "en": "en/activity.jpg"
+      "en": "en/activity.jpg",
+      "fr": "fr/activity.jpg"
     },
     "en": {
       "title": "Your <em>roster</em>, right there.",
       "text": "Synced from your calendar link. Max plan."
+    },
+    "fr": {
+      "title": "Votre <em>roster</em>, sous les yeux.",
+      "text": "Depuis votre calendrier. Formule Max."
     }
   },
   {
     "file": {
-      "en": "en/logbook.jpg"
+      "en": "en/logbook.jpg",
+      "fr": "fr/logbook.jpg"
     },
     "en": {
       "title": "Every flight, <em>easy to find</em>.",
       "text": "By airport, registration, type or flight number."
+    },
+    "fr": {
+      "title": "Chaque vol, <em>facile à trouver</em>.",
+      "text": "Par aéroport, immatriculation, type ou numéro."
     }
   },
   {
     "file": {
-      "en": "en/documents.jpg"
+      "en": "en/documents.jpg",
+      "fr": "fr/documents.jpg"
     },
     "en": {
       "title": "Your expiries, <em>with reminders</em>.",
       "text": "Ratings, licences and medical in one place."
+    },
+    "fr": {
+      "title": "Vos échéances, <em>avec rappels</em>.",
+      "text": "Qualifications, licences et médical réunis."
     }
   },
   {
     "file": {
-      "en": "en/new.jpg"
+      "en": "en/new.jpg",
+      "fr": "fr/new.jpg"
     },
     "en": {
       "title": "Log a flight <em>in seconds</em>.",
       "text": "Last aircraft and function already filled in."
+    },
+    "fr": {
+      "title": "Un vol saisi <em>en un instant</em>.",
+      "text": "Dernier avion et fonction déjà remplis."
     }
   },
   {
     "file": {
-      "en": "en/badges.jpg"
+      "en": "en/badges.jpg",
+      "fr": "fr/badges.jpg"
     },
     "en": {
       "title": "Every hour <em>counts</em>.",
       "text": "Wings, badges and streaks as you fly."
+    },
+    "fr": {
+      "title": "Chaque heure <em>compte</em>.",
+      "text": "Ailes, badges et séries au fil de vos vols."
     }
   }
 ]
