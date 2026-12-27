@@ -1,3 +1,4 @@
+import { Coach, CoachLayer } from "../../src/coach";
 import React, { useMemo, useState } from "react";
 import { AuthorityField } from "../../src/components/AuthorityField";
 import {
@@ -189,6 +190,7 @@ function DocumentForm() {
           </Pressable>
         ) : null}
         <Card>
+          <Coach id="doc.kind" style={{ gap: 8 }}>
           <Txt variant="label">{t("docs.kind")}</Txt>
           <Row style={{ flexWrap: "wrap" }}>
             {(kind === "rating" ? [...KINDS, "rating" as LicenseKind] : KINDS).map((k) => (
@@ -217,6 +219,7 @@ function DocumentForm() {
               />
             ))}
           </Row>
+          </Coach>
           {kind === "rating" || kind === "type_rating" ? (
             <AircraftTypeField
               types={aircraftTypes}
@@ -415,6 +418,7 @@ function DocumentForm() {
               autoCapitalize="characters"
             />
           ) : null}
+          <Coach id="doc.dates">
           <Row>
             <DateField
               style={{ flex: 1 }}
@@ -450,6 +454,7 @@ function DocumentForm() {
               />
             ) : null}
           </Row>
+          </Coach>
           {kind === "medical" ? (
             <View style={{ gap: 4 }}>
               <DateField
@@ -520,11 +525,14 @@ function DocumentForm() {
           />
         </Card>
         {error ? <Txt color={c.warning}>{t("docs.invalid")}</Txt> : null}
-        <Button title={t("common.save")} onPress={save} />
+        <Coach id="doc.save">
+          <Button title={t("common.save")} onPress={save} />
+        </Coach>
         {existing ? (
           <Button kind="danger" title={t("common.delete")} onPress={del} />
         ) : null}
       </Screen>
+      <CoachLayer />
     </KeyboardAvoidingView>
   );
 }

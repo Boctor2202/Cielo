@@ -138,7 +138,7 @@ export default function ProfilePage() {
           {subtitle && <p className="mt-2 text-lg text-muted">{subtitle}</p>}
         </div>
         {!editing ? (
-          <button className="btn btn-primary" onClick={() => setEditing(true)}>
+          <button className="btn btn-primary" data-coach="profile.edit" onClick={() => setEditing(true)}>
             <Pencil size={16} /> {t("edit")}
           </button>
         ) : (
@@ -146,7 +146,7 @@ export default function ProfilePage() {
             <button className="btn border border-border" onClick={() => setEditing(false)}>
               <X size={16} /> {t("cancel")}
             </button>
-            <button className="btn btn-primary" onClick={save} disabled={!draft.fullName.trim()}>
+            <button className="btn btn-primary" data-coach="profile.save" onClick={save} disabled={!draft.fullName.trim()}>
               <Check size={16} /> {t("save")}
             </button>
           </div>
@@ -177,13 +177,13 @@ export default function ProfilePage() {
               <p className="text-xs text-muted">{t("photoHint")}</p>
             </div>
             <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-              <Field label={t("f.fullName")}><input id="p-name" className="input" value={draft.fullName} onChange={(e) => set("fullName", e.target.value)} /></Field>
+              <Field coach="profile.name" label={t("f.fullName")}><input id="p-name" className="input" value={draft.fullName} onChange={(e) => set("fullName", e.target.value)} /></Field>
               <Field label={t("f.rank")}>
                 <input id="p-rank" className="input" list="p-ranks" value={draft.rank ?? ""} onChange={(e) => set("rank", e.target.value || undefined)} />
                 <datalist id="p-ranks">{RANKS.map((r) => <option key={r} value={r} />)}</datalist>
               </Field>
               <Field label={t("f.employer")}><input id="p-employer" className="input" value={draft.employer ?? ""} onChange={(e) => set("employer", e.target.value || undefined)} /></Field>
-              <AirportInput label={t("f.base")} value={draft.homeBaseIcao ?? ""} onChange={(x) => set("homeBaseIcao", x || undefined)} />
+              <div data-coach="profile.base"><AirportInput label={t("f.base")} value={draft.homeBaseIcao ?? ""} onChange={(x) => set("homeBaseIcao", x || undefined)} /></div>
               <CountryInput
                 label={t("f.nationality")}
                 value={draft.nationality}
@@ -199,7 +199,7 @@ export default function ProfilePage() {
               <Field label={t("f.birthDate")}>
                 <DateInput id="p-birth" className="input num" max={today} value={draft.birthDate ?? ""} onChange={(e) => set("birthDate", e.target.value || null)} />
               </Field>
-              <Field label={t("f.authority")}>
+              <Field coach="profile.authority" label={t("f.authority")}>
                 <select
                   id="p-authority"
                   className="input"

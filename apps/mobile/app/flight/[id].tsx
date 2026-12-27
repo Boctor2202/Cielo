@@ -1,3 +1,4 @@
+import { Coach, CoachLayer } from "../../src/coach";
 import { GearButton, useGear } from "../../src/components/GearButton";
 import React, { useMemo, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
@@ -579,17 +580,21 @@ function FlightForm() {
         ) : null}
 
         <Card>
+          <Coach id="flight.route">
           <Row style={{ alignItems: "flex-start" }} gap={space.md}>
             <AirportField label={t("flight.dep")} value={form.depIcao} onChange={(v) => set("depIcao", v)} />
             <AirportField label={t("flight.arr")} value={form.arrIcao} onChange={(v) => set("arrIcao", v)} />
           </Row>
+          </Coach>
           <Txt variant="small">{t("flight.clocksHint")}</Txt>
+          <Coach id="flight.clocks">
           <Row gap={space.sm} style={{ alignItems: "flex-start" }}>
             {clockField("out", "flight.out")}
             {clockField("off", "flight.off")}
             {clockField("on", "flight.on")}
             {clockField("in", "flight.in")}
           </Row>
+          </Coach>
           {/* no times (an imported line, a paper page): the flight time as written, counted in every total */}
           {!form.isFstd && !(form.out || form.off) && !(form.in || form.on) ? (
             <>
@@ -621,6 +626,7 @@ function FlightForm() {
 
         <Card>
           <Txt variant="label">{t("flight.aircraft")}</Txt>
+          <Coach id="flight.aircraft">
           <Pressable
             onPress={() => setPicker(true)}
             style={({ pressed }) => ({
@@ -641,6 +647,7 @@ function FlightForm() {
               </Txt>
             ) : null}
           </Pressable>
+          </Coach>
           <AircraftPhoto registration={shownReg} />
           {!selectedAircraft ? (
             <AircraftTypeField
@@ -830,8 +837,11 @@ function FlightForm() {
         {existing ? <FlightHistory flight={existing} /> : null}
 
         {error && gear.phase !== "error" ? <Txt color={c.warning}>{error}</Txt> : null}
-        <GearButton phase={gear.phase} message={gear.message} label={t("common.save")} doneLabel={t("gear.flightSaved")} onPress={() => void save()} />
+        <Coach id="flight.save">
+          <GearButton phase={gear.phase} message={gear.message} label={t("common.save")} doneLabel={t("gear.flightSaved")} onPress={() => void save()} />
+        </Coach>
       </Screen>
+      <CoachLayer />
 
       <AircraftPicker
         visible={picker}

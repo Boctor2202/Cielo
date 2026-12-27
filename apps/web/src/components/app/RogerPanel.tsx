@@ -53,8 +53,10 @@ export function RogerPanel() {
   // opened from elsewhere (the « Getting started » steps)
   useEffect(() => {
     const show = () => setOpen(true);
+    const hide = () => setOpen(false);
     window.addEventListener("open-roger", show);
-    return () => window.removeEventListener("open-roger", show);
+    window.addEventListener("close-roger", hide);
+    return () => (window.removeEventListener("open-roger", show), window.removeEventListener("close-roger", hide));
   }, []);
   useEffect(() => {
     try {
@@ -552,6 +554,7 @@ export function RogerPanel() {
           </div>
 
           <form
+            data-coach="roger.ask"
             className="border-t border-[var(--border)] px-3 pb-3 pt-2"
             onSubmit={(e) => {
               e.preventDefault();

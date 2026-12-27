@@ -36,8 +36,8 @@ export function CalendarFeeds({ onSynced }: { onSynced: (msg: string) => void })
           if (!("error" in r.result)) report(r.result);
         }}
       >
-        <input className="input flex-1" type="url" inputMode="url" placeholder={t("placeholder")} value={url} onChange={(e) => setUrl(e.target.value)} required />
-        <button type="submit" className="btn btn-primary btn-sm shrink-0" disabled={busy !== null}>
+        <input className="input flex-1" data-coach="roster.url" type="url" inputMode="url" placeholder={t("placeholder")} value={url} onChange={(e) => setUrl(e.target.value)} required />
+        <button type="submit" data-coach="roster.subscribe" className="btn btn-primary btn-sm shrink-0" disabled={busy !== null}>
           {busy === "new" ? <Loader2 size={15} className="animate-spin" /> : null} {t("subscribe")}
         </button>
       </form>

@@ -1,3 +1,4 @@
+import { Coach } from "../../src/coach";
 import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, View } from "react-native";
 import { pickImages } from "../../src/pickImage";
@@ -161,17 +162,23 @@ export default function Profile() {
       </Card>
       <MySignature />
       <Card>
-        <Field label={t("more.fullName")} value={d.fullName} onChangeText={(v) => set("fullName", v)} autoCapitalize="words" />
+        <Coach id="profile.name">
+          <Field label={t("more.fullName")} value={d.fullName} onChangeText={(v) => set("fullName", v)} autoCapitalize="words" />
+        </Coach>
         <SuggestField label={t("profile.rank")} value={d.rank ?? ""} onChange={(v) => set("rank", v)} options={RANKS} placeholder={t("profile.rankPh")} />
         <Field label={t("profile.employer")} value={d.employer ?? ""} onChangeText={(v) => set("employer", v)} />
-        <AirportField label={t("more.homeBase")} value={d.homeBaseIcao ?? ""} onChange={(v) => set("homeBaseIcao", v)} />
+        <Coach id="profile.base">
+          <AirportField label={t("more.homeBase")} value={d.homeBaseIcao ?? ""} onChange={(v) => set("homeBaseIcao", v)} />
+        </Coach>
         {/* the authority sets the rules and formats applied; saved with the profile, so the "Getting started" step ticks */}
         <Txt variant="label">{t("more.authority")}</Txt>
+        <Coach id="profile.authority">
         <Row style={{ flexWrap: "wrap" }}>
           {REGULATORS.map((r) => (
             <Chip key={r.id} label={r.id === "ANAC_BR" ? "ANAC Brasil" : r.id === "ANAC_AR" ? "ANAC Argentina" : r.short} selected={d.authority === r.id} onPress={() => set("authority", r.id)} />
           ))}
         </Row>
+        </Coach>
         <Field
           label={t("more.licenceNumber")}
           value={d.licenceNumber ?? ""}
@@ -197,7 +204,9 @@ export default function Profile() {
         ) : null}
         <Field label={t("profile.phone")} value={d.phone ?? ""} onChangeText={(v) => set("phone", v)} onBlur={() => set("phone", formatPhoneIntl(d.phone, d.nationality || pilot.nationality) || undefined)} placeholder="+33 6 12 34 56 78" keyboardType="phone-pad" />
         <Field label={t("profile.bio")} value={d.bio ?? ""} onChangeText={(v) => set("bio", v)} multiline maxLength={600} />
-        <Button title={saved ? t("more.saved") : t("common.save")} onPress={save} />
+        <Coach id="profile.save">
+          <Button title={saved ? t("more.saved") : t("common.save")} onPress={save} />
+        </Coach>
       </Card>
     </Screen>
   );

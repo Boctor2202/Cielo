@@ -97,7 +97,7 @@ export default function DocumentsPage() {
 
   return (
     <>
-      <PageTitle title={t("title")} subtitle={t("subtitle")} actions={<div className="flex flex-wrap gap-2"><DocumentScanButton onClick={() => setScan(true)} /><button type="button" className="btn btn-secondary btn-sm" onClick={() => setDraft(blank())}><Plus size={15} /> {t("add")}</button></div>} />
+      <PageTitle title={t("title")} subtitle={t("subtitle")} actions={<div className="flex flex-wrap gap-2"><DocumentScanButton onClick={() => setScan(true)} /><button type="button" className="btn btn-secondary btn-sm" data-coach="docs.add" onClick={() => setDraft(blank())}><Plus size={15} /> {t("add")}</button></div>} />
       <DocumentScan open={scan} onClose={() => setScan(false)} licenses={licenses ?? []} />
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-5">
@@ -229,7 +229,7 @@ export default function DocumentsPage() {
             }}
           >
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label={t("kind")}>
+              <Field coach="doc.kind" label={t("kind")}>
                 <select className="input" value={draft.kind} onChange={(e) => {
                   const kind = e.target.value as LicenseKind;
                   // each category starts from its own first title rather than the previous category's
@@ -276,7 +276,7 @@ export default function DocumentsPage() {
                 </Field>
               )}
               {form.issued && draft.kind !== "medical" && (
-                <Field label={t(`dates.${form.issued}`)}>
+                <Field coach="doc.dates" label={t(`dates.${form.issued}`)}>
                   <DateInput
                     className="input num"
                     value={draft.issuedOn ?? ""}
@@ -324,7 +324,7 @@ export default function DocumentsPage() {
               {draft.id ? <button type="button" className="btn btn-danger btn-sm" onClick={async () => (await softDelete("licenses", draft.id!), setDraft(null))}><Trash2 size={14} /> {tc("delete")}</button> : <span />}
               <div className="flex gap-2">
                 <button type="button" className="btn btn-secondary" onClick={() => setDraft(null)}>{tc("cancel")}</button>
-                <button className="btn btn-primary">{tc("save")}</button>
+                <button className="btn btn-primary" data-coach="doc.save">{tc("save")}</button>
               </div>
             </div>
           </form>
@@ -410,7 +410,7 @@ function MedicalFields({ draft, setDraft, licenses }: { draft: Draft; setDraft: 
           ))}
         </div>
       </Field>
-      <Field label={t("dates.examOn")}>
+      <Field coach="doc.dates" label={t("dates.examOn")}>
         <DateInput className="input num" value={draft.issuedOn ?? ""} onChange={(e) => recompute({ issuedOn: e.target.value || null })} />
       </Field>
       <Field label={t("medical.previous")} className="sm:col-span-2" hint={t(draft.issuedOn && isMedicalRevalidation(draft.issuedOn, prev) ? "medical.previousUsed" : "medical.previousHint")}>

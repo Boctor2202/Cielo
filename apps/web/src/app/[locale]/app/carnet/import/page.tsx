@@ -523,7 +523,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
   return (
     <div className="space-y-5">
       {photos && <p className="text-sm text-muted">{t("photosHelp")}</p>}
-      <DropZone accept={photos ? "image/*" : ".csv,.txt,.tsv,.xlsx,.xls,.pdf,image/*"} onFiles={(f) => void onFiles(f)} label={photos ? t("photosDrop") : t("dropAny")} />
+      <div data-coach="import.file"><DropZone accept={photos ? "image/*" : ".csv,.txt,.tsv,.xlsx,.xls,.pdf,image/*"} onFiles={(f) => void onFiles(f)} label={photos ? t("photosDrop") : t("dropAny")} /></div>
       <details className="rounded-xl border border-border p-3">
         <summary className="cursor-pointer text-sm font-semibold text-accent">{t("pasteTitle")}</summary>
         <textarea className="input num mt-3 min-h-32 text-xs" value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={t("pastePh")} />

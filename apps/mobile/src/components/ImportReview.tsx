@@ -1,3 +1,4 @@
+import { Coach } from "../coach";
 import React, { useState } from "react";
 import { Pressable, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -226,6 +227,7 @@ export function ImportReview({
       })}
 
       {check && check.kept === 0 && !fills && !openings ? <Card><Txt>{t("irv.nothingNew")}</Txt></Card> : null}
+      <Coach id="import.confirm">
       <GearButton
         phase={gear?.phase ?? (busy ? "busy" : "idle")}
         message={gear?.message}
@@ -234,6 +236,7 @@ export function ImportReview({
         disabled={busy || !check || (check.kept === 0 && !fills && !openings)}
         onPress={onConfirm}
       />
+      </Coach>
       <Button kind="secondary" title={t("irv.cancel")} onPress={onCancel} />
     </>
   );

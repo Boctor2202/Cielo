@@ -6,6 +6,7 @@ import type { I18nKey } from "../i18n";
 import { todayUtc, useApp } from "../state";
 import { useTheme } from "../theme";
 import { Button, Card, Chip, Row, ToggleRow, Txt, tap } from "./ui";
+import { Coach } from "../coach";
 import { SignatureImage, SignaturePad, signatureSvg } from "./SignaturePad";
 
 const ROLES: Signature["signerRole"][] = ["captain", "instructor", "examiner", "other"];
@@ -44,10 +45,14 @@ export function MySignature() {
       <Txt variant="small">{t("mysig.hint")}</Txt>
       {drawing ? (
         <>
-          <SignaturePad key={pad} onChange={setPaths} />
+          <Coach id="sig.draw">
+            <SignaturePad key={pad} onChange={setPaths} />
+          </Coach>
           <Row gap={8}>
             <Button style={{ flex: 1 }} kind="secondary" title={t("sig.clear")} onPress={() => (setPaths([]), setPad((k) => k + 1))} />
-            <Button style={{ flex: 1 }} title={t("mysig.save")} disabled={!paths.length || !pilot.fullName?.trim()} onPress={() => void save()} />
+            <Coach id="sig.save" style={{ flex: 1 }}>
+              <Button title={t("mysig.save")} disabled={!paths.length || !pilot.fullName?.trim()} onPress={() => void save()} />
+            </Coach>
           </Row>
           {!pilot.fullName?.trim() ? <Txt variant="small" color={c.caution}>{t("mysig.needName")}</Txt> : null}
           {pilot.signatureDataUrl ? <Button kind="ghost" small title={t("common.cancel")} onPress={() => setDrawing(false)} /> : null}

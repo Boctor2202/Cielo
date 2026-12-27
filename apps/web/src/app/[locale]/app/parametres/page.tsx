@@ -3,6 +3,7 @@
 import { CalendarX, CreditCard, Download, ExternalLink, LogOut, NotebookPen, Palette, RefreshCw, ShieldCheck, Trash2, Upload, UserRound } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { LookCard } from "@/components/app/LookCard";
+import { CoachCard } from "@/components/app/Coach";
 import { AccountCard } from "@/components/app/AccountCard";
 import { EmailPrefsCard } from "@/components/app/EmailPrefsCard";
 import { useSubscriptionStatus } from "@/lib/subscriptionStatus";
@@ -299,6 +300,7 @@ function SettingsPage() {
             </Field>
         </Card>
         <LookCard />
+        <CoachCard />
             </>
           )}
           {section === "data" && (

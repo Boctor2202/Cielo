@@ -198,7 +198,7 @@ export default function RosterPage() {
             <button type="button" className="btn btn-secondary btn-sm" disabled={!feeds.length || syncing} title={feeds.length ? undefined : t("syncNone")} onClick={() => void syncAll()}>
               {syncing ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} {t("sync")}
             </button>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setImportOpen(true)}><Upload size={15} /> {t("import")}</button>
+            <button type="button" className="btn btn-secondary btn-sm" data-coach="roster.open" onClick={() => setImportOpen(true)}><Upload size={15} /> {t("import")}</button>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setEdit({ kind: "FLIGHT", startUtc: `${today}T08:00:00.000Z`, endUtc: `${today}T10:00:00.000Z` })}><Plus size={15} /> {t("addEvent")}</button>
           </>
         }

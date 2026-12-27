@@ -20,6 +20,8 @@ export type LiquidNavItem = {
   icon?: React.ReactNode
   /** the little scene the icon plays when tapped */
   fx?: NimbusFx
+  /** the name by which the tutorial mode lights it up */
+  coach?: string
 }
 
 export type LiquidNavbarProps = {
@@ -552,6 +554,7 @@ export function LiquidNavbar({
         const props = {
           ref: (el: HTMLElement | null) => { itemRefs.current[i] = el },
           className: "nimbus-item",
+          "data-coach": it.coach,
           "aria-current": i === current ? ("page" as const) : undefined,
           onClick: () => select(i),
         }

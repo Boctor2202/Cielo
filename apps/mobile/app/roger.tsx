@@ -14,7 +14,8 @@ import { sendReport } from "../src/api";
 import { useFtlSettings } from "../src/ftlSettings";
 import { postRoger, useRogerStatus } from "../src/roger";
 import { rogerSpeechOptions } from "../src/voice";
-import { markStart } from "../src/components/GettingStarted";
+import { markStart } from "../src/startSteps";
+import { Coach, CoachLayer } from "../src/coach";
 import { applyLook, currentLook, useLook, useScheme, useThemePref } from "../src/appearance";
 import { DICTATION_LANGS, initialDictationLang, saveDictationLang, useDictation, type DictationLang } from "../src/dictation";
 import { todayUtc, useApp } from "../src/state";
@@ -209,14 +210,14 @@ export default function Roger() {
         </View>
 
         {!lines.length ? (
-          <View style={{ gap: 8 }}>
+          <Coach id="roger.ask" style={{ gap: 8 }}>
             {(["roger.suggest1", "roger.suggest2", "roger.suggest3"] as const).map((k) => (
               <Pressable key={k} onPress={() => void ask(t(k))} style={{ borderWidth: 1, borderColor: glass(c).edge, backgroundColor: glass(c).input, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 11 }}>
                 <Txt>{t(k)}</Txt>
               </Pressable>
             ))}
             <Txt variant="small">{t("roger.privacy")}</Txt>
-          </View>
+          </Coach>
         ) : null}
 
         {lines.map((l, i) =>
@@ -378,6 +379,7 @@ export default function Roger() {
         <Txt variant="small" style={{ fontSize: 11 }}>{t("roger.disclaimer")}</Txt>
         {status?.usage ? <Txt variant="small" style={{ fontSize: 11 }}>{t("roger.counter", { used: status.usage.used, limit: status.usage.limit })}</Txt> : null}
       </View>
+      <CoachLayer />
     </KeyboardAvoidingView>
   );
 }

@@ -298,12 +298,13 @@ export function MySignatureCard() {
       <p className="text-sm text-muted">{t("hint")}</p>
       {!has || drawing ? (
         <>
-          <SignatureCanvas onChange={setPng} />
+          <div data-coach="sig.draw"><SignatureCanvas onChange={setPng} /></div>
           {!pilot.fullName?.trim() ? <p className="text-xs text-caution">{t("needName")}</p> : null}
           <div className="flex gap-2">
             <button
               type="button"
               className="btn btn-primary"
+              data-coach="sig.save"
               disabled={!png || !pilot.fullName?.trim()}
               onClick={async () => {
                 await updatePilot({ signatureDataUrl: png!, signatureRole: pilot.signatureRole ?? "captain" });

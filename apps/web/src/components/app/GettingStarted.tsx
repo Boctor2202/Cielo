@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Check, ChevronRight, X } from "lucide-react";
-import { gettingStarted, type StartStep } from "@cielo/core";
+import { coachUi, type StartStep } from "@cielo/core";
 import { Link } from "@/i18n/navigation";
-import { useFlights, usePilot, useTable } from "@/lib/hooks";
+import { setStartFlag, startFlag, stopCoach, useCoach, useStartSteps } from "@/lib/coach";
 
 const HREF: Record<Exclude<StartStep, "roger">, string> = {
   profile: "/app/profil",
@@ -16,22 +15,6 @@ const HREF: Record<Exclude<StartStep, "roger">, string> = {
   tour: "/app/statistiques",
 };
 
-const flag = (k: string) => {
-  try {
-    return localStorage.getItem(k) === "1";
-  } catch {
-    return false;
-  }
-};
-const setFlag = (k: string) => {
-  try {
-    localStorage.setItem(k, "1");
-  } catch {
-    /* not kept */
-  }
-  window.dispatchEvent(new Event("gd-start"));
-};
-
 /**
  * « Getting started » on the Overview: the steps that give a new pilot the whole of Geardown (profile, licences,
  * flights, roster link, signature, Roger, a tour of the app), each ticked by itself once done. It goes away when
@@ -39,45 +22,10 @@ const setFlag = (k: string) => {
  */
 export function GettingStarted({ className = "" }: { className?: string }) {
   const t = useTranslations("app.start");
-  const pilot = usePilot();
-  const flights = useFlights();
-  const balances = useTable("opening_balances");
-  const licences = useTable("licenses");
-  const rosters = useTable("rosters");
-  const [, redraw] = useState(0);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    setReady(true);
-    const again = () => redraw((n) => n + 1);
-    window.addEventListener("gd-start", again);
-    return () => window.removeEventListener("gd-start", again);
-  }, []);
-
-  const steps = useMemo(
-    () =>
-      gettingStarted({
-        pilot,
-        flights: (flights ?? []).filter((f) => f.source !== "roster").length,
-        balances: (balances ?? []).filter((b) => !b.deletedAt).length,
-        licences: (licences ?? []).filter((l) => !l.deletedAt).length,
-        rosterLink: (rosters ?? []).some((r) => r.source === "ical_url" && !r.deletedAt),
-        askedRoger: ready && flag("gd-start-roger"),
-        toured: ready && flag("gd-start-tour"),
-      }),
-    // the two flags live in this browser: read again when a step marks itself done
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pilot, flights, balances, licences, rosters, ready, flag("gd-start-roger"), flag("gd-start-tour")],
-  );
-
-  if (!ready || !pilot || !flights || flag("gd-start-hidden")) return null;
-  // an account without Roger (Basic plan, Roger switched off) cannot do that step
-  let noRoger = false;
-  try {
-    noRoger = sessionStorage.getItem("gd-roger") === "0";
-  } catch {
-    /* the step stays */
-  }
-  const shown = steps.filter((s) => s.id !== "roger" || s.done || !noRoger);
+  const locale = useLocale();
+  const shown = useStartSteps();
+  const coach = useCoach();
+  if (!shown || startFlag("gd-start-hidden")) return null;
   const done = shown.filter((s) => s.done).length;
   if (done === shown.length) return null;
 
@@ -88,9 +36,13 @@ export function GettingStarted({ className = "" }: { className?: string }) {
           <h2 id="start-title" className="font-display text-lg font-semibold">{t("title")}</h2>
           <p className="text-sm text-muted">{t("intro")}</p>
         </div>
-        <button type="button" className="btn btn-ghost btn-sm !px-2" onClick={() => setFlag("gd-start-hidden")} aria-label={t("hide")} title={t("hide")}>
+        <div className="flex shrink-0 items-center gap-1">
+        {/* the tutorial mode: off, one click starts it from the first step left */}
+        {coach.allowed && !coach.on ? <button type="button" className="btn btn-secondary btn-sm" onClick={() => coach.start()}>{coachUi("start", locale)}</button> : null}
+        <button type="button" className="btn btn-ghost btn-sm !px-2" onClick={() => (stopCoach(), setStartFlag("gd-start-hidden"))} aria-label={t("hide")} title={t("hide")}>
           <X size={16} />
         </button>
+        </div>
       </div>
       <div className="mt-3 flex items-center gap-3">
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
@@ -117,13 +69,18 @@ export function GettingStarted({ className = "" }: { className?: string }) {
             </>
           );
           return (
-            <li key={s.id}>
+            <li key={s.id} data-coach={`start.${s.id}`}>
               {s.id === "roger" ? (
                 <button type="button" className="flex w-full items-center gap-3 py-2.5 text-left" onClick={() => window.dispatchEvent(new Event("open-roger"))} disabled={s.done}>
                   {body}
                 </button>
+              ) : s.id === "tour" && coach.on ? (
+                // with the tutorial on, the tour is shown on the menu rather than by opening one page
+                <button type="button" className="flex w-full items-center gap-3 py-2.5 text-left" onClick={() => coach.start("tour")} disabled={s.done}>
+                  {body}
+                </button>
               ) : (
-                <Link href={(s.id === "signature" ? { pathname: HREF[s.id], hash: "signature" } : HREF[s.id]) as never} className="flex items-center gap-3 py-2.5" onClick={() => s.id === "tour" && setFlag("gd-start-tour")}>
+                <Link href={(s.id === "signature" ? { pathname: HREF[s.id], hash: "signature" } : HREF[s.id]) as never} className="flex items-center gap-3 py-2.5" onClick={() => s.id === "tour" && setStartFlag("gd-start-tour")}>
                   {body}
                 </Link>
               )}

@@ -14,6 +14,7 @@ import { TrialPill } from "../../src/components/TrialPill";
 import { BackButton } from "../../src/components/BackButton";
 import { RogerFab } from "../../src/components/RogerFab";
 import { HeyRoger } from "../../src/heyRoger";
+import { Coach, CoachLayer } from "../../src/coach";
 import { font, glass, useTheme } from "../../src/theme";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
@@ -26,7 +27,11 @@ export default function TabsLayout() {
   useAutoSign();
   const c = useTheme();
   const g = glass(c);
-  const icon = (name: IconName) => ({ color, size }: { color: ColorValue; size: number }) => <Ionicons name={name} color={color as string} size={size} />;
+  const icon = (name: IconName, id: string) => ({ color, size }: { color: ColorValue; size: number }) => (
+    <Coach id={id} bar>
+      <Ionicons name={name} color={color as string} size={size} />
+    </Coach>
+  );
   // frosted header and tab bar over the photo backdrop, like the web app's glass panes
   // screens opened from "More" or a dashboard card live in the tab navigator without their own tab:
   // a back chevron returns to where the pilot came from
@@ -53,9 +58,11 @@ export default function TabsLayout() {
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginRight: 14, flexShrink: 1 }}>
       <TrialPill />
       <SyncBadge compact />
-      <Pressable accessibilityRole="button" accessibilityLabel={t("tabs.account")} hitSlop={8} onPress={() => router.navigate("/more")}>
-        <Ionicons name="person-circle-outline" size={28} color={c.text} />
-      </Pressable>
+      <Coach id="tab.account">
+        <Pressable accessibilityRole="button" accessibilityLabel={t("tabs.account")} hitSlop={8} onPress={() => router.navigate("/more")}>
+          <Ionicons name="person-circle-outline" size={28} color={c.text} />
+        </Pressable>
+      </Coach>
     </View>
   );
   const bar = () => <BlurView tint={g.tint} intensity={g.intensity + 20} style={[StyleSheet.absoluteFill, { backgroundColor: g.pane }]} />;
@@ -79,23 +86,25 @@ export default function TabsLayout() {
       }}
     >
       {/* Home · Logbook · + · Activity · Career; the account (former "More") opens from the avatar, top right */}
-      <Tabs.Screen name="index" options={{ title: t("tabs.home"), headerTitle: "", headerLeft: brand, tabBarIcon: icon("speedometer-outline"), headerRight: account }} />
-      <Tabs.Screen name="logbook" options={{ title: t("tabs.logbook"), headerTitle: "", headerLeft: brand, tabBarIcon: icon("book-outline"), headerRight: account }} />
+      <Tabs.Screen name="index" options={{ title: t("tabs.home"), headerTitle: "", headerLeft: brand, tabBarIcon: icon("speedometer-outline", "tab.home"), headerRight: account }} />
+      <Tabs.Screen name="logbook" options={{ title: t("tabs.logbook"), headerTitle: "", headerLeft: brand, tabBarIcon: icon("book-outline", "tab.logbook"), headerRight: account }} />
       <Tabs.Screen
         name="new"
         options={{
           title: t("flight.new"),
           tabBarButton: () => (
             <Pressable accessibilityRole="button" accessibilityLabel={t("flight.new")} onPress={() => router.push("/flight/new")} style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-              <View style={{ width: 50, height: 50, borderRadius: 25, marginTop: -16, alignItems: "center", justifyContent: "center", backgroundColor: c.accent, shadowColor: c.accent, shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 6 } }}>
+              <Coach id="tab.new" bar style={{ marginTop: -16 }}>
+              <View style={{ width: 50, height: 50, borderRadius: 25, alignItems: "center", justifyContent: "center", backgroundColor: c.accent, shadowColor: c.accent, shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 6 } }}>
                 <Ionicons name="add" size={30} color="#fff" />
               </View>
+              </Coach>
             </Pressable>
           ),
         }}
       />
-      <Tabs.Screen name="activity" options={{ title: t("tabs.activity"), headerTitle: "", headerLeft: brand, tabBarIcon: icon("calendar-outline"), headerRight: account }} />
-      <Tabs.Screen name="career" options={{ title: t("tabs.career"), headerTitle: "", headerLeft: brand, tabBarIcon: icon("briefcase-outline"), headerRight: account }} />
+      <Tabs.Screen name="activity" options={{ title: t("tabs.activity"), headerTitle: "", headerLeft: brand, tabBarIcon: icon("calendar-outline", "tab.activity"), headerRight: account }} />
+      <Tabs.Screen name="career" options={{ title: t("tabs.career"), headerTitle: "", headerLeft: brand, tabBarIcon: icon("briefcase-outline", "tab.career"), headerRight: account }} />
       <Tabs.Screen name="layovers" options={sub(t("lay.title"))} />
       <Tabs.Screen name="radar" options={sub(t("radar.title"))} />
       <Tabs.Screen name="more" options={sub(t("tabs.account"))} />
@@ -124,6 +133,7 @@ export default function TabsLayout() {
     </Tabs>
     <RogerFab />
     <HeyRoger />
+    <CoachLayer />
     </View>
   );
 }

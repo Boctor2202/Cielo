@@ -1,0 +1,150 @@
+import { START_STEPS, type StartStep } from "./gettingStarted";
+
+/**
+ * Tutorial mode: the app lights up the button to press and says what to do, chapter by chapter, on the pilot's own
+ * screens (nothing is simulated). The chapters are the steps of « Getting started » plus a first flight entered by
+ * hand. The script and its texts live here, shared by the app and the website; each draws its own highlight.
+ */
+export type CoachChapter = StartStep | "flight";
+export const COACH_CHAPTERS: readonly CoachChapter[] = ["profile", "licences", "import", "flight", "roster", "signature", "roger", "tour"];
+
+export interface CoachStep {
+  /** the element lit up (a `Coach` wrapper in the app, `data-coach` on the website); also the key of its text */
+  target: string;
+  /** "tap": goes on when the pilot presses the lit element; "next": a field, goes on with the Next button */
+  on: "tap" | "next";
+  /** a step that exists on one platform only */
+  only?: "app" | "web";
+  /** something to read first: the page is not moved to the element, a "Show me" link does it */
+  review?: boolean;
+}
+
+const tap = (target: string, only?: CoachStep["only"]): CoachStep => ({ target, on: "tap", only });
+const next = (target: string, only?: CoachStep["only"]): CoachStep => ({ target, on: "next", only });
+
+const SCRIPT: Record<CoachChapter, CoachStep[]> = {
+  profile: [tap("start.profile"), tap("profile.edit", "web"), next("profile.name"), next("profile.base"), next("profile.authority"), tap("profile.save")],
+  licences: [tap("start.licences"), tap("docs.add"), next("doc.kind"), next("doc.dates"), tap("doc.save")],
+  import: [tap("start.import"), tap("import.file"), { target: "import.confirm", on: "tap", review: true }],
+  flight: [tap("tab.new"), next("flight.route"), next("flight.clocks"), next("flight.aircraft"), tap("flight.save")],
+  roster: [tap("start.roster"), tap("roster.open"), next("roster.url"), tap("roster.subscribe")],
+  signature: [tap("start.signature"), next("sig.draw"), tap("sig.save")],
+  roger: [tap("start.roger"), tap("roger.ask")],
+  tour: [next("tab.home"), next("tab.logbook"), next("tab.new"), next("tab.activity"), next("tab.career"), next("tab.account")],
+};
+
+export const coachSteps = (chapter: CoachChapter, platform: "app" | "web"): CoachStep[] => SCRIPT[chapter].filter((s) => !s.only || s.only === platform);
+
+/**
+ * The step to show, given the elements on the screen: the current one; else the nearest one after it (the pilot went
+ * ahead); else the last one before it (a form closed without saving). None on screen: nothing is shown, never a
+ * highlight in the wrong place.
+ */
+export function coachStepAt(steps: readonly CoachStep[], index: number, visible: (target: string) => boolean): number | null {
+  const from = Math.max(0, Math.min(index, steps.length - 1));
+  for (let i = from; i < steps.length; i++) if (visible(steps[i]!.target)) return i;
+  for (let i = from - 1; i >= 0; i--) if (visible(steps[i]!.target)) return i;
+  return null;
+}
+
+export interface CoachProgress {
+  /** « Getting started » as shown to this pilot (without Roger when the account does not have it) */
+  steps: readonly { id: StartStep; done: boolean }[];
+  /** a flight was entered by hand */
+  manualFlight: boolean;
+  skipped: readonly CoachChapter[];
+}
+
+export const coachDone = (chapter: CoachChapter, p: Pick<CoachProgress, "steps" | "manualFlight">): boolean =>
+  chapter === "flight" ? p.manualFlight : (p.steps.find((s) => s.id === chapter)?.done ?? true);
+
+/** The first chapter neither done nor skipped; null when nothing is left. */
+export const nextCoachChapter = (p: CoachProgress): CoachChapter | null => COACH_CHAPTERS.find((c) => !coachDone(c, p) && !p.skipped.includes(c)) ?? null;
+
+/**
+ * Whether the mode is on: the pilot's own choice, else on for a brand-new logbook only (nothing entered yet). A pilot
+ * who already uses Geardown never sees it start by itself.
+ */
+export function coachOn(choice: boolean | null, s: { steps: CoachProgress["steps"]; flights: number }): boolean {
+  if (choice !== null) return choice;
+  return s.flights === 0 && s.steps.length > 0 && START_STEPS.every((id) => !s.steps.find((x) => x.id === id)?.done);
+}
+
+/* ------------------------------------------------------------------ texts */
+
+export type CoachLocale = "en" | "fr" | "de" | "es";
+export const COACH_UI_KEYS = ["title", "next", "finish", "skip", "stop", "show", "goOn", "done", "allDone", "start", "setting", "settingHint", "on", "off"] as const;
+export type CoachUiKey = (typeof COACH_UI_KEYS)[number];
+
+const UI: Record<CoachLocale, Record<CoachUiKey, string>> = {
+  en: {
+    title: "Tutorial", next: "Next", finish: "Finish", skip: "Skip this step", stop: "Turn off", show: "Show me", goOn: "Continue",
+    done: "Done. This step is ticked.", allDone: "That's the tour. You can start the tutorial again from your account.",
+    start: "Guide me", setting: "Tutorial mode", settingHint: "Lights up the button to press and tells you what to do.", on: "On", off: "Off",
+  },
+  fr: {
+    title: "Tutoriel", next: "Suivant", finish: "Terminer", skip: "Passer l'étape", stop: "Désactiver", show: "Montrer", goOn: "Continuer",
+    done: "C'est fait. L'étape est cochée.", allDone: "Vous avez fait le tour. Le tutoriel se relance depuis votre compte.",
+    start: "Me guider", setting: "Mode tutoriel", settingHint: "Met en lumière le bouton à toucher et dit quoi faire.", on: "Activé", off: "Désactivé",
+  },
+  de: {
+    title: "Tutorial", next: "Weiter", finish: "Fertig", skip: "Schritt überspringen", stop: "Ausschalten", show: "Zeigen", goOn: "Fortfahren",
+    done: "Erledigt. Der Schritt ist abgehakt.", allDone: "Das war der Rundgang. Das Tutorial lässt sich im Konto neu starten.",
+    start: "Führe mich", setting: "Tutorial-Modus", settingHint: "Hebt die richtige Schaltfläche hervor und sagt, was zu tun ist.", on: "Ein", off: "Aus",
+  },
+  es: {
+    title: "Tutorial", next: "Siguiente", finish: "Terminar", skip: "Omitir este paso", stop: "Desactivar", show: "Mostrar", goOn: "Continuar",
+    done: "Hecho. El paso queda marcado.", allDone: "Eso es todo. Puede volver a iniciar el tutorial desde su cuenta.",
+    start: "Guiarme", setting: "Modo tutorial", settingHint: "Resalta el botón que debe pulsar y le dice qué hacer.", on: "Activado", off: "Desactivado",
+  },
+};
+
+const CHAPTER: Record<CoachLocale, Record<CoachChapter, string>> = {
+  en: { profile: "Your profile", licences: "Licences and medical", import: "Past flights", flight: "A flight", roster: "Your roster", signature: "Your signature", roger: "Roger", tour: "Around the app" },
+  fr: { profile: "Votre profil", licences: "Licences et médical", import: "Vols passés", flight: "Un vol", roster: "Votre planning", signature: "Votre signature", roger: "Roger", tour: "Tour de l'app" },
+  de: { profile: "Ihr Profil", licences: "Lizenzen und Medical", import: "Frühere Flüge", flight: "Ein Flug", roster: "Ihr Dienstplan", signature: "Ihre Unterschrift", roger: "Roger", tour: "Rundgang" },
+  es: { profile: "Su perfil", licences: "Licencias y certificado médico", import: "Vuelos anteriores", flight: "Un vuelo", roster: "Su programación", signature: "Su firma", roger: "Roger", tour: "Recorrido" },
+};
+
+/** target → [en, fr, de, es] */
+const TEXT: Record<string, [string, string, string, string]> = {
+  "start.profile": ["Start here: open your profile.", "Commencez ici : ouvrez votre profil.", "Beginnen Sie hier: Öffnen Sie Ihr Profil.", "Empiece aquí: abra su perfil."],
+  "profile.edit": ["Open the form with this button.", "Ouvrez le formulaire avec ce bouton.", "Öffnen Sie das Formular mit dieser Schaltfläche.", "Abra el formulario con este botón."],
+  "profile.name": ["Enter your name as it appears on your licence.", "Indiquez votre nom, comme sur votre licence.", "Geben Sie Ihren Namen wie in der Lizenz ein.", "Escriba su nombre tal como figura en su licencia."],
+  "profile.base": ["Enter your home base: ICAO code, IATA code or name.", "Indiquez votre base : code OACI, IATA ou nom.", "Geben Sie Ihre Heimatbasis ein: ICAO-Code, IATA-Code oder Name.", "Indique su base: código OACI, IATA o nombre."],
+  "profile.authority": ["Choose the authority of your licence: it sets the rules and formats.", "Choisissez l'autorité de votre licence : elle fixe les règles et les formats.", "Wählen Sie die Behörde Ihrer Lizenz: Sie bestimmt Regeln und Formate.", "Elija la autoridad de su licencia: determina las reglas y los formatos."],
+  "profile.save": ["Save your profile.", "Enregistrez votre profil.", "Speichern Sie Ihr Profil.", "Guarde su perfil."],
+  "start.licences": ["Now your licences and your medical.", "Passons à vos licences et à votre médical.", "Nun zu Ihren Lizenzen und Ihrem Medical.", "Ahora, sus licencias y su certificado médico."],
+  "docs.add": ["Add a document with this button.", "Ajoutez un document avec ce bouton.", "Fügen Sie hiermit ein Dokument hinzu.", "Añada un documento con este botón."],
+  "doc.kind": ["Choose what it is: licence, medical, rating…", "Choisissez de quoi il s'agit : licence, médical, qualification…", "Wählen Sie die Art: Lizenz, Medical, Berechtigung…", "Elija de qué se trata: licencia, certificado médico, habilitación…"],
+  "doc.dates": ["Enter the dates. Geardown reminds you before a document expires.", "Entrez les dates. Geardown vous prévient avant l'échéance d'un document.", "Geben Sie die Daten ein. Geardown erinnert Sie, bevor ein Dokument abläuft.", "Introduzca las fechas. Geardown le avisa antes de que caduque un documento."],
+  "doc.save": ["Save the document.", "Enregistrez le document.", "Speichern Sie das Dokument.", "Guarde el documento."],
+  "start.import": ["Bring in your past flights. No earlier logbook? Skip this step.", "Récupérez vos vols passés. Pas d'ancien carnet ? Passez l'étape.", "Übernehmen Sie Ihre bisherigen Flüge. Kein früheres Flugbuch? Überspringen Sie den Schritt.", "Recupere sus vuelos anteriores. ¿No tiene otro logbook? Omita este paso."],
+  "import.file": ["Choose the file of your old logbook: PDF, spreadsheet or CSV.", "Choisissez le fichier de votre ancien carnet : PDF, tableur ou CSV.", "Wählen Sie die Datei Ihres alten Flugbuchs: PDF, Tabelle oder CSV.", "Elija el archivo de su antiguo logbook: PDF, hoja de cálculo o CSV."],
+  "import.confirm": ["Check the flights that were read, then confirm.", "Vérifiez les vols lus, puis confirmez.", "Prüfen Sie die gelesenen Flüge und bestätigen Sie.", "Compruebe los vuelos leídos y confirme."],
+  "flight.route": ["Enter the departure and the arrival.", "Indiquez le départ et l'arrivée.", "Geben Sie Start und Ziel ein.", "Indique la salida y la llegada."],
+  "flight.clocks": ["Enter the times in UTC. Totals and night time are worked out for you.", "Entrez les heures en UTC. Les totaux et la nuit se calculent seuls.", "Geben Sie die Zeiten in UTC ein. Summen und Nachtzeit werden berechnet.", "Introduzca las horas en UTC. Los totales y la noche se calculan solos."],
+  "flight.aircraft": ["Choose the aircraft, then check your function on board.", "Choisissez l'avion, puis vérifiez votre fonction à bord.", "Wählen Sie das Luftfahrzeug und prüfen Sie Ihre Funktion an Bord.", "Elija la aeronave y compruebe su función a bordo."],
+  "flight.save": ["Save: the flight joins your logbook.", "Enregistrez : le vol rejoint votre carnet.", "Speichern: Der Flug kommt in Ihr Flugbuch.", "Guarde: el vuelo se añade a su logbook."],
+  "start.roster": ["Connect your roster: your flights arrive by themselves.", "Connectez votre planning : vos vols arrivent tout seuls.", "Verbinden Sie Ihren Dienstplan: Ihre Flüge kommen von selbst.", "Conecte su programación: sus vuelos llegan solos."],
+  "roster.open": ["Open the calendar connection here.", "Ouvrez ici la connexion du calendrier.", "Öffnen Sie hier die Kalenderverbindung.", "Abra aquí la conexión del calendario."],
+  "roster.url": ["Paste the calendar address from your roster or crew portal.", "Collez l'adresse de calendrier fournie par votre planning ou portail équipage.", "Fügen Sie die Kalenderadresse Ihres Dienstplans oder Crew-Portals ein.", "Pegue la dirección del calendario de su programación o portal de tripulación."],
+  "roster.subscribe": ["Connect it. It then updates by itself.", "Connectez-le. Il se met ensuite à jour tout seul.", "Verbinden Sie ihn. Danach aktualisiert er sich selbst.", "Conéctelo. Después se actualiza solo."],
+  "start.signature": ["Now your signature, to sign your flights and pages.", "Votre signature, pour signer vos vols et vos pages.", "Nun Ihre Unterschrift, um Flüge und Seiten zu unterschreiben.", "Ahora su firma, para firmar sus vuelos y sus páginas."],
+  "sig.draw": ["Sign in this box.", "Signez dans ce cadre.", "Unterschreiben Sie in diesem Feld.", "Firme en este recuadro."],
+  "sig.save": ["Save your signature.", "Enregistrez votre signature.", "Speichern Sie Ihre Unterschrift.", "Guarde su firma."],
+  "start.roger": ["Meet Roger, the assistant that knows your logbook.", "Voici Roger, l'assistant qui connaît votre carnet.", "Das ist Roger, der Assistent, der Ihr Flugbuch kennt.", "Este es Roger, el asistente que conoce su logbook."],
+  "roger.ask": ["Ask a question, or press one of the examples.", "Posez une question, ou choisissez un exemple.", "Stellen Sie eine Frage oder wählen Sie ein Beispiel.", "Haga una pregunta o elija un ejemplo."],
+  "tab.home": ["Home: your hours, your expiries and your next flights at a glance.", "Accueil : vos heures, vos échéances et vos prochains vols d'un coup d'œil.", "Start: Stunden, Ablaufdaten und nächste Flüge auf einen Blick.", "Inicio: sus horas, sus vencimientos y sus próximos vuelos de un vistazo."],
+  "tab.logbook": ["Logbook: all your flights, to search, filter and correct.", "Carnet : tous vos vols, à chercher, filtrer et corriger.", "Flugbuch: alle Flüge zum Suchen, Filtern und Korrigieren.", "Logbook: todos sus vuelos, para buscar, filtrar y corregir."],
+  "tab.new": ["This button adds a flight.", "Ce bouton ajoute un vol.", "Diese Schaltfläche fügt einen Flug hinzu.", "Este botón añade un vuelo."],
+  "tab.activity": ["Activity: roster, duty limits, layovers and time zones.", "Activité : planning, limites de temps de service, escales et fuseaux.", "Aktivität: Dienstplan, Dienstzeitgrenzen, Layovers und Zeitzonen.", "Actividad: programación, límites de actividad, escalas y husos horarios."],
+  "tab.career": ["Career: statistics, experience and CV.", "Carrière : statistiques, expérience et CV.", "Karriere: Statistiken, Erfahrung und Lebenslauf.", "Carrera: estadísticas, experiencia y CV."],
+  "tab.account": ["Your account: profile, licences, export and settings.", "Votre compte : profil, licences, export et réglages.", "Ihr Konto: Profil, Lizenzen, Export und Einstellungen.", "Su cuenta: perfil, licencias, exportación y ajustes."],
+};
+
+const LOCALES: CoachLocale[] = ["en", "fr", "de", "es"];
+const lang = (l: string): CoachLocale => (LOCALES.includes(l as CoachLocale) ? (l as CoachLocale) : "en");
+export const coachUi = (key: CoachUiKey, locale: string): string => UI[lang(locale)][key];
+export const coachChapterName = (chapter: CoachChapter, locale: string): string => CHAPTER[lang(locale)][chapter];
+export const coachText = (target: string, locale: string): string => TEXT[target]?.[LOCALES.indexOf(lang(locale))] ?? "";

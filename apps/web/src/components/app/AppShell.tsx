@@ -29,6 +29,7 @@ import { Logo } from "../Logo";
 import { ThemeToggle } from "../ThemeToggle";
 import { LocaleSwitch } from "../LocaleSwitch";
 import { MobileTabBar } from "./MobileTabBar";
+import { CoachLayer } from "./Coach";
 
 export type NavGroup = "home" | "logbook" | "activity" | "career" | "account" | "admin";
 /**
@@ -166,7 +167,7 @@ function Shell({ children }: { children: ReactNode }) {
             <TrialPill compact />
           </div>
           <div className="px-3">
-            <Link href="/app/carnet/nouveau" className="btn btn-primary w-full">
+            <Link href="/app/carnet/nouveau" className="btn btn-primary w-full" data-coach="tab.new">
               <Plus size={18} /> {t("newFlight")}
             </Link>
           </div>
@@ -175,7 +176,7 @@ function Shell({ children }: { children: ReactNode }) {
               const items = nav.filter((i) => i.group === g);
               if (!items.length) return null;
               return (
-                <div key={g} className={g === "home" ? "" : "pt-2"}>
+                <div key={g} data-coach={`tab.${g}`} className={g === "home" ? "" : "pt-2"}>
                   {g !== "home" && <p className="px-3 pb-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted/80">{t(`groups.${g}`)}</p>}
                   {items.map(({ href, key, icon: Icon, max }) => (
                     <Link
@@ -282,6 +283,7 @@ function Shell({ children }: { children: ReactNode }) {
         )}
         <ReportDialog open={report} onClose={() => setReport(false)} />
         <RogerPanel />
+        <CoachLayer />
       </div>
     </AirportsProvider>
   );

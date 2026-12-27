@@ -19,6 +19,7 @@ import { checkImport, functionForRole, formatDuration, hasOpening, mergePageChec
 import { Button, Card, Row, Screen, Segmented, Txt, tap } from "../src/components/ui";
 import { pickImages } from "../src/pickImage";
 import { useApp } from "../src/state";
+import { Coach, CoachLayer } from "../src/coach";
 import { useTheme } from "../src/theme";
 import { formatDate, type I18nKey } from "../src/i18n";
 
@@ -335,6 +336,7 @@ export default function ImportScreen() {
   if (rows) {
     const hm = (m: number) => formatDuration(m, "hhmm");
     return (
+      <View style={{ flex: 1 }}>
       <Screen>
         {opening.map((o, i) => (
           <Card key={i}>
@@ -389,10 +391,13 @@ export default function ImportScreen() {
           source={source ? (source === "learned" ? t("uimp.learned") : source === "report" ? t("uimp.report") : source === "LogTen" || source === "Air France · EP4 / EP5" ? t("uimp.reader", { source }) : t("uimp.ai", { source })) : null}
         />
       </Screen>
+      <CoachLayer />
+      </View>
     );
   }
 
   return (
+    <View style={{ flex: 1 }}>
     <Screen>
       <Txt variant="muted">{t("uimp.intro")}</Txt>
       {batches.length ? (
@@ -419,12 +424,16 @@ export default function ImportScreen() {
           </Row>
         </Card>
       ) : null}
-      <Big k="file" icon="document-text" label={t("uimp.file")} hint={t("uimp.fileHint")} onPress={() => void pickFile()} />
+      <Coach id="import.file">
+        <Big k="file" icon="document-text" label={t("uimp.file")} hint={t("uimp.fileHint")} onPress={() => void pickFile()} />
+      </Coach>
       <Big k="text" icon="clipboard" label={t("uimp.paste")} hint={t("uimp.pasteHint")} onPress={() => void pasteText()} />
       <Row gap={10} style={{ alignItems: "center" }}>
         <Switch value={share} onValueChange={setShare} />
         <Txt variant="small" style={{ flex: 1 }}>{t("uimp.share")}</Txt>
       </Row>
     </Screen>
+    <CoachLayer />
+    </View>
   );
 }

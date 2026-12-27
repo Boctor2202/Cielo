@@ -67,6 +67,7 @@ export * from "./ringLabel";
 export * from "./rosterMonth";
 export * from "./bulkEdit";
 export * from "./gettingStarted";
+export * from "./coach";
 export * from "./look";
 export * from "./aircraftFromFlights";
 export * from "./notam";

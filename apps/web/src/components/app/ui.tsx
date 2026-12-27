@@ -89,9 +89,10 @@ export function Badge({ level = "neutral", children }: { level?: Level; children
   );
 }
 
-export function Field({ label, hint, children, className = "" }: { label: ReactNode; hint?: ReactNode; children: ReactNode; className?: string }) {
+/** `coach`: the name by which the tutorial mode lights this field up. */
+export function Field({ label, hint, children, className = "", coach }: { label: ReactNode; hint?: ReactNode; children: ReactNode; className?: string; coach?: string }) {
   return (
-    <label className={`block ${className}`}>
+    <label className={`block ${className}`} data-coach={coach}>
       <span className="mb-1.5 block text-[13px] font-medium text-muted">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-muted">{hint}</span>}

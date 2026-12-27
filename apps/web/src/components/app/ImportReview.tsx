@@ -235,6 +235,7 @@ export function ImportReview({
       {check && check.kept === 0 && !fills && !openings && <p className="mt-4 rounded-lg bg-surface-2/60 px-3 py-2 text-sm">{t("nothingNew")}</p>}
       <div className="mt-5 flex flex-wrap justify-end gap-2">
         <button type="button" className="btn btn-ghost" onClick={onCancel}>{t("cancel")}</button>
+        <div data-coach="import.confirm">
         <GearButton
           phase={gear?.phase ?? (busy ? "busy" : "idle")}
           message={gear?.message}
@@ -243,6 +244,7 @@ export function ImportReview({
           disabled={busy || !check || (check.kept === 0 && !fills && !openings)}
           onClick={onConfirm}
         />
+        </div>
       </div>
     </Card>
   );

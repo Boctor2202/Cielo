@@ -1,36 +1,14 @@
-import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import React from "react";
 import { Pressable, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
-import Storage from "expo-sqlite/kv-store";
-import { gettingStarted, type StartStep } from "@cielo/core";
-import { feedRosters } from "../calendarFeeds";
+import { coachUi, type StartStep } from "@cielo/core";
+import { Coach, stopCoach, useCoach } from "../coach";
+import { markStart, readStart, useStartSteps } from "../startSteps";
 import { useApp } from "../state";
-import { useRogerStatus } from "../roger";
 import { useTheme } from "../theme";
-import { Card, Txt, tap } from "./ui";
+import { Button, Card, Txt, tap } from "./ui";
 import type { I18nKey } from "../i18n";
-
-/* the steps the pilot ticks on this phone (Roger asked, the tour opened) and the card hidden */
-const listeners = new Set<() => void>();
-const read = (k: string) => {
-  try {
-    return Storage.getItemSync(k) === "1";
-  } catch {
-    return false;
-  }
-};
-export function markStart(k: "gd-start-roger" | "gd-start-tour" | "gd-start-hidden") {
-  try {
-    Storage.setItemSync(k, "1");
-  } catch {
-    /* not kept */
-  }
-  listeners.forEach((f) => f());
-}
-let version = 0;
-listeners.add(() => version++);
-const useFlags = () => useSyncExternalStore((f) => (listeners.add(f), () => void listeners.delete(f)), () => version);
 
 const ROUTE: Record<StartStep, string> = {
   profile: "/profile",
@@ -47,36 +25,11 @@ const ROUTE: Record<StartStep, string> = {
  * once done; it goes away when every step is done, or when the pilot hides it.
  */
 export function GettingStarted() {
-  const { t, pilot, flights, balances, licenses, store, session } = useApp();
-  // an account without Roger (Basic plan, Roger switched off) cannot do that step
-  const [roger] = useRogerStatus(session?.access_token);
+  const { t, locale } = useApp();
   const c = useTheme();
-  useFlags();
-  const [rosterLink, setRosterLink] = useState(false);
-  useEffect(() => {
-    let live = true;
-    void feedRosters(store).then((r) => live && setRosterLink(r.length > 0)).catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [store, flights.length]);
-
-  const steps = useMemo(
-    () =>
-      gettingStarted({
-        pilot,
-        flights: flights.filter((f) => f.source !== "roster").length,
-        balances: balances.length,
-        licences: licenses.length,
-        rosterLink,
-        askedRoger: read("gd-start-roger"),
-        toured: read("gd-start-tour"),
-      }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pilot, flights, balances, licenses, rosterLink, version],
-  );
-  if (read("gd-start-hidden")) return null;
-  const shown = steps.filter((s) => s.id !== "roger" || s.done || roger?.enabled !== false);
+  const shown = useStartSteps();
+  const coach = useCoach();
+  if (readStart("gd-start-hidden")) return null;
   const done = shown.filter((s) => s.done).length;
   if (done === shown.length) return null;
 
@@ -87,7 +40,7 @@ export function GettingStarted() {
           <Txt variant="h2">{t("start.title" as I18nKey)}</Txt>
           <Txt variant="small">{t("start.intro" as I18nKey)}</Txt>
         </View>
-        <Pressable hitSlop={10} accessibilityLabel={t("start.hide" as I18nKey)} onPress={() => (tap(), markStart("gd-start-hidden"))}>
+        <Pressable hitSlop={10} accessibilityLabel={t("start.hide" as I18nKey)} onPress={() => (tap(), stopCoach(), markStart("gd-start-hidden"))}>
           <Ionicons name="close" size={20} color={c.muted} />
         </Pressable>
       </View>
@@ -97,12 +50,16 @@ export function GettingStarted() {
         </View>
         <Txt variant="small" mono>{t("start.progress" as I18nKey, { done, total: shown.length })}</Txt>
       </View>
+      {/* the tutorial mode: off, one press starts it from the first step left */}
+      {coach.allowed && !coach.on ? <Button small kind="secondary" title={coachUi("start", locale)} onPress={() => coach.start()} /> : null}
       {shown.map((s) => (
+        <Coach key={s.id} id={`start.${s.id}`}>
         <Pressable
-          key={s.id}
           disabled={s.done}
           onPress={() => {
             tap();
+            // with the tutorial on, the tour is shown on the tab bar rather than by opening one page
+            if (s.id === "tour" && coach.on) return coach.start("tour");
             if (s.id === "tour") markStart("gd-start-tour");
             router.push(ROUTE[s.id] as never);
           }}
@@ -117,6 +74,7 @@ export function GettingStarted() {
           </View>
           {s.done ? null : <Ionicons name="chevron-forward" size={16} color={c.accent} />}
         </Pressable>
+        </Coach>
       ))}
     </Card>
   );

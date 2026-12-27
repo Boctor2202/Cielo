@@ -6,6 +6,7 @@ import { useApp } from "../state";
 import type { I18nKey } from "../i18n";
 import { space, useTheme } from "../theme";
 import { Button, Field, Glass, Row, Txt } from "./ui";
+import { Coach } from "../coach";
 
 /** The roster from a calendar the pilot subscribes to (iCloud, Google, Outlook, a crew portal), synced every hour. */
 export function CalendarFeedsCard() {
@@ -31,16 +32,21 @@ export function CalendarFeedsCard() {
   if (!access.canWrite) return null;
   return (
     <Glass style={{ padding: space.md, gap: space.sm, marginTop: space.sm }}>
+      <Coach id="roster.open">
       <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button">
         <Row style={{ justifyContent: "space-between" }}>
           <Txt style={{ fontWeight: "700" }}>{t("roster.feed.title")}</Txt>
           <Txt variant="small">{feeds.length ? feeds.map((f) => feedLabel(f.fileName!)).join(" · ") : open ? "−" : "+"}</Txt>
         </Row>
       </Pressable>
+      </Coach>
       {open && (
         <View style={{ gap: space.sm }}>
           <Txt variant="small">{t("roster.feed.help")}</Txt>
-          <Field value={url} onChangeText={setUrl} placeholder={t("roster.feed.placeholder")} autoCapitalize="none" autoCorrect={false} keyboardType="url" />
+          <Coach id="roster.url">
+            <Field value={url} onChangeText={setUrl} placeholder={t("roster.feed.placeholder")} autoCapitalize="none" autoCorrect={false} keyboardType="url" />
+          </Coach>
+          <Coach id="roster.subscribe">
           <Button
             small
             title={t("roster.feed.subscribe")}
@@ -54,6 +60,7 @@ export function CalendarFeedsCard() {
               await done(r);
             }}
           />
+          </Coach>
           <Txt variant="small">{t("roster.feed.how")}</Txt>
         </View>
       )}

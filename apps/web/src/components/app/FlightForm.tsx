@@ -248,7 +248,7 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
             </div>
           )}
           {!v.isFstd && (
-            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 px-5 pt-5 sm:gap-4">
+            <div data-coach="flight.route" className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 px-5 pt-5 sm:gap-4">
               <AirportInput big label={t("dep")} value={v.depIcao} onChange={(x) => set("depIcao", x)} required />
               <div className="flex min-w-16 flex-col items-center pt-7 sm:min-w-40">
                 <div className="route-line relative h-px w-full">
@@ -310,7 +310,7 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
                 />
               }
             >
-              <div className="timeline relative grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+              <div data-coach="flight.clocks" className="timeline relative grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
                 {(["out", "off", "on", "in"] as const).map((k, i) => (
                   <div key={k} className="relative">
                     <p className="mb-2 flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
@@ -338,7 +338,7 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
 
             <Card title={<SectionTitle icon={Plane}>{t("aircraftTitle")}</SectionTitle>}>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <Field label={t("aircraft")}>
+                <Field coach="flight.aircraft" label={t("aircraft")}>
                   <input
                     className="input num uppercase"
                     list="geardown-aircraft"
@@ -504,7 +504,7 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
           <div className="space-y-2 border-t border-border p-4">
             {error && gear.phase !== "error" && <p className="text-sm text-warning">{error}</p>}
             {!access.canWrite && <p className="text-sm text-muted">{tacc("readOnlyShort")}</p>}
-            <GearButton type="submit" phase={gear.phase} message={gear.message} label={tc("save")} doneLabel={tg("flightSaved")} disabled={busy || !airports || !access.canWrite} />
+            <div data-coach="flight.save"><GearButton type="submit" phase={gear.phase} message={gear.message} label={tc("save")} doneLabel={tg("flightSaved")} disabled={busy || !airports || !access.canWrite} /></div>
             <button type="button" className="btn btn-secondary w-full" disabled={busy || !airports || !access.canWrite} onClick={() => submit(true)}>
               {t("saveAndNew")}
             </button>

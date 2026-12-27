@@ -136,10 +136,15 @@ export const useWide = () => useWindowDimensions().width >= WIDE;
  * scroll view takes the gesture as soon as the finger moves.
  */
 export const ScrollLock = createContext<(locked: boolean) => void>(() => {});
+/** Moves the page by so many points (the tutorial brings the element it lights up into view). */
+export const ScreenScroll = createContext<((dy: number) => void) | null>(null);
 
 export function Screen({ children, scroll = true, style, backdrop, columns }: { children: React.ReactNode; scroll?: boolean; style?: StyleProp<ViewStyle>; backdrop?: boolean; columns?: boolean }) {
   const wide = useWide();
   const [locked, setLocked] = React.useState(false);
+  const page = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const offset = useRef(0);
+  const scrollBy = React.useCallback((dy: number) => page.current?.scrollTo({ y: Math.max(0, offset.current + dy), animated: true }), []);
   if (!scroll)
     return (
       <View style={[{ flex: 1, backgroundColor: "transparent" }, style]}>
@@ -156,7 +161,11 @@ export function Screen({ children, scroll = true, style, backdrop, columns }: { 
     );
   return (
     <ScrollLock.Provider value={setLocked}>
+    <ScreenScroll.Provider value={scrollBy}>
     <ScrollView
+      ref={page}
+      onScroll={(e) => (offset.current = e.nativeEvent.contentOffset.y)}
+      scrollEventThrottle={32}
       scrollEnabled={!locked}
       style={{ flex: 1, backgroundColor: "transparent" }}
       contentContainerStyle={[
@@ -196,6 +205,7 @@ export function Screen({ children, scroll = true, style, backdrop, columns }: { 
         ))
       )}
     </ScrollView>
+    </ScreenScroll.Provider>
     </ScrollLock.Provider>
   );
 }
@@ -549,7 +559,7 @@ export function Stat({ label, value, sub, color }: { label: string; value: strin
   );
 }
 
-export function Fab({ onPress, label }: { onPress: () => void; label: string }) {
+export function Fab({ onPress, label, wrap }: { onPress: () => void; label: string; wrap?: (button: React.ReactNode) => React.ReactNode }) {
   const c = useTheme();
   const press = usePressScale(0.9);
   // the main action pops in once the screen is drawn
@@ -557,8 +567,7 @@ export function Fab({ onPress, label }: { onPress: () => void; label: string }) 
   useEffect(() => {
     Animated.spring(v, { toValue: 1, delay: 250, useNativeDriver: true, speed: 12, bounciness: 10 }).start();
   }, [v]);
-  return (
-    <Animated.View style={[styles.fab, { backgroundColor: c.accent, transform: [{ scale: Animated.multiply(v, press.scale) }] }]}>
+  const button = (
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
@@ -569,6 +578,10 @@ export function Fab({ onPress, label }: { onPress: () => void; label: string }) 
       >
         <Text style={{ color: c.onAccent, fontSize: 30, lineHeight: 32, ...font.regular }}>+</Text>
       </Pressable>
+  );
+  return (
+    <Animated.View style={[styles.fab, { backgroundColor: c.accent, transform: [{ scale: Animated.multiply(v, press.scale) }] }]}>
+      {wrap ? wrap(button) : button}
     </Animated.View>
   );
 }

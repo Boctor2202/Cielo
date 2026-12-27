@@ -36,11 +36,11 @@ export function MobileTabBar({ active, onSheet, onClose }: { active: string; onS
   const handled = useRef(0);
 
   const items: LiquidNavItem[] = [
-    { label: t("home"), icon: <Gauge {...ico} />, fx: "glow" },
-    { label: t("groups.logbook"), icon: <Plane {...ico} />, fx: "plane" },
-    { label: t("groups.activity"), icon: <CalendarDays {...ico} />, fx: "pop" },
-    { label: t("groups.career"), icon: <Briefcase {...ico} />, fx: "spin" },
-    { label: t("more"), icon: <LayoutGrid {...ico} />, fx: "wave" },
+    { label: t("home"), icon: <Gauge {...ico} />, coach: "tab.home", fx: "glow" },
+    { label: t("groups.logbook"), icon: <Plane {...ico} />, coach: "tab.logbook", fx: "plane" },
+    { label: t("groups.activity"), icon: <CalendarDays {...ico} />, coach: "tab.activity", fx: "pop" },
+    { label: t("groups.career"), icon: <Briefcase {...ico} />, coach: "tab.career", fx: "spin" },
+    { label: t("more"), icon: <LayoutGrid {...ico} />, coach: "tab.account", fx: "wave" },
   ];
   const open = (i: number) => {
     const tab = TABS[i]!;
@@ -78,6 +78,7 @@ export function MobileTabBar({ active, onSheet, onClose }: { active: string; onS
       <Link
         href="/app/carnet/nouveau"
         aria-label={t("newFlight")}
+        data-coach="tab.new"
         className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full bg-accent text-accent-contrast shadow-[0_12px_28px_-10px_var(--accent)] transition-transform active:scale-95"
       >
         <Plus size={24} aria-hidden />

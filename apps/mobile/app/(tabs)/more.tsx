@@ -10,6 +10,8 @@ import { runningVersion } from "../../src/updates";
 import { useRogerStatus } from "../../src/roger";
 import { isCloudEnabled } from "../../src/auth";
 import { useApp } from "../../src/state";
+import { coachUi } from "@cielo/core";
+import { stopCoach, useCoach } from "../../src/coach";
 import { useTheme } from "../../src/theme";
 
 const to = (s: string) => ({ pathname: "/settings", params: { s } }) as never;
@@ -20,7 +22,8 @@ const to = (s: string) => ({ pathname: "/settings", params: { s } }) as never;
  */
 export default function More() {
   const app = useApp();
-  const { t, session } = app;
+  const { t, session, locale } = app;
+  const coach = useCoach();
   // signing out clears the phone: say so, and warn when changes have not reached the server yet
   const confirmSignOut = () => {
     const pending = getSyncStatus().pending;
@@ -72,6 +75,9 @@ export default function More() {
       </MenuGroup>
 
       <MenuGroup title={t("more.g.help")}>
+        {coach.allowed ? (
+          <MenuRow icon={<Ionicons name="school" size={17} color="#fff" />} color="#0A84FF" label={coachUi("setting", locale)} value={coachUi(coach.on ? "on" : "off", locale)} onPress={() => (coach.on ? stopCoach() : coach.start())} />
+        ) : null}
         <MenuRow icon={<Ionicons name="chatbubble-ellipses" size={17} color="#fff" />} color="#34C759" label={t("report.title")} onPress={() => router.push(to("feedback"))} />
         {/* the App Store's own review page (a link, not a custom rating prompt) */}
         <MenuRow icon={<Ionicons name="star" size={17} color="#fff" />} color="#FF9F0A" label={t("more.rateApp")} onPress={() => void Linking.openURL("https://apps.apple.com/app/id6835045024?action=write-review")} />
