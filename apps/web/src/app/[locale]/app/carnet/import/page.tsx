@@ -17,11 +17,12 @@ import { logImported, buildFlight, saveOpening, softDelete } from "@/lib/repo";
 import { db, localStore } from "@/lib/db";
 import { announceGains } from "@/lib/gains";
 import { useAirlineDirectory } from "@/lib/airlines";
-import { checkImport, rosterLeftovers, selfSignedIds, formatDuration, mergePageChecks, type PageTotalsCheck, operatorIndex, type Flight, type ImportCheck } from "@cielo/core";
+import { importErrorCode, importFileType, checkImport, rosterLeftovers, selfSignedIds, formatDuration, mergePageChecks, type PageTotalsCheck, operatorIndex, type Flight, type ImportCheck } from "@cielo/core";
 import { DropZone } from "@/components/app/DropZone";
 import { ImportReview } from "@/components/app/ImportReview";
 import { Paywall, useAccess } from "@/lib/access";
 import { track } from "@/lib/metrics";
+import { importStep } from "@/lib/importSteps";
 import { useFormatDate, usePilot, useTable } from "@/lib/hooks";
 
 type Tab = "file" | "roster" | "scan";
@@ -30,6 +31,7 @@ export default function ImportPage() {
   const t = useTranslations("app.import");
   const access = useAccess();
   const [tab, setTab] = useState<Tab>("file");
+  useEffect(() => importStep("open"), []);
   return (
     <>
       <PageTitle title={t("title")} />
@@ -99,7 +101,8 @@ class ImportFileError extends Error {}
 
 async function readTable(file: File): Promise<string[][]> {
   // Excel 97-2003 (.xls) is a binary format the reader cannot open: ask for .xlsx or CSV rather than fail silently
-  if (/\.xls$/i.test(file.name) || file.type === "application/vnd.ms-excel") throw new ImportFileError("xls");
+  // a .csv that Windows labels as Excel is still a .csv
+  if (importFileType(file.name, file.type) === "xls") throw new ImportFileError("xls");
   if (/\.xlsx$/i.test(file.name) || file.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") {
     const { readSheet } = await import("read-excel-file/browser");
     try {
@@ -171,6 +174,12 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     setReview(null);
   };
 
+  /** A reading that failed: said to the pilot, and kept as a step of the import (its code only). */
+  const failed = (code: string) => {
+    importStep("error", { error: importErrorCode(code) });
+    setPdfState(code);
+  };
+
   /** A document read on the server (PDF, photos, pasted text): legs to review. */
   async function fromServer(body: Record<string, unknown>) {
     fresh();
@@ -210,12 +219,12 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       } else d = await importAny({ ...body, share });
       showLegs(d);
     } catch (e) {
-      setPdfState((e as Error).message || "error");
+      failed((e as Error).message || "error");
     }
   }
   // the flights a reader found (on the server, or here for a statement or a LogTen logbook), for review
   function showLegs(d: Awaited<ReturnType<typeof importAny>>) {
-    if (d.error || !d.legs) return setPdfState(d.error ?? "error");
+    if (d.error || !d.legs) return failed(d.error ?? "error");
     // an airline statement gives the role (CDB / OPL); a paper logbook, an e-mail or a statement whose role could not
     // be read does not: the pilot's default function
     const st = !!d.statement || d.reader === "airfrance-ep5";
@@ -225,7 +234,10 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     setOpening(d.opening ?? []);
     setApp(d.reader === "airfrance-ep5" ? "Air France · EP4 / EP5" : d.reader === "logten-pdf" ? "LogTen" : d.reader === "logger-pdf" ? "Logger" : undefined);
     setSource(d.reader === "ai" ? d.source ?? "?" : d.reader === "report" ? "report" : null);
-    setPdfState(d.legs.length ? null : "none");
+    if (d.legs.length) {
+      importStep("read");
+      setPdfState(null);
+    } else failed("none");
     setPageCheck(d.pageCheck ?? null);
   }
   // one PDF: read here first (an airline statement or a LogTen logbook needs no upload, whatever its size), else on
@@ -265,22 +277,23 @@ function FileImport({ photos = false }: { photos?: boolean }) {
         const d = await readPdf(f);
         if (d.error) {
           // a single file's error is the answer; among several, the others are still shown
-          if (files.length === 1) return setPdfState(d.error);
+          if (files.length === 1) return failed(d.error);
           continue;
         }
         all.push(d);
       }
-      if (!all.length) return setPdfState("none");
+      if (!all.length) return failed("none");
       const first = all[0]!;
       const sameReader = all.every((d) => d.reader === first.reader);
       showLegs({ ...first, reader: sameReader ? first.reader : undefined, statement: all.every((d) => d.statement), role: all.find((d) => d.role)?.role ?? null, legs: all.flatMap((d) => d.legs ?? []), opening: all.flatMap((d) => d.opening ?? []), pageCheck: mergePageChecks(all.map((d) => d.pageCheck)) });
     } catch (e) {
-      setPdfState((e as Error).message || "error");
+      failed((e as Error).message || "error");
     }
   };
   const onPdf = (file: File) => onPdfs([file]);
 
   async function onFiles(files: File[]) {
+    if (files[0]) importStep("file", { type: importFileType(files[0].name, files[0].type) });
     try {
       const images = files.filter((f) => f.type.startsWith("image/"));
       if (images.length) return await fromServer({ kind: "images", images: await Promise.all(images.slice(0, 12).map(shrinkImage)), fileName: images[0]!.name });
@@ -291,7 +304,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       setRows(null);
       setMapping(null);
       setPdfRows(null);
-      setPdfState(e instanceof ImportFileError ? e.message : "error");
+      failed(e instanceof ImportFileError ? e.message : "error");
     }
   }
 
@@ -309,7 +322,8 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     setSource(null);
     setLearned(false);
     // not enough recognised by itself: a layout learned from other pilots, else Claude maps the columns
-    if (!a.app && !mappingUsable(a.mapping)) {
+    if (a.app || mappingUsable(a.mapping)) importStep("read");
+    else {
       setPdfState("mapping");
       const d = await importAny({ kind: "table", header: a.header, rows: a.rows.slice(0, 25), fileName: file.name, share });
       if (d.mapping) {
@@ -319,7 +333,11 @@ function FileImport({ photos = false }: { photos?: boolean }) {
         setMapping({ ...a.mapping, ...(d.mappingIndex as Record<ImportField, number>) });
         setSource(d.source ?? "?");
       }
-      setPdfState(d.error && d.error !== "plan" ? d.error : null);
+      if (d.error && d.error !== "plan") return failed(d.error);
+      // the columns can still be chosen by hand: the plan's refusal is a step, not a message
+      if (d.mapping || d.mappingIndex) importStep("read");
+      else importStep("error", { error: d.error ?? "columns" });
+      setPdfState(null);
     }
   }
 
@@ -420,6 +438,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     const skipped = review.check.rejected.filter((x) => x.reasons.includes("duplicate")).length;
     toast(t("done", { count: built.length }) + (skipped ? ` · ${t("skipped", { count: skipped })}` : ""));
     track(built.length ? "import_success" : "import_fail");
+    importStep("done");
     fresh();
     setRows(null);
     setMapping(null);

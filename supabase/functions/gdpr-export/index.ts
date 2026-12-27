@@ -21,6 +21,7 @@ const TABLES: Record<string, string> = {
   layovers: "pilot_id",
   subscriptions: "pilot_id",
   push_tokens: "pilot_id",
+  import_steps: "pilot_id",
 };
 
 Deno.serve(async (req) => {

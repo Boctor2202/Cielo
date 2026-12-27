@@ -47,7 +47,7 @@ Tokens are stored as network secrets on the cloud environment and injected by th
   (`{"entrypoint_path":"<name>/index.ts","name":"<name>","verify_jwt":false}`) plus every file it imports,
   including `_shared/*.ts`.
 - Cron jobs (pg_cron): `cielo-license-alerts` (06:00 UTC), `cielo-lifecycle-emails` (hourly at :17),
-  `cielo-trial-reminders` (08:15 UTC). They call functions with secrets from the vault: never read them.
+  `cielo-trial-reminders` (08:15 UTC), `cielo-import-steps-purge` (03:40 UTC, SQL only). The first three call functions with secrets from the vault: never read them.
 - Vercel production deployments:
   `curl -s "https://api.vercel.com/v6/deployments?limit=10&target=production" -H "Authorization: Bearer dummy"`,
   match `meta.githubCommitSha`.

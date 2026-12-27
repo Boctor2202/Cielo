@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Card, PageTitle, Readout, Segmented } from "@/components/app/ui";
 import { useCloud } from "@/lib/cloud";
 import { apiFetch } from "@/lib/report";
+import type { ImportStepRow } from "@cielo/core";
 
 type Tab = "overview" | "users" | "apis" | "reports" | "platform";
 
@@ -58,6 +59,8 @@ interface User {
   test?: boolean;
   /** where the pilot signed up (iPhone app or website) and when they last used each */
   channel?: { signup: "app" | "web" | null; app: string | null; web: string | null };
+  /** documents tried in the import and the last step reached (the last 90 days) */
+  imports?: { tries: number; last: ImportStepRow } | null;
   since: string;
   trialEndsAt?: string;
   renewsAt?: string | null;
@@ -204,6 +207,24 @@ function ChannelCell({ c, ago }: { c?: User["channel"]; ago: (d?: string | null)
       <p className="font-medium">{c?.signup === "app" ? `📱 ${t("app")}` : c?.signup === "web" ? `🌐 ${t("web")}` : "—"}</p>
       {c?.app ? <p className="text-muted">{t("usedApp", { ago: ago(c.app) })}</p> : null}
       {c?.web ? <p className="text-muted">{t("usedWeb", { ago: ago(c.web) })}</p> : null}
+    </>
+  );
+}
+
+/** The pilot's flights and, under them, how far their last import went. */
+function FlightsCell({ u, ago }: { u: User; ago: (d?: string | null) => string }) {
+  const t = useTranslations("app.admin.users.imports");
+  const l = u.imports?.last;
+  return (
+    <>
+      <p className="num">{u.flights}</p>
+      {l ? (
+        <p className={`text-[11px] ${l.step === "error" ? "text-warning" : "text-muted"}`} title={t("tries", { n: u.imports!.tries })}>
+          {t(l.step)}
+          {l.file_type ? ` · ${l.file_type}` : ""}
+          {l.error ? ` · ${l.error}` : ""} · {ago(l.created_at)}
+        </p>
+      ) : null}
     </>
   );
 }
@@ -504,7 +525,7 @@ function UsersTab() {
                         <p className="text-muted">{date(u.lastActivity)}</p>
                       </td>
                       <td className="px-4 py-2.5 text-xs"><ChannelCell c={u.channel} ago={ago} /></td>
-                      <td className="num px-4 py-2.5 text-right">{u.flights}</td>
+                      <td className="px-4 py-2.5 text-right"><FlightsCell u={u} ago={ago} /></td>
                       <td className="px-4 py-2.5"><PlanAction u={u} busy={busy === u.id} grant={(x, tier) => void grant(x, tier)} /></td>
                     </tr>
                   ))}
@@ -547,7 +568,7 @@ function UsersTab() {
                         <p className="text-muted">{date(u.lastActivity)}</p>
                       </td>
                       <td className="px-4 py-2.5 text-xs"><ChannelCell c={u.channel} ago={ago} /></td>
-                      <td className="num px-4 py-2.5 text-right">{u.flights}</td>
+                      <td className="px-4 py-2.5 text-right"><FlightsCell u={u} ago={ago} /></td>
                       <td className="px-4 py-2.5"><PlanAction u={u} busy={busy === u.id} grant={(x, tier) => void grant(x, tier)} /></td>
                     </tr>
                   ))}

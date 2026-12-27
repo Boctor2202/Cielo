@@ -3039,6 +3039,14 @@
           "web": "Website",
           "usedApp": "App: {ago}",
           "usedWeb": "Website: {ago}"
+        },
+        "imports": {
+          "open": "Import opened",
+          "file": "Document chosen",
+          "read": "Read, not imported",
+          "done": "Imported",
+          "error": "Import failed",
+          "tries": "{n, plural, =0 {No document tried} one {# document tried} other {# documents tried}} in 90 days"
         }
       },
       "reports": {

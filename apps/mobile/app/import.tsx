@@ -9,9 +9,10 @@ import { uploadImportPdf } from "../src/importUpload";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   analyseTable, applyImportChoices, editImportedRow, IMPORT_FIELDS, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, titlesToMapping,
-  type ImportChoices, type ImportField, type ImportedRow, type ImportRowEdit, type LogbookLeg, type StoredMapping,
+  type ImportChoices, type ImportField, type ImportedRow, type ImportRowEdit, type LogbookLeg, type StoredMapping, importFileType, importErrorCode,
 } from "@cielo/core";
 import { API_URL } from "../src/api";
+import { importStep } from "../src/importSteps";
 import { lookupAirport, toIcao } from "../src/airports";
 import { prepareImportedRows, savePrepared, type PreparedImport } from "../src/importer";
 import { ImportReview } from "../src/components/ImportReview";
@@ -38,6 +39,7 @@ export default function ImportScreen() {
   const { t, session, pilot, flights, store } = app;
   const c = useTheme();
   const [busy, setBusy] = useState<string | null>(null);
+  useEffect(() => importStep("open"), []);
   const gear = useGear();
   const [readRows, setReadRows] = useState<ImportedRow[] | null>(null);
   // VFR / IFR and PIC / SIC / dual for every flight of the import, when the document does not say it
@@ -95,7 +97,10 @@ export default function ImportScreen() {
     const d = (await r.json().catch(() => ({}))) as Result;
     return r.ok ? d : { ...d, error: d.error ?? (r.status === 413 ? "too_big" : "error") };
   };
-  const fail = (code?: string) => Alert.alert(t("uimp.title"), t(`uimp.err.${["plan", "unauthorized", "rate_limited", "unsupported", "too_big", "busy", "xls", "unreadable"].includes(code ?? "") ? code : "error"}` as never));
+  const fail = (code?: string) => {
+    importStep("error", { error: importErrorCode(code) });
+    Alert.alert(t("uimp.title"), t(`uimp.err.${["plan", "unauthorized", "rate_limited", "unsupported", "too_big", "busy", "xls", "unreadable"].includes(code ?? "") ? code : "error"}` as never));
+  };
   const show = (legs: LogbookLeg[], role?: string | null, src?: string | null, check: PageTotalsCheck | null = null, isStatement = false) => {
     setPageCheck(check);
     // an airline statement (EP5 or any airline's): the actual times replace the roster's
@@ -106,7 +111,11 @@ export default function ImportScreen() {
     setRows(legsToRows(legs, (code) => toIcao(code), { function: fn, pilotFlying: false, airline: st }));
     setSource(src ?? null);
     setTable(null);
-    if (!legs.length) Alert.alert(t("uimp.title"), t("uimp.none"));
+    if (legs.length) importStep("read");
+    else {
+      importStep("error", { error: "none" });
+      Alert.alert(t("uimp.title"), t("uimp.none"));
+    }
   };
 
   /** Photos of logbook pages: read in batches small enough for the server. */
@@ -151,6 +160,7 @@ export default function ImportScreen() {
     tap();
     const assets = await pickImages(camera, { mediaTypes: ["images"], quality: 0.35, base64: true, allowsMultipleSelection: !camera, selectionLimit: 12 }, t);
     if (!assets) return;
+    if (!photos.length) importStep("file", { type: "photo" });
     const next = [...photos, ...assets.filter((a) => a.base64).map((a) => ({ data: a.base64!, type: "image/jpeg" }))].slice(0, 12);
     setPhotos(next);
   };
@@ -162,6 +172,7 @@ export default function ImportScreen() {
     const assets = res.canceled ? [] : (res.assets ?? []);
     const a = assets[0];
     if (!a) return;
+    importStep("file", { type: importFileType(a.name, a.mimeType) });
     const isPdf = (x: { name: string; mimeType?: string | null }) => /\.pdf$/i.test(x.name) || x.mimeType === "application/pdf";
     setBusy("file");
     try {
@@ -191,7 +202,8 @@ export default function ImportScreen() {
         return show(all.flatMap((d) => d.legs ?? []), all.find((d) => d.role)?.role ?? null, reader === "airfrance-ep5" ? "Air France · EP4 / EP5" : reader === "logten-pdf" ? "LogTen" : reader === "logger-pdf" ? "Logger" : all[0]!.source ?? "ai", mergePageChecks(all.map((d) => d.pageCheck)), all.every((d) => d.statement));
       }
       // Excel 97-2003 (.xls) cannot be read: ask for .xlsx or CSV
-      if (/\.xls$/i.test(a.name) || a.mimeType === "application/vnd.ms-excel") return fail("xls");
+      // a .csv that Windows labels as Excel is still a .csv
+      if (importFileType(a.name, a.mimeType) === "xls") return fail("xls");
       // a workbook (.xlsx) is unzipped on the server into a table; a CSV / text file is read here
       let cells: string[][];
       if (/\.xlsx$/i.test(a.name) || a.mimeType === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") {
@@ -205,6 +217,7 @@ export default function ImportScreen() {
       const an = analyseTable(cells);
       let mapping = an.mapping;
       let src: string | null = an.app ?? null;
+      let refused: string | undefined;
       if (!an.app && !mappingUsable(an.mapping)) {
         const d = await call({ kind: "table", header: an.header, rows: an.rows.slice(0, 25), fileName: a.name });
         if (d.mapping) {
@@ -214,8 +227,12 @@ export default function ImportScreen() {
           mapping = { ...an.mapping, ...(d.mappingIndex as Record<ImportField, number>) };
           src = d.source ?? "ai";
         } else if (d.error && d.error !== "plan") return fail(d.error);
+        else refused = d.error;
       }
-      setRows(rowsToFlights(an.rows, mapping, { dateOrder: an.dateOrder, defaultFunction: pilot.defaultFunction, timezoneOf: (c) => lookupAirport(toIcao(c))?.timezone }));
+      const read = rowsToFlights(an.rows, mapping, { dateOrder: an.dateOrder, defaultFunction: pilot.defaultFunction, timezoneOf: (c) => lookupAirport(toIcao(c))?.timezone });
+      if (read.some((r) => r.input && !r.errors.length)) importStep("read");
+      else importStep("error", { error: refused ?? "columns" });
+      setRows(read);
       setTable({ header: an.header, mapping });
       setStatement(false);
       setSource(src);
@@ -230,6 +247,7 @@ export default function ImportScreen() {
     tap();
     const text = await Clipboard.getStringAsync().catch(() => "");
     if (!text.trim()) return Alert.alert(t("uimp.title"), t("uimp.clipboardEmpty"));
+    importStep("file", { type: "text" });
     setBusy("text");
     try {
       const d = await call({ kind: "text", text });
@@ -293,6 +311,7 @@ export default function ImportScreen() {
       if (r.ids.length) await saveBatches([{ id: `${Date.now()}`, at: new Date().toISOString(), ids: r.ids }, ...batches]);
       // a table imported with its columns: the layout is kept for the next pilot (column titles only)
       if (table && r.imported) void call({ kind: "learn", header: table.header, mapping: mappingToTitles(table.header, table.mapping), source: source ?? undefined }).catch(() => undefined);
+      importStep("done");
       await app.reload();
       await gear.done();
       Alert.alert(t("uimp.title"), t("more.importDone", { n: r.imported, d: r.duplicates, s: rows!.length - ok.length + r.skipped }));
@@ -302,6 +321,7 @@ export default function ImportScreen() {
       setTimeout(() => router.back(), 0);
     } catch (e) {
       gear.fail(t("common.error"));
+      importStep("error", { error: "save" });
       Alert.alert(t("common.error"), e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(null);
