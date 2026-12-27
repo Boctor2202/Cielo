@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import { coachChapterName, coachDone, coachStepAt, coachSteps, coachText, coachUi, nextCoachChapter } from "@cielo/core";
+import { coachChapterName, coachDone, coachEnd, coachStepAt, coachSteps, coachText, coachUi, nextCoachChapter } from "@cielo/core";
 import { useRouter } from "@/i18n/navigation";
 import { coachState, keepCoach, setCoach, setStartFlag, stopCoach, useCoach, useCoachState } from "@/lib/coach";
 import { Card, Overlay, Toggle } from "./ui";
@@ -133,7 +133,7 @@ function Layer() {
   const beside = b && !over && !under && b.x + b.w + 12 + width <= W - 8;
   const top = !b ? H - bubbleH - (W < 1024 ? 100 : 24) : over ? b.y - bubbleH - 12 : under ? b.y + b.h + 12 : beside ? Math.max(8, Math.min(b.y, H - bubbleH - 8)) : H - bubbleH - 12;
   const left = !b ? (W - width) / 2 : beside ? b.x + b.w + 12 : Math.max(12, Math.min(b.x + b.w / 2 - width / 2, W - width - 12));
-  const text = s.ended ? coachUi(chapter === "tour" ? "allDone" : "done", locale) : step ? coachText(step.target, locale) : "";
+  const text = s.ended ? coachEnd(chapter, locale) : step ? coachText(step.target, locale) : "";
   const link = "text-xs font-semibold text-muted underline hover:text-text";
 
   return (

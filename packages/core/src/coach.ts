@@ -6,7 +6,7 @@ import { START_STEPS, type StartStep } from "./gettingStarted";
  * hand. The script and its texts live here, shared by the app and the website; each draws its own highlight.
  */
 export type CoachChapter = StartStep | "flight";
-export const COACH_CHAPTERS: readonly CoachChapter[] = ["profile", "licences", "import", "flight", "roster", "signature", "roger", "tour"];
+export const COACH_CHAPTERS: readonly CoachChapter[] = ["profile", "licences", "import", "roster", "flight", "signature", "roger", "tour"];
 
 export interface CoachStep {
   /** the element lit up (a `Coach` wrapper in the app, `data-coach` on the website); also the key of its text */
@@ -27,7 +27,7 @@ const SCRIPT: Record<CoachChapter, CoachStep[]> = {
   licences: [tap("start.licences"), tap("docs.add"), next("doc.kind"), next("doc.dates"), tap("doc.save")],
   import: [tap("start.import"), tap("import.file"), { target: "import.confirm", on: "tap", review: true }],
   flight: [tap("tab.new"), next("flight.route"), next("flight.clocks"), next("flight.aircraft"), tap("flight.save")],
-  roster: [tap("start.roster"), tap("roster.open"), next("roster.url"), tap("roster.subscribe")],
+  roster: [tap("start.roster"), tap("roster.open"), next("roster.how"), next("roster.url"), tap("roster.subscribe")],
   signature: [tap("start.signature"), next("sig.draw"), tap("sig.save")],
   roger: [tap("start.roger"), tap("roger.ask")],
   tour: [next("tab.home"), next("tab.logbook"), next("tab.new"), next("tab.activity"), next("tab.career"), next("tab.account")],
@@ -126,10 +126,11 @@ const TEXT: Record<string, [string, string, string, string]> = {
   "flight.clocks": ["Enter the times in UTC. Totals and night time are worked out for you.", "Entrez les heures en UTC. Les totaux et la nuit se calculent seuls.", "Geben Sie die Zeiten in UTC ein. Summen und Nachtzeit werden berechnet.", "Introduzca las horas en UTC. Los totales y la noche se calculan solos."],
   "flight.aircraft": ["Choose the aircraft, then check your function on board.", "Choisissez l'avion, puis vérifiez votre fonction à bord.", "Wählen Sie das Luftfahrzeug und prüfen Sie Ihre Funktion an Bord.", "Elija la aeronave y compruebe su función a bordo."],
   "flight.save": ["Save: the flight joins your logbook.", "Enregistrez : le vol rejoint votre carnet.", "Speichern: Der Flug kommt in Ihr Flugbuch.", "Guarde: el vuelo se añade a su logbook."],
-  "start.roster": ["Connect your roster: your flights arrive by themselves.", "Connectez votre planning : vos vols arrivent tout seuls.", "Verbinden Sie Ihren Dienstplan: Ihre Flüge kommen von selbst.", "Conecte su programación: sus vuelos llegan solos."],
-  "roster.open": ["Open the calendar connection here.", "Ouvrez ici la connexion du calendrier.", "Öffnen Sie hier die Kalenderverbindung.", "Abra aquí la conexión del calendario."],
-  "roster.url": ["Paste the calendar address from your roster or crew portal.", "Collez l'adresse de calendrier fournie par votre planning ou portail équipage.", "Fügen Sie die Kalenderadresse Ihres Dienstplans oder Crew-Portals ein.", "Pegue la dirección del calendario de su programación o portal de tripulación."],
-  "roster.subscribe": ["Connect it. It then updates by itself.", "Connectez-le. Il se met ensuite à jour tout seul.", "Verbinden Sie ihn. Danach aktualisiert er sich selbst.", "Conéctelo. Después se actualiza solo."],
+  "start.roster": ["Import your roster with a link: your flights arrive by themselves.", "Importez votre planning avec un lien : vos vols arrivent tout seuls.", "Importieren Sie Ihren Dienstplan über einen Link: Ihre Flüge kommen von selbst.", "Importe su programación con un enlace: sus vuelos llegan solos."],
+  "roster.open": ["Open this to import your roster with a link.", "Ouvrez ici l'import du planning par lien.", "Öffnen Sie hier den Import per Link.", "Abra aquí la importación por enlace."],
+  "roster.how": ["No link yet? Here is where to find it: your crew portal or roster app, iCloud, Google or Outlook.", "Pas encore de lien ? Voici où le trouver : portail équipage ou app de planning, iCloud, Google ou Outlook.", "Noch kein Link? Hier finden Sie ihn: Crew-Portal oder Dienstplan-App, iCloud, Google oder Outlook.", "¿Aún no tiene el enlace? Aquí se indica dónde está: portal de tripulación o app de programación, iCloud, Google u Outlook."],
+  "roster.url": ["Paste the link here. It starts with webcal:// or https://.", "Collez le lien ici. Il commence par webcal:// ou https://.", "Fügen Sie den Link hier ein. Er beginnt mit webcal:// oder https://.", "Pegue el enlace aquí. Empieza por webcal:// o https://."],
+  "roster.subscribe": ["Subscribe: Geardown reads the link now, then every hour.", "Abonnez-vous : Geardown lit le lien maintenant, puis toutes les heures.", "Abonnieren: Geardown liest den Link jetzt und danach jede Stunde.", "Suscríbase: Geardown lee el enlace ahora y después cada hora."],
   "start.signature": ["Now your signature, to sign your flights and pages.", "Votre signature, pour signer vos vols et vos pages.", "Nun Ihre Unterschrift, um Flüge und Seiten zu unterschreiben.", "Ahora su firma, para firmar sus vuelos y sus páginas."],
   "sig.draw": ["Sign in this box.", "Signez dans ce cadre.", "Unterschreiben Sie in diesem Feld.", "Firme en este recuadro."],
   "sig.save": ["Save your signature.", "Enregistrez votre signature.", "Speichern Sie Ihre Unterschrift.", "Guarde su firma."],
@@ -148,3 +149,13 @@ const lang = (l: string): CoachLocale => (LOCALES.includes(l as CoachLocale) ? (
 export const coachUi = (key: CoachUiKey, locale: string): string => UI[lang(locale)][key];
 export const coachChapterName = (chapter: CoachChapter, locale: string): string => CHAPTER[lang(locale)][chapter];
 export const coachText = (target: string, locale: string): string => TEXT[target]?.[LOCALES.indexOf(lang(locale))] ?? "";
+
+const ROSTER_DONE: Record<CoachLocale, string> = {
+  en: "Your roster is connected. New duties and changes come in by themselves.",
+  fr: "Votre planning est connecté. Les nouveaux services et les changements arrivent tout seuls.",
+  de: "Ihr Dienstplan ist verbunden. Neue Dienste und Änderungen kommen von selbst.",
+  es: "Su programación está conectada. Los servicios nuevos y los cambios llegan solos.",
+};
+/** The closing message of a chapter. */
+export const coachEnd = (chapter: CoachChapter, locale: string): string =>
+  chapter === "tour" ? coachUi("allDone", locale) : chapter === "roster" ? ROSTER_DONE[lang(locale)] : coachUi("done", locale);

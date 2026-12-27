@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, Easing, Keyboard, Pressable, StyleSheet, V
 import Storage from "expo-sqlite/kv-store";
 import { router, useIsFocused } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { coachChapterName, coachDone, coachOn, coachStepAt, coachSteps, coachText, coachUi, isDemoAccount, nextCoachChapter, type CoachChapter } from "@cielo/core";
+import { coachChapterName, coachDone, coachEnd, coachOn, coachStepAt, coachSteps, coachText, coachUi, isDemoAccount, nextCoachChapter, type CoachChapter } from "@cielo/core";
 import { useApp } from "./state";
 import { markStart, useStartSteps } from "./startSteps";
 import { useTheme } from "./theme";
@@ -246,7 +246,7 @@ function Layer() {
     return () => void pressListeners.delete(f);
   }, [step]);
 
-  const text = !chapter ? "" : s.ended ? coachUi(chapter === "tour" ? "allDone" : "done", locale) : step ? coachText(step.target, locale) : "";
+  const text = !chapter ? "" : s.ended ? coachEnd(chapter, locale) : step ? coachText(step.target, locale) : "";
   useEffect(() => {
     if (text) AccessibilityInfo.announceForAccessibility(text);
   }, [text]);

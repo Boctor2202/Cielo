@@ -61,7 +61,9 @@ export function CalendarFeedsCard() {
             }}
           />
           </Coach>
-          <Txt variant="small">{t("roster.feed.how")}</Txt>
+          <Coach id="roster.how">
+            <Txt variant="small">{t("roster.feed.how")}</Txt>
+          </Coach>
         </View>
       )}
       {feeds.map((f) => (

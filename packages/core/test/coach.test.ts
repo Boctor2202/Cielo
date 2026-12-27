@@ -22,7 +22,7 @@ describe("tutorial mode", () => {
   });
   it("goes to the first chapter neither done nor skipped", () => {
     expect(nextCoachChapter({ steps: steps(), manualFlight: false, skipped: [] })).toBe("profile");
-    expect(nextCoachChapter({ steps: steps("profile", "licences"), manualFlight: false, skipped: ["import"] })).toBe("flight");
+    expect(nextCoachChapter({ steps: steps("profile", "licences"), manualFlight: false, skipped: ["import"] })).toBe("roster");
     expect(nextCoachChapter({ steps: steps(...START_STEPS), manualFlight: true, skipped: [] })).toBeNull();
   });
   it("leaves Roger out for an account without it", () => {

@@ -75,7 +75,7 @@ export function CalendarFeeds({ onSynced }: { onSynced: (msg: string) => void })
           ))}
         </ul>
       )}
-      <details className="text-sm text-muted">
+      <details className="text-sm text-muted" data-coach="roster.how" open={feeds.length === 0}>
         <summary className="cursor-pointer font-medium text-text">{t("how")}</summary>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>{t("howApple")}</li>
