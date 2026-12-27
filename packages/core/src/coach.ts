@@ -231,7 +231,7 @@ export const COACH_NEWS: CoachNews[] = [
   },
   {
     id: "activity.roster",
-    since: "2026-12-28T12:00:00Z",
+    since: "2026-12-27T22:22:00Z",
     open: { app: "/activity" },
     needs: "max",
     steps: [next("activity.roster")],
@@ -245,7 +245,7 @@ export const COACH_NEWS: CoachNews[] = [
   },
   {
     id: "flight.more",
-    since: "2026-12-28T12:00:00Z",
+    since: "2026-12-27T22:22:00Z",
     open: { app: "/flight/new", web: "/app/carnet/nouveau" },
     needs: "write",
     steps: [next("flight.more")],
