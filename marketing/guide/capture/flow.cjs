@@ -12,9 +12,9 @@ module.exports={
   const nm=T(t('more.fullName')).last();await R.scroll(await R.top(nm,230),{sec:1.1,after:.4});
   R.beat('p2');await R.type(await R.input(t('more.fullName')),'Thomas Mercier');
   await R.type(await R.input(t('more.homeBase')),'LFPO',{parts:2,after:.7});await R.tap(T('LFPO / ORY').last(),{settle:700,after:.8});
-  const sv=T(t('common.save')).last();await R.scroll(await R.top(sv,560),{sec:.7,after:.3});await R.tap(sv,{settle:1500,after:1.2});
-  R.beat('p3');await home(R);await R.shot(.5);await R.tap(R.p.getByRole('button',{name:t('tabs.account')}).filter({visible:true}).last(),{settle:1500,after:.9});
-  const en=T(t('more.entry')).last();await R.scroll(await R.top(en,430),{sec:.6,after:.4});await R.tap(en,{settle:1500,after:.9});await R.tap(T('EASA').first(),{settle:900,after:1.8})},
+  R.beat('p3');const au=T(t('more.authority')).last();await R.scroll(await R.top(au,190),{sec:.6,after:.6});await R.tap(T('EASA').last(),{settle:500,after:1.4});
+  const sv=T(t('common.save')).last();await R.scroll(await R.top(sv,560),{sec:.7,after:.3});await R.tap(sv,{settle:1500,after:1});
+  await home(R);const st=T(t('start.title')).first();await R.p.mouse.move(200,480);await R.p.mouse.wheel(0,await R.top(st,160));await R.wait(700);await R.shot(1.6)},
  medical:async R=>{const{t,T,p}=R;
   R.beat('m1');await R.shot(.8);await R.tap(T(t('start.licences.title')).first(),{after:1.2});
   await R.tap(p.getByText('+',{exact:true}).filter({visible:true}).last(),{settle:1300,after:.8});
