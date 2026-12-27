@@ -208,7 +208,16 @@ async function main() {
   // description: on the iOS version being prepared
   const versions = (await api("GET", `/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=10`)).data;
   for (const v of versions) log(`Version ${v.attributes.versionString}: ${v.attributes.appStoreState ?? v.attributes.appVersionState}`);
+  const builds = await api("GET", `/v1/builds?filter[app]=${app.id}&sort=-uploadedDate&limit=3&include=preReleaseVersion`);
+  for (const b of builds.data) {
+    const v = builds.included?.find((x) => x.id === b.relationships.preReleaseVersion?.data?.id)?.attributes.version;
+    log(`Build ${v} (${b.attributes.version}): ${b.attributes.processingState}, uploaded ${b.attributes.uploadedDate}, encryption ${b.attributes.usesNonExemptEncryption}`);
+  }
   const version = versions.find((v) => EDITABLE.has(v.attributes.appStoreState ?? v.attributes.appVersionState));
+  if (version) {
+    const chosen = (await api("GET", `/v1/appStoreVersions/${version.id}/build`).catch(() => null))?.data;
+    log(`Build chosen for ${version.attributes.versionString}: ${chosen?.attributes.version ?? "none"}; release: ${version.attributes.releaseType}`);
+  }
   if (!version) {
     log("No version open for editing: the description is set on the next version (create it in App Store Connect, then run again).");
     return;
