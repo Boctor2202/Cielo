@@ -1,7 +1,7 @@
 "use client";
 
 import { Roll } from "@/components/ui/Roll";
-import { useCallback, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { countryName, distanceNm, groupTotals, normalizeRegistration, sumFlights, intlTag } from "@cielo/core";
@@ -18,7 +18,16 @@ import { Earth } from "lucide-react";
 /** Equatorial circumference of the Earth, in nautical miles. */
 const EARTH_NM = 21_639;
 
+/** The page reads its tab from the address (?tab=), which Next.js asks to wrap in a Suspense boundary. */
 export default function StatsPage() {
+  return (
+    <Suspense fallback={<p className="text-muted">…</p>}>
+      <Stats />
+    </Suspense>
+  );
+}
+
+function Stats() {
   const t = useTranslations("app.stats");
   const tfn = useTranslations("app.functions");
   const tl = useTranslations("app.logbook");
