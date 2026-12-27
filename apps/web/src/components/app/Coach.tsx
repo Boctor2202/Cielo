@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import { coachChapterName, coachDone, coachEnd, coachStepAt, coachSteps, coachText, coachUi, nextCoachChapter } from "@cielo/core";
+import { coachAfter, coachChapterName, coachDone, coachEnd, coachStepAt, coachSteps, coachText, coachUi, nextCoachChapter } from "@cielo/core";
 import { useRouter } from "@/i18n/navigation";
 import { coachState, keepCoach, setCoach, setStartFlag, stopCoach, useCoach, useCoachState } from "@/lib/coach";
 import { Card, Overlay, Toggle } from "./ui";
@@ -64,7 +64,7 @@ function Layer() {
       else stopCoach();
     } else if (!s.ended && chapter !== "tour" && coachDone(chapter, progress))
       // done without the tutorial: straight to the next one, no message
-      setCoach(s.index === 0 ? { chapter: null } : { ended: true });
+      setCoach(s.index === 0 ? { chapter: coachAfter(chapter, progress) } : { ended: true });
   }, [chapter, steps, manualFlight, s.skipped, s.ended, s.index]);
 
   // where the lit element is, followed while the page scrolls
@@ -112,8 +112,8 @@ function Layer() {
   /** the next chapter, from the Overview */
   const leave = (skip: boolean) => {
     const skipped = skip && chapter ? [...s.skipped, chapter] : s.skipped;
-    const following = nextCoachChapter({ steps: steps ?? [], manualFlight, skipped });
-    if (!following || (chapter === "tour" && !skip)) return stopCoach();
+    const following = chapter && coachAfter(chapter, { steps: steps ?? [], manualFlight, skipped });
+    if (!following || chapter === "tour") return stopCoach();
     keepCoach(true);
     setCoach({ chapter: following, index: 0, skipped, ended: false });
     window.dispatchEvent(new Event("close-roger"));
@@ -133,7 +133,7 @@ function Layer() {
   const beside = b && !over && !under && b.x + b.w + 12 + width <= W - 8;
   const top = !b ? H - bubbleH - (W < 1024 ? 100 : 24) : over ? b.y - bubbleH - 12 : under ? b.y + b.h + 12 : beside ? Math.max(8, Math.min(b.y, H - bubbleH - 8)) : H - bubbleH - 12;
   const left = !b ? (W - width) / 2 : beside ? b.x + b.w + 12 : Math.max(12, Math.min(b.x + b.w / 2 - width / 2, W - width - 12));
-  const text = s.ended ? coachEnd(chapter, locale) : step ? coachText(step.target, locale) : "";
+  const text = s.ended ? coachEnd(chapter, locale) : step ? coachText(step.text ?? step.target, locale) : "";
   const link = "text-xs font-semibold text-muted underline hover:text-text";
 
   return (
@@ -155,7 +155,7 @@ function Layer() {
         <p className="mt-1.5 text-[15px] font-semibold leading-snug">{text}</p>
         <div className="mt-2.5 flex min-h-8 flex-wrap items-center gap-x-4 gap-y-2">
           {s.ended && chapter === "tour" ? null : <button type="button" className={link} onClick={stopCoach}>{coachUi("stop", locale)}</button>}
-          {s.ended ? null : <button type="button" className={link} onClick={() => leave(true)}>{coachUi("skip", locale)}</button>}
+          {s.ended || chapter === "tour" ? null : <button type="button" className={link} onClick={() => leave(true)}>{coachUi("skip", locale)}</button>}
           <span className="flex-1" />
           {away && step ? <button type="button" className={`${link} !text-accent`} onClick={() => find(step.target)?.scrollIntoView({ block: "center", behavior: "smooth" })}>{coachUi("show", locale)}</button> : null}
           {s.ended ? (

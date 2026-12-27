@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, Easing, Keyboard, Pressable, StyleSheet, V
 import Storage from "expo-sqlite/kv-store";
 import { router, useIsFocused } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { coachChapterName, coachDone, coachEnd, coachOn, coachStepAt, coachSteps, coachText, coachUi, isDemoAccount, nextCoachChapter, type CoachChapter } from "@cielo/core";
+import { coachAfter, coachChapterName, coachDone, coachEnd, coachOn, coachStepAt, coachSteps, coachText, coachUi, isDemoAccount, nextCoachChapter, type CoachChapter } from "@cielo/core";
 import { useApp } from "./state";
 import { markStart, useStartSteps } from "./startSteps";
 import { useTheme } from "./theme";
@@ -169,7 +169,7 @@ function Layer() {
       else stopCoach();
     } else if (!s.ended && chapter !== "tour" && coachDone(chapter, progress))
       // done without the tutorial (or found done once the data was read): straight to the next one, no message
-      set(s.index === 0 ? { chapter: null } : { ended: true });
+      set(s.index === 0 ? { chapter: coachAfter(chapter, progress) } : { ended: true });
   }, [chapter, steps, manualFlight, s.skipped, s.ended, s.index]);
 
   // where the lit element is, followed while the page scrolls
@@ -246,7 +246,7 @@ function Layer() {
     return () => void pressListeners.delete(f);
   }, [step]);
 
-  const text = !chapter ? "" : s.ended ? coachEnd(chapter, locale) : step ? coachText(step.target, locale) : "";
+  const text = !chapter ? "" : s.ended ? coachEnd(chapter, locale) : step ? coachText(step.text ?? step.target, locale) : "";
   useEffect(() => {
     if (text) AccessibilityInfo.announceForAccessibility(text);
   }, [text]);
@@ -255,8 +255,8 @@ function Layer() {
   const leave = (skip: boolean) => {
     tap();
     const skipped = skip && chapter ? [...s.skipped, chapter] : s.skipped;
-    const following = nextCoachChapter({ steps, manualFlight, skipped });
-    if (!following || (chapter === "tour" && !skip)) {
+    const following = chapter && coachAfter(chapter, { steps, manualFlight, skipped });
+    if (!following || chapter === "tour") {
       stopCoach();
       return;
     }
@@ -300,7 +300,7 @@ function Layer() {
             <Txt style={{ fontWeight: "600" }}>{text}</Txt>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
               {s.ended && chapter === "tour" ? null : <Link label={coachUi("stop", locale)} onPress={() => (tap(), stopCoach())} color={c.muted} />}
-              {s.ended ? null : <Link label={coachUi("skip", locale)} onPress={() => leave(true)} color={c.muted} />}
+              {s.ended || chapter === "tour" ? null : <Link label={coachUi("skip", locale)} onPress={() => leave(true)} color={c.muted} />}
               <View style={{ flex: 1 }} />
               {away && !s.ended && reveal.current ? <Link label={coachUi("show", locale)} onPress={() => (tap(), reveal.current?.())} color={c.accent} /> : null}
               {s.ended ? (

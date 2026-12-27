@@ -15,6 +15,8 @@ export interface CoachStep {
   on: "tap" | "next";
   /** a step that exists on one platform only */
   only?: "app" | "web";
+  /** the key of its text, when it is not the element's own */
+  text?: string;
   /** something to read first: the page is not moved to the element, a "Show me" link does it */
   review?: boolean;
 }
@@ -26,7 +28,7 @@ const SCRIPT: Record<CoachChapter, CoachStep[]> = {
   profile: [tap("start.profile"), tap("profile.edit", "web"), next("profile.name"), next("profile.base"), next("profile.authority"), tap("profile.save")],
   licences: [tap("start.licences"), tap("docs.add"), next("doc.kind"), next("doc.dates"), tap("doc.save")],
   import: [tap("start.import"), tap("import.file"), { target: "import.confirm", on: "tap", review: true }],
-  flight: [tap("tab.new"), next("flight.route"), next("flight.clocks"), next("flight.aircraft"), tap("flight.save")],
+  flight: [{ target: "tab.new", on: "tap", text: "flight.new" }, next("flight.route"), next("flight.clocks"), next("flight.aircraft"), tap("flight.save")],
   roster: [tap("start.roster"), tap("roster.open"), next("roster.how"), next("roster.url"), tap("roster.subscribe")],
   signature: [tap("start.signature"), next("sig.draw"), tap("sig.save")],
   roger: [tap("start.roger"), tap("roger.ask")],
@@ -62,6 +64,12 @@ export const coachDone = (chapter: CoachChapter, p: Pick<CoachProgress, "steps" 
 export const nextCoachChapter = (p: CoachProgress): CoachChapter | null => COACH_CHAPTERS.find((c) => !coachDone(c, p) && !p.skipped.includes(c)) ?? null;
 
 /**
+ * The chapter after this one, once it is finished or skipped. The tour of the app always comes last, even for a pilot
+ * who has done everything: the tutorial ends on its closing message, never by vanishing. Null after the tour.
+ */
+export const coachAfter = (chapter: CoachChapter, p: CoachProgress): CoachChapter | null => nextCoachChapter(p) ?? (chapter === "tour" ? null : "tour");
+
+/**
  * Whether the mode is on: the pilot's own choice, else on for a brand-new logbook only (nothing entered yet). A pilot
  * who already uses Geardown never sees it start by itself.
  */
@@ -78,22 +86,22 @@ export type CoachUiKey = (typeof COACH_UI_KEYS)[number];
 
 const UI: Record<CoachLocale, Record<CoachUiKey, string>> = {
   en: {
-    title: "Tutorial", next: "Next", finish: "Finish", skip: "Skip this step", stop: "Turn off", show: "Show me", goOn: "Continue",
+    title: "Tutorial", next: "Next", finish: "Finish", skip: "Next chapter", stop: "Turn off", show: "Show me", goOn: "Continue",
     done: "Done. This step is ticked.", allDone: "That's the tour. You can start the tutorial again from your account.",
     start: "Guide me", setting: "Tutorial mode", settingHint: "Lights up the button to press and tells you what to do.", on: "On", off: "Off",
   },
   fr: {
-    title: "Tutoriel", next: "Suivant", finish: "Terminer", skip: "Passer l'étape", stop: "Désactiver", show: "Montrer", goOn: "Continuer",
+    title: "Tutoriel", next: "Suivant", finish: "Terminer", skip: "Chapitre suivant", stop: "Désactiver", show: "Montrer", goOn: "Continuer",
     done: "C'est fait. L'étape est cochée.", allDone: "Vous avez fait le tour. Le tutoriel se relance depuis votre compte.",
     start: "Me guider", setting: "Mode tutoriel", settingHint: "Met en lumière le bouton à toucher et dit quoi faire.", on: "Activé", off: "Désactivé",
   },
   de: {
-    title: "Tutorial", next: "Weiter", finish: "Fertig", skip: "Schritt überspringen", stop: "Ausschalten", show: "Zeigen", goOn: "Fortfahren",
+    title: "Tutorial", next: "Weiter", finish: "Fertig", skip: "Nächstes Kapitel", stop: "Ausschalten", show: "Zeigen", goOn: "Fortfahren",
     done: "Erledigt. Der Schritt ist abgehakt.", allDone: "Das war der Rundgang. Das Tutorial lässt sich im Konto neu starten.",
     start: "Führe mich", setting: "Tutorial-Modus", settingHint: "Hebt die richtige Schaltfläche hervor und sagt, was zu tun ist.", on: "Ein", off: "Aus",
   },
   es: {
-    title: "Tutorial", next: "Siguiente", finish: "Terminar", skip: "Omitir este paso", stop: "Desactivar", show: "Mostrar", goOn: "Continuar",
+    title: "Tutorial", next: "Siguiente", finish: "Terminar", skip: "Capítulo siguiente", stop: "Desactivar", show: "Mostrar", goOn: "Continuar",
     done: "Hecho. El paso queda marcado.", allDone: "Eso es todo. Puede volver a iniciar el tutorial desde su cuenta.",
     start: "Guiarme", setting: "Modo tutorial", settingHint: "Resalta el botón que debe pulsar y le dice qué hacer.", on: "Activado", off: "Desactivado",
   },
@@ -119,9 +127,10 @@ const TEXT: Record<string, [string, string, string, string]> = {
   "doc.kind": ["Choose what it is: licence, medical, rating…", "Choisissez de quoi il s'agit : licence, médical, qualification…", "Wählen Sie die Art: Lizenz, Medical, Berechtigung…", "Elija de qué se trata: licencia, certificado médico, habilitación…"],
   "doc.dates": ["Enter the dates. Geardown reminds you before a document expires.", "Entrez les dates. Geardown vous prévient avant l'échéance d'un document.", "Geben Sie die Daten ein. Geardown erinnert Sie, bevor ein Dokument abläuft.", "Introduzca las fechas. Geardown le avisa antes de que caduque un documento."],
   "doc.save": ["Save the document.", "Enregistrez le document.", "Speichern Sie das Dokument.", "Guarde el documento."],
-  "start.import": ["Bring in your past flights. No earlier logbook? Skip this step.", "Récupérez vos vols passés. Pas d'ancien carnet ? Passez l'étape.", "Übernehmen Sie Ihre bisherigen Flüge. Kein früheres Flugbuch? Überspringen Sie den Schritt.", "Recupere sus vuelos anteriores. ¿No tiene otro logbook? Omita este paso."],
+  "start.import": ["Bring in your past flights. No earlier logbook? Go to the next chapter.", "Récupérez vos vols passés. Pas d'ancien carnet ? Passez au chapitre suivant.", "Übernehmen Sie Ihre bisherigen Flüge. Kein früheres Flugbuch? Weiter zum nächsten Kapitel.", "Recupere sus vuelos anteriores. ¿No tiene otro logbook? Pase al capítulo siguiente."],
   "import.file": ["Choose the file of your old logbook: PDF, spreadsheet or CSV.", "Choisissez le fichier de votre ancien carnet : PDF, tableur ou CSV.", "Wählen Sie die Datei Ihres alten Flugbuchs: PDF, Tabelle oder CSV.", "Elija el archivo de su antiguo logbook: PDF, hoja de cálculo o CSV."],
   "import.confirm": ["Check the flights that were read, then confirm.", "Vérifiez les vols lus, puis confirmez.", "Prüfen Sie die gelesenen Flüge und bestätigen Sie.", "Compruebe los vuelos leídos y confirme."],
+  "flight.new": ["Press + to enter a flight. None to enter now? Go to the next chapter.", "Appuyez sur + pour saisir un vol. Aucun vol à saisir ? Passez au chapitre suivant.", "Drücken Sie +, um einen Flug einzutragen. Gerade keiner? Weiter zum nächsten Kapitel.", "Pulse + para introducir un vuelo. ¿Ninguno ahora? Pase al capítulo siguiente."],
   "flight.route": ["Enter the departure and the arrival.", "Indiquez le départ et l'arrivée.", "Geben Sie Start und Ziel ein.", "Indique la salida y la llegada."],
   "flight.clocks": ["Enter the times in UTC. Totals and night time are worked out for you.", "Entrez les heures en UTC. Les totaux et la nuit se calculent seuls.", "Geben Sie die Zeiten in UTC ein. Summen und Nachtzeit werden berechnet.", "Introduzca las horas en UTC. Los totales y la noche se calculan solos."],
   "flight.aircraft": ["Choose the aircraft, then check your function on board.", "Choisissez l'avion, puis vérifiez votre fonction à bord.", "Wählen Sie das Luftfahrzeug und prüfen Sie Ihre Funktion an Bord.", "Elija la aeronave y compruebe su función a bordo."],

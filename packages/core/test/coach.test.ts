@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COACH_CHAPTERS, START_STEPS, coachDone, coachOn, coachStepAt, coachSteps, coachText, nextCoachChapter, type StartStep } from "../src";
+import { COACH_CHAPTERS, START_STEPS, coachDone, coachOn, coachStepAt, coachAfter, coachSteps, coachText, nextCoachChapter, type StartStep } from "../src";
 
 const steps = (...done: StartStep[]) => START_STEPS.map((id) => ({ id, done: done.includes(id) }));
 const on = (...t: string[]) => (x: string) => t.includes(x);
@@ -8,7 +8,7 @@ describe("tutorial mode", () => {
   it("has a text in the four languages for every step", () => {
     for (const c of COACH_CHAPTERS)
       for (const p of ["app", "web"] as const)
-        for (const s of coachSteps(c, p)) for (const l of ["en", "fr", "de", "es"]) expect(coachText(s.target, l), `${s.target} ${l}`).not.toBe("");
+        for (const s of coachSteps(c, p)) for (const l of ["en", "fr", "de", "es"]) expect(coachText(s.text ?? s.target, l), `${s.target} ${l}`).not.toBe("");
   });
   it("covers every step of Getting started", () => {
     for (const id of START_STEPS) expect(COACH_CHAPTERS).toContain(id);
@@ -24,6 +24,11 @@ describe("tutorial mode", () => {
     expect(nextCoachChapter({ steps: steps(), manualFlight: false, skipped: [] })).toBe("profile");
     expect(nextCoachChapter({ steps: steps("profile", "licences"), manualFlight: false, skipped: ["import"] })).toBe("roster");
     expect(nextCoachChapter({ steps: steps(...START_STEPS), manualFlight: true, skipped: [] })).toBeNull();
+  });
+  it("never vanishes after a skipped chapter: the tour comes last, then the end", () => {
+    const all = { steps: steps(...START_STEPS), manualFlight: false, skipped: ["flight" as const] };
+    expect(coachAfter("flight", all)).toBe("tour");
+    expect(coachAfter("tour", all)).toBeNull();
   });
   it("leaves Roger out for an account without it", () => {
     expect(coachDone("roger", { steps: steps().filter((s) => s.id !== "roger"), manualFlight: false })).toBe(true);
