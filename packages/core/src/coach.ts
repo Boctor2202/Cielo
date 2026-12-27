@@ -215,7 +215,7 @@ export const COACH_NEWS: CoachNews[] = [
   },
   {
     id: "ftl.margin",
-    since: "2026-12-28T00:00:00Z",
+    since: "2026-12-27T21:48:00Z",
     open: { app: "/ftl", web: "/app/ftl" },
     max: true,
     steps: [next("ftl.margin")],
