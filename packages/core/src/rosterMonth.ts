@@ -77,11 +77,10 @@ export function rosterCoverage(events: Pick<RosterEvent, "kind" | "startUtc" | "
 }
 
 /**
- * A day with no duty at all (no flight, no standby, nothing) in a month the roster is published for: a day off, as
- * crew portals that only publish flights and standbys leave them. A month with nothing published yet implies
- * nothing, and any duty added on that day replaces it (it is never stored).
+ * A day with nothing on it in a month the roster is published for. It is NOT a day off: a calendar often carries
+ * the flights only, without the standbys. Only a day marked OFF on the roster is one.
  */
-export function impliedOffDay(day: string, byDay: Map<string, unknown[]>, published: Set<string>): boolean {
+export function emptyRosterDay(day: string, byDay: Map<string, unknown[]>, published: Set<string>): boolean {
   return published.has(day.slice(0, 7)) && !(byDay.get(day)?.length);
 }
 
@@ -119,10 +118,6 @@ export function rosterMonthSummary(events: Pick<RosterEvent, "kind" | "startUtc"
     } else if (e.kind === "STANDBY") s.standbys++;
     else if (e.kind === "SIM") s.sims++;
   }
-  // the days with nothing on them, within the roster's span, are days off too
-  const byDay = rosterByDay(events);
-  const cover = rosterCoverage(events);
-  for (const d of rosterMonthDays(month)) if (d.startsWith(month) && impliedOffDay(d, byDay, cover)) off.add(d);
   s.offDays = off.size;
   s.leaveDays = leave.size;
   return s;

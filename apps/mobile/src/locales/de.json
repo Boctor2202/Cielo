@@ -2178,7 +2178,6 @@
   "roster.short.REST": "RUH",
   "roster.short.LEAVE": "URL",
   "roster.short.OTHER": "AND",
-  "roster.impliedOff": "Freier Tag: An diesem Tag kein Dienst im Dienstplan.",
   "bulk.intro": "Das gewählte Feld wird bei jedem Flug ersetzt; die davon abhängigen Zeiten werden neu berechnet.",
   "bulk.field": "Feld",
   "bulk.value": "Neuer Wert",

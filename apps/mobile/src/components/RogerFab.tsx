@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, Easing, PanResponder, useWindowDimensions 
 import Svg, { Circle, Line, Rect, Text as SvgText } from "react-native-svg";
 import { ringLetters } from "@cielo/core";
 import Storage from "expo-sqlite/kv-store";
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRogerStatus } from "../roger";
 import { useApp } from "../state";
@@ -72,6 +72,9 @@ export function RogerIcon({ size = 38 }: { size?: number }) {
   );
 }
 
+/** the screens with their own "+" button at the bottom right (Fab in ui.tsx: 58 high, 104 from the bottom) */
+const WITH_ADD = new Set(["/roster", "/aircraft", "/documents"]);
+
 /**
  * The floating "Ask Roger" button over the app's tabs: round, dragged with a finger, it settles against the nearest
  * side and keeps its place. Shown only when Roger is on for the account.
@@ -97,7 +100,11 @@ export function RogerFab() {
   })();
   const [right, setRight] = useState(saved?.right ?? true);
   const first = { x: sideX(saved?.right ?? true), y: clampY(saved?.y ?? bottom - 48) };
-  const pos = useRef(new Animated.ValueXY(first)).current;
+  // above the "+" of the screens that have one; the pilot's own place comes back on the others
+  const add = useRef(false);
+  add.current = WITH_ADD.has(usePathname());
+  const clear = (p: { x: number; y: number }) => (add.current && p.x > width / 2 ? { x: p.x, y: Math.min(p.y, height - 104 - 58 - SIZE - 12) } : p);
+  const pos = useRef(new Animated.ValueXY(clear(first))).current;
   // where the button rests (the drag starts from there)
   const rest = useRef(first);
   const start = useRef(first);
@@ -105,16 +112,16 @@ export function RogerFab() {
   // a rotation or a new screen size: back against its side
   useEffect(() => {
     rest.current = { x: sideX(right), y: clampY(rest.current.y) };
-    pos.setValue(rest.current);
+    pos.setValue(clear(rest.current));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [width, height]);
+  }, [width, height, add.current]);
 
   const pan = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) + Math.abs(g.dy) > 4,
       onPanResponderGrant: () => {
-        start.current = rest.current;
+        start.current = clear(rest.current);
       },
       onPanResponderMove: (_, g) => pos.setValue({ x: start.current.x + g.dx, y: start.current.y + g.dy }),
       onPanResponderRelease: (_, g) => {
@@ -129,7 +136,7 @@ export function RogerFab() {
         const y = clampY(start.current.y + g.dy);
         setRight(toRight);
         rest.current = { x: sideX(toRight), y };
-        Animated.spring(pos, { toValue: { x: sideX(toRight), y }, useNativeDriver: false, friction: 7 }).start();
+        Animated.spring(pos, { toValue: clear(rest.current), useNativeDriver: false, friction: 7 }).start();
         try {
           Storage.setItemSync(KEY, JSON.stringify({ right: toRight, y }));
         } catch {

@@ -2178,7 +2178,6 @@
   "roster.short.REST": "DES",
   "roster.short.LEAVE": "VAC",
   "roster.short.OTHER": "OTR",
-  "roster.impliedOff": "Día libre: ningún servicio en el roster ese día.",
   "bulk.intro": "El campo elegido se sustituye en cada vuelo; los tiempos que dependen de él se vuelven a calcular.",
   "bulk.field": "Campo",
   "bulk.value": "Nuevo valor",

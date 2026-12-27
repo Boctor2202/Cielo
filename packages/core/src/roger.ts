@@ -6,7 +6,7 @@ import { dashboardValue, dashboardWidgets, WIDGETS, widgetLabel, type WidgetId, 
 import { frameworkOf } from "./regulators";
 import { computeRecency } from "./recency";
 import { addDays } from "./time";
-import { impliedOffDay, rosterByDay, rosterCoverage } from "./rosterMonth";
+import { emptyRosterDay, rosterByDay, rosterCoverage } from "./rosterMonth";
 import { dashboardPeriods, groupTotals, openingTotals, sumFlights, type GroupKey, type Totals } from "./totals";
 import type { AircraftType, Airport, Flight, License, Locale, OpeningBalance, Pilot, RegulatoryFramework, RosterEvent } from "./types";
 import { INTL_TAG } from "./types";
@@ -137,7 +137,7 @@ export const ROGER_TOOLS = [
   {
     name: "roster_duties",
     description:
-      "The pilot's roster, in time order: flights (departure and arrival with UTC and local times, flight number, registration, type), positioning, simulator, standby; and whether each flight is already in the logbook. daysOff lists the days off of the period as ranges: those marked on the roster, and the days with no duty at all in a month whose roster is published (the app counts these as days off, and shows them so); a month with nothing published yet has none. Use it for 'my next flights', 'what am I flying on Friday', 'when is my next standby', 'when are my next days off' (for days off, look 45 days ahead). Without dates: from now on, the next 14 days. onlyFlights keeps flights only.",
+      "The pilot's roster, in time order: flights (departure and arrival with UTC and local times, flight number, registration, type), positioning, simulator, standby; and whether each flight is already in the logbook. daysOff lists the days off of the period as ranges: only those marked off or on leave on the roster. emptyDays lists the days with nothing on the roster in a month that has duties: they are NOT days off (a standby may simply be missing), so never call them so; say that nothing is on the roster on those days. Use it for 'my next flights', 'what am I flying on Friday', 'when is my next standby', 'when are my next days off' (for days off, look 45 days ahead). Without dates: from now on, the next 14 days. onlyFlights keeps flights only.",
     input_schema: obj({ from: str(`first day, ${DATE} (default: today)`), to: str(`last day, ${DATE} (default: 14 days after from)`), onlyFlights: { type: "boolean", description: "flights only" }, limit: { type: "integer", description: "at most 30" } }),
   },
   {
@@ -480,7 +480,7 @@ export function runRogerTool(name: string, input: Record<string, unknown>, ctx: 
           aircraftType: e.aircraftType,
           alreadyLogged: e.logged || undefined,
         })),
-        daysOff: daysOffIn(ctx.roster, from, to),
+        ...freeDaysIn(ctx.roster, from, to),
         note: list.length ? undefined : "Nothing on the roster in this period.",
       });
     }
@@ -981,10 +981,10 @@ export function voiceRegion(language: string, locale: Locale): string {
 }
 
 /**
- * The days off between two days, as ranges: the days marked off or on leave on the roster, and the days with no
- * duty in a month whose roster is published (the rule the roster screens follow). A month with nothing yet: none.
+ * The days without a duty between two days, as ranges: `daysOff`, marked off or on leave on the roster, and
+ * `emptyDays`, with nothing on them in a published month (not days off: a standby may be missing).
  */
-function daysOffIn(roster: NonNullable<RogerContext["roster"]>, from: string, to: string) {
+function freeDaysIn(roster: NonNullable<RogerContext["roster"]>, from: string, to: string) {
   const events = roster.map((e) => ({ ...e, deletedAt: null }));
   const byDay = rosterByDay(events);
   const published = rosterCoverage(events as never);
@@ -993,7 +993,7 @@ function daysOffIn(roster: NonNullable<RogerContext["roster"]>, from: string, to
   for (let d = from; d <= to; d = addDays(d, 1)) {
     const evs = byDay.get(d) ?? [];
     if (evs.length && evs.every((e) => restKinds.has(e.kind))) days.push({ day: d, why: evs.some((e) => e.kind === "LEAVE") ? "leave" : "marked" });
-    else if (impliedOffDay(d, byDay, published)) days.push({ day: d, why: "no duty" });
+    else if (emptyRosterDay(d, byDay, published)) days.push({ day: d, why: "no duty" });
   }
   const ranges: { from: string; to: string; days: number; why: string }[] = [];
   for (const x of days) {
@@ -1003,7 +1003,7 @@ function daysOffIn(roster: NonNullable<RogerContext["roster"]>, from: string, to
       last.days++;
     } else ranges.push({ from: x.day, to: x.day, days: 1, why: x.why });
   }
-  return ranges;
+  return { daysOff: ranges.filter((r) => r.why !== "no duty"), emptyDays: ranges.filter((r) => r.why === "no duty").map(({ from, to, days }) => ({ from, to, days })) };
 }
 
 const STOPWORDS: Record<Locale, string[]> = {

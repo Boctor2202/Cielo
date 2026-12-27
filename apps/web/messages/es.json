@@ -1961,8 +1961,7 @@
       "sumStandby": "{n, plural, one {imaginaria} other {imaginarias}}",
       "sumSim": "{n, plural, one {simulador} other {simuladores}}",
       "sumLeave": "{n, plural, one {día de vacaciones} other {días de vacaciones}}",
-      "sumTitle": "Este mes",
-      "impliedOff": "Día libre: ningún servicio en el roster ese día"
+      "sumTitle": "Este mes"
     },
     "layover": {
       "title": "Escala {icao}",

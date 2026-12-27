@@ -1961,8 +1961,7 @@
       "sumStandby": "{n, plural, one {standby} other {standbys}}",
       "sumSim": "{n, plural, one {simulator} other {simulators}}",
       "sumLeave": "{n, plural, one {day of leave} other {days of leave}}",
-      "sumTitle": "This month",
-      "impliedOff": "Day off: nothing on the roster this day"
+      "sumTitle": "This month"
     },
     "layover": {
       "title": "Layover {icao}",
