@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { feedLabel, feedUrl, mergeCalendarFeed } from "../src";
+import { feedLabel, feedUrl, mergeCalendarFeed, mergeRosterImport } from "../src";
 
 const cal = (events: string[]) => `BEGIN:VCALENDAR\r\nVERSION:2.0\r\n${events.join("")}END:VCALENDAR\r\n`;
 const ev = (uid: string, summary: string, start: string, end: string) => `BEGIN:VEVENT\r\nUID:${uid}\r\nSUMMARY:${summary}\r\nDTSTART:${start}\r\nDTEND:${end}\r\nEND:VEVENT\r\n`;
@@ -23,6 +23,29 @@ describe("calendar link", () => {
     expect(second.put.find((e) => e.externalUid === "1")!.id).toBe(first.put[0]!.id);
     // nothing changed: nothing to save
     expect(mergeCalendarFeed(cal([ev("1", "AF1234 CDG-GVA", "20261201T0800Z", "20261201T0910Z"), ev("3", "SBY", "20261203T0500Z", "20261203T1300Z")]), { ...ctx, existing }).put).toHaveLength(0);
+  });
+});
+
+describe("an option that becomes a flight", () => {
+  const opt = (word: string, uid: string) => cal([ev(uid, `(AJD1) ${word} LFPB - LEIB`, "20270103T1109Z", "20270103T1315Z")]);
+  it("is confirmed by the next sync, and an option again if the feed says so", () => {
+    const first = mergeCalendarFeed(opt("Option", "1"), ctx).put;
+    expect(first[0]!.tentative).toBe(true);
+    const second = mergeCalendarFeed(opt("Flight", "2"), { ...ctx, existing: first as never[] }).put;
+    expect(second).toHaveLength(1);
+    expect(second[0]).toMatchObject({ id: first[0]!.id, tentative: false });
+    expect(mergeCalendarFeed(opt("Flight", "2"), { ...ctx, existing: second as never[] }).put).toHaveLength(0);
+    expect(mergeCalendarFeed(opt("Option", "3"), { ...ctx, existing: second as never[] }).put[0]!.tentative).toBe(true);
+  });
+  it("already stored with the old mark is put right, though nothing else changed", () => {
+    const [f] = mergeCalendarFeed(opt("Flight", "2"), ctx).put;
+    const put = mergeCalendarFeed(opt("Flight", "2"), { ...ctx, existing: [{ ...f, tentative: true }] as never[] }).put;
+    expect(put[0]!.tentative).toBe(false);
+  });
+  it("is confirmed by a new print of the roster too", () => {
+    const [o] = mergeCalendarFeed(opt("Option", "1"), ctx).put;
+    const { tentative: _, ...printed } = o!;
+    expect(mergeRosterImport([o!], [printed as never], []).put[0]!.tentative).toBe(false);
   });
 });
 

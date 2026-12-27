@@ -114,7 +114,8 @@ export function mergeCalendarFeed(
     // the same duty already in the app from another import: taken over (or, when the feed has it, removed)
     const twin = closest(inc, others);
     const base = prev ?? twin;
-    const next = { ...base, ...inc, externalUid: uid, rosterId: ctx.rosterId, flightId: prev?.flightId ?? twin?.flightId ?? null, deletedAt: null } as RosterEvent;
+    // `tentative` is absent from a confirmed duty: said outright, or an option once confirmed would stay an option
+    const next = { ...base, ...inc, tentative: !!inc.tentative, externalUid: uid, rosterId: ctx.rosterId, flightId: prev?.flightId ?? twin?.flightId ?? null, deletedAt: null } as RosterEvent;
     if (twin && prev) {
       res.put.push({ ...twin, flightId: null, deletedAt: now, updatedAt: now });
       res.merged++;

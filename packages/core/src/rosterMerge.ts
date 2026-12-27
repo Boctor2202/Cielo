@@ -92,7 +92,8 @@ export function mergeRosterImport(existing: RosterEvent[], incoming: IncomingEve
     }
     if (prev) {
       matched.add(prev.id);
-      const next = { ...prev, ...inc, id: prev.id, createdAt: prev.createdAt, flightId: prev.flightId ?? null, deletedAt: null } as RosterEvent;
+      // `tentative` is absent from a confirmed duty: said outright, or an option once confirmed would stay an option
+      const next = { ...prev, ...inc, tentative: !!inc.tentative, id: prev.id, createdAt: prev.createdAt, flightId: prev.flightId ?? null, deletedAt: null } as RosterEvent;
       let changed = content(prev) !== content(next);
       if (!next.flightId && isFlight(next.kind)) {
         const f = flightForDuty(next, flights, taken);
