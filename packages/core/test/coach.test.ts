@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COACH_CHAPTERS, START_STEPS, coachDone, coachOn, coachStepAt, coachAfter, coachSteps, coachText, nextCoachChapter, type StartStep } from "../src";
+import { COACH_CHAPTERS, COACH_NEWS, coachNewsFor, newsText, type CoachNews, START_STEPS, coachDone, coachOn, coachStepAt, coachAfter, coachSteps, coachText, nextCoachChapter, type StartStep } from "../src";
 
 const steps = (...done: StartStep[]) => START_STEPS.map((id) => ({ id, done: done.includes(id) }));
 const on = (...t: string[]) => (x: string) => t.includes(x);
@@ -41,5 +41,36 @@ describe("tutorial mode", () => {
     expect(coachStepAt(s, 4, on("docs.add"))).toBe(1);
     expect(coachStepAt(s, 9, on("doc.save"))).toBe(4);
     expect(coachStepAt(s, 2, on())).toBeNull();
+  });
+});
+
+describe("new features", () => {
+  const n = (id: string, since: string, open: CoachNews["open"] = { app: "/a", web: "/w" }): CoachNews => ({ id, since, open, steps: [], name: ["", "", "", ""], text: ["", "", "", ""] });
+  const all = [n("a", "2027-01-01T00:00:00Z"), n("b", "2027-01-10T00:00:00Z")];
+  const now = Date.parse("2027-01-12T00:00:00Z");
+  const p = { platform: "app" as const, seen: [] as string[], accountSince: "2026-06-01T00:00:00Z", now };
+  it("shows the latest one not seen, one at a time", () => {
+    expect(coachNewsFor(p, all)?.id).toBe("b");
+    expect(coachNewsFor({ ...p, seen: ["b"] }, all)?.id).toBe("a");
+    expect(coachNewsFor({ ...p, seen: ["b", "a"] }, all)).toBeNull();
+  });
+  it("is not news for a pilot who signed up after it, nor before it is out, nor two months later", () => {
+    expect(coachNewsFor({ ...p, accountSince: "2027-01-05T00:00:00Z" }, all)?.id).toBe("b");
+    expect(coachNewsFor({ ...p, accountSince: "2027-01-11T00:00:00Z" }, all)).toBeNull();
+    expect(coachNewsFor({ ...p, accountSince: undefined }, all)).toBeNull();
+    expect(coachNewsFor({ ...p, now: Date.parse("2027-01-05T00:00:00Z") }, all)?.id).toBe("a");
+    expect(coachNewsFor({ ...p, now: Date.parse("2027-04-01T00:00:00Z") }, all)).toBeNull();
+  });
+  it("is announced only where it exists", () => {
+    expect(coachNewsFor({ ...p, platform: "web" }, [n("a", "2027-01-01T00:00:00Z", { app: "/a" })])).toBeNull();
+  });
+  it("has its own id, its steps and its texts in the four languages", () => {
+    expect(new Set(COACH_NEWS.map((x) => x.id)).size).toBe(COACH_NEWS.length);
+    for (const x of COACH_NEWS)
+      for (const l of ["en", "fr", "de", "es"]) {
+        expect(newsText(x, "name", l) && newsText(x, "text", l)).toBeTruthy();
+        expect(x.steps.length).toBeGreaterThan(0);
+        for (const st of x.steps) expect(coachText(st.text ?? st.target, l), `${x.id} ${st.target} ${l}`).not.toBe("");
+      }
   });
 });

@@ -26,6 +26,10 @@ Electronic logbook for professional pilots. Website and web app at https://geard
 - Never print, ask for or commit secrets. Never send the owner's personal details to outside services.
 - Texts for pilots: do not use only Air France examples; do not claim features the app does not have.
 
+- **Every new feature a pilot can see is announced by the tutorial** when the app or the site opens ("Nouvelle
+  fonctionnalité !"): add it at the end of `COACH_NEWS` in `packages/core/src/coach.ts` (en, fr, de, es), with
+  `since` = the publication time, and mark its button (`<Coach id>` in the app, `data-coach` on the site). Not for fixes.
+
 ## Services and how to reach them from a cloud session
 
 Tokens are stored as network secrets on the cloud environment and injected by the proxy: send a dummy value.

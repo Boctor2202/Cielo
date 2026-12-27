@@ -26,7 +26,11 @@ export const REFERENCE_TYPES: AircraftType[] = AIRCRAFT_TYPES.map((t) => ({ ...t
 
 /* ---------- Pilot ---------- */
 
-export async function ensurePilot(locale: Locale = "en"): Promise<Pilot> {
+let ensuring: Promise<Pilot> | null = null;
+/** The local pilot, created on the first visit: once, however many parts of the page ask for it at the same time. */
+export const ensurePilot = (locale: Locale = "en"): Promise<Pilot> => (ensuring ??= readOrCreatePilot(locale).finally(() => (ensuring = null)));
+
+async function readOrCreatePilot(locale: Locale): Promise<Pilot> {
   const id = await localStore.getMeta("pilotId");
   if (id) {
     const p = await db().t("pilots").get(id);

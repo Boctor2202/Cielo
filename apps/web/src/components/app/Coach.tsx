@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import { coachAfter, coachChapterName, coachDone, coachEnd, coachStepAt, coachSteps, coachText, coachUi, nextCoachChapter } from "@cielo/core";
+import { coachAfter, coachChapterName, coachDone, coachEnd, coachNews, coachStepAt, coachSteps, coachText, coachUi, newsText, nextCoachChapter } from "@cielo/core";
 import { useRouter } from "@/i18n/navigation";
-import { coachState, keepCoach, setCoach, setStartFlag, stopCoach, useCoach, useCoachState } from "@/lib/coach";
+import { coachState, endNews, keepCoach, setCoach, setNewsOff, setStartFlag, stopCoach, useCoach, useCoachState, usePendingNews } from "@/lib/coach";
 import { Card, Overlay, Toggle } from "./ui";
 
 /**
@@ -13,7 +13,14 @@ import { Card, Overlay, Toggle } from "./ui";
  */
 export function CoachLayer() {
   const { on } = useCoach();
-  const { choice } = useCoachState();
+  const { choice, news } = useCoachState();
+  // a new feature first, once per opening; the tutorial goes on after it
+  const pending = usePendingNews();
+  useEffect(() => {
+    if (!pending) return;
+    const id = setTimeout(() => setCoach({ news: pending.id, intro: true, newsDone: true, chapter: null, index: 0, ended: false }), 1200);
+    return () => clearTimeout(id);
+  }, [pending]);
   const [ready, setReady] = useState(false);
   // starting by itself on an empty logbook: a moment first, for the account's data to arrive on a new browser
   useEffect(() => {
@@ -21,7 +28,7 @@ export function CoachLayer() {
     const id = setTimeout(() => setReady(true), choice === null ? 3000 : 0);
     return () => clearTimeout(id);
   }, [on, choice]);
-  return on && ready ? <Layer /> : null;
+  return news || (on && ready && !pending) ? <Layer /> : null;
 }
 
 const PAD = 6;
@@ -52,11 +59,12 @@ function Layer() {
     return () => ro.disconnect();
   }, []);
   const chapter = s.chapter;
-  const script = useMemo(() => (chapter ? coachSteps(chapter, "web") : []), [chapter]);
+  const news = coachNews(s.news);
+  const script = useMemo(() => (news ? news.steps : chapter ? coachSteps(chapter, "web") : []), [chapter, news]);
 
   // which chapter: the first one left; the closing message once it is done
   useEffect(() => {
-    if (!steps) return;
+    if (!steps || s.news) return;
     const progress = { steps, manualFlight, skipped: s.skipped };
     if (!chapter) {
       const first = nextCoachChapter(progress);
@@ -65,17 +73,17 @@ function Layer() {
     } else if (!s.ended && chapter !== "tour" && coachDone(chapter, progress))
       // done without the tutorial: straight to the next one, no message
       setCoach(s.index === 0 ? { chapter: coachAfter(chapter, progress) } : { ended: true });
-  }, [chapter, steps, manualFlight, s.skipped, s.ended, s.index]);
+  }, [chapter, steps, manualFlight, s.skipped, s.ended, s.index, s.news]);
 
   // where the lit element is, followed while the page scrolls
   const scrolled = useRef("");
   useEffect(() => {
-    if (!chapter || s.ended) return setSpot(null);
+    if (!(chapter || news) || s.ended || s.intro) return setSpot(null);
     const look = () => {
       const at = coachStepAt(script, s.index, (id) => !!find(id));
       const e = at === null ? null : find(script[at]!.target);
       if (!e || at === null) return setSpot(null);
-      const key = `${chapter}.${at}`;
+      const key = `${news?.id ?? chapter}.${at}`;
       if (scrolled.current !== key) {
         scrolled.current = key;
         const r = e.getBoundingClientRect();
@@ -87,12 +95,13 @@ function Layer() {
     look();
     const id = setInterval(look, 80);
     return () => clearInterval(id);
-  }, [chapter, script, s.index, s.ended]);
+  }, [chapter, news, script, s.index, s.ended, s.intro]);
 
   const step = spot ? script[spot.step] : undefined;
   const last = !!spot && spot.step === script.length - 1;
   const go = () => {
     if (!spot) return;
+    if (news) return last ? endNews() : setCoach({ index: spot.step + 1 });
     if (coachState().choice === null) keepCoach(true);
     if (last && chapter === "tour") {
       setStartFlag("gd-start-tour");
@@ -120,7 +129,7 @@ function Layer() {
     router.push("/app");
   };
 
-  if (!chapter || (!spot && !s.ended)) return null;
+  if (!(chapter || news) || (!spot && !s.ended && !s.intro)) return null;
 
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -133,7 +142,7 @@ function Layer() {
   const beside = b && !over && !under && b.x + b.w + 12 + width <= W - 8;
   const top = !b ? H - bubbleH - (W < 1024 ? 100 : 24) : over ? b.y - bubbleH - 12 : under ? b.y + b.h + 12 : beside ? Math.max(8, Math.min(b.y, H - bubbleH - 8)) : H - bubbleH - 12;
   const left = !b ? (W - width) / 2 : beside ? b.x + b.w + 12 : Math.max(12, Math.min(b.x + b.w / 2 - width / 2, W - width - 12));
-  const text = s.ended ? coachEnd(chapter, locale) : step ? coachText(step.text ?? step.target, locale) : "";
+  const text = news && s.intro ? newsText(news, "text", locale) : s.ended && chapter ? coachEnd(chapter, locale) : step ? coachText(step.text ?? step.target, locale) : "";
   const link = "text-xs font-semibold text-muted underline hover:text-text";
 
   return (
@@ -149,19 +158,24 @@ function Layer() {
       )}
       <div ref={bubble} role="status" aria-live="polite" className="fixed z-[89] rounded-2xl border-[1.5px] border-accent bg-surface p-3.5 text-text shadow-2xl" style={{ left, top, width }}>
         <p className="flex justify-between gap-2 text-xs font-bold text-accent">
-          <span>{coachUi("title", locale)} · {coachChapterName(chapter, locale)}</span>
-          {spot && !s.ended ? <span className="num text-muted">{spot.step + 1}/{script.length}</span> : null}
+          <span>{news ? `✨ ${coachUi("news", locale)}` : `${coachUi("title", locale)} · ${coachChapterName(chapter!, locale)}`}</span>
+          {spot && !s.ended && script.length > 1 ? <span className="num text-muted">{spot.step + 1}/{script.length}</span> : null}
         </p>
+        {news && s.intro ? <p className="mt-1.5 text-lg font-extrabold leading-tight">{newsText(news, "name", locale)}</p> : null}
         <p className="mt-1.5 text-[15px] font-semibold leading-snug">{text}</p>
         <div className="mt-2.5 flex min-h-8 flex-wrap items-center gap-x-4 gap-y-2">
-          {s.ended && chapter === "tour" ? null : <button type="button" className={link} onClick={stopCoach}>{coachUi("stop", locale)}</button>}
-          {s.ended || chapter === "tour" ? null : <button type="button" className={link} onClick={() => leave(true)}>{coachUi("skip", locale)}</button>}
+          {news ? <button type="button" className={link} onClick={endNews}>{coachUi("newsClose", locale)}</button> : null}
+          {news && s.intro ? <button type="button" className={link} onClick={() => setNewsOff(true)}>{coachUi("stop", locale)}</button> : null}
+          {news || (s.ended && chapter === "tour") ? null : <button type="button" className={link} onClick={stopCoach}>{coachUi("stop", locale)}</button>}
+          {news || s.ended || chapter === "tour" ? null : <button type="button" className={link} onClick={() => leave(true)}>{coachUi("skip", locale)}</button>}
           <span className="flex-1" />
           {away && step ? <button type="button" className={`${link} !text-accent`} onClick={() => find(step.target)?.scrollIntoView({ block: "center", behavior: "smooth" })}>{coachUi("show", locale)}</button> : null}
-          {s.ended ? (
+          {news && s.intro ? (
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => (setCoach({ intro: false, index: 0 }), router.push(news.open.web as "/app"))}>{coachUi("newsShow", locale)}</button>
+          ) : s.ended ? (
             <button type="button" className="btn btn-primary btn-sm" onClick={() => leave(false)}>{coachUi(chapter === "tour" ? "finish" : "goOn", locale)}</button>
           ) : step?.on === "next" ? (
-            <button type="button" className="btn btn-primary btn-sm" onClick={go}>{coachUi("next", locale)}</button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={go}>{coachUi(news && last ? "finish" : "next", locale)}</button>
           ) : null}
         </div>
       </div>
@@ -169,14 +183,16 @@ function Layer() {
   );
 }
 
-/** Settings › the switch of the tutorial mode. */
+/** Settings › the switches of the tutorial mode and of the new features. */
 export function CoachCard() {
   const locale = useLocale();
   const router = useRouter();
   const coach = useCoach();
+  const { newsOff } = useCoachState();
   if (!coach.allowed) return null;
   return (
     <Card title={coachUi("setting", locale)}>
+      <div data-coach="coach.setting">
       <Toggle
         checked={coach.on}
         onChange={(v) => {
@@ -186,6 +202,10 @@ export function CoachCard() {
         }}
         label={coachUi("settingHint", locale)}
       />
+      </div>
+      <div className="mt-3">
+        <Toggle checked={!newsOff} onChange={(v) => setNewsOff(!v)} label={coachUi("newsHint", locale)} />
+      </div>
     </Card>
   );
 }

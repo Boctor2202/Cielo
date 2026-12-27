@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, Easing, Keyboard, Pressable, StyleSheet, V
 import Storage from "expo-sqlite/kv-store";
 import { router, useIsFocused } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { coachAfter, coachChapterName, coachDone, coachEnd, coachOn, coachStepAt, coachSteps, coachText, coachUi, isDemoAccount, nextCoachChapter, type CoachChapter } from "@cielo/core";
+import { coachAfter, coachChapterName, coachDone, coachEnd, coachNews, coachNewsFor, coachOn, coachStepAt, coachSteps, coachText, coachUi, isDemoAccount, newsText, nextCoachChapter, type CoachChapter } from "@cielo/core";
 import { useApp } from "./state";
 import { markStart, useStartSteps } from "./startSteps";
 import { useTheme } from "./theme";
@@ -27,6 +27,13 @@ interface CoachState {
   skipped: CoachChapter[];
   /** the chapter just finished: its closing message is on the screen */
   ended: boolean;
+  /** the new feature being shown (coachNews); null: none */
+  news: string | null;
+  /** its first message, before "Show me" */
+  intro: boolean;
+  /** this opening has shown its new feature, or had none to show */
+  newsDone: boolean;
+  newsOff: boolean;
 }
 const readChoice = (): boolean | null => {
   try {
@@ -36,7 +43,21 @@ const readChoice = (): boolean | null => {
     return null;
   }
 };
-let state: CoachState = { choice: readChoice(), chapter: null, index: 0, skipped: [], ended: false };
+const stored = (k: string) => {
+  try {
+    return Storage.getItemSync(k);
+  } catch {
+    return null;
+  }
+};
+const store = (k: string, v: string) => {
+  try {
+    Storage.setItemSync(k, v);
+  } catch {
+    /* for this launch only */
+  }
+};
+let state: CoachState = { choice: readChoice(), chapter: null, index: 0, skipped: [], ended: false, news: null, intro: false, newsDone: false, newsOff: stored("gd-news-off") === "1" };
 const subs = new Set<() => void>();
 const set = (p: Partial<CoachState>) => {
   state = { ...state, ...p };
@@ -58,6 +79,21 @@ export function stopCoach() {
   set({ chapter: null, index: 0, skipped: [], ended: false });
 }
 
+const seenNews = () => (stored("gd-news") ?? "").split(",").filter(Boolean);
+/** The new feature was seen (or closed): never shown again on this phone. */
+function endNews() {
+  if (!state.news) return;
+  store("gd-news", [...new Set([...seenNews(), state.news])].join(","));
+  set({ news: null, intro: false, index: 0 });
+}
+/** Whether new features are shown when the app opens. */
+export function setNewsOff(off: boolean) {
+  store("gd-news-off", off ? "1" : "0");
+  endNews();
+  set({ newsOff: off, newsDone: true });
+}
+export const useNewsOff = () => useCoachState().newsOff;
+
 /** Whether the mode is on, and the switch. */
 export function useCoach() {
   const s = useCoachState();
@@ -73,6 +109,7 @@ export function useCoach() {
     manualFlight,
     /** opens the Overview on the first step left; everything done: the tour of the app again */
     start: (chapter?: CoachChapter) => {
+      endNews();
       keep(true);
       markStart("gd-start-hidden", false);
       set({ chapter: chapter ?? nextCoachChapter({ steps, manualFlight, skipped: [] }) ?? "tour", index: 0, skipped: [], ended: false });
@@ -131,9 +168,20 @@ const live = (id: string) => [...(targets.get(id) ?? [])].filter((t) => t.focuse
 /* ---------------------------------------------------------------- layer */
 
 export function CoachLayer() {
-  const { on } = useCoach();
-  const { choice } = useCoachState();
+  const { on, allowed } = useCoach();
+  const { pilot } = useApp();
+  const { choice, news, newsDone, newsOff } = useCoachState();
   const focused = useIsFocused();
+  // a new feature first, once per opening; the tutorial goes on after it
+  const pending = useMemo(
+    () => (allowed && !newsDone && !newsOff ? coachNewsFor({ platform: "app", seen: seenNews(), accountSince: pilot.trialStartedAt ?? pilot.createdAt, now: Date.now() }) : null),
+    [allowed, newsDone, newsOff, pilot.trialStartedAt, pilot.createdAt],
+  );
+  useEffect(() => {
+    if (!pending || !focused) return;
+    const id = setTimeout(() => set({ news: pending.id, intro: true, newsDone: true, chapter: null, index: 0, ended: false }), 1200);
+    return () => clearTimeout(id);
+  }, [pending, focused]);
   const [ready, setReady] = useState(false);
   // starting by itself on an empty logbook: a moment first, for the account's data to arrive on a new phone
   useEffect(() => {
@@ -141,7 +189,7 @@ export function CoachLayer() {
     const id = setTimeout(() => setReady(true), choice === null ? 3000 : 0);
     return () => clearTimeout(id);
   }, [on, choice]);
-  return on && focused && ready ? <Layer /> : null;
+  return focused && (news || (on && ready && !pending)) ? <Layer /> : null;
 }
 
 const PAD = 6;
@@ -158,10 +206,12 @@ function Layer() {
   const [bubbleH, setBubbleH] = useState(150);
   const [keyboard, setKeyboard] = useState<number | null>(null);
   const chapter = s.chapter;
-  const script = useMemo(() => (chapter ? coachSteps(chapter, "app") : []), [chapter]);
+  const news = coachNews(s.news);
+  const script = useMemo(() => (news ? news.steps : chapter ? coachSteps(chapter, "app") : []), [chapter, news]);
 
   // which chapter: the first one left; the closing message once it is done
   useEffect(() => {
+    if (s.news) return;
     const progress = { steps, manualFlight, skipped: s.skipped };
     if (!chapter) {
       const first = nextCoachChapter(progress);
@@ -170,14 +220,14 @@ function Layer() {
     } else if (!s.ended && chapter !== "tour" && coachDone(chapter, progress))
       // done without the tutorial (or found done once the data was read): straight to the next one, no message
       set(s.index === 0 ? { chapter: coachAfter(chapter, progress) } : { ended: true });
-  }, [chapter, steps, manualFlight, s.skipped, s.ended, s.index]);
+  }, [chapter, steps, manualFlight, s.skipped, s.ended, s.index, s.news]);
 
   // where the lit element is, followed while the page scrolls
   const scrolled = useRef("");
   const before = useRef(0);
   const reveal = useRef<(() => void) | null>(null);
   useEffect(() => {
-    if (!chapter || s.ended) return setSpot(null);
+    if (!(chapter || news) || s.ended || s.intro) return setSpot(null);
     let stop = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const look = async () => {
@@ -190,7 +240,7 @@ function Layer() {
           if (!b) continue;
           found = { x: b.x - h.x, y: b.y - h.y, w: b.w, h: b.h };
           // brought into view once per step, then left alone: the pilot scrolls as they like
-          const key = `${chapter}.${at}`;
+          const key = `${news?.id ?? chapter}.${at}`;
           const want = Math.min(h.h * 0.42, Math.max(insets.top + 230, h.h - found.h - 260));
           const { y } = found;
           reveal.current = t.scroll ? () => t.scroll!(y - want) : null;
@@ -218,7 +268,7 @@ function Layer() {
       stop = true;
       clearTimeout(timer);
     };
-  }, [chapter, script, s.index, s.ended, insets.top]);
+  }, [chapter, news, script, s.index, s.ended, s.intro, insets.top]);
 
   useEffect(() => {
     const a = Keyboard.addListener("keyboardDidShow", (e) => setKeyboard(e.endCoordinates.screenY));
@@ -230,6 +280,7 @@ function Layer() {
   const last = !!spot && spot.step === script.length - 1;
   const go = () => {
     if (!spot) return;
+    if (news) return last ? endNews() : set({ index: spot.step + 1 });
     if (state.choice === null) keep(true);
     if (last && chapter === "tour") {
       markStart("gd-start-tour");
@@ -246,7 +297,7 @@ function Layer() {
     return () => void pressListeners.delete(f);
   }, [step]);
 
-  const text = !chapter ? "" : s.ended ? coachEnd(chapter, locale) : step ? coachText(step.text ?? step.target, locale) : "";
+  const text = news && s.intro ? newsText(news, "text", locale) : !(chapter || news) ? "" : s.ended && chapter ? coachEnd(chapter, locale) : step ? coachText(step.text ?? step.target, locale) : "";
   useEffect(() => {
     if (text) AccessibilityInfo.announceForAccessibility(text);
   }, [text]);
@@ -282,7 +333,7 @@ function Layer() {
 
   return (
     <View ref={root} collapsable={false} onLayout={() => root.current && void measure(root.current).then((h) => h && setHost(h))} pointerEvents="box-none" style={[StyleSheet.absoluteFill, { zIndex: 60 }]}>
-      {chapter && (spot || s.ended) && host ? (
+      {(chapter || news) && (spot || s.ended || s.intro) && host ? (
         <>
           {b ? <Spot box={b} width={host.w} height={H} dim={step?.on === "tap" ? 0.55 : 0.25} color={c.accent} /> : null}
           <View
@@ -294,19 +345,24 @@ function Layer() {
             }}
           >
             <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
-              <Txt variant="small" color={c.accent} style={{ fontWeight: "700", flex: 1 }} numberOfLines={1}>{`${coachUi("title", locale)} · ${coachChapterName(chapter, locale)}`}</Txt>
-              {spot && !s.ended ? <Txt variant="small" mono>{`${spot.step + 1}/${script.length}`}</Txt> : null}
+              <Txt variant="small" color={c.accent} style={{ fontWeight: "700", flex: 1 }} numberOfLines={1}>{news ? `✨ ${coachUi("news", locale)}` : `${coachUi("title", locale)} · ${coachChapterName(chapter!, locale)}`}</Txt>
+              {spot && !s.ended && script.length > 1 ? <Txt variant="small" mono>{`${spot.step + 1}/${script.length}`}</Txt> : null}
             </View>
+            {news && s.intro ? <Txt style={{ fontWeight: "800", fontSize: 19 }}>{newsText(news, "name", locale)}</Txt> : null}
             <Txt style={{ fontWeight: "600" }}>{text}</Txt>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-              {s.ended && chapter === "tour" ? null : <Link label={coachUi("stop", locale)} onPress={() => (tap(), stopCoach())} color={c.muted} />}
-              {s.ended || chapter === "tour" ? null : <Link label={coachUi("skip", locale)} onPress={() => leave(true)} color={c.muted} />}
+              {news ? <Link label={coachUi("newsClose", locale)} onPress={() => (tap(), endNews())} color={c.muted} /> : null}
+              {news && s.intro ? <Link label={coachUi("stop", locale)} onPress={() => (tap(), setNewsOff(true))} color={c.muted} /> : null}
+              {news || (s.ended && chapter === "tour") ? null : <Link label={coachUi("stop", locale)} onPress={() => (tap(), stopCoach())} color={c.muted} />}
+              {news || s.ended || chapter === "tour" ? null : <Link label={coachUi("skip", locale)} onPress={() => leave(true)} color={c.muted} />}
               <View style={{ flex: 1 }} />
               {away && !s.ended && reveal.current ? <Link label={coachUi("show", locale)} onPress={() => (tap(), reveal.current?.())} color={c.accent} /> : null}
-              {s.ended ? (
+              {news && s.intro ? (
+                <Button small title={coachUi("newsShow", locale)} onPress={() => (tap(), set({ intro: false, index: 0 }), router.canDismiss() && router.dismissAll(), router.navigate(news.open.app as never))} />
+              ) : s.ended ? (
                 <Button small title={coachUi(chapter === "tour" ? "finish" : "goOn", locale)} onPress={() => leave(false)} />
               ) : step?.on === "next" ? (
-                <Button small title={coachUi("next", locale)} onPress={() => (Keyboard.dismiss(), go())} />
+                <Button small title={coachUi(news && last ? "finish" : "next", locale)} onPress={() => (Keyboard.dismiss(), go())} />
               ) : null}
             </View>
           </View>

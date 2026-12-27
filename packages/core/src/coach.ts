@@ -81,7 +81,7 @@ export function coachOn(choice: boolean | null, s: { steps: CoachProgress["steps
 /* ------------------------------------------------------------------ texts */
 
 export type CoachLocale = "en" | "fr" | "de" | "es";
-export const COACH_UI_KEYS = ["title", "next", "finish", "skip", "stop", "show", "goOn", "done", "allDone", "start", "setting", "settingHint", "on", "off"] as const;
+export const COACH_UI_KEYS = ["title", "next", "finish", "skip", "stop", "show", "goOn", "done", "allDone", "start", "setting", "settingHint", "on", "off", "news", "newsShow", "newsClose", "newsSetting", "newsHint"] as const;
 export type CoachUiKey = (typeof COACH_UI_KEYS)[number];
 
 const UI: Record<CoachLocale, Record<CoachUiKey, string>> = {
@@ -89,21 +89,25 @@ const UI: Record<CoachLocale, Record<CoachUiKey, string>> = {
     title: "Tutorial", next: "Next", finish: "Finish", skip: "Next chapter", stop: "Turn off", show: "Show me", goOn: "Continue",
     done: "Done. This step is ticked.", allDone: "That's the tour. You can start the tutorial again from your account.",
     start: "Guide me", setting: "Tutorial mode", settingHint: "Lights up the button to press and tells you what to do.", on: "On", off: "Off",
+    news: "New feature!", newsShow: "Show me", newsClose: "Close", newsSetting: "New features", newsHint: "Shows you each new feature when you open Geardown.",
   },
   fr: {
     title: "Tutoriel", next: "Suivant", finish: "Terminer", skip: "Chapitre suivant", stop: "Désactiver", show: "Montrer", goOn: "Continuer",
     done: "C'est fait. L'étape est cochée.", allDone: "Vous avez fait le tour. Le tutoriel se relance depuis votre compte.",
     start: "Me guider", setting: "Mode tutoriel", settingHint: "Met en lumière le bouton à toucher et dit quoi faire.", on: "Activé", off: "Désactivé",
+    news: "Nouvelle fonctionnalité !", newsShow: "Me montrer", newsClose: "Fermer", newsSetting: "Nouvelles fonctionnalités", newsHint: "Vous montre chaque nouveauté à l'ouverture de Geardown.",
   },
   de: {
     title: "Tutorial", next: "Weiter", finish: "Fertig", skip: "Nächstes Kapitel", stop: "Ausschalten", show: "Zeigen", goOn: "Fortfahren",
     done: "Erledigt. Der Schritt ist abgehakt.", allDone: "Das war der Rundgang. Das Tutorial lässt sich im Konto neu starten.",
     start: "Führe mich", setting: "Tutorial-Modus", settingHint: "Hebt die richtige Schaltfläche hervor und sagt, was zu tun ist.", on: "Ein", off: "Aus",
+    news: "Neue Funktion!", newsShow: "Zeigen", newsClose: "Schließen", newsSetting: "Neue Funktionen", newsHint: "Zeigt Ihnen jede neue Funktion beim Öffnen von Geardown.",
   },
   es: {
     title: "Tutorial", next: "Siguiente", finish: "Terminar", skip: "Capítulo siguiente", stop: "Desactivar", show: "Mostrar", goOn: "Continuar",
     done: "Hecho. El paso queda marcado.", allDone: "Eso es todo. Puede volver a iniciar el tutorial desde su cuenta.",
     start: "Guiarme", setting: "Modo tutorial", settingHint: "Resalta el botón que debe pulsar y le dice qué hacer.", on: "Activado", off: "Desactivado",
+    news: "¡Nueva función!", newsShow: "Mostrar", newsClose: "Cerrar", newsSetting: "Nuevas funciones", newsHint: "Le muestra cada novedad al abrir Geardown.",
   },
 };
 
@@ -145,6 +149,7 @@ const TEXT: Record<string, [string, string, string, string]> = {
   "sig.save": ["Save your signature.", "Enregistrez votre signature.", "Speichern Sie Ihre Unterschrift.", "Guarde su firma."],
   "start.roger": ["Meet Roger, the assistant that knows your logbook.", "Voici Roger, l'assistant qui connaît votre carnet.", "Das ist Roger, der Assistent, der Ihr Flugbuch kennt.", "Este es Roger, el asistente que conoce su logbook."],
   "roger.ask": ["Ask a question, or press one of the examples.", "Posez une question, ou choisissez un exemple.", "Stellen Sie eine Frage oder wählen Sie ein Beispiel.", "Haga una pregunta o elija un ejemplo."],
+  "coach.setting": ["It is here. Turn it on: Geardown lights up each button and guides you step by step.", "C'est ici. Activez-le : Geardown éclaire chaque bouton et vous guide pas à pas.", "Hier ist er. Schalten Sie ihn ein: Geardown hebt jede Schaltfläche hervor und führt Sie Schritt für Schritt.", "Está aquí. Actívelo: Geardown resalta cada botón y le guía paso a paso."],
   "tab.home": ["Home: your hours, your expiries and your next flights at a glance.", "Accueil : vos heures, vos échéances et vos prochains vols d'un coup d'œil.", "Start: Stunden, Ablaufdaten und nächste Flüge auf einen Blick.", "Inicio: sus horas, sus vencimientos y sus próximos vuelos de un vistazo."],
   "tab.logbook": ["Logbook: all your flights, to search, filter and correct.", "Carnet : tous vos vols, à chercher, filtrer et corriger.", "Flugbuch: alle Flüge zum Suchen, Filtern und Korrigieren.", "Logbook: todos sus vuelos, para buscar, filtrar y corregir."],
   "tab.new": ["This button adds a flight.", "Ce bouton ajoute un vol.", "Diese Schaltfläche fügt einen Flug hinzu.", "Este botón añade un vuelo."],
@@ -168,3 +173,61 @@ const ROSTER_DONE: Record<CoachLocale, string> = {
 /** The closing message of a chapter. */
 export const coachEnd = (chapter: CoachChapter, locale: string): string =>
   chapter === "tour" ? coachUi("allDone", locale) : chapter === "roster" ? ROSTER_DONE[lang(locale)] : coachUi("done", locale);
+
+/* ------------------------------------------------------------- new features */
+
+/**
+ * A new feature, shown by the tutorial when the pilot opens Geardown: « New feature! », what it does, then « Show me »
+ * opens its page and lights up the button. Each one is shown once per device.
+ *
+ * To announce a feature: add it at the END of COACH_NEWS, mark its elements (<Coach id> in the app, data-coach on the
+ * website) and give their texts in TEXT.
+ */
+export interface CoachNews {
+  /** kept on the device once seen: never reuse nor rename one */
+  id: string;
+  /** when it was published: a pilot who signed up later finds it as part of Geardown, not as news */
+  since: string;
+  /** the page to open; a platform left out does not announce it */
+  open: { app?: string; web?: string };
+  steps: CoachStep[];
+  /** [en, fr, de, es] */
+  name: [string, string, string, string];
+  text: [string, string, string, string];
+}
+
+export const COACH_NEWS: CoachNews[] = [
+  {
+    id: "tutorial",
+    since: "2026-12-27T14:00:00Z",
+    open: { app: "/more", web: "/app/parametres?s=display" },
+    steps: [next("coach.setting")],
+    name: ["Tutorial mode", "Le mode tutoriel", "Der Tutorial-Modus", "El modo tutorial"],
+    text: [
+      "Geardown can now guide you: the button to press lights up, and a message tells you what to do.",
+      "Geardown peut maintenant vous guider : le bouton à toucher s'éclaire et un message vous dit quoi faire.",
+      "Geardown kann Sie jetzt führen: Die richtige Schaltfläche leuchtet auf und ein Hinweis sagt, was zu tun ist.",
+      "Geardown ahora puede guiarle: el botón que debe pulsar se ilumina y un mensaje le dice qué hacer.",
+    ],
+  },
+];
+
+/** Past this, a feature is no longer news. */
+export const NEWS_DAYS = 60;
+
+/** The new feature to show at this opening: the latest one not seen yet, one per opening. */
+export function coachNewsFor(
+  p: { platform: "app" | "web"; seen: readonly string[]; accountSince: string | undefined; now: number },
+  all: readonly CoachNews[] = COACH_NEWS,
+): CoachNews | null {
+  const joined = Date.parse(p.accountSince ?? "");
+  if (Number.isNaN(joined)) return null;
+  return (
+    [...all].reverse().find((n) => {
+      const out = Date.parse(n.since);
+      return !!n.open[p.platform] && !p.seen.includes(n.id) && joined < out && p.now >= out && p.now - out < NEWS_DAYS * 86400_000;
+    }) ?? null
+  );
+}
+export const coachNews = (id: string | null): CoachNews | undefined => COACH_NEWS.find((n) => n.id === id);
+export const newsText = (n: CoachNews, key: "name" | "text", locale: string): string => n[key][LOCALES.indexOf(lang(locale))]!;

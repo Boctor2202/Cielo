@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { coachOn, gettingStarted, isDemoAccount, nextCoachChapter, type CoachChapter } from "@cielo/core";
+import { coachNewsFor, coachOn, gettingStarted, isDemoAccount, nextCoachChapter, type CoachChapter } from "@cielo/core";
 import { useAccess } from "./access";
 import { useFlights, usePilot, useTable } from "./hooks";
 
@@ -69,8 +69,15 @@ export interface CoachState {
   skipped: CoachChapter[];
   /** the chapter just finished: its closing message is on the screen */
   ended: boolean;
+  /** the new feature being shown (coachNews); null: none */
+  news: string | null;
+  /** its first message, before "Show me" */
+  intro: boolean;
+  /** this opening has shown its new feature, or had none to show */
+  newsDone: boolean;
+  newsOff: boolean;
 }
-const FIRST: CoachState = { choice: null, chapter: null, index: 0, skipped: [], ended: false };
+const FIRST: CoachState = { choice: null, chapter: null, index: 0, skipped: [], ended: false, news: null, intro: false, newsDone: false, newsOff: false };
 let state = FIRST;
 let read = false;
 const subs = new Set<() => void>();
@@ -79,7 +86,7 @@ export const coachState = () => {
     read = true;
     try {
       const v = localStorage.getItem("gd-coach");
-      state = { ...FIRST, choice: v === "1" ? true : v === "0" ? false : null };
+      state = { ...FIRST, choice: v === "1" ? true : v === "0" ? false : null, newsOff: localStorage.getItem("gd-news-off") === "1" };
     } catch {
       /* never chosen */
     }
@@ -106,6 +113,42 @@ export const stopCoach = () => {
   setCoach({ chapter: null, index: 0, skipped: [], ended: false });
 };
 
+const seenNews = (): string[] => {
+  try {
+    return (localStorage.getItem("gd-news") ?? "").split(",").filter(Boolean);
+  } catch {
+    return [];
+  }
+};
+const store = (k: string, v: string) => {
+  try {
+    localStorage.setItem(k, v);
+  } catch {
+    /* for this visit only */
+  }
+};
+/** The new feature was seen (or closed): never shown again in this browser. */
+export const endNews = () => {
+  const { news } = coachState();
+  if (!news) return;
+  store("gd-news", [...new Set([...seenNews(), news])].join(","));
+  setCoach({ news: null, intro: false, index: 0 });
+};
+/** Whether new features are shown when Geardown opens. */
+export const setNewsOff = (off: boolean) => {
+  store("gd-news-off", off ? "1" : "0");
+  endNews();
+  setCoach({ newsOff: off, newsDone: true });
+};
+/** The new feature to show at this opening, until it is shown. */
+export function usePendingNews() {
+  const { allowed } = useCoach();
+  const pilot = usePilot();
+  const { newsDone, newsOff } = useCoachState();
+  const since = pilot?.trialStartedAt ?? pilot?.createdAt;
+  return useMemo(() => (allowed && !newsDone && !newsOff ? coachNewsFor({ platform: "web", seen: seenNews(), accountSince: since, now: Date.now() }) : null), [allowed, newsDone, newsOff, since]);
+}
+
 export function useCoach() {
   const s = useCoachState();
   const steps = useStartSteps();
@@ -122,6 +165,7 @@ export function useCoach() {
     on: allowed && !!steps && coachOn(s.choice, { steps, flights: (flights?.length ?? 0) + (balances?.length ?? 0) }),
     /** from the first step left; everything done: the tour of the app again (the caller opens the Overview) */
     start: (chapter?: CoachChapter) => {
+      endNews();
       keepCoach(true);
       setStartFlag("gd-start-hidden", false);
       setCoach({ chapter: chapter ?? nextCoachChapter({ steps: steps ?? [], manualFlight, skipped: [] }) ?? "tour", index: 0, skipped: [], ended: false });

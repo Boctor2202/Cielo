@@ -11,7 +11,7 @@ import { useRogerStatus } from "../../src/roger";
 import { isCloudEnabled } from "../../src/auth";
 import { useApp } from "../../src/state";
 import { coachUi } from "@cielo/core";
-import { stopCoach, useCoach } from "../../src/coach";
+import { Coach, setNewsOff, stopCoach, useCoach, useNewsOff } from "../../src/coach";
 import { useTheme } from "../../src/theme";
 
 const to = (s: string) => ({ pathname: "/settings", params: { s } }) as never;
@@ -24,6 +24,7 @@ export default function More() {
   const app = useApp();
   const { t, session, locale } = app;
   const coach = useCoach();
+  const newsOff = useNewsOff();
   // signing out clears the phone: say so, and warn when changes have not reached the server yet
   const confirmSignOut = () => {
     const pending = getSyncStatus().pending;
@@ -76,7 +77,12 @@ export default function More() {
 
       <MenuGroup title={t("more.g.help")}>
         {coach.allowed ? (
-          <MenuRow icon={<Ionicons name="school" size={17} color="#fff" />} color="#0A84FF" label={coachUi("setting", locale)} value={coachUi(coach.on ? "on" : "off", locale)} onPress={() => (coach.on ? stopCoach() : coach.start())} />
+          <Coach id="coach.setting">
+            <MenuRow icon={<Ionicons name="school" size={17} color="#fff" />} color="#0A84FF" label={coachUi("setting", locale)} value={coachUi(coach.on ? "on" : "off", locale)} onPress={() => (coach.on ? stopCoach() : coach.start())} />
+          </Coach>
+        ) : null}
+        {coach.allowed ? (
+          <MenuRow icon={<Ionicons name="sparkles" size={17} color="#fff" />} color="#BF5AF2" label={coachUi("newsSetting", locale)} value={coachUi(newsOff ? "off" : "on", locale)} onPress={() => setNewsOff(!newsOff)} />
         ) : null}
         <MenuRow icon={<Ionicons name="chatbubble-ellipses" size={17} color="#fff" />} color="#34C759" label={t("report.title")} onPress={() => router.push(to("feedback"))} />
         {/* the App Store's own review page (a link, not a custom rating prompt) */}
