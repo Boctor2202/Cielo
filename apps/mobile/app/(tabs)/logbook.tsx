@@ -338,7 +338,8 @@ export default function Logbook() {
                 <Ionicons name="search" size={16} color={c.muted} />
                 <TextInput
                   style={{ flex: 1, color: c.text, ...font.regular, fontSize: 15 }}
-                  placeholder={t("log.search")}
+                  placeholder={t("log.searchShort")}
+                  accessibilityLabel={t("log.search")}
                   placeholderTextColor={c.muted}
                   value={q}
                   onChangeText={setQ}

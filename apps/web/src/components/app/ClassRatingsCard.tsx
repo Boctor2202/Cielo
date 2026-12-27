@@ -25,7 +25,7 @@ export function ClassRatingsCard({ flights, types, licenses, today }: { flights:
     <div key={label}>
       <div className="flex justify-between gap-3 text-xs">
         <span className="text-muted">{label}</span>
-        <span className={`num ${n >= of ? "text-ok" : "text-warning"}`}>{unit ? `${Math.floor(n)}:${String(Math.round((n % 1) * 60)).padStart(2, "0")}` : n} / {of}{unit}</span>
+        <span className={`num ${n >= of ? "text-success" : "text-warning"}`}>{unit ? `${Math.floor(n)}:${String(Math.round((n % 1) * 60)).padStart(2, "0")}` : n} / {of}{unit}</span>
       </div>
       <Meter value={Math.min(1, n / of)} max={1} level={n >= of ? "ok" : "warning"} />
     </div>
@@ -53,7 +53,7 @@ export function ClassRatingsCard({ flights, types, licenses, today }: { flights:
             {bar(t("landings"), s.sep.landings, 12)}
             <div className="flex items-center justify-between gap-3 text-xs">
               <span className="text-muted">{t("instructor")}</span>
-              <span className={`shrink-0 ${s.sep.instructorFlight ? "text-ok" : "text-warning"}`}>{s.sep.instructorFlight ? date(s.sep.instructorFlight) : t("todo")}</span>
+              <span className={`shrink-0 ${s.sep.instructorFlight ? "text-success" : "text-warning"}`}>{s.sep.instructorFlight ? date(s.sep.instructorFlight) : t("todo")}</span>
             </div>
           </div>
         ) : s.mep ? (

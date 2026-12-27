@@ -42,7 +42,7 @@ const LOOK: Record<WidgetId, { icon: LucideIcon; tone: string }> = {
   nextDuty: { icon: CalendarClock, tone: "#a78bfa" },
   lastFlight: { icon: PlaneLanding, tone: "#22c55e" },
   recency: { icon: ShieldCheck, tone: "#f59e0b" },
-  expiries: { icon: FileWarning, tone: "#f87171" },
+  expiries: { icon: FileWarning, tone: "#94a3b8" },
   ftl: { icon: BadgeCheck, tone: "#34d399" },
   byType: { icon: Plane, tone: "#60a5fa" },
   countries: { icon: Globe2, tone: "#2dd4bf" },
@@ -53,7 +53,7 @@ const LOOK: Record<WidgetId, { icon: LucideIcon; tone: string }> = {
   hud: { icon: Eye, tone: "#22d3ee" },
 };
 
-const LEVEL_TEXT: Record<Level, string> = { neutral: "text-muted", ok: "text-ok", info: "text-accent", caution: "text-caution", warning: "text-warning" };
+const LEVEL_TEXT: Record<Level, string> = { neutral: "text-muted", ok: "text-success", info: "text-accent", caution: "text-caution", warning: "text-warning" };
 
 /**
  * The Overview as widgets the pilot picks, orders and sizes (the same layout as in the app, kept on the pilot
@@ -292,6 +292,8 @@ export function OverviewWidgets({
     const b = body[w.id];
     const look = LOOK[w.id];
     const Icon = look.icon;
+    // an expiry's chip wears the colour of its state: red only once expired
+    const chipTone = w.id === "expiries" && b?.level && b.level !== "neutral" ? `var(--${b.level === "info" ? "accent" : b.level === "ok" ? "success" : b.level})` : look.tone;
     const clickable = !editing && !!(locked(w.id) ? "/app/parametres" : b?.href);
     const inner = (
       <section
@@ -306,7 +308,7 @@ export function OverviewWidgets({
           </span>
           <p className="mono-label min-w-0 flex-1 truncate !text-[10px]">{widgetLabel(w.id, locale)}</p>
           {b?.chip ? (
-            <span className="num shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: `${look.tone}22`, color: look.tone }}>{b.chip}</span>
+            <span className="num shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: `color-mix(in srgb, ${chipTone} 14%, transparent)`, color: chipTone }}>{b.chip}</span>
           ) : null}
           {clickable ? <ArrowUpRight size={16} className="shrink-0 text-muted opacity-0 transition group-hover/link:translate-x-0.5 group-hover/link:opacity-100" /> : null}
         </div>

@@ -1,6 +1,6 @@
 import React from "react";
 import { useLookSync } from "../../src/lookSync";
-import { StyleSheet, View, type ColorValue } from "react-native";
+import { StyleSheet, Text, useWindowDimensions, View, type ColorValue } from "react-native";
 import { ThreeGreensO, Wordmark } from "../../src/components/Logo";
 import { BlurView } from "expo-blur";
 import { Pressable } from "react-native";
@@ -12,7 +12,7 @@ import { useAutoSign } from "../../src/signing";
 import { SyncBadge } from "../../src/components/SyncBadge";
 import { TrialPill } from "../../src/components/TrialPill";
 import { BackButton } from "../../src/components/BackButton";
-import { RogerFab } from "../../src/components/RogerFab";
+import { RogerFab, rogerStepAside } from "../../src/components/RogerFab";
 import { HeyRoger } from "../../src/heyRoger";
 import { Coach, CoachLayer } from "../../src/coach";
 import { font, glass, useTheme } from "../../src/theme";
@@ -20,7 +20,8 @@ import { font, glass, useTheme } from "../../src/theme";
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
 export default function TabsLayout() {
-  const { t } = useApp();
+  const { t, access } = useApp();
+  const { width } = useWindowDimensions();
   // the look (theme, colours) follows the account
   useLookSync();
   // the pilot's own flights, signed the day after when they turned automatic signature on
@@ -38,7 +39,14 @@ export default function TabsLayout() {
   const back = () => <BackButton />;
   // Not `href: null`: in this expo-router version a hidden tab is treated like a protected screen and any
   // navigation to it is redirected to the first tab. Hiding only the tab button keeps the screen reachable.
-  const sub = (title: string) => ({ headerTitle: title, headerLeft: back, headerRight: mark, tabBarItemStyle: { display: "none" as const }, tabBarButton: () => null });
+  // The trial pill takes the right of the header: the title then starts at the left and keeps to the room it has.
+  const pill = !!(access.trial || access.demo) && !!access.daysLeft;
+  const heading = (title: string) => () => (
+    <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ ...font.semibold, fontSize: 17, color: c.text, maxWidth: width - (pill ? 210 : 130) }}>
+      {title}
+    </Text>
+  );
+  const sub = (title: string) => ({ headerTitle: heading(title), headerTitleAlign: pill ? ("left" as const) : ("center" as const), headerLeft: back, headerRight: mark, tabBarItemStyle: { display: "none" as const }, tabBarButton: () => null });
   // the logo on every page: the wordmark on the main tabs, the lit "O" on the sub-pages (their left is the back button)
   const brand = () => (
     <View style={{ marginLeft: 16 }}>
@@ -67,7 +75,7 @@ export default function TabsLayout() {
   );
   const bar = () => <BlurView tint={g.tint} intensity={g.intensity + 20} style={[StyleSheet.absoluteFill, { backgroundColor: g.pane }]} />;
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1 }} onTouchMove={rogerStepAside}>
     <Tabs
       backBehavior="history"
       screenOptions={{

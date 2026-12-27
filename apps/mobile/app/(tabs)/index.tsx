@@ -62,7 +62,7 @@ const LOOK: Record<WidgetId, { icon: React.ComponentProps<typeof Ionicons>["name
   nextDuty: { icon: "calendar-outline", tone: "#A78BFA" },
   lastFlight: { icon: "airplane-outline", tone: "" },
   recency: { icon: "shield-checkmark-outline", tone: "#F59E0B" },
-  expiries: { icon: "document-text-outline", tone: "#F87171" },
+  expiries: { icon: "document-text-outline", tone: "#94A3B8" },
   ftl: { icon: "checkmark-done-circle-outline", tone: "#34D399" },
   byType: { icon: "airplane", tone: "#60A5FA" },
   countries: { icon: "globe-outline", tone: "#2DD4BF" },
@@ -73,16 +73,16 @@ const LOOK: Record<WidgetId, { icon: React.ComponentProps<typeof Ionicons>["name
   hud: { icon: "eye-outline", tone: "#22D3EE" },
 };
 
-/** A card's title row: the widget's icon in its colour, the title, an optional chip, and a chevron. */
-function Head({ id, title, chip, go }: { id: WidgetId; title: string; chip?: string; go?: boolean }) {
+/** A card's title row: the widget's icon in its colour (or `tone`, what its state says), the title, an optional chip, a chevron. */
+function Head({ id, title, chip, go, tone }: { id: WidgetId; title: string; chip?: string; go?: boolean; tone?: string }) {
   const c = useTheme();
-  const look = { ...LOOK[id], tone: LOOK[id].tone || c.accent };
+  const look = { ...LOOK[id], tone: tone || LOOK[id].tone || c.accent };
   return (
     <Row style={{ alignItems: "center", gap: 10 }}>
       <View style={{ width: 30, height: 30, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: `${look.tone}26` }}>
         <Ionicons name={look.icon} size={16} color={look.tone} />
       </View>
-      <Txt variant="h2" numberOfLines={1} style={{ flex: 1 }}>{title}</Txt>
+      <Txt variant="h2" numberOfLines={2} style={{ flex: 1 }}>{title}</Txt>
       {chip ? (
         <View style={{ borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: `${look.tone}26` }}>
           <Txt mono style={{ fontSize: 11, fontWeight: "700" }} color={look.tone}>{chip}</Txt>
@@ -226,7 +226,7 @@ export default function Dashboard() {
         ) : null,
     recency: (
       <Card onPress={() => router.navigate("/currency")}>
-          <Head id="recency" title={t("dash.recency")} chip={currency.items.length ? (currency.alerts.length ? t("cur.alerts", { n: currency.alerts.length }) : t("cur.allGood")) : undefined} go />
+          <Head id="recency" title={t("dash.recency")} chip={currency.items.length ? (currency.alerts.length ? t("cur.alerts", { n: currency.alerts.length }) : t("cur.allGood")) : undefined} tone={currency.items.length && !currency.alerts.length ? c.success : undefined} go />
           {currency.items.length
             ? (currency.alerts.length ? currency.alerts : currency.items.filter((i) => i.kind === "passengers")).slice(0, 3).map((i) =>
                 recencyRow(`${t(`cur.kind.${i.kind}` as I18nKey)}${i.group === "all" ? "" : ` · ${i.group}`}`, i),
@@ -267,7 +267,7 @@ export default function Dashboard() {
     ),
     expiries: (
       <Card onPress={() => router.navigate("/documents")}>
-          <Head id="expiries" title={t("dash.expiries")} chip={expiries[0]?.s.daysLeft !== undefined ? (expiries[0]!.s.daysLeft! < 0 ? t("dash.expired") : t("dash.daysLeft", { n: expiries[0]!.s.daysLeft! })) : undefined} go />
+          <Head id="expiries" title={t("dash.expiries")} chip={expiries[0]?.s.daysLeft !== undefined ? (expiries[0]!.s.daysLeft! < 0 ? t("dash.expired") : t("dash.daysLeft", { n: expiries[0]!.s.daysLeft! })) : undefined} tone={expiries[0] ? statusColor(c, expiries[0].s.state) : undefined} go />
           {expiries.length === 0 ? <Txt variant="muted">{t("dash.noDocuments")}</Txt> : null}
           {expiries.map(({ l, s }) => (
             <Row key={l.id} style={{ justifyContent: "space-between" }}>
@@ -399,12 +399,14 @@ export default function Dashboard() {
       );
     const x = small[id];
     if (!x) return null;
+    // an expiry wears the colour of its state: red only once expired
+    const tone = (id === "expiries" && x.color) || LOOK[id].tone || c.accent;
     const locked = !!widgetSpec(id).max && !access.has("jobs");
     return (
       <Card onPress={locked ? () => router.push("/subscription") : x.go} style={{ flex: 1, minHeight: 104, gap: 6 }}>
         <Row style={{ alignItems: "center", gap: 7 }}>
-          <View style={{ width: 24, height: 24, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: `${(LOOK[id].tone || c.accent)}26` }}>
-            <Ionicons name={LOOK[id].icon} size={13} color={(LOOK[id].tone || c.accent)} />
+          <View style={{ width: 24, height: 24, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: `${tone}26` }}>
+            <Ionicons name={LOOK[id].icon} size={13} color={tone} />
           </View>
           <Txt variant="small" numberOfLines={1} style={{ flex: 1, fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase", fontSize: 10 }}>{widgetLabel(id, locale)}</Txt>
           {x.go || locked ? <Ionicons name="chevron-forward" size={13} color={c.muted} /> : null}
@@ -413,8 +415,8 @@ export default function Dashboard() {
         <Row style={{ alignItems: "center", gap: 6 }}>
           {x.sub && !locked ? <Txt variant="small" numberOfLines={1} style={{ flex: 1 }}>{x.sub}</Txt> : <View style={{ flex: 1 }} />}
           {x.chip && !locked ? (
-            <View style={{ borderRadius: 99, paddingHorizontal: 7, paddingVertical: 2, backgroundColor: `${(LOOK[id].tone || c.accent)}26` }}>
-              <Txt mono style={{ fontSize: 10.5, fontWeight: "700" }} color={(LOOK[id].tone || c.accent)}>{x.chip}</Txt>
+            <View style={{ borderRadius: 99, paddingHorizontal: 7, paddingVertical: 2, backgroundColor: `${tone}26` }}>
+              <Txt mono style={{ fontSize: 10.5, fontWeight: "700" }} color={tone}>{x.chip}</Txt>
             </View>
           ) : null}
         </Row>

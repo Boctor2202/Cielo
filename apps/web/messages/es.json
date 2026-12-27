@@ -1198,7 +1198,7 @@
         "goalKind_landings": "{n} aterrizajes",
         "goalEta": "≈ {date} a su ritmo",
         "goalLate": "(después de la fecha límite)",
-        "goalNoPace": "ningún vuelo en los últimos 12 meses",
+        "goalNoPace": "nada para este objetivo en 12 meses",
         "greet_morning": "Buenos días, {name}",
         "greet_afternoon": "Buenas tardes, {name}",
         "greet_evening": "Buenas noches, {name}"

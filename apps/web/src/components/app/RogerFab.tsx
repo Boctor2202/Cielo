@@ -6,7 +6,7 @@ import { ringLetters } from "@cielo/core";
 const NAVY = "#0B1A2E";
 const GREEN = "#22C55E";
 const WHITE = "#E2E8F0";
-const SIZE = 58;
+const SIZE = 48;
 const KEY = "rogerFab";
 
 /** Roger's face: a robot head, two eyes and a mouth (the three lights of the Geardown logo). */
@@ -34,6 +34,26 @@ export function RogerFab({ label, onOpen }: { label: string; onOpen: () => void 
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
   const start = useRef<{ px: number; py: number; x: number; y: number; moved: boolean } | null>(null);
 
+  // "ASK ROGER" is written around the button for a few seconds, then only the face stays; the button steps aside
+  // while the page scrolls, so nothing is read through it
+  const [labelled, setLabelled] = useState(true);
+  const [aside, setAside] = useState(false);
+  useEffect(() => {
+    const hide = setTimeout(() => setLabelled(false), 5000);
+    let back: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      setAside(true);
+      clearTimeout(back);
+      back = setTimeout(() => setAside(false), 500);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    return () => {
+      clearTimeout(hide);
+      clearTimeout(back);
+      window.removeEventListener("scroll", onScroll, { capture: true });
+    };
+  }, []);
+
   const clampY = (y: number) => Math.max(72, Math.min(window.innerHeight - SIZE - (window.innerWidth < 1024 ? 104 : 24), y));
   const sideX = (right: boolean) => (right ? window.innerWidth - SIZE - 16 : 16);
 
@@ -60,9 +80,9 @@ export function RogerFab({ label, onOpen }: { label: string; onOpen: () => void 
       type="button"
       aria-label={label}
       title={label}
-      className="roger-fab fixed z-40 grid touch-none select-none place-items-center rounded-full transition-[left,top] duration-200 ease-out data-[drag=true]:transition-none"
+      className="roger-fab fixed z-40 grid touch-none select-none place-items-center rounded-full transition-[left,top,opacity] duration-200 ease-out data-[drag=true]:transition-none"
       data-drag={!!drag}
-      style={{ left: x, top: y, width: SIZE, height: SIZE, background: NAVY, border: `2.5px solid ${GREEN}`, cursor: drag ? "grabbing" : "grab" }}
+      style={{ left: x, top: y, width: SIZE, height: SIZE, background: NAVY, border: `2.5px solid ${GREEN}`, cursor: drag ? "grabbing" : "grab", opacity: aside && !drag ? 0 : 1, pointerEvents: aside && !drag ? "none" : undefined }}
       onPointerDown={(e) => {
         (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
         start.current = { px: e.clientX, py: e.clientY, x, y, moved: false };
@@ -94,14 +114,14 @@ export function RogerFab({ label, onOpen }: { label: string; onOpen: () => void 
       }}
     >
       {/* "ASK ROGER" along the rim, no backing; a navy halo keeps it legible */}
-      <svg aria-hidden width={SIZE + 36} height={SIZE + 36} className="pointer-events-none absolute" style={{ left: -20.5, top: -20.5, overflow: "visible" }}>
+      <svg aria-hidden width={SIZE + 36} height={SIZE + 36} className="pointer-events-none absolute" style={{ left: -20.5, top: -20.5, overflow: "visible", opacity: labelled ? 1 : 0, transition: "opacity .4s" }}>
         {ringLetters("ASK ROGER", { cx: 18 + SIZE / 2, cy: 18 + SIZE / 2, r: SIZE / 2 + 6, fontSize: 10.5, letterSpacing: 1.6 }).map((l, i) => (
           <text key={i} x={l.x} y={l.y} transform={`rotate(${l.deg} ${l.x} ${l.y})`} fontSize={10.5} fontWeight={800} fill={GREEN} stroke={NAVY} strokeWidth={3} strokeLinejoin="round" paintOrder="stroke" textAnchor="middle">
             {l.ch}
           </text>
         ))}
       </svg>
-      <RogerIcon />
+      <RogerIcon size={31} />
       {/* the glowing rim: a soft green halo that breathes (still when the pilot prefers less motion) */}
       <style>{`
         .roger-fab { box-shadow: 0 0 10px 2px rgba(34,197,94,.55), 0 0 22px 4px rgba(34,197,94,.25), 0 8px 18px rgba(0,0,0,.35); animation: roger-glow 2.6s ease-in-out infinite; }
