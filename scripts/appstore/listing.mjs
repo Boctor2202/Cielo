@@ -12,6 +12,8 @@ const CHECK = process.argv.includes("--check");
 const SHOTS = process.argv.includes("--screenshots");
 /** the category, age rating and App Review notes, sent only when asked */
 const SETUP = process.argv.includes("--setup");
+/** the App Review notes alone (with --locale=none, nothing else is sent) */
+const NOTES = process.argv.includes("--notes");
 /** --locale=en-US: this language only, the others stay as they are */
 const ONLY = process.argv.find((a) => a.startsWith("--locale="))?.slice(9);
 const COPYRIGHT = "2026 Geardown";
@@ -222,7 +224,7 @@ async function main() {
     else await api("POST", "/v1/appStoreVersionLocalizations", { data: { type: "appStoreVersionLocalizations", attributes: { locale, ...attributes }, relationships: { appStoreVersion: { data: { type: "appStoreVersions", id: version.id } } } } });
     log(`${locale}: description, keywords, support and marketing URLs set`);
   }
-  if (!CHECK && SETUP) await reviewSetup(app, info, version);
+  if (!CHECK && (SETUP || NOTES)) await reviewSetup(app, info, version);
   if (!CHECK && SHOTS) await screenshots(version.id);
 }
 
@@ -236,6 +238,7 @@ async function reviewSetup(app, info, version) {
       log(`${label}: ${e.message}`);
     }
   };
+  if (SETUP) {
   await step("category Productivity / Travel", () =>
     api("PATCH", `/v1/appInfos/${info.id}`, { data: { type: "appInfos", id: info.id, relationships: { primaryCategory: { data: { type: "appCategories", id: "PRODUCTIVITY" } }, secondaryCategory: { data: { type: "appCategories", id: "TRAVEL" } } } } }),
   );
@@ -250,11 +253,14 @@ async function reviewSetup(app, info, version) {
     });
     await api("PATCH", `/v1/ageRatingDeclarations/${decl.id}`, { data: { type: "ageRatingDeclarations", id: decl.id, attributes } });
   });
+  }
   await step("App Review notes (demo account required)", async () => {
     const cur = await api("GET", `/v1/appStoreVersions/${version.id}/appStoreReviewDetail`).catch(() => ({ data: null }));
     const attributes = { notes: REVIEW_NOTES, demoAccountRequired: true, demoAccountName: cur.data?.attributes.demoAccountName || "demo@geardown.app" };
     if (cur.data) await api("PATCH", `/v1/appStoreReviewDetails/${cur.data.id}`, { data: { type: "appStoreReviewDetails", id: cur.data.id, attributes } });
     else await api("POST", "/v1/appStoreReviewDetails", { data: { type: "appStoreReviewDetails", attributes, relationships: { appStoreVersion: { data: { type: "appStoreVersions", id: version.id } } } } });
+    const saved = (await api("GET", `/v1/appStoreVersions/${version.id}/appStoreReviewDetail`)).data?.attributes;
+    log(`review notes saved: ${saved?.notes === REVIEW_NOTES}, account ${saved?.demoAccountName}, password ${saved?.demoAccountPassword ? "set" : "MISSING"}`);
   });
 }
 

@@ -13,7 +13,7 @@ Demo account (fields above): demo@geardown.app. It belongs to a fictional A320 f
 - Subscription: tap the account button (top right of the Home screen) > Subscription. Basic or Max, monthly or yearly, sold with In-App Purchase (auto-renewable subscriptions, submitted with this version).
 - Account deletion: account button (top right) > "My account" > Delete my account.
 - Roger, the AI assistant (Max plan): the round robot button floating over the tabs. Hold the microphone to dictate; the speaker icon reads answers aloud. Siri: "Hey Siri, ask Roger". Optional "Hey Roger" wake phrase (Account > Settings, off by default, on-device recognition, only while the app is on screen). Try "my next flights".
-Every new account gets 30 days of the Max plan for free, without any payment details; the subscriptions themselves have no free trial. The demo account is in this trial, so every feature is unlocked without purchase.
+Every new account gets 30 days of the Max plan for free, without any payment details; the subscriptions themselves have no free trial. The demo account has the Max plan, so every feature is unlocked without purchase.
 
 3. EXTERNAL SERVICES
 - Supabase: account, sign-in and database (sync between devices).
