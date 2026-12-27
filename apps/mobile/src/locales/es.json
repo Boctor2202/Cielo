@@ -837,7 +837,7 @@
   "profile.language": "Competencia lingüística",
   "profile.addInDocs": "Añadir en Documentos",
   "profile.currentTypes": "Tipos actuales",
-  "profile.currentTypesHint": "Las aeronaves que vuela ahora (designadores OACI), separadas por espacios. La autoridad se define en Más.",
+  "profile.currentTypesHint": "Las aeronaves que vuela ahora (designadores OACI), separadas por espacios.",
   "profile.typesAuto": "Sugeridos a partir de sus habilitaciones de tipo y vuelos recientes",
   "profile.expired": "Caducada",
   "profile.validUntil": "Válida hasta el {date}",

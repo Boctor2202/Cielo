@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, View } from "react-native";
 import { pickImages } from "../../src/pickImage";
-import { formatPhoneIntl, AUTHORITIES, RANKS, ageOn, countryName, flagEmoji, licenseStatus, pilotCredentials, regulatorById, suggestedCurrentTypes, type License, type Pilot } from "@cielo/core";
+import { formatPhoneIntl, AUTHORITIES, RANKS, REGULATORS, ageOn, countryName, flagEmoji, licenseStatus, pilotCredentials, regulatorById, suggestedCurrentTypes, type License, type Pilot } from "@cielo/core";
 import { DateField, isValidDate } from "../../src/components/DateField";
 import { CountryField } from "../../src/components/CountryField";
 import { Badge, Button, Card, Chip, Field, Row, Screen, Txt } from "../../src/components/ui";
@@ -16,8 +16,8 @@ import { useTheme } from "../../src/theme";
 import { PHOTO_MAX, shrinkProfilePhoto } from "../../src/api";
 import { formatDayNumeric } from "../../src/i18n";
 
-type Draft = Pick<Pilot, "fullName" | "rank" | "employer" | "homeBaseIcao" | "licenceNumber" | "nationality" | "phone" | "bio"> & { birthDate: string; types: string };
-const draftOf = (p: Pilot): Draft => ({ fullName: p.fullName, rank: p.rank, employer: p.employer, homeBaseIcao: p.homeBaseIcao, licenceNumber: p.licenceNumber, nationality: p.nationality, phone: p.phone, bio: p.bio, birthDate: p.birthDate ?? "", types: (p.currentTypes ?? []).join(" ") });
+type Draft = Pick<Pilot, "fullName" | "rank" | "employer" | "homeBaseIcao" | "licenceNumber" | "nationality" | "phone" | "bio"> & { birthDate: string; types: string; authority: string };
+const draftOf = (p: Pilot): Draft => ({ fullName: p.fullName, rank: p.rank, employer: p.employer, homeBaseIcao: p.homeBaseIcao, licenceNumber: p.licenceNumber, nationality: p.nationality, phone: p.phone, bio: p.bio, birthDate: p.birthDate ?? "", types: (p.currentTypes ?? []).join(" "), authority: p.authority ?? p.regulatoryFramework });
 const typesOf = (s: string) => [...new Set(s.toUpperCase().split(/[^A-Z0-9]+/).filter((x) => x && x.length <= 6))].slice(0, 12);
 
 export default function Profile() {
@@ -92,6 +92,7 @@ export default function Profile() {
   };
 
   const save = async () => {
+    const regulator = regulatorById(d.authority);
     const clean = (s?: string) => s?.trim() || undefined;
     await app.savePilot({
       fullName: d.fullName.trim(),
@@ -104,6 +105,7 @@ export default function Profile() {
       bio: clean(d.bio),
       birthDate: isValidDate(d.birthDate) ? d.birthDate : null,
       currentTypes: typesOf(d.types).length ? typesOf(d.types) : null,
+      ...(regulator ? { authority: regulator.id, regulatoryFramework: regulator.framework } : {}),
     });
     setTouched(false);
     setSaved(true);
@@ -163,6 +165,13 @@ export default function Profile() {
         <SuggestField label={t("profile.rank")} value={d.rank ?? ""} onChange={(v) => set("rank", v)} options={RANKS} placeholder={t("profile.rankPh")} />
         <Field label={t("profile.employer")} value={d.employer ?? ""} onChangeText={(v) => set("employer", v)} />
         <AirportField label={t("more.homeBase")} value={d.homeBaseIcao ?? ""} onChange={(v) => set("homeBaseIcao", v)} />
+        {/* the authority sets the rules and formats applied; saved with the profile, so the "Getting started" step ticks */}
+        <Txt variant="label">{t("more.authority")}</Txt>
+        <Row style={{ flexWrap: "wrap" }}>
+          {REGULATORS.map((r) => (
+            <Chip key={r.id} label={r.id === "ANAC_BR" ? "ANAC Brasil" : r.id === "ANAC_AR" ? "ANAC Argentina" : r.short} selected={d.authority === r.id} onPress={() => set("authority", r.id)} />
+          ))}
+        </Row>
         <Field
           label={t("more.licenceNumber")}
           value={d.licenceNumber ?? ""}

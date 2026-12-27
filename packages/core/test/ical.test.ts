@@ -46,6 +46,27 @@ describe("roster calendars (iCal)", () => {
   });
 });
 
+describe("three-letter airline codes with four digits", () => {
+  // DLH is also Duluth, a real airport
+  const codes = (c: string) => ({ ...IATA, DLH: "KDLH" })[c];
+  const read = (summary: string) => {
+    const e = icalToRosterEvent({ uid: "1", summary, startUtc: "2026-12-28T06:30:00.000Z", endUtc: "2026-12-28T07:54:00.000Z" }, "p", codes);
+    return [e.kind, e.depIcao, e.arrIcao, e.flightNumber];
+  };
+  it("reads the route after the flight number", () => {
+    expect(read("EZY1234 ORY-NCE")).toEqual(["FLIGHT", "LFPO", "LFMN", "EZY1234"]);
+    expect(read("RYR1234 ORY NCE")).toEqual(["FLIGHT", "LFPO", "LFMN", "RYR1234"]);
+    expect(read("EZY1234 - ORY-NCE")).toEqual(["FLIGHT", "LFPO", "LFMN", "EZY1234"]);
+    expect(read("DLH1234 FRA-NCE")).toEqual(["FLIGHT", "EDDF", "LFMN", "DLH1234"]);
+    expect(read("EZY1234 ORY 0630 NCE 0754")).toEqual(["FLIGHT", "LFPO", "LFMN", "EZY1234"]);
+    expect(read("DH EZY1234 ORY-NCE").slice(0, 3)).toEqual(["DEADHEAD", "LFPO", "LFMN"]);
+  });
+  it("still reads a route with its times", () => {
+    expect(read("CDG 1030 JFK 1855").slice(0, 3)).toEqual(["FLIGHT", "LFPG", "KJFK"]);
+    expect(read("AF006 CDG 1030 JFK 1855").slice(0, 3)).toEqual(["FLIGHT", "LFPG", "KJFK"]);
+  });
+});
+
 describe("whole-day rotation events", () => {
   const ics = (dt: string, desc: string) => `BEGIN:VCALENDAR
 BEGIN:VEVENT

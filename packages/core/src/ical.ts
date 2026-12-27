@@ -102,6 +102,10 @@ export function tzOffsetMs(timeZone: string, utcMs: number): number {
 // "CDG-JFK", "CDG > JFK", and with the times between the codes as many crew apps print them ("CDG 1030 JFK 1855")
 const ICAO_PAIR = /\b([A-Z]{4})\s*(?:\d{4}Z?|\d{1,2}:\d{2}Z?)?\s*[-–>/ ]+\s*([A-Z]{4})\b/;
 const IATA_PAIR = /\b([A-Z]{3})\s*(?:\d{4}Z?|\d{1,2}:\d{2}Z?)?\s*[-–>/ ]+\s*([A-Z]{3})\b/;
+// "EZY1234 ORY-NCE": a three-letter airline and four digits read like an airport and its time, so the route is looked for
+// after the flight number. First without times ("DLH1234 FRA-NCE": DLH is also Duluth), then with them, as a last resort.
+const NUMBERED_PAIR = /\b[A-Z]{3}\s?\d{4}\s*[-–:]?\s+([A-Z]{3})\s*[-–>/ ]+\s*([A-Z]{3})\b/;
+const NUMBERED_TIMED_PAIR = /\b[A-Z]{3}\s?\d{4}\s*[-–:]?\s+([A-Z]{3})\s*(?:\d{4}Z?|\d{1,2}:\d{2}Z?)\s*[-–>/ ]+\s*([A-Z]{3})\b/;
 const FLIGHT_NO = /\b([A-Z]{2,3}|[A-Z]\d|\d[A-Z])\s?(\d{1,4}[A-Z]?)\b/;
 
 /**
@@ -141,10 +145,10 @@ export function icalToRosterEvent(
   const pair = (t: string) => {
     const icao = t.match(ICAO_PAIR);
     if (icao) return [icao[1], icao[2]] as const;
-    const iata = t.match(IATA_PAIR);
-    if (iata) {
-      const a = iataToIcao(iata[1]!);
-      const b = iataToIcao(iata[2]!);
+    for (const re of [NUMBERED_PAIR, IATA_PAIR, NUMBERED_TIMED_PAIR]) {
+      const iata = t.match(re);
+      const a = iata && iataToIcao(iata[1]!);
+      const b = iata && iataToIcao(iata[2]!);
       if (a && b) return [a, b] as const;
     }
     return null;

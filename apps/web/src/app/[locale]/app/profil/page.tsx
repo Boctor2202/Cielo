@@ -98,7 +98,7 @@ export default function ProfilePage() {
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => (d ? { ...d, [k]: v } : d));
   const save = async () => {
-    await updatePilot({ ...draft, fullName: draft.fullName.trim(), homeBaseIcao: draft.homeBaseIcao?.trim().toUpperCase() || undefined, nationality: draft.nationality?.trim().toUpperCase() || undefined, licenceNumber: draft.licenceNumber?.trim() || undefined, birthDate: draft.birthDate || null, currentTypes: draft.currentTypes?.length ? draft.currentTypes : null, phone: formatPhoneIntl(draft.phone, draft.nationality?.trim() || pilot?.nationality) || undefined });
+    await updatePilot({ ...draft, authority: draft.authority ?? draft.regulatoryFramework, fullName: draft.fullName.trim(), homeBaseIcao: draft.homeBaseIcao?.trim().toUpperCase() || undefined, nationality: draft.nationality?.trim().toUpperCase() || undefined, licenceNumber: draft.licenceNumber?.trim() || undefined, birthDate: draft.birthDate || null, currentTypes: draft.currentTypes?.length ? draft.currentTypes : null, phone: formatPhoneIntl(draft.phone, draft.nationality?.trim() || pilot?.nationality) || undefined });
     setEditing(false);
     toast(t("saved"));
   };

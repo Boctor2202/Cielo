@@ -837,7 +837,7 @@
   "profile.language": "Sprachkompetenz",
   "profile.addInDocs": "In Dokumenten hinzufügen",
   "profile.currentTypes": "Aktuelle Muster",
-  "profile.currentTypesHint": "Die Luftfahrzeuge, die Sie derzeit fliegen (ICAO-Kennungen), durch Leerzeichen getrennt. Die Behörde wird unter Mehr festgelegt.",
+  "profile.currentTypesHint": "Die Luftfahrzeuge, die Sie derzeit fliegen (ICAO-Kennungen), durch Leerzeichen getrennt.",
   "profile.typesAuto": "Vorgeschlagen anhand Ihrer Musterberechtigungen und letzten Flüge",
   "profile.expired": "Abgelaufen",
   "profile.validUntil": "Gültig bis {date}",
