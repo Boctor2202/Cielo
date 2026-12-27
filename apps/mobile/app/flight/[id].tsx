@@ -27,7 +27,9 @@ import {
   isPilot,
   parseFlightReport,
   operatorIndex,
+  usualFunction,
 } from "@cielo/core";
+import Storage from "expo-sqlite/kv-store";
 import { announceGains } from "../../src/gains";
 import { airlines } from "../../src/airlines";
 import { OperatorField } from "../../src/components/OperatorField";
@@ -109,6 +111,22 @@ interface FormState {
   loggedShare: number;
 }
 
+/** "More details" left open by the pilot, on this phone. */
+const readDetails = () => {
+  try {
+    return Storage.getItemSync("gd-flight-details") === "1";
+  } catch {
+    return false;
+  }
+};
+const keepDetails = (open: boolean) => {
+  try {
+    Storage.setItemSync("gd-flight-details", open ? "1" : "0");
+  } catch {
+    /* for this flight only */
+  }
+};
+
 const nowClock = () => formatClock(new Date().toISOString());
 const normClock = (s: string) => {
   const c = parseClock(s);
@@ -180,6 +198,14 @@ function FlightForm() {
   const [saving, setSaving] = useState(false);
   const gear = useGear();
   const [advanced, setAdvanced] = useState(false);
+  // a new flight shows the essentials; the rest opens on demand, and stays open for a pilot who left it open
+  const [details, setDetails] = useState(() => !!existing || readDetails());
+  const toggleDetails = () => {
+    tap();
+    if (!existing) keepDetails(!details);
+    setDetails(!details);
+  };
+  const wantedExtras = extraFieldsFor(frameworkOf(pilot), pilot.authority).length > 0;
 
   function initialState(f: Flight | undefined, ev: typeof rosterEvent): FormState {
     if (f) {
@@ -252,7 +278,7 @@ function FlightForm() {
       registration: ac?.registration ?? "",
       typeIcao: "",
       operation: null,
-      function: pilot.defaultFunction,
+      function: usualFunction(flights, pilot.defaultFunction),
       picName: "",
       ifr: defaultIfrFor(pilot.defaultIfr, type),
       pilotFlying: pf,
@@ -397,6 +423,19 @@ function FlightForm() {
     .filter(Boolean)
     .join(" · ");
 
+  // what is already filled in under "More details", while it is folded
+  const detailsSummary = [
+    form.flightNumber,
+    form.isFstd ? "" : form.operator || recognisedOperator,
+    form.loggedShare < 1 ? `${t("flight.loggedShare")} ${shareLabel(form.loggedShare)}` : "",
+    form.autoNight ? "" : `${t("flight.night")} ${form.nightManual}`,
+    advancedSummary,
+    ...form.approaches.filter((a) => a.count > 0).map((a) => (a.count > 1 ? `${a.count} × ${a.type}` : a.type)),
+    form.remarks,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   const save = async (voidSignature = false) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date) || Number.isNaN(Date.parse(form.date))) return (setError(t("flight.invalidDate")), gear.fail(t("flight.invalidDate")));
     if (!form.isFstd && (!form.depIcao.trim() || !form.arrIcao.trim())) return (setError(t("flight.invalidAirports")), gear.fail(t("flight.invalidAirports")));
@@ -496,7 +535,7 @@ function FlightForm() {
         }}
         error={!!form[k] && !parseClock(form[k])}
       />
-      <Pressable onPress={() => (tap(), set(k, nowClock()))} hitSlop={6}>
+      <Pressable onPress={() => (tap(), set(k, nowClock()))} hitSlop={4} style={{ minHeight: 36, justifyContent: "center" }}>
         <Txt variant="small" color={c.accent}>
           {t("common.now")}
         </Txt>
@@ -516,6 +555,8 @@ function FlightForm() {
         {locked ? <Txt color={c.caution}>{t("flight.locked")}</Txt> : null}
 
         {/* Live preview of the values computed by @cielo/core deriveFlightTimes */}
+        {/* nothing to show before a time is given */}
+        {existing || derived.totalMin > 0 || input.fstdMin || derived.warnings.length ? (
         <Card style={{ borderColor: c.accent }}>
           <Txt variant="label">{t("flight.preview")}</Txt>
           <Row gap={space.md}>
@@ -534,6 +575,7 @@ function FlightForm() {
             </Txt>
           ))}
         </Card>
+        ) : null}
 
         {!existing ? (
           <Pressable onPress={() => void pasteReport()} style={{ flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: c.accent }}>
@@ -553,22 +595,6 @@ function FlightForm() {
               onPress={() => set("date", addDays(todayUtc(), -1))}
             />
           </Row>
-          <Field
-            label={t("flight.flightNumber")}
-            value={form.flightNumber}
-            monoValue
-            autoCapitalize="characters"
-            autoCorrect={false}
-            onChangeText={(s) => set("flightNumber", s)}
-            placeholder="AFR1234"
-          />
-          {!form.isFstd ? (
-            <View style={{ gap: 4 }}>
-              <Txt variant="label">{t("flight.operator")}</Txt>
-              <OperatorField value={form.operator} onChange={(s) => set("operator", s)} known={operators.all} placeholder={recognisedOperator ?? t("flight.operatorPh")} />
-              {!form.operator && recognisedOperator ? <Txt variant="small">{t("flight.operatorRecognised")}</Txt> : null}
-            </View>
-          ) : null}
         </Card>
 
         {form.isFstd ? (
@@ -648,7 +674,7 @@ function FlightForm() {
             ) : null}
           </Pressable>
           </Coach>
-          <AircraftPhoto registration={shownReg} />
+          {details ? <AircraftPhoto registration={shownReg} /> : null}
           {!selectedAircraft ? (
             <AircraftTypeField
               types={aircraftTypes}
@@ -668,23 +694,6 @@ function FlightForm() {
               }}
             />
           ) : null}
-          <Segmented<OperationMode>
-            label={t("flight.operation")}
-            value={form.operation ?? selectedAircraft?.defaultOperation ?? (selectedType?.multiPilot ? "multi_pilot" : "single_pilot")}
-            onChange={(v) => set("operation", v)}
-            options={[
-              { value: "single_pilot", label: t("flight.singlePilot") },
-              { value: "multi_pilot", label: t("flight.multiPilot") },
-            ]}
-          />
-          {(form.operation ?? selectedAircraft?.defaultOperation ?? (selectedType?.multiPilot ? "multi_pilot" : "single_pilot")) === "multi_pilot" ? (
-            <Segmented<string>
-              label={t("flight.loggedShare")}
-              value={shareLabel(form.loggedShare)}
-              onChange={(x) => set("loggedShare", LOGGED_SHARES.find((sh) => shareLabel(sh) === x) ?? 1)}
-              options={LOGGED_SHARES.map((sh) => ({ value: shareLabel(sh), label: sh === 1 ? t("flight.loggedAll") : shareLabel(sh) }))}
-            />
-          ) : null}
           <Txt variant="label">{t("flight.function")}</Txt>
           <Row style={{ flexWrap: "wrap" }}>
             {PILOT_FUNCTIONS.map((fn) => (
@@ -700,13 +709,6 @@ function FlightForm() {
           />
           <ToggleRow label={t("flight.ifr")} value={form.ifr} onChange={(v) => set("ifr", v)} />
           <ToggleRow label={t("flight.pilotFlying")} value={form.pilotFlying} onChange={(v) => set("pilotFlying", v)} />
-        </Card>
-
-        <Card>
-          <ToggleRow label={t("flight.autoNight")} value={form.autoNight} onChange={(v) => set("autoNight", v)} />
-          {!form.autoNight ? (
-            <DurationField label={t("flight.nightManual")} value={form.nightManual} onChange={(s) => set("nightManual", s)} />
-          ) : null}
           <ToggleRow label={t("flight.autoLandings")} value={form.autoLandings} onChange={(v) => set("autoLandings", v)} />
           {!form.autoLandings ? (
             <View style={{ gap: space.md }}>
@@ -725,6 +727,63 @@ function FlightForm() {
               <Stepper label={t("flight.x.hudTakeoffs")} value={form.hudTakeoffs} onChange={(v) => set("hudTakeoffs", v)} />
               <Stepper label={t("flight.x.hudLandings")} value={form.hudLandings} onChange={(v) => set("hudLandings", v)} />
             </Row>
+          ) : null}
+        </Card>
+
+        {/* what this pilot's authority requires stays in sight */}
+        {wantedExtras ? <ExtraEntries form={form} set={set} /> : null}
+
+        {/* the rest, folded: most flights are saved without it */}
+        <Coach id="flight.more">
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: details }} onPress={toggleDetails} style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: space.lg }}>
+          <Row style={{ justifyContent: "space-between" }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt style={{ fontWeight: "700" }} color={c.accent}>{t("flight.more")}</Txt>
+              {!details ? <Txt variant="small">{detailsSummary || t("flight.moreHint")}</Txt> : null}
+            </View>
+            <Ionicons name={details ? "chevron-up" : "chevron-down"} size={18} color={c.accent} />
+          </Row>
+        </Pressable>
+        </Coach>
+        {details ? (
+          <>
+        <Card>
+          <Field
+            label={t("flight.flightNumber")}
+            value={form.flightNumber}
+            monoValue
+            autoCapitalize="characters"
+            autoCorrect={false}
+            onChangeText={(s) => set("flightNumber", s)}
+            placeholder="AFR1234"
+          />
+          {!form.isFstd ? (
+            <View style={{ gap: 4 }}>
+              <Txt variant="label">{t("flight.operator")}</Txt>
+              <OperatorField value={form.operator} onChange={(s) => set("operator", s)} known={operators.all} placeholder={recognisedOperator ?? t("flight.operatorPh")} />
+              {!form.operator && recognisedOperator ? <Txt variant="small">{t("flight.operatorRecognised")}</Txt> : null}
+            </View>
+          ) : null}
+          <Segmented<OperationMode>
+            label={t("flight.operation")}
+            value={form.operation ?? selectedAircraft?.defaultOperation ?? (selectedType?.multiPilot ? "multi_pilot" : "single_pilot")}
+            onChange={(v) => set("operation", v)}
+            options={[
+              { value: "single_pilot", label: t("flight.singlePilot") },
+              { value: "multi_pilot", label: t("flight.multiPilot") },
+            ]}
+          />
+          {(form.operation ?? selectedAircraft?.defaultOperation ?? (selectedType?.multiPilot ? "multi_pilot" : "single_pilot")) === "multi_pilot" ? (
+            <Segmented<string>
+              label={t("flight.loggedShare")}
+              value={shareLabel(form.loggedShare)}
+              onChange={(x) => set("loggedShare", LOGGED_SHARES.find((sh) => shareLabel(sh) === x) ?? 1)}
+              options={LOGGED_SHARES.map((sh) => ({ value: shareLabel(sh), label: sh === 1 ? t("flight.loggedAll") : shareLabel(sh) }))}
+            />
+          ) : null}
+          <ToggleRow label={t("flight.autoNight")} value={form.autoNight} onChange={(v) => set("autoNight", v)} />
+          {!form.autoNight ? (
+            <DurationField label={t("flight.nightManual")} value={form.nightManual} onChange={(s) => set("nightManual", s)} />
           ) : null}
         </Card>
 
@@ -826,11 +885,13 @@ function FlightForm() {
           />
         </Card>
 
-        <ExtraEntries form={form} set={set} />
+        {wantedExtras ? null : <ExtraEntries form={form} set={set} />}
 
         <Card>
           <Field label={t("flight.remarks")} value={form.remarks} multiline onChangeText={(s) => set("remarks", s)} />
         </Card>
+          </>
+        ) : null}
 
         {existing && !existing.isFstd ? <FlightTrackCard flightId={existing.id} /> : null}
         {existing ? <FlightSignature flight={existing} /> : null}

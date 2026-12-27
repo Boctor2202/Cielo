@@ -7,24 +7,12 @@ import { RosterMonth } from "../../src/components/RosterMonth";
 import { useWide, Button, EmptyState, Fab, Glass, Row, Segmented, Txt } from "../../src/components/ui";
 import { type I18nKey } from "../../src/i18n";
 import { useApp } from "../../src/state";
+import { KIND_ICON, dutyColor } from "../../src/components/NextDuties";
 import { RosterPdfError, pickAndImportRoster } from "../../src/rosterImport";
 import { Requires } from "../../src/components/Access";
 import { CalendarFeedsCard } from "../../src/components/CalendarFeedsCard";
 import { feedRosters, syncFeed } from "../../src/calendarFeeds";
 import { space, useTheme } from "../../src/theme";
-
-/** The icon of each kind of duty, in the list and its cards. */
-const KIND_ICON: Record<string, React.ComponentProps<typeof Ionicons>["name"]> = {
-  FLIGHT: "airplane",
-  DEADHEAD: "airplane-outline",
-  SIM: "desktop-outline",
-  STANDBY: "hourglass-outline",
-  GROUND: "business-outline",
-  OFF: "moon-outline",
-  REST: "bed-outline",
-  LEAVE: "sunny-outline",
-  OTHER: "ellipse-outline",
-};
 
 export default function Roster() {
   return (
@@ -121,7 +109,7 @@ function RosterScreen() {
   const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
   const dayTitle = (d: string) =>
     d === today ? t("common.today") : d === tomorrow ? t("roster.tomorrow") : new Date(`${d}T12:00:00Z`).toLocaleDateString(intlTag(locale), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-  const kindColor = (k: string) => (k === "FLIGHT" ? c.accent : k === "DEADHEAD" ? "#64D2FF" : k === "SIM" ? "#BF5AF2" : k === "STANDBY" ? c.caution : k === "OFF" || k === "REST" || k === "LEAVE" ? c.muted : "#0A84FF");
+  const kindColor = (k: string) => dutyColor(c, k);
 
   return (
     <View style={{ flex: 1, backgroundColor: "transparent" }}>
@@ -200,7 +188,7 @@ function RosterScreen() {
                         <View style={{ flex: 1, alignItems: "center", gap: 2 }}>
                           <Txt mono variant="small" style={{ fontSize: 11 }}>{formatDuration(minutes)}</Txt>
                           <View style={{ alignSelf: "stretch", height: 1.5, borderRadius: 1, backgroundColor: color, opacity: 0.5 }} />
-                          <Txt variant="small" style={{ fontSize: 10 }}>UTC</Txt>
+                          <Txt variant="small" style={{ fontSize: 11 }}>UTC</Txt>
                         </View>
                         <View style={{ alignItems: "flex-end" }}>
                           <Txt style={{ fontSize: 18, fontWeight: "700", letterSpacing: 0.5 }}>{e.arrIcao}</Txt>

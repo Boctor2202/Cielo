@@ -90,7 +90,7 @@ export function GainsSheet() {
               <Ionicons name={x.icon} size={14} color={c.accent} />
               <Txt mono color="#fff" style={{ fontSize: 18, fontWeight: "700", marginTop: 2 }}>{x.text}</Txt>
               <Txt variant="small" color="rgba(255,255,255,0.6)" numberOfLines={1}>{x.sub}</Txt>
-              {x.detail ? <Txt mono variant="small" color="rgba(255,255,255,0.45)" numberOfLines={1} style={{ fontSize: 10 }}>{x.detail}</Txt> : null}
+              {x.detail ? <Txt mono variant="small" color="rgba(255,255,255,0.45)" numberOfLines={1} style={{ fontSize: 11 }}>{x.detail}</Txt> : null}
             </View>
           ))}
         </View>

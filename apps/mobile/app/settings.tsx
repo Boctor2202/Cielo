@@ -188,6 +188,7 @@ export default function SettingsScreen() {
             <Chip key={f} label={f} selected={pilot.defaultFunction === f} onPress={() => void app.savePilot({ defaultFunction: f })} />
           ))}
         </Row>
+        <Txt variant="small">{t("more.defaultFunctionHint")}</Txt>
         <Segmented<TimeDisplay>
           label={t("more.timeDisplay")}
           value={pilot.timeDisplay}

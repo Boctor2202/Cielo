@@ -334,7 +334,7 @@ export function Button({
         onPressOut={press.onPressOut}
         style={({ pressed }) => [
           styles.button,
-          small && { paddingVertical: 7, paddingHorizontal: space.md },
+          small && { paddingVertical: 7, paddingHorizontal: space.md, minHeight: 44 },
           { backgroundColor: bg, borderColor: border, opacity: disabled ? 0.4 : pressed ? 0.85 : 1 },
           style,
         ]}
@@ -484,6 +484,7 @@ export function Stepper({ label, value, onChange }: { label: string; value: numb
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${label} ${txt}`}
+      hitSlop={3}
       onPress={() => (tap(), onChange(Math.max(0, value + d)))}
       style={[styles.stepBtn, { backgroundColor: glass(c).input }]}
     >
@@ -540,6 +541,7 @@ export function Chip({ label, selected, onPress: press }: { label: string; selec
   return (
     <Pressable
       onPress={onPress}
+      hitSlop={2}
       style={[styles.chip, { borderColor: selected ? c.accent : glass(c).edge, backgroundColor: selected ? c.accent : glass(c).input }]}
     >
       <Text style={{ color: selected ? c.onAccent : c.text, fontSize: 13, ...font.medium }}>{label}</Text>
@@ -596,10 +598,10 @@ const styles = StyleSheet.create({
   button: { borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: space.lg, alignItems: "center", justifyContent: "center", borderWidth: 1 },
   input: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 10, fontSize: 16 },
   segment: { flexDirection: "row", borderRadius: radius.md, padding: 3, gap: 3 },
-  segmentItem: { flex: 1, paddingVertical: 8, paddingHorizontal: 4, borderRadius: radius.sm + 1, alignItems: "center" },
-  stepBtn: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
+  segmentItem: { flex: 1, minHeight: 38, paddingVertical: 8, paddingHorizontal: 4, borderRadius: radius.sm + 1, alignItems: "center", justifyContent: "center" },
+  stepBtn: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   badge: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  chip: { borderWidth: 1, borderRadius: 999, minHeight: 40, minWidth: 44, justifyContent: "center", alignItems: "center", paddingHorizontal: 14, paddingVertical: 6 },
   fab: {
     position: "absolute",
     right: space.xl,

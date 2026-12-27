@@ -313,7 +313,7 @@ function Clock({ minute, label, sub, body }: { minute: number; label: string; su
         <Line x1={36} y1={36} {...hand(m * 6, 25)} stroke="#fff" strokeWidth={2.2} strokeLinecap="round" />
         <Circle cx={36} cy={36} r={3} fill="#fff" />
       </Svg>
-      <Txt style={{ fontSize: 10, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.5 }} color={NIGHT.soft}>{label}</Txt>
+      <Txt style={{ fontSize: 11, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.5 }} color={NIGHT.soft}>{label}</Txt>
       <Txt style={{ fontSize: 22, fontWeight: "800", fontVariant: ["tabular-nums"] }} color={NIGHT.text}>{minuteLabel(minute)}</Txt>
       <Txt variant="small" color={NIGHT.soft} style={{ fontSize: 11.5, textAlign: "center" }} numberOfLines={2}>{sub}</Txt>
     </View>
@@ -373,7 +373,7 @@ function Tracks({ plan }: { plan: LayoverSleepPlan }) {
       })}
       <Row style={{ justifyContent: "space-between" }}>
         {["00", "06", "12", "18", "24"].map((h) => (
-          <Txt key={h} style={{ fontSize: 10 }} color="#8f9cc4">{h}</Txt>
+          <Txt key={h} style={{ fontSize: 11 }} color="#8f9cc4">{h}</Txt>
         ))}
       </Row>
       <Row style={{ flexWrap: "wrap" }} gap={10}>
@@ -391,7 +391,7 @@ function Block({ span, color, text, ink }: { span: Span; color: string; text: st
   return (
     <View style={[styles.block, span, { backgroundColor: color }]}>
       {parseFloat(span.width) > 18 ? (
-        <Txt style={{ fontSize: 10.5, fontWeight: "800" }} color={ink} numberOfLines={1}>{text}</Txt>
+        <Txt style={{ fontSize: 11, fontWeight: "800" }} color={ink} numberOfLines={1}>{text}</Txt>
       ) : null}
     </View>
   );
@@ -437,7 +437,7 @@ function Stat({ icon, iconColor, value, label, tone }: { icon: React.ComponentPr
       <Row style={{ justifyContent: "space-between" }}>
         <Ionicons name={icon} size={18} color={iconColor} />
         <View style={{ borderRadius: 10, paddingHorizontal: 7, paddingVertical: 1, backgroundColor: pill + "22" }}>
-          <Txt style={{ fontSize: 10.5, fontWeight: "800" }} color={pill}>{t(`sleep.tone.${tone}` as I18nKey)}</Txt>
+          <Txt style={{ fontSize: 11, fontWeight: "800" }} color={pill}>{t(`sleep.tone.${tone}` as I18nKey)}</Txt>
         </View>
       </Row>
       <Txt style={{ fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] }}>{value}</Txt>

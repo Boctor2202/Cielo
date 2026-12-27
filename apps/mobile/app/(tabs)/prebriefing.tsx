@@ -694,7 +694,7 @@ function NotamRow({ n, leg, imp, open, onToggle, focused, onFocus }: { n: Notam;
         <Row style={{ flexWrap: "wrap" }} gap={6}>
           <Txt variant="small" mono color={c.text} style={{ fontWeight: "700", fontSize: 12 }}>{n.ref}</Txt>
           <View style={[styles.tag, { backgroundColor: glass(c).strong }]}>
-            <Txt variant="small" style={{ fontSize: 10.5 }}>{t(`pb.topic.${notamTopic(n)}` as I18nKey)}</Txt>
+            <Txt variant="small" style={{ fontSize: 11 }}>{t(`pb.topic.${notamTopic(n)}` as I18nKey)}</Txt>
           </View>
           <Txt variant="small" style={{ fontSize: 11.5 }}>{n.location}</Txt>
           {geo.shapes.length ? <Ionicons name="location" size={12} color={c.accent} /> : null}

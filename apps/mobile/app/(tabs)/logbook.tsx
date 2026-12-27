@@ -389,29 +389,29 @@ export default function Logbook() {
                   <View key={x.k} style={{ minWidth: 104, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14, borderWidth: 1, borderColor: x.lead ? c.accent + "66" : glass(c).edge, backgroundColor: x.lead ? c.accent + "1a" : glass(c).strong }}>
                     <Row gap={4} style={{ alignItems: "center" }}>
                       <Ionicons name={x.icon as keyof typeof Ionicons.glyphMap} size={12} color={x.lead ? c.accent : c.muted} />
-                      <Txt variant="small" style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: 0.6 }}>{x.k}</Txt>
+                      <Txt variant="small" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 0.6 }}>{x.k}</Txt>
                     </Row>
                     <Txt mono style={{ fontSize: 19, fontWeight: "700", marginTop: 2 }} color={x.lead ? c.accent : undefined}>{x.v}</Txt>
                   </View>
                 ))}
               </ScrollView>
               <Row style={{ justifyContent: "space-between", alignItems: "center", marginHorizontal: 4 }}>
-                <Pressable onPress={() => (tap(), setShowFilters((x) => !x))} hitSlop={6} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Pressable onPress={() => (tap(), setShowFilters((x) => !x))} hitSlop={14} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <Ionicons name="options-outline" size={15} color={filtersOn ? c.accent : c.muted} />
                   <Txt variant="small" color={filtersOn ? c.accent : c.muted}>{filtersOn ? t("log.filtersOn") : t("log.filters")}</Txt>
                 </Pressable>
-                <Pressable onPress={() => (tap(), toggleSim())} hitSlop={6} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Pressable onPress={() => (tap(), toggleSim())} hitSlop={14} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <Ionicons name={hideSim ? "checkbox" : "square-outline"} size={15} color={hideSim ? c.accent : c.muted} />
                   <Txt variant="small" color={hideSim ? c.accent : c.muted}>{t("log.hideSim")}</Txt>
                 </Pressable>
                 {access.canWrite && deletedFlights.length ? (
-                  <Pressable onPress={() => (tap(), setTrashOpen(true))} hitSlop={6} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  <Pressable onPress={() => (tap(), setTrashOpen(true))} hitSlop={14} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                     <Ionicons name="trash-outline" size={15} color={c.muted} />
                     <Txt variant="small" color={c.muted}>{t("trash.button", { n: deletedFlights.length })}</Txt>
                   </Pressable>
                 ) : null}
                 {access.canWrite ? (
-                  <Pressable onPress={() => (tap(), selecting ? stopSelecting() : setSelecting(true))} hitSlop={6} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  <Pressable onPress={() => (tap(), selecting ? stopSelecting() : setSelecting(true))} hitSlop={14} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                     <Ionicons name="checkbox-outline" size={15} color={selecting ? c.accent : c.muted} />
                     <Txt variant="small" color={selecting ? c.accent : c.muted}>{selecting ? t("log.assign.stop") : t("log.assign.start")}</Txt>
                   </Pressable>
@@ -549,7 +549,7 @@ export default function Logbook() {
                       <View style={{ flex: 1, flexDirection: "row", alignItems: "flex-start" }}>
                         <View style={{ flex: 1, minWidth: 0 }}>
                           <Txt mono style={{ fontSize: 17, fontWeight: "700", letterSpacing: 0.4 }}>{f.depIcao}</Txt>
-                          <Txt variant="small" numberOfLines={1} style={{ fontSize: 11 }}>{short(f.depIcao)}</Txt>
+                          <Txt variant="small" numberOfLines={1} style={{ fontSize: 12 }}>{short(f.depIcao)}</Txt>
                         </View>
                         {/* one length on every row, so the lines stand aligned */}
                         <View style={{ width: 44, height: 22, justifyContent: "center", alignItems: "center", marginHorizontal: 6 }}>
@@ -560,7 +560,7 @@ export default function Logbook() {
                         </View>
                         <View style={{ flex: 1, minWidth: 0 }}>
                           <Txt mono style={{ fontSize: 17, fontWeight: "700", letterSpacing: 0.4 }}>{f.arrIcao}</Txt>
-                          <Txt variant="small" numberOfLines={1} style={{ fontSize: 11 }}>{short(f.arrIcao)}</Txt>
+                          <Txt variant="small" numberOfLines={1} style={{ fontSize: 12 }}>{short(f.arrIcao)}</Txt>
                         </View>
                       </View>
                     )}

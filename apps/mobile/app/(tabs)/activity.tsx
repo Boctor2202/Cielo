@@ -3,15 +3,18 @@ import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { MenuGroup, MenuRow, Screen } from "../../src/components/ui";
 import { useApp } from "../../src/state";
+import { NextDuties } from "../../src/components/NextDuties";
 
-/** Activity: what the flying around the logbook is made of (roster, duty limits, layovers, time zones, radar, map). */
+/** Activity: the next duties, then what the flying around the logbook is made of (roster, duty limits, layovers, time zones, radar, map). */
 export default function Activity() {
-  const { t } = useApp();
+  const { t, access } = useApp();
+  const roster = access.has("roster");
   const ico = (name: React.ComponentProps<typeof Ionicons>["name"]) => <Ionicons name={name} size={17} color="#fff" />;
   return (
     <Screen>
+      {roster ? <NextDuties /> : null}
       <MenuGroup>
-        <MenuRow icon={ico("calendar")} color="#FF375F" label={t("more.roster")} onPress={() => router.navigate("/roster")} />
+        {roster ? null : <MenuRow icon={ico("calendar")} color="#FF375F" label={t("more.roster")} onPress={() => router.navigate("/roster")} />}
         <MenuRow icon={ico("clipboard")} color="#34C759" label={t("pb.title")} onPress={() => router.navigate("/prebriefing")} />
         <MenuRow icon={ico("moon-outline")} color="#6E5BEA" label={t("sleep.title")} onPress={() => router.navigate("/sleep")} />
         <MenuRow icon={ico("timer")} color="#FF453A" label={t("more.ftl")} onPress={() => router.navigate("/ftl")} />

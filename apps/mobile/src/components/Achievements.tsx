@@ -169,7 +169,7 @@ export function Achievements({ flights, opening, t, locale, pilot }: { flights: 
               {held ? <View style={{ position: "absolute", left: -30, top: -30, width: 100, height: 100, borderRadius: 50, backgroundColor: TIER[held.tier][0], opacity: 0.16 }} /> : null}
               <Emblem badge={shown} locked={!held} size={54} />
               <View style={{ flex: 1, gap: 3 }}>
-                <Txt variant="small" style={{ fontSize: 10.5, fontWeight: "700", letterSpacing: 0.8 }}>{t(`badges.series.${key}` as I18nKey).toUpperCase()}</Txt>
+                <Txt variant="small" style={{ fontSize: 11, fontWeight: "700", letterSpacing: 0.8 }}>{t(`badges.series.${key}` as I18nKey).toUpperCase()}</Txt>
                 <Txt style={{ fontWeight: "800", fontSize: 15 }}>{t(`badges.d.${shown.id}` as I18nKey)}</Txt>
                 <Txt variant="small" style={{ fontSize: 11.5 }}>{held ? t("badges.earned", { date: formatDate(held.on!, locale) }) : t(`badges.dd.${shown.id}` as I18nKey)}</Txt>
                 {steps.length > 1 ? (
@@ -213,7 +213,7 @@ export function Achievements({ flights, opening, t, locale, pilot }: { flights: 
                     <Row key={l.hours} gap={12} style={{ alignItems: "center", padding: 12, borderRadius: 14, borderWidth: 1, borderStyle: got ? "solid" : "dashed", borderColor: c.scheme === "dark" ? "rgba(255,255,255,0.10)" : "rgba(10,22,38,0.12)" }}>
                       <Wings hours={l.hours} tier={l.tier} locked={!got} width={84} />
                       <View style={{ flex: 1, gap: 2 }}>
-                        <Txt variant="small" style={{ fontSize: 10.5, fontWeight: "800", letterSpacing: 0.8 }} color={TIER[l.tier][1]}>{t(`badges.title.${l.hours}` as I18nKey).toUpperCase()}</Txt>
+                        <Txt variant="small" style={{ fontSize: 11, fontWeight: "800", letterSpacing: 0.8 }} color={TIER[l.tier][1]}>{t(`badges.title.${l.hours}` as I18nKey).toUpperCase()}</Txt>
                         <Txt style={{ fontWeight: "700" }}>{t("badges.club", { n: l.hours.toLocaleString() })}</Txt>
                         <Txt variant="small">{got ? t("badges.reached") : t("badges.hoursLeft", { n: (l.hours - h).toLocaleString() })}</Txt>
                       </View>

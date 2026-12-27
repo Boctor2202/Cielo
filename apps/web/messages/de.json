@@ -1451,7 +1451,9 @@
       "adsbHint": "Geben Sie das Kennzeichen ein: Geardown findet die Flugplätze und tatsächlichen Zeiten seiner Flüge der letzten 10 Tage.",
       "registration": "Kennzeichen",
       "durationNoTimes": "Flugzeit (ohne Uhrzeiten)",
-      "durationNoTimesHint": "Ohne Block-Uhrzeiten: die im Flugbuch eingetragene Flugzeit, in Ihren Summen gezählt."
+      "durationNoTimesHint": "Ohne Block-Uhrzeiten: die im Flugbuch eingetragene Flugzeit, in Ihren Summen gezählt.",
+      "more": "Weitere Angaben",
+      "moreHint": "Nacht, Instrumentenzeit, Anflüge, Bemerkungen…"
     },
     "signature": {
       "title": "Flugsignatur",
@@ -2396,7 +2398,8 @@
       "resetArchive": "Archiv herunterladen",
       "resetArchiveAgain": "Erneut herunterladen",
       "resetArchived": "Archiv heruntergeladen: bewahren Sie diese Dateien auf",
-      "resetAction": "Zurücksetzen"
+      "resetAction": "Zurücksetzen",
+      "defaultFunctionHint": "Für ein leeres Flugbuch und für Importe. Danach übernimmt ein neuer Flug die Funktion des letzten."
     },
     "functions": {
       "PIC": "Verantwortlicher Pilot (PIC)",

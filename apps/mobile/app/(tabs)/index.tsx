@@ -381,7 +381,7 @@ export default function Dashboard() {
           <View style={{ marginHorizontal: -18, marginBottom: 6 }}>
             <CityPhoto icao={layover.airportIcao} height={86} />
           </View>
-          <Txt variant="small" numberOfLines={1} style={{ fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase", fontSize: 10 }}>{widgetLabel(id, locale)}</Txt>
+          <Txt variant="small" numberOfLines={1} style={{ fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase", fontSize: 11 }}>{widgetLabel(id, locale)}</Txt>
           <Txt numberOfLines={1} style={{ fontSize: 18, fontWeight: "800" }}>{lookupAirport(layover.airportIcao)?.city || layover.airportIcao}</Txt>
           <Txt variant="small" numberOfLines={1}>{[layover.airportIcao, layover.arrivalUtc ? formatDate(layover.arrivalUtc.slice(0, 10), locale) : layover.hotelName].filter(Boolean).join(" · ")}</Txt>
         </Card>
@@ -390,7 +390,7 @@ export default function Dashboard() {
     if (id === "nextBadge" && badge)
       return (
         <Card onPress={openBadges} style={{ flex: 1, minHeight: 92, gap: 4 }}>
-          <Txt variant="small" numberOfLines={1} style={{ fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase", fontSize: 10.5 }}>{widgetLabel(id, locale)}</Txt>
+          <Txt variant="small" numberOfLines={1} style={{ fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase", fontSize: 11 }}>{widgetLabel(id, locale)}</Txt>
           <Row style={{ alignItems: "center", gap: 8 }}>
             <Emblem badge={badge} size={30} />
             <Txt numberOfLines={1} style={{ flex: 1, fontSize: 16, fontWeight: "800" }} color="#A78BFA">{t(`badges.d.${badge.id}` as I18nKey)}</Txt>
@@ -410,7 +410,7 @@ export default function Dashboard() {
           <View style={{ width: 24, height: 24, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: `${tone}26` }}>
             <Ionicons name={LOOK[id].icon} size={13} color={tone} />
           </View>
-          <Txt variant="small" numberOfLines={1} style={{ flex: 1, fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase", fontSize: 10 }}>{widgetLabel(id, locale)}</Txt>
+          <Txt variant="small" numberOfLines={1} style={{ flex: 1, fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase", fontSize: 11 }}>{widgetLabel(id, locale)}</Txt>
           {x.go || locked ? <Ionicons name="chevron-forward" size={13} color={c.muted} /> : null}
         </Row>
         <Txt numberOfLines={1} style={{ fontSize: 20, fontWeight: "800" }} color={locked ? c.muted : x.color}>{locked ? "Max" : x.value}</Txt>
@@ -418,7 +418,7 @@ export default function Dashboard() {
           {x.sub && !locked ? <Txt variant="small" numberOfLines={1} style={{ flex: 1 }}>{x.sub}</Txt> : <View style={{ flex: 1 }} />}
           {x.chip && !locked ? (
             <View style={{ borderRadius: 99, paddingHorizontal: 7, paddingVertical: 2, backgroundColor: `${tone}26` }}>
-              <Txt mono style={{ fontSize: 10.5, fontWeight: "700" }} color={tone}>{x.chip}</Txt>
+              <Txt mono style={{ fontSize: 11, fontWeight: "700" }} color={tone}>{x.chip}</Txt>
             </View>
           ) : null}
         </Row>
@@ -451,7 +451,7 @@ export default function Dashboard() {
             : []),
           { icon: "remove" as const, on: () => setDraft(widgets.filter((_, j) => j !== i)), off: false, danger: true },
         ].map((b, k) => (
-          <Pressable key={k} disabled={b.off} onPress={b.on} hitSlop={6} style={{ width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: b.danger ? "#EF4444" : "rgba(148,163,184,0.25)", opacity: b.off ? 0.3 : 1 }}>
+          <Pressable key={k} disabled={b.off} onPress={b.on} hitSlop={4} style={{ width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: b.danger ? "#EF4444" : "rgba(148,163,184,0.25)", opacity: b.off ? 0.3 : 1 }}>
             <Ionicons name={b.icon} size={16} color="#fff" />
           </Pressable>
         ))}
@@ -573,11 +573,11 @@ function Clocks() {
   return (
     <Row style={{ gap: 8 }}>
       <View style={box}>
-        <Txt variant="small" style={{ fontWeight: "700", fontSize: 10.5, letterSpacing: 0.8 }}>UTC</Txt>
+        <Txt variant="small" style={{ fontWeight: "700", fontSize: 11, letterSpacing: 0.8 }}>UTC</Txt>
         <Txt mono style={{ fontSize: 20, fontWeight: "700" }}>{hm("UTC")}</Txt>
       </View>
       <View style={box}>
-        <Txt variant="small" style={{ fontWeight: "700", fontSize: 10.5, letterSpacing: 0.8 }}>{t("dash.localTime")}</Txt>
+        <Txt variant="small" style={{ fontWeight: "700", fontSize: 11, letterSpacing: 0.8 }}>{t("dash.localTime")}</Txt>
         <Txt mono style={{ fontSize: 20, fontWeight: "700" }}>{hm()}</Txt>
         <Txt variant="small" numberOfLines={1} style={{ flexShrink: 1 }} color={c.muted}>{city ? `${city} · ${offset}` : offset}</Txt>
       </View>

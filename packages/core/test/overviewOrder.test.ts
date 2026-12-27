@@ -62,5 +62,9 @@ describe("a new feature of the Max plan", () => {
     const news = COACH_NEWS.filter((n) => n.id === "ftl.margin");
     expect(coachNewsFor({ ...p, max: true }, news)?.id).toBe("ftl.margin");
     expect(coachNewsFor(p, news)).toBeNull();
+    const form = COACH_NEWS.filter((n) => n.id === "flight.more");
+    const later = { ...p, now: Date.parse("2027-01-05T00:00:00Z") };
+    expect(coachNewsFor({ ...later, write: true }, form)?.id).toBe("flight.more");
+    expect(coachNewsFor(later, form)).toBeNull();
   });
 });

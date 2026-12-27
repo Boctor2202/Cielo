@@ -211,7 +211,7 @@ export default function LiveFlightScreen() {
               onPress={() => editClock(s)}
               style={{ flex: 1, alignItems: "center", paddingVertical: 10, borderRadius: 14, backgroundColor: c.surface, borderWidth: 1, borderStyle: isNext ? "dashed" : "solid", borderColor: done ? c.accent + "88" : isNext ? c.muted : "transparent" }}
             >
-              <Txt variant="label" numberOfLines={1} style={{ fontSize: 10 }}>{t(`live.step.${s}` as I18nKey)}</Txt>
+              <Txt variant="label" numberOfLines={1} style={{ fontSize: 11 }}>{t(`live.step.${s}` as I18nKey)}</Txt>
               <Txt mono style={{ fontSize: 17, fontWeight: "700", marginTop: 2 }} color={done ? c.accent : c.muted}>{clock(f[s])}</Txt>
             </Pressable>
           );

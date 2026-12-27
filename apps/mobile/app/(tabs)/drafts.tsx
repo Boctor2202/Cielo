@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Alert, View } from "react-native";
 import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { formatClock, formatDuration, minutesBetween, type Flight } from "@cielo/core";
+import { formatClock, formatDuration, minutesBetween, type Flight, usualFunction } from "@cielo/core";
 import { Button, Card, EmptyState, Row, Screen, Txt, tap } from "../../src/components/ui";
 import { formatDate } from "../../src/i18n";
 import { dismissDraft, draftAircraft, draftToFlight, learnCrewNames, loadDismissed, pendingDrafts } from "../../src/flightDrafts";
@@ -92,7 +92,7 @@ export default function Drafts() {
                   {e.flightNumber ? ` · ${e.flightNumber}` : ""}
                 </Txt>
                 <Txt variant="small">
-                  {[ac?.registration ?? e.aircraftReg, type ? `${type.icao}` : e.aircraftTypeIcao, pilot.defaultFunction].filter(Boolean).join(" · ") || t("drafts.noAircraft")}
+                  {[ac?.registration ?? e.aircraftReg, type ? `${type.icao}` : e.aircraftTypeIcao, usualFunction(flights, pilot.defaultFunction)].filter(Boolean).join(" · ") || t("drafts.noAircraft")}
                 </Txt>
                 <Txt variant="small" color={c.muted}>{t("drafts.scheduledNote")}</Txt>
                 <Row gap={space.sm}>

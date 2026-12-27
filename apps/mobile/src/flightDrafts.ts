@@ -3,6 +3,7 @@ import {
   defaultIfrFor,
   deriveFlightTimes,
   formatClock,
+  usualFunction,
   type Aircraft,
   type AircraftType,
   type Flight,
@@ -129,7 +130,9 @@ export function draftToFlight(e: RosterEvent, ctx: DraftContext): Partial<Flight
   // a printed roster (Leon) names the captain and the crew by code: the pilot's function follows
   const rosterCrew = e.crew ?? [];
   const captain = rosterCrew.find((c) => c.role === "CPT");
-  const fn = captain ? (pilot.defaultFunction === "PIC" ? "SIC" : pilot.defaultFunction) : rosterCrew.some((c) => c.role === "FO") ? "PIC" : pilot.defaultFunction;
+  // else the function of the flight before this one
+  const usual = usualFunction(ctx.previous ? [ctx.previous] : [], pilot.defaultFunction);
+  const fn = captain ? (usual === "PIC" ? "SIC" : usual) : rosterCrew.some((c) => c.role === "FO") ? "PIC" : usual;
   const nameOf = (code: string) => ctx.crewNames?.get(code) ?? code;
   const input: FlightFormInput = {
     date: e.startUtc.slice(0, 10),

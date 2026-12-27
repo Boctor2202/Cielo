@@ -26,7 +26,7 @@ function DayBlock({ d, m, color }: { d: string; m: string; color: string }) {
   return (
     <View style={{ width: 52, borderRadius: 12, overflow: "hidden", borderWidth: 1, borderColor: c.scheme === "dark" ? "rgba(255,255,255,0.12)" : "rgba(10,22,38,0.12)" }}>
       <View style={{ backgroundColor: color, paddingVertical: 2, alignItems: "center" }}>
-        <Txt style={{ fontSize: 10, fontWeight: "800", letterSpacing: 0.8 }} color="#04140A">{m}</Txt>
+        <Txt style={{ fontSize: 11, fontWeight: "800", letterSpacing: 0.8 }} color="#04140A">{m}</Txt>
       </View>
       <View style={{ paddingVertical: 4, alignItems: "center" }}>
         <Txt mono style={{ fontSize: 20, fontWeight: "800" }}>{d}</Txt>

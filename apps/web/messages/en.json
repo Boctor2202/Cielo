@@ -1451,7 +1451,9 @@
       "adsbHint": "Enter the registration: Geardown finds the airports and actual times of its flights over the last 10 days.",
       "registration": "Registration",
       "durationNoTimes": "Flight time (no times)",
-      "durationNoTimesHint": "Without off- and on-block times: the flight time written in your logbook, counted in your totals."
+      "durationNoTimesHint": "Without off- and on-block times: the flight time written in your logbook, counted in your totals.",
+      "more": "More details",
+      "moreHint": "Night, instrument time, approaches, remarks…"
     },
     "signature": {
       "title": "Flight signature",
@@ -2396,7 +2398,8 @@
       "resetArchive": "Download the archive",
       "resetArchiveAgain": "Download again",
       "resetArchived": "Archive downloaded: keep these files",
-      "resetAction": "Reset"
+      "resetAction": "Reset",
+      "defaultFunctionHint": "For an empty logbook and for imports. After that, a new flight takes the function of your last one."
     },
     "functions": {
       "PIC": "Pilot in command (PIC)",

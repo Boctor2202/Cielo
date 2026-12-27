@@ -58,7 +58,7 @@ export function LiveFlightCard() {
           <Ionicons name="airplane" size={24} color={c.onAccent} />
         )}
       </View>
-      <Txt numberOfLines={1} style={{ fontSize: 10.5, fontWeight: "700", maxWidth: 84, textAlign: "center" }} color={c.accent}>
+      <Txt numberOfLines={1} style={{ fontSize: 11, fontWeight: "700", maxWidth: 84, textAlign: "center" }} color={c.accent}>
         {running ? (step ? t(`live.step.${step}` as I18nKey) : t("live.toSave")) : t("live.short")}
       </Txt>
     </Pressable>

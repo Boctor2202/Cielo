@@ -182,7 +182,7 @@ function FlightContextView({ flightId, points }: { flightId: string; points: Tra
           )}
         </>
       ) : null}
-      <Txt variant="small" style={{ fontSize: 10.5 }}>{t("ctx.disclaimer")}</Txt>
+      <Txt variant="small" style={{ fontSize: 11 }}>{t("ctx.disclaimer")}</Txt>
     </View>
   );
 }

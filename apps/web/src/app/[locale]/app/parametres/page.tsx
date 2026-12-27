@@ -262,7 +262,7 @@ function SettingsPage() {
                 ))}
               </select>
             </Field>
-            <Field label={t("defaultFunction")}>
+            <Field label={t("defaultFunction")} hint={t("defaultFunctionHint")}>
               <select className="input" value={v.defaultFunction} onChange={(e) => patch({ defaultFunction: e.target.value as Pilot["defaultFunction"] })}>
                 {PILOT_FUNCTIONS.map((f) => <option key={f} value={f}>{tfn(f)}</option>)}
               </select>

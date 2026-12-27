@@ -1451,7 +1451,9 @@
       "adsbHint": "Introduzca la matrícula: Geardown encuentra los aeropuertos y las horas reales de sus vuelos de los últimos 10 días.",
       "registration": "Matrícula",
       "durationNoTimes": "Tiempo de vuelo (sin horas)",
-      "durationNoTimesHint": "Sin horas de calzos: el tiempo de vuelo anotado en su libro, contado en sus totales."
+      "durationNoTimesHint": "Sin horas de calzos: el tiempo de vuelo anotado en su libro, contado en sus totales.",
+      "more": "Más detalles",
+      "moreHint": "Noche, tiempo de instrumentos, aproximaciones, observaciones…"
     },
     "signature": {
       "title": "Firma del vuelo",
@@ -2396,7 +2398,8 @@
       "resetArchive": "Descargar el archivo",
       "resetArchiveAgain": "Descargar de nuevo",
       "resetArchived": "Archivo descargado: conserve estos ficheros",
-      "resetAction": "Restablecer"
+      "resetAction": "Restablecer",
+      "defaultFunctionHint": "Para un libro vacío y para las importaciones. Después, un vuelo nuevo toma la función del último."
     },
     "functions": {
       "PIC": "Piloto al mando (PIC)",

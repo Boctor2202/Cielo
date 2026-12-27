@@ -41,7 +41,7 @@ export function TopAirports({ title, items }: { title: string; items: { key: str
               </View>
               <View style={{ alignItems: "flex-end" }}>
                 <Txt mono style={{ fontSize: 16, fontWeight: "800" }}>{a.flights.toLocaleString()}</Txt>
-                <Txt variant="small" style={{ fontSize: 9, letterSpacing: 0.8 }}>{t("stats.movementsShort").toUpperCase()}</Txt>
+                <Txt variant="small" style={{ fontSize: 11, letterSpacing: 0.8 }}>{t("stats.movementsShort").toUpperCase()}</Txt>
               </View>
             </Row>
             <View style={{ marginLeft: 36 }}>
@@ -101,7 +101,7 @@ function Tile({ item: r, first, share, format }: { item: FleetItem; first: boole
           )}
           {first ? (
             <View style={{ position: "absolute", left: 8, top: 8, backgroundColor: "rgba(0,0,0,0.6)", borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3 }}>
-              <Txt style={{ fontSize: 9.5, fontWeight: "800", letterSpacing: 0.8 }} color="#FCD34D">{t("stats.mostFlown").toUpperCase()}</Txt>
+              <Txt style={{ fontSize: 11, fontWeight: "800", letterSpacing: 0.8 }} color="#FCD34D">{t("stats.mostFlown").toUpperCase()}</Txt>
             </View>
           ) : null}
         </View>
@@ -119,17 +119,17 @@ function Tile({ item: r, first, share, format }: { item: FleetItem; first: boole
         <Row style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
           <View>
             <Txt mono style={{ fontSize: 16, fontWeight: "800" }}>{format(r.minutes)}</Txt>
-            <Txt variant="small" style={{ fontSize: 9, letterSpacing: 0.8 }}>{t("stats.hoursShort").toUpperCase()}</Txt>
+            <Txt variant="small" style={{ fontSize: 11, letterSpacing: 0.8 }}>{t("stats.hoursShort").toUpperCase()}</Txt>
           </View>
           <View style={{ alignItems: "flex-end" }}>
             <Txt mono style={{ fontSize: 16, fontWeight: "800" }}>{r.flights.toLocaleString()}</Txt>
-            <Txt variant="small" style={{ fontSize: 9, letterSpacing: 0.8 }}>{t("stats.flightsShort").toUpperCase()}</Txt>
+            <Txt variant="small" style={{ fontSize: 11, letterSpacing: 0.8 }}>{t("stats.flightsShort").toUpperCase()}</Txt>
           </View>
         </Row>
         <Track ratio={share} height={4} />
         {photo ? (
           <Pressable onPress={open} hitSlop={6}>
-            <Txt variant="small" numberOfLines={1} style={{ fontSize: 10 }}>
+            <Txt variant="small" numberOfLines={1} style={{ fontSize: 11 }}>
               {t("photo.credit", { name: photo.photographer })} <Txt variant="small" style={{ fontSize: 10, textDecorationLine: "underline" }}>Planespotters.net</Txt>
             </Txt>
           </Pressable>

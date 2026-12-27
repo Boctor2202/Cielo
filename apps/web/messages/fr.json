@@ -1451,7 +1451,9 @@
       "adsbHint": "Saisissez l'immatriculation : Geardown retrouve les aéroports et les heures réelles de ses vols des 10 derniers jours.",
       "registration": "Immatriculation",
       "durationNoTimes": "Temps de vol (sans heures)",
-      "durationNoTimesHint": "Sans heures de départ et d'arrivée : le temps de vol inscrit dans votre carnet, compté dans vos totaux."
+      "durationNoTimesHint": "Sans heures de départ et d'arrivée : le temps de vol inscrit dans votre carnet, compté dans vos totaux.",
+      "more": "Plus de détails",
+      "moreHint": "Nuit, temps aux instruments, approches, remarques…"
     },
     "signature": {
       "title": "Signature du vol",
@@ -2396,7 +2398,8 @@
       "resetArchive": "Télécharger l'archive",
       "resetArchiveAgain": "Télécharger à nouveau",
       "resetArchived": "Archive téléchargée : gardez ces fichiers",
-      "resetAction": "Remettre à zéro"
+      "resetAction": "Remettre à zéro",
+      "defaultFunctionHint": "Pour un carnet vide et pour les imports. Ensuite, un nouveau vol reprend la fonction du dernier."
     },
     "functions": {
       "PIC": "Commandant de bord (PIC)",

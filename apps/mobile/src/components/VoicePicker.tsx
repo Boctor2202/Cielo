@@ -122,7 +122,7 @@ function VoiceSheet({ voices, locale, onClose }: { voices: RogerVoice[] | null; 
     <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
       <Text style={{ color: c.text, fontSize: 16 }}>{v.name}</Text>
       <View style={{ backgroundColor: tierColor[v.tier], borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1 }}>
-        <Text style={{ color: v.tier === "standard" ? c.muted : "#fff", fontSize: 10, ...font.semibold, textTransform: "uppercase" }}>{t(TIER_KEY[v.tier])}</Text>
+        <Text style={{ color: v.tier === "standard" ? c.muted : "#fff", fontSize: 11, ...font.semibold, textTransform: "uppercase" }}>{t(TIER_KEY[v.tier])}</Text>
       </View>
     </View>
   );

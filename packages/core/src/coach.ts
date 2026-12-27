@@ -151,6 +151,8 @@ const TEXT: Record<string, [string, string, string, string]> = {
   "roger.ask": ["Ask a question, or press one of the examples.", "Posez une question, ou choisissez un exemple.", "Stellen Sie eine Frage oder wählen Sie ein Beispiel.", "Haga una pregunta o elija un ejemplo."],
   "coach.setting": ["It is here. Turn it on: Geardown lights up each button and guides you step by step.", "C'est ici. Activez-le : Geardown éclaire chaque bouton et vous guide pas à pas.", "Hier ist er. Schalten Sie ihn ein: Geardown hebt jede Schaltfläche hervor und führt Sie Schritt für Schritt.", "Está aquí. Actívelo: Geardown resalta cada botón y le guía paso a paso."],
   "ftl.margin": ["The limit closest to being reached, with the time left. The others are below. Indicative figures.", "La limite la plus proche, avec le temps restant. Les autres sont en dessous. Chiffres indicatifs.", "Die nächste Grenze mit der verbleibenden Zeit. Die anderen stehen darunter. Angaben unverbindlich.", "El límite más próximo, con el tiempo restante. Los demás están debajo. Cifras orientativas."],
+  "activity.roster": ["Your next duties. Press to open the whole roster.", "Vos prochains services. Touchez pour ouvrir tout le roster.", "Ihre nächsten Dienste. Tippen Sie, um den ganzen Dienstplan zu öffnen.", "Sus próximos servicios. Pulse para abrir toda la programación."],
+  "flight.more": ["Approaches, night, remarks and the rest are here. Leave it open and it stays open next time.", "Les approches, la nuit, les remarques et le reste sont ici. Laissez-le ouvert : il le restera la prochaine fois.", "Anflüge, Nacht, Bemerkungen und der Rest sind hier. Bleibt es offen, ist es auch beim nächsten Mal offen.", "Las aproximaciones, la noche, las observaciones y el resto están aquí. Si lo deja abierto, seguirá abierto la próxima vez."],
   "tab.home": ["Home: your hours, your expiries and your next flights at a glance.", "Accueil : vos heures, vos échéances et vos prochains vols d'un coup d'œil.", "Start: Stunden, Ablaufdaten und nächste Flüge auf einen Blick.", "Inicio: sus horas, sus vencimientos y sus próximos vuelos de un vistazo."],
   "tab.logbook": ["Logbook: all your flights, to search, filter and correct.", "Carnet : tous vos vols, à chercher, filtrer et corriger.", "Flugbuch: alle Flüge zum Suchen, Filtern und Korrigieren.", "Logbook: todos sus vuelos, para buscar, filtrar y corregir."],
   "tab.new": ["This button adds a flight.", "Ce bouton ajoute un vol.", "Diese Schaltfläche fügt einen Flug hinzu.", "Este botón añade un vuelo."],
@@ -191,8 +193,8 @@ export interface CoachNews {
   since: string;
   /** the page to open; a platform left out does not announce it */
   open: { app?: string; web?: string };
-  /** true: only for a plan with every feature (Max, or the trial); the others would land on the paywall */
-  max?: boolean;
+  /** who can use it, the others would land on the paywall: "max", a plan with every feature; "write", any live plan */
+  needs?: "max" | "write";
   steps: CoachStep[];
   /** [en, fr, de, es] */
   name: [string, string, string, string];
@@ -217,7 +219,7 @@ export const COACH_NEWS: CoachNews[] = [
     id: "ftl.margin",
     since: "2026-12-27T21:48:00Z",
     open: { app: "/ftl", web: "/app/ftl" },
-    max: true,
+    needs: "max",
     steps: [next("ftl.margin")],
     name: ["What you can still fly", "Ce qu'il vous reste à voler", "Was Sie noch fliegen können", "Lo que aún puede volar"],
     text: [
@@ -227,6 +229,34 @@ export const COACH_NEWS: CoachNews[] = [
       "Los límites FTL muestran ahora las horas que le quedan y qué límite llega primero.",
     ],
   },
+  {
+    id: "activity.roster",
+    since: "2026-12-28T12:00:00Z",
+    open: { app: "/activity" },
+    needs: "max",
+    steps: [next("activity.roster")],
+    name: ["Your roster in Activity", "Votre roster dans Activité", "Ihr Dienstplan unter Aktivität", "Su programación en Actividad"],
+    text: [
+      "Your next duties now show as soon as you open Activity.",
+      "Vos prochains services s'affichent maintenant dès que vous ouvrez Activité.",
+      "Ihre nächsten Dienste erscheinen jetzt, sobald Sie Aktivität öffnen.",
+      "Sus próximos servicios aparecen ahora en cuanto abre Actividad.",
+    ],
+  },
+  {
+    id: "flight.more",
+    since: "2026-12-28T12:00:00Z",
+    open: { app: "/flight/new", web: "/app/carnet/nouveau" },
+    needs: "write",
+    steps: [next("flight.more")],
+    name: ["A shorter flight form", "Une saisie de vol plus courte", "Ein kürzeres Flugformular", "Un formulario de vuelo más corto"],
+    text: [
+      "A new flight now shows the essentials, with the function of your last flight already chosen.",
+      "Un nouveau vol montre maintenant l'essentiel, avec la fonction de votre dernier vol déjà choisie.",
+      "Ein neuer Flug zeigt jetzt das Wesentliche, mit der Funktion Ihres letzten Fluges schon gewählt.",
+      "Un vuelo nuevo muestra ahora lo esencial, con la función de su último vuelo ya elegida.",
+    ],
+  },
 ];
 
 /** Past this, a feature is no longer news. */
@@ -234,7 +264,7 @@ export const NEWS_DAYS = 60;
 
 /** The new feature to show at this opening: the latest one not seen yet, one per opening. */
 export function coachNewsFor(
-  p: { platform: "app" | "web"; seen: readonly string[]; accountSince: string | undefined; now: number; max?: boolean },
+  p: { platform: "app" | "web"; seen: readonly string[]; accountSince: string | undefined; now: number; max?: boolean; write?: boolean },
   all: readonly CoachNews[] = COACH_NEWS,
 ): CoachNews | null {
   const joined = Date.parse(p.accountSince ?? "");
@@ -242,7 +272,7 @@ export function coachNewsFor(
   return (
     [...all].reverse().find((n) => {
       const out = Date.parse(n.since);
-      return !!n.open[p.platform] && (!n.max || !!p.max) && !p.seen.includes(n.id) && joined < out && p.now >= out && p.now - out < NEWS_DAYS * 86400_000;
+      return !!n.open[p.platform] && (!n.needs || !!p[n.needs]) && !p.seen.includes(n.id) && joined < out && p.now >= out && p.now - out < NEWS_DAYS * 86400_000;
     }) ?? null
   );
 }

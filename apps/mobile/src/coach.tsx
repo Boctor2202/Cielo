@@ -174,7 +174,7 @@ export function CoachLayer() {
   const focused = useIsFocused();
   // a new feature first, once per opening; the tutorial goes on after it
   const pending = useMemo(
-    () => (allowed && !newsDone && !newsOff ? coachNewsFor({ platform: "app", seen: seenNews(), accountSince: pilot.trialStartedAt ?? pilot.createdAt, now: Date.now(), max: access.has("ftl") }) : null),
+    () => (allowed && !newsDone && !newsOff ? coachNewsFor({ platform: "app", seen: seenNews(), accountSince: pilot.trialStartedAt ?? pilot.createdAt, now: Date.now(), max: access.has("ftl"), write: access.canWrite }) : null),
     [access, allowed, newsDone, newsOff, pilot.trialStartedAt, pilot.createdAt],
   );
   useEffect(() => {

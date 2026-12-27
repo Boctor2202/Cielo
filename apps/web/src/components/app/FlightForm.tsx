@@ -3,13 +3,12 @@
 import { GearButton, useGear } from "./GearButton";
 import { DateInput } from "@/components/app/DateInput";
 import { Roll } from "@/components/ui/Roll";
-import { Clock, CloudSun, Copy, CornerUpLeft, Lock, MonitorPlay, NotebookPen, PenLine, Plane, PlaneLanding, Plus, Radar, Trash2, Users, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { ChevronDown, Clock, CloudSun, Copy, CornerUpLeft, Lock, MonitorPlay, NotebookPen, PenLine, Plane, PlaneLanding, Plus, Radar, Trash2, Users, X } from "lucide-react";
+import { useEffect, useRef, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   defaultIfrFor, deriveFlightTimes, isoDate, PILOT_FUNCTIONS, type Aircraft, type Approach, type Flight, type FlightFormInput, type Pilot,
-  APPROACH_TYPES, EXTRA_FLIGHT_FIELDS, distanceNm, operatorIndex, isPilot, extraFieldsFor, frameworkOf, LOGGED_SHARES, shareLabel,
-} from "@cielo/core";
+  APPROACH_TYPES, EXTRA_FLIGHT_FIELDS, distanceNm, operatorIndex, isPilot, extraFieldsFor, frameworkOf, LOGGED_SHARES, shareLabel, usualFunction } from "@cielo/core";
 import { useRouter } from "@/i18n/navigation";
 import { useAirports } from "@/lib/airports";
 import { useDuration, useFlights, useTable, useTypes } from "@/lib/hooks";
@@ -80,8 +79,23 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
 
   // Pilot defaults arrive asynchronously for new flights.
   useEffect(() => {
-    if (!flight && pilot && !prefill) setV((s) => ({ ...s, function: pilot.defaultFunction, depIcao: s.depIcao || pilot.homeBaseIcao || "" }));
+    if (!flight && pilot && !prefill) setV((s) => ({ ...s, depIcao: s.depIcao || pilot.homeBaseIcao || "" }));
   }, [pilot, flight, prefill]);
+  // the function of the last flight, unless the pilot has chosen one or the flight is a copy
+  const functionChosen = useRef(!!flight || !!prefill?.function);
+  useEffect(() => {
+    if (!functionChosen.current && pilot && allFlights) set("function", usualFunction(allFlights, pilot.defaultFunction));
+  }, [pilot, allFlights]);
+  // a new flight shows the essentials; the rest opens on demand, and stays open for a pilot who left it open
+  const [details, setDetails] = useState(!!flight);
+  useEffect(() => {
+    if (localStorage.getItem("gd-flight-details") === "1") setDetails(true);
+  }, []);
+  const toggleDetails = () => {
+    if (!flight) localStorage.setItem("gd-flight-details", details ? "0" : "1");
+    setDetails(!details);
+  };
+  const wantedExtras = extraFieldsFor(pilot ? frameworkOf(pilot) : undefined, pilot?.authority).length > 0;
 
   const aircraft: Aircraft | undefined = useMemo(
     () => aircraftList?.find((a) => a.id === v.aircraftId) ?? aircraftList?.find((a) => a.registration === v.registration?.toUpperCase()),
@@ -162,6 +176,17 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
     return a === null || b === null ? null : (b - a + 1440) % 1440;
   });
 
+  // what is already filled in under "More details", while it is folded
+  const detailsSummary = [
+    nightManual ? `${t("night")} ${dur(v.nightOverrideMin ?? 0)}` : "",
+    v.actualImcMin ? `IMC ${dur(v.actualImcMin)}` : "",
+    v.xcMin ? `XC ${dur(v.xcMin)}` : "",
+    ...(v.approaches ?? []).filter((a) => a.count > 0).map((a) => (a.count > 1 ? `${a.count} × ${a.type}` : a.type)),
+    v.remarks,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <form
       onSubmit={(e) => {
@@ -170,7 +195,7 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
       }}
       className="grid gap-5 lg:grid-cols-[1fr_300px]"
     >
-      <div className="space-y-5">
+      <div className="min-w-0 space-y-5">
         {flight?.locked && (
           <p className="flex items-center gap-2 rounded-lg border border-caution/40 bg-caution/10 px-4 py-2.5 text-sm text-caution">
             <Lock size={16} /> {t("locked")}
@@ -392,7 +417,10 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
         <Card title={<SectionTitle icon={Users}>{t("crewTitle")}</SectionTitle>}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("function")}>
-              <select className="input" value={v.function} onChange={(e) => set("function", e.target.value as FlightFormInput["function"])}>
+              <select className="input" value={v.function} onChange={(e) => {
+                functionChosen.current = true;
+                set("function", e.target.value as FlightFormInput["function"]);
+              }}>
                 {PILOT_FUNCTIONS.map((f) => (
                   <option key={f} value={f}>
                     {tfn(f)}
@@ -404,36 +432,11 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
               <input className="input" disabled={v.function === "PIC"} placeholder={v.function === "PIC" ? t("picSelf") : ""} value={v.function === "PIC" ? "" : (v.picName ?? "")} onChange={(e) => set("picName", e.target.value)} />
             </Field>
           </div>
-          <div className="mt-4">
+          <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
             <Toggle checked={v.pilotFlying} onChange={(x) => set("pilotFlying", x)} label={t("pilotFlying")} />
+            {!v.isFstd && <Toggle checked={v.ifr} onChange={(x) => set("ifr", x)} label={t("ifr")} />}
           </div>
         </Card>
-
-        {!v.isFstd && (
-          <Card title={<SectionTitle icon={CloudSun}>{t("conditionsTitle")}</SectionTitle>}>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div className="space-y-3">
-                <Toggle checked={v.ifr} onChange={(x) => set("ifr", x)} label={t("ifr")} />
-                <Toggle checked={ifrManual} onChange={setIfrManual} label={t("ifrMin")} disabled={!v.ifr} />
-                {ifrManual && v.ifr && <DurationInput value={v.ifrOverrideMin} onChange={(m) => set("ifrOverrideMin", m)} />}
-              </div>
-              <div className="space-y-3">
-                <Toggle checked={!nightManual} onChange={(x) => setNightManual(!x)} label={t("nightAuto")} />
-                {nightManual && (
-                  <Field label={t("nightMin")}>
-                    <DurationInput value={v.nightOverrideMin} onChange={(m) => set("nightOverrideMin", m)} />
-                  </Field>
-                )}
-              </div>
-              <Field label={t("actualImc")}>
-                <DurationInput value={v.actualImcMin || undefined} onChange={(m) => set("actualImcMin", m)} />
-              </Field>
-              <Field label={t("xc")}>
-                <DurationInput value={v.xcMin || undefined} onChange={(m) => set("xcMin", m)} />
-              </Field>
-            </div>
-          </Card>
-        )}
 
         {!v.isFstd && (
           <Card title={<SectionTitle icon={PlaneLanding}>{t("landingsTitle")}</SectionTitle>}>
@@ -459,7 +462,45 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
           </Card>
         )}
 
-        <ExtraEntries v={v} set={set} pilot={pilot} />
+        {/* what this pilot's authority requires stays in sight */}
+        {wantedExtras && <ExtraEntries v={v} set={set} pilot={pilot} />}
+
+        {/* the rest, folded: most flights are saved without it */}
+        <button type="button" data-coach="flight.more" aria-expanded={details} onClick={toggleDetails} className="flex min-h-12 w-full items-center justify-between gap-4 rounded-xl px-5 py-2 text-left transition hover:bg-accent/5">
+          <span className="min-w-0">
+            <span className="block font-semibold text-accent">{t("more")}</span>
+            {!details && <span className="line-clamp-2 text-sm text-muted">{detailsSummary || t("moreHint")}</span>}
+          </span>
+          <ChevronDown size={18} className={`shrink-0 text-accent transition ${details ? "rotate-180" : ""}`} aria-hidden />
+        </button>
+        {details && (
+          <>
+        {!v.isFstd && (
+          <Card title={<SectionTitle icon={CloudSun}>{t("conditionsTitle")}</SectionTitle>}>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div className="space-y-3">
+                <Toggle checked={ifrManual} onChange={setIfrManual} label={t("ifrMin")} disabled={!v.ifr} />
+                {ifrManual && v.ifr && <DurationInput value={v.ifrOverrideMin} onChange={(m) => set("ifrOverrideMin", m)} />}
+              </div>
+              <div className="space-y-3">
+                <Toggle checked={!nightManual} onChange={(x) => setNightManual(!x)} label={t("nightAuto")} />
+                {nightManual && (
+                  <Field label={t("nightMin")}>
+                    <DurationInput value={v.nightOverrideMin} onChange={(m) => set("nightOverrideMin", m)} />
+                  </Field>
+                )}
+              </div>
+              <Field label={t("actualImc")}>
+                <DurationInput value={v.actualImcMin || undefined} onChange={(m) => set("actualImcMin", m)} />
+              </Field>
+              <Field label={t("xc")}>
+                <DurationInput value={v.xcMin || undefined} onChange={(m) => set("xcMin", m)} />
+              </Field>
+            </div>
+          </Card>
+        )}
+
+            {!wantedExtras && <ExtraEntries v={v} set={set} pilot={pilot} />}
 
         <Card title={<SectionTitle icon={Radar}>{t("approachesTitle")}</SectionTitle>}>
           <ApproachList value={v.approaches ?? []} onChange={(a) => set("approaches", a)} />
@@ -468,6 +509,8 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
         <Card title={<SectionTitle icon={NotebookPen}>{t("remarks")}</SectionTitle>}>
           <textarea className="input" rows={3} value={v.remarks ?? ""} onChange={(e) => set("remarks", e.target.value)} />
         </Card>
+          </>
+        )}
       </div>
 
       {/* Live computed panel */}

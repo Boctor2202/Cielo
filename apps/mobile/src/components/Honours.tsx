@@ -37,7 +37,7 @@ export function CrewHero({ pilot }: { pilot: Pilot }) {
               )}
             </View>
             <View style={{ flex: 1, gap: 2 }}>
-              <Txt variant="small" color="#86efac" style={{ fontWeight: "700", letterSpacing: 1.2, textTransform: "uppercase", fontSize: 10 }}>{t("profile.crew")}</Txt>
+              <Txt variant="small" color="#86efac" style={{ fontWeight: "700", letterSpacing: 1.2, textTransform: "uppercase", fontSize: 11 }}>{t("profile.crew")}</Txt>
               <Txt color="#fff" style={{ fontSize: 21, fontWeight: "700" }} numberOfLines={1}>{pilot.fullName || "—"}</Txt>
               {pilot.rank ? <Txt color="rgba(255,255,255,0.8)" numberOfLines={1}>{pilot.rank}</Txt> : null}
               {stripes ? <View style={{ marginTop: 4 }}><Epaulette stripes={stripes} /></View> : null}
@@ -76,7 +76,7 @@ export function Honours({ flights, opening }: { flights: Flight[]; opening: Open
       <View style={{ position: "absolute", top: -90, alignSelf: "center", width: 280, height: 200, borderRadius: 140, backgroundColor: to, opacity: 0.22 }} />
       <View style={{ padding: 16, gap: 4 }}>
         <Row style={{ justifyContent: "space-between", alignItems: "center" }}>
-          <Txt variant="small" color="rgba(255,255,255,0.6)" style={{ fontWeight: "700", letterSpacing: 1.2, textTransform: "uppercase", fontSize: 10 }}>{t("profile.honours")}</Txt>
+          <Txt variant="small" color="rgba(255,255,255,0.6)" style={{ fontWeight: "700", letterSpacing: 1.2, textTransform: "uppercase", fontSize: 11 }}>{t("profile.honours")}</Txt>
           <Pressable onPress={() => router.push("/(tabs)/stats")} hitSlop={10}>
             <Row style={{ alignItems: "center", gap: 2 }}>
               <Txt variant="small" color="rgba(255,255,255,0.75)" style={{ fontWeight: "700" }}>{t("profile.allBadges")}</Txt>

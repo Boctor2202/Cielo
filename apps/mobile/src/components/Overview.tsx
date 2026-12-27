@@ -25,7 +25,7 @@ function Ring({ ratio, size = 92, label, sub }: { ratio: number; size?: number; 
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={GREEN} strokeWidth={7} fill="none" strokeLinecap="round" strokeDasharray={`${len * Math.min(1, ratio)} ${len}`} />
       </Svg>
       <Txt mono style={{ fontSize: 18, fontWeight: "700" }}>{label}</Txt>
-      {sub ? <Txt variant="small" style={{ fontSize: 10.5 }}>{sub}</Txt> : null}
+      {sub ? <Txt variant="small" style={{ fontSize: 11 }}>{sub}</Txt> : null}
     </View>
   );
 }
@@ -65,7 +65,7 @@ function MonthBars({ months, width, height = 70 }: { months: { label: string; to
       </Svg>
       <View style={{ flexDirection: "row", width }}>
         {months.map((m, i) => (
-          <Txt key={i} variant="small" style={{ width: slot, textAlign: "center", fontSize: 10 }}>{m.label}</Txt>
+          <Txt key={i} variant="small" style={{ width: slot, textAlign: "center", fontSize: 11 }}>{m.label}</Txt>
         ))}
       </View>
     </View>

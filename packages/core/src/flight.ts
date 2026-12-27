@@ -94,6 +94,17 @@ export interface DerivedTimes {
 }
 
 /** Resolves clock times into UTC instants (handling midnight crossings) and derives every logbook column. */
+/**
+ * The function a new flight starts with: the one of the last flight (simulator sessions left out), so a co-pilot is
+ * not proposed PIC every time; `fallback`, the pilot's setting, while the logbook is empty.
+ */
+export function usualFunction(flights: readonly Pick<Flight, "function" | "date" | "outUtc" | "isFstd" | "deletedAt">[], fallback: PilotFunction): PilotFunction {
+  let last: (typeof flights)[number] | undefined;
+  const at = (f: (typeof flights)[number]) => f.outUtc ?? f.date;
+  for (const f of flights) if (!f.deletedAt && !f.isFstd && (!last || at(f) > at(last))) last = f;
+  return last?.function ?? fallback;
+}
+
 export function deriveFlightTimes(input: FlightFormInput, ctx: DeriveContext): DerivedTimes {
   const warnings: string[] = [];
   const outUtc = combineUtc(input.date, input.out);

@@ -92,7 +92,7 @@ export default function Nights() {
                 accessibilityLabel={`${monthName(m, "long")} : ${t("nights.n", { n })}`}
                 onPress={() => (setMonth(sel ? null : m), setOpen(null))}
               >
-                {n ? <Txt mono variant="small" style={{ fontSize: 10 }} color={sel ? c.accent : c.muted}>{n}</Txt> : null}
+                {n ? <Txt mono variant="small" style={{ fontSize: 11 }} color={sel ? c.accent : c.muted}>{n}</Txt> : null}
                 <View style={{ alignSelf: "stretch", height: Math.max(3, (n / maxMonth) * 56), borderRadius: 4, backgroundColor: n ? c.accent : c.muted, opacity: n ? (month && !sel ? 0.35 : 1) : 0.25 }} />
                 <Txt variant="small" style={{ fontSize: 11, textTransform: "uppercase", fontWeight: sel ? "700" : "400" }} color={sel ? c.text : c.muted}>{monthName(m, "narrow")}</Txt>
               </Pressable>
