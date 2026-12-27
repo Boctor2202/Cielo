@@ -168,6 +168,11 @@ export function deriveFlightTimes(input: FlightFormInput, ctx: DeriveContext): D
   let takeoffsNight = input.takeoffsNight ?? 0;
   let landingsDay = input.landingsDay ?? 0;
   let landingsNight = input.landingsNight ?? 0;
+  // takeoffs not recorded at all (undefined, not 0): a landing means there was a takeoff, by day or night as computed
+  if (input.takeoffsDay === undefined && input.takeoffsNight === undefined && !input.isFstd) {
+    if (takeoffAtNight) takeoffsNight = landingsDay + landingsNight;
+    else takeoffsDay = landingsDay + landingsNight;
+  }
   if (input.autoLandings && !input.isFstd) {
     takeoffsDay = takeoffsNight = landingsDay = landingsNight = 0;
     const to = input.takeoffs ?? (input.pilotFlying ? 1 : 0);

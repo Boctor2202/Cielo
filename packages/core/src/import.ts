@@ -574,6 +574,14 @@ export function rowsToFlights(
     return c ? `${String(c.h).padStart(2, "0")}:${String(c.m).padStart(2, "0")}` : undefined;
   };
 
+  // Does the document record takeoffs? Once it does, a blank is a real zero (the pilot landed, the other one took
+  // off). When it never does (no column, blanks, or zeros beside several landings) they are left undefined, and the
+  // flight takes one per landing.
+  const tos = rows.flatMap((r) => [get(r, "takeoffsDay"), get(r, "takeoffsNight")]).filter((v) => v !== "");
+  const landed = rows.filter((r) => num(get(r, "landingsDay")) || num(get(r, "landingsNight"))).length;
+  const takeoffsKept = tos.some((v) => !!num(v)) || (tos.length > 0 && landed < 5);
+  const takeoffsOf = (r: string[], f: ImportField) => (takeoffsKept ? num(get(r, f)) ?? 0 : undefined);
+
   return rows.map((r, rowIndex) => {
     const errors: string[] = [];
     const date = parseFlexibleDate(get(r, "date"), opts.dateOrder);
@@ -660,8 +668,8 @@ export function rowsToFlights(
           nightOverrideMin: explicit.night,
           xcMin: explicit.xc,
           ifrOverrideMin: explicit.ifr,
-          takeoffsDay: num(get(r, "takeoffsDay")),
-          takeoffsNight: num(get(r, "takeoffsNight")),
+          takeoffsDay: takeoffsOf(r, "takeoffsDay"),
+          takeoffsNight: takeoffsOf(r, "takeoffsNight"),
           landingsDay: num(get(r, "landingsDay")),
           landingsNight: num(get(r, "landingsNight")),
           autoLandings: false,
