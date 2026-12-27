@@ -2,49 +2,70 @@
 
 ## English (primary)
 
-**Name (30):** Geardown
-**Subtitle (30):** Pilot logbook EASA FAA CASA
-**Keywords (100):** flight log,hours,ftl,roster,airline,atpl,cpl,ppl,aviation,crew,captain,first officer,instructor,8710
-**Promotional text (170):** The pilot logbook that does the paperwork: EASA, FAA and CASA layouts, airline imports, roster sync and signed flights. Works offline, synced with geardown.app.
+**Name (30):** Geardown - Pilot Logbook
+**Subtitle (30):** Flight log, FTL & crew roster
+**Keywords (100):** easa,faa,casa,atpl,cpl,ppl,ifr,airline,aviation,hours,recency,captain,instructor,student,8710,notam
+**Promotional text (170):** New: your next duties up front, the flight hours you have left, and a shorter flight form. Try every feature free for 30 days, with no card.
+
+**What's new in 1.1:**
+
+• Shorter flight form: the essentials first, your last function already chosen
+• Your next duties at the top of Activity
+• FTL: the hours left under each limit, and the one you reach first
+• Revalidation: the first day you can renew without shortening your validity
+• A tutorial that shows you where things are, and new features as they arrive
+• Your year in review
+• Imports read more logbook formats
+• Roster fixes: empty days are no longer shown as days off, and a confirmed option becomes a flight
+• Larger text and buttons
 
 **Description:**
 
-Geardown is the electronic logbook for airline, business and private pilots, students and instructors. Log a flight in seconds, keep your totals right, and be ready for your next check, interview or licence application.
+Geardown is the electronic pilot logbook for airline, business and private pilots, students and instructors. Log a flight in seconds, keep your totals right, and be ready for your next check, interview or licence application.
 
 LOG FASTER
-• Type the registration: Geardown fills in the aircraft, airports and times it can find
-• "I'm flying now": stamp off-block, take-off, landing and on-block in one tap, with the airport found by GPS
-• Works offline, in flight or on a layover, and syncs with geardown.app when you're back online
+• A short flight form, with your last aircraft and function already filled in
+• Type the registration: Geardown fills in the airports and times it can find
+• "I'm flying now": stamp off-block, take-off, landing and on-block in one tap
+• Night time, take-offs and landings worked out for you
+• Works offline and syncs with geardown.app when you are back online
 
-IMPORT EVERYTHING
-• Airline statements (Air France EP4 and EP5 read directly), exports from logbook and crew apps (LogTen, Leon…), CSV and Excel
-• Photos of your paper logbook pages
+IMPORT YOUR HISTORY
+• Airline statements, exports from other logbook and crew apps, CSV and Excel
+• Photos of your paper logbook pages (Max plan)
 • Every flight is shown for review before it is saved
 
-A LOGBOOK THAT CHECKS ITSELF
-• Automatic audit: overlaps, duplicates, inconsistent times, night time above total, broken continuity, each with its reason
+STAY CURRENT
 • Recency: 3 take-offs and landings in 90 days, SEP / MEP revalidation by experience
-• Licences, medical and ratings with their expiry dates and reminders
+• Licences, medical and ratings with expiry reminders
+• Know the first day you can revalidate without shortening your validity
 
-EXPORTS AND FAA TOOLS
+EXPORTS AND SIGNATURES
 • PDF exports in EASA, FAA, CASA, UK CAA and Transport Canada layouts, plus CSV and Excel
-• Digital flight signature by your instructor or captain, on screen or by link
-• The 96 sample endorsements of FAA AC 61-65K, signed on screen or by link, and the Form 8710-1 table worked out from your logbook
+• Flights signed by your instructor or captain, on screen or by link
+• FAA AC 61-65K sample endorsements and the Form 8710-1 table, worked out from your logbook
+
+STATISTICS
+• Totals over 28 days, 90 days and 12 months, a map of your routes, goals and badges
+• Your year in review
 
 FOR AIRLINE AND BUSINESS PILOTS (MAX PLAN)
-• Roster from your calendar link (iCloud, Google, Outlook, crew portals) or an .ics / PDF file
-• Indicative rest and flight time limitations (EASA ORO.FTL, EU-OPS Subpart Q): an aid, not a replacement for your operator's tools
-• Pre-briefing for each trip: NOTAMs ranked by importance with a plain-language title, weather, alternates and a NOTAM map
-• Sleep and fatigue on layovers: when to sleep, naps before night duties, days to readjust, from your base (reminders off by default)
-• Layovers: METAR and TAF, local time, hotel, contacts and the best places around
-• Live radar and the ADS-B track of your flights
+• Roster from your calendar link or an .ics, CSV or PDF file: your next duties open the Activity tab
+• Flight time limitations: the hours left under each limit and the one you reach first (EASA ORO.FTL, EU-OPS Subpart Q). For guidance only: it does not replace your operator's tools
+• Pre-briefing: NOTAMs ranked by importance, weather and alternates
+• Sleep and fatigue advice on layovers
+• Layovers: METAR and TAF, local time, hotel and the best places around
+• Live radar and the ADS-B track of your flights, where coverage allows
+• Automatic audit: overlaps, duplicates and inconsistent times
+• Roger, the built-in assistant: ask about your logbook or add a flight in one sentence
 • Pilot job offers matched against your logbook, and a CV built from your hours
 
 YOUR DATA IS YOURS
-Export your whole logbook at any time. No advertising.
+Export your whole logbook at any time. No advertising. Available in English, French, German and Spanish.
 
-SUBSCRIPTIONS
-Geardown offers the Basic and Max plans, monthly or yearly, with a free trial. Payment is charged to your Apple ID at confirmation of purchase. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period; manage or cancel them in your App Store account settings.
+FREE TRIAL AND SUBSCRIPTIONS
+New accounts get every feature free for 30 days, with no card. Then choose Basic or Max, monthly or yearly. Without a subscription, your logbook stays readable and exportable.
+Payment is charged to your Apple ID at confirmation of purchase. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period; manage or cancel them in your App Store account settings.
 Terms: https://geardown.app/en/legal/terms
 Privacy: https://geardown.app/en/legal/privacy
 

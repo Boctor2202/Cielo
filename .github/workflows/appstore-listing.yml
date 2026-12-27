@@ -12,6 +12,14 @@ on:
         description: "Upload the App Store screenshots (scripts/appstore/shots/final)"
         type: boolean
         default: false
+      setup:
+        description: "Also send the category, age rating and App Review notes"
+        type: boolean
+        default: false
+      locale:
+        description: "One language only (en-US or fr-FR); empty: all"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -25,7 +33,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/appstore/listing.mjs ${{ inputs.check && '--check' || '' }} ${{ inputs.screenshots && '--screenshots' || '' }}
+      - run: node scripts/appstore/listing.mjs ${{ inputs.check && '--check' || '' }} ${{ inputs.screenshots && '--screenshots' || '' }} ${{ inputs.setup && '--setup' || '' }} ${{ inputs.locale && format('--locale={0}', inputs.locale) || '' }}
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}

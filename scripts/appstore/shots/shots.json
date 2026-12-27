@@ -1,119 +1,74 @@
 [
   {
     "file": {
-      "fr": "dashboard.jpg"
-    },
-    "fr": {
-      "title": "Toutes vos heures, <em>en un coup d'œil</em>.",
-      "text": "Temps total, PIC, nuit, IFR, 28 jours, 90 jours, 12 mois : toujours à jour."
+      "en": "en/home.jpg"
     },
     "en": {
-      "title": "All your hours, <em>at a glance</em>.",
-      "text": "Total, PIC, night, IFR, 28 days, 90 days, 12 months: always up to date."
+      "title": "Your pilot <em>logbook</em>.",
+      "text": "Total, night, IFR, 28 and 90 days, added up."
     }
   },
   {
     "file": {
-      "fr": "logbook.jpg"
-    },
-    "fr": {
-      "title": "Votre carnet de vol, <em>toujours à jour</em>.",
-      "text": "Chaque vol avec son avion, ses horaires, la nuit et l'IFR, synchronisé entre iPhone et web."
+      "en": "en/import.jpg"
     },
     "en": {
-      "title": "Your logbook, <em>always up to date</em>.",
-      "text": "Every flight with its aircraft, times, night and IFR, synced between iPhone and the web."
+      "title": "Import your <em>old logbook</em>.",
+      "text": "PDF, CSV, Excel, or photos with the Max plan."
     }
   },
   {
     "file": {
-      "fr": "import.jpg"
-    },
-    "fr": {
-      "title": "Importez <em>tout votre historique</em>.",
-      "text": "Photos de votre carnet papier, relevé PDF de compagnie, CSV ou e-mail : Geardown lit tout."
+      "en": "en/ftl.jpg"
     },
     "en": {
-      "title": "Import <em>your whole history</em>.",
-      "text": "Paper logbook photos, airline PDFs, CSV or e-mail: Geardown reads it all."
+      "title": "See your <em>FTL hours left</em>.",
+      "text": "EASA limits, for guidance. Max plan."
     }
   },
   {
     "file": {
-      "fr": "documents.jpg"
-    },
-    "fr": {
-      "title": "Vos licences, <em>jamais expirées</em>.",
-      "text": "Qualifications, licence et médical, avec un rappel avant chaque échéance."
+      "en": "en/activity.jpg"
     },
     "en": {
-      "title": "Your licences, <em>never expired</em>.",
-      "text": "Ratings, licence and medical, with a reminder before every expiry."
+      "title": "Your <em>roster</em>, right there.",
+      "text": "Synced from your calendar link. Max plan."
     }
   },
   {
     "file": {
-      "fr": "radar.jpg"
-    },
-    "fr": {
-      "title": "Le trafic <em>en direct</em>.",
-      "text": "Suivez vos avions et le trafic autour de vous, avec les traces réelles de vos vols."
+      "en": "en/logbook.jpg"
     },
     "en": {
-      "title": "Live <em>traffic</em>.",
-      "text": "Follow your aircraft and the traffic around you, with the real tracks of your flights."
+      "title": "Every flight, <em>easy to find</em>.",
+      "text": "By airport, registration, type or flight number."
     }
   },
   {
     "file": {
-      "fr": "cv.jpg"
-    },
-    "fr": {
-      "title": "Un CV pilote <em>tiré de vos vols</em>.",
-      "text": "Heures, types, licences : votre CV se met à jour tout seul, prêt à envoyer."
+      "en": "en/documents.jpg"
     },
     "en": {
-      "title": "A pilot CV <em>built from your flights</em>.",
-      "text": "Hours, types, licences: your CV updates itself, ready to send."
+      "title": "Your expiries, <em>with reminders</em>.",
+      "text": "Ratings, licences and medical in one place."
     }
   },
   {
     "file": {
-      "fr": "jobs.jpg"
-    },
-    "fr": {
-      "title": "Les offres faites <em>pour votre profil</em>.",
-      "text": "Postes de pilote classés selon votre expérience, avec ce qu'il vous manque."
+      "en": "en/new.jpg"
     },
     "en": {
-      "title": "Jobs that <em>match your profile</em>.",
-      "text": "Pilot jobs ranked by your experience, with what you still need."
+      "title": "Log a flight <em>in seconds</em>.",
+      "text": "Last aircraft and function already filled in."
     }
   },
   {
     "file": {
-      "fr": "badges.jpg"
-    },
-    "fr": {
-      "title": "Chaque heure de vol <em>compte</em>.",
-      "text": "Aéroports, pays, atterrissages de nuit : débloquez vos distinctions."
+      "en": "en/badges.jpg"
     },
     "en": {
       "title": "Every hour <em>counts</em>.",
-      "text": "Airports, countries, night landings: unlock your distinctions."
-    }
-  },
-  {
-    "file": {
-      "fr": "subscription-fr.jpg"
-    },
-    "fr": {
-      "title": "Essayez <em>7 jours</em>, gratuitement.",
-      "text": "Basic pour le carnet, Max pour tout Geardown. Au mois ou à l'année, résiliable à tout moment."
-    },
-    "en": {
-      "title": "Try it <em>free</em> for 7 days.",
-      "text": "Basic for the logbook, Max for all of Geardown. Monthly or yearly, cancel anytime."
+      "text": "Wings, badges and streaks as you fly."
     }
   }
 ]
