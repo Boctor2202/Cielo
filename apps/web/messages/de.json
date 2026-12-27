@@ -1233,7 +1233,9 @@
           "flight28d": "Flugzeit, 28 Tage",
           "flightYear": "Flugzeit, Kalenderjahr",
           "flight12m": "Flugzeit, 12 Monate",
-          "duty28d": "Dienstzeit, 28 Tage"
+          "duty28d": "Dienstzeit, 28 Tage",
+          "duty7d": "Dienstzeit, 7 Tage",
+          "duty14d": "Dienstzeit, 14 Tage"
         },
         "places": "Länder · {a} Flugplätze",
         "noOperator": "Kein Betreiber",
@@ -2095,7 +2097,11 @@
       "splitUnconfirm": "Bestätigung aufheben",
       "withinIfSplit": "abgedeckt, wenn der geteilte Dienst bestätigt ist",
       "splitScheme": "Mein Betreiber wendet geteilten Dienst an (CS FTL.1.220)",
-      "splitSchemeHint": "Ohne diese Einstellung wird keine Verlängerung angewandt. Mit ihr bestätigen Sie jede betroffene Pause (oder überlassen es dem Dienstplan: ein Ereignis \"SPLIT\", \"BREAK\" oder Hotel)."
+      "splitSchemeHint": "Ohne diese Einstellung wird keine Verlängerung angewandt. Mit ihr bestätigen Sie jede betroffene Pause (oder überlassen es dem Dienstplan: ein Ereignis \"SPLIT\", \"BREAK\" oder Hotel).",
+      "nearest": "Nächste Grenze",
+      "left": "noch {m}",
+      "over": "um {m} überschritten",
+      "used": "{a} von {l}"
     },
     "documents": {
       "title": "Lizenzen, Tauglichkeit und Berechtigungen",
@@ -2288,7 +2294,9 @@
       "movementsShort": "Bewegungen",
       "hoursShort": "Stunden",
       "flightsShort": "{count, plural, one {Flug} other {Flüge}}",
-      "mostFlown": "Am häufigsten geflogen"
+      "mostFlown": "Am häufigsten geflogen",
+      "tabFigures": "Zahlen",
+      "tabBadges": "Abzeichen"
     },
     "map": {
       "title": "Flugkarte",
@@ -2862,7 +2870,9 @@
       "pill": "Test · {days} T",
       "pillDemo": "Demo · {days} T",
       "pillLabel": "Der kostenlose Test endet in {days} Tagen. Tarife ansehen.",
-      "pillShort": "{days} T"
+      "pillShort": "{days} T",
+      "trialShort": "Kostenloser Test: noch {days, plural, one {# Tag} other {# Tage}}",
+      "trialAfter": "Danach ohne Abo schreibgeschützt; nichts wird gelöscht."
     },
     "photo": {
       "alt": "Foto des Luftfahrzeugs {reg}",

@@ -11,6 +11,9 @@ import {
   cumulativeLevel,
   dashboardValue,
   dashboardWidgets,
+  widgetsFirst,
+  ftlMargins,
+  type FtlMargin,
   discoveryBadges,
   hoursByOperator,
   hoursByType,
@@ -81,6 +84,7 @@ export function OverviewWidgets({
   cockpit: ReactNode;
 }) {
   const t = useTranslations("app.dashboard.widgets");
+  const tf = useTranslations("app.ftl");
   const tb = useTranslations("app.badges.d");
   const tbd = useTranslations("app.badges.dd");
   const locale = useLocale();
@@ -92,10 +96,8 @@ export function OverviewWidgets({
   // an Air France pilot (HUD flights or flights with Air France): the HUD counter is offered
   const hudPilot = useMemo(() => isHudPilot(flights), [flights]);
   const hud = useMemo(() => hudSummary(flights, today), [flights, today]);
-  const saved = useMemo(() => dashboardWidgets(pilot, { hud: hudPilot }), [pilot, hudPilot]);
   const [draft, setDraft] = useState<WidgetPlacement[] | null>(null);
   const [dragging, setDragging] = useState<number | null>(null);
-  const widgets = draft ?? saved;
   const editing = draft !== null;
 
   const nowIso = new Date().toISOString();
@@ -114,9 +116,21 @@ export function OverviewWidgets({
     () => licenses.map((l) => ({ l, s: licenseStatus(l, today) })).filter((x) => x.s.state !== "no_expiry").sort((a, b) => (a.s.daysLeft ?? 0) - (b.s.daysLeft ?? 0)),
     [licenses, today],
   );
+  // the next duty and what asks for action come before the hours, unless the pilot has arranged the widgets
+  const hasDuty = !!nextDuty;
+  const saved = useMemo(
+    () =>
+      dashboardWidgets(pilot, {
+        hud: hudPilot,
+        first: widgetsFirst({ hasDuty, hasFlights: !!recency.lastFlightDate, passengers: recency.passengers, expiryStates: expiries.map((x) => x.s.state), today, pairs: true }),
+      }),
+    [pilot, hudPilot, hasDuty, recency, expiries, today],
+  );
+  const widgets = draft ?? saved;
   const lvl = (s: string): Level => (s === "expired" ? "warning" : s === "expiring" ? "caution" : "ok");
-  const ftl28 = { actual: ftl.cumulative.flight28d, limit: FTL_LIMITS.flight28d };
-  const ftlLevel = cumulativeLevel(ftl28.actual, ftl28.limit) as Level;
+  const margins = ftlMargins(ftl.cumulative, pilot?.ftlRegime ?? "oro", nowIso);
+  const ftlLvl = (m: FtlMargin): Level => (m.level === "error" ? "warning" : m.level === "warning" ? "caution" : "ok");
+  const marginText = (m: FtlMargin) => tf(m.left < 0 ? "over" : "left", { m: d(Math.abs(m.left)) });
   const fr = locale === "fr";
 
   // each widget: a figure for the compact card, and a list for the large one
@@ -185,19 +199,11 @@ export function OverviewWidgets({
         }
       : { value: "—", sub: t("nothing"), href: "/app/documents" },
     ftl: {
-      value: `${d(ftl28.actual)} / ${d(ftl28.limit)}`,
-      sub: t("ftl28"),
-      level: ftlLevel,
+      value: margins.nearest ? marginText(margins.nearest) : "—",
+      sub: margins.nearest ? `${tf("nearest")} · ${t(`ftl.${margins.nearest.key}`)}` : t("nothing"),
+      level: margins.nearest ? ftlLvl(margins.nearest) : undefined,
       href: "/app/ftl",
-      list: rows(
-        (["flight28d", "flightYear", "flight12m", "duty28d"] as const).map((k) => ({
-          key: k,
-          label: t(`ftl.${k}`),
-          value: `${d(ftl.cumulative[k])} / ${d(FTL_LIMITS[k])}`,
-          ratio: Math.min(1, FTL_LIMITS[k] ? ftl.cumulative[k] / FTL_LIMITS[k] : 0),
-          level: cumulativeLevel(ftl.cumulative[k], FTL_LIMITS[k]) as Level,
-        })),
-      ),
+      list: rows(margins.rows.map((m) => ({ key: m.key, label: t(`ftl.${m.key}`), value: marginText(m), ratio: Math.min(1, m.actual / m.limit), level: ftlLvl(m) }))),
     },
     byType: byType[0]
       ? { value: byType[0].key, sub: d(byType[0].minutes), href: "/app/statistiques", list: rows(byType.map((x) => ({ key: x.key, label: x.key, value: d(x.minutes), ratio: x.minutes / (byType[0]?.minutes || 1) }))) }
@@ -234,7 +240,7 @@ export function OverviewWidgets({
               <span className="mt-2 block"><Meter value={badge.value} max={badge.target} level="info" /></span>
             </>
           ),
-          href: "/app/statistiques",
+          href: { pathname: "/app/statistiques", query: { tab: "badges" } },
           list: (
             <ul className="mt-4 space-y-3">
               {nearBadges.slice(1).map((b) => (

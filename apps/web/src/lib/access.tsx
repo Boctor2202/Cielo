@@ -1,6 +1,6 @@
 "use client";
 
-import { Hourglass, Lock, Sparkles } from "lucide-react";
+import { ChevronRight, Hourglass, Lock, Sparkles } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { accessFor, noCardTrialDays, type Access, type MaxFeature } from "@cielo/core";
@@ -79,10 +79,14 @@ export function AccessBanner() {
   }
   if (a.trial && a.daysLeft) {
     return (
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent/12 px-4 py-2.5 text-sm">
-        <span>{t("trial", { days: a.daysLeft })}</span>
-        <Link href={{ pathname: "/app/parametres", query: { s: "subscription" } }} className="btn btn-secondary btn-sm">{t("subscribe")}</Link>
-      </div>
+      <Link href={{ pathname: "/app/parametres", query: { s: "subscription" } }} className="mb-4 flex items-center gap-3 rounded-2xl bg-accent/12 px-4 py-2 text-sm transition hover:bg-accent/20">
+        <Hourglass size={16} className="shrink-0 text-accent" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <b className="font-semibold">{t("trialShort", { days: a.daysLeft })}</b> <span className="block text-xs text-muted sm:inline sm:text-sm">{t("trialAfter")}</span>
+        </span>
+        <span className="hidden shrink-0 font-semibold text-accent sm:inline">{t("subscribe")}</span>
+        <ChevronRight size={16} className="shrink-0 text-muted" aria-hidden />
+      </Link>
     );
   }
   if (!a.canWrite) {

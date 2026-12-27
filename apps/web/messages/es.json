@@ -1233,7 +1233,9 @@
           "flight28d": "Tiempo de vuelo, 28 días",
           "flightYear": "Tiempo de vuelo, año natural",
           "flight12m": "Tiempo de vuelo, 12 meses",
-          "duty28d": "Actividad, 28 días"
+          "duty28d": "Actividad, 28 días",
+          "duty7d": "Actividad, 7 días",
+          "duty14d": "Actividad, 14 días"
         },
         "places": "países · {a} aeropuertos",
         "noOperator": "Sin operador",
@@ -2095,7 +2097,11 @@
       "splitUnconfirm": "Anular la confirmación",
       "withinIfSplit": "cubierto si se confirma la actividad fraccionada",
       "splitScheme": "Mi operador aplica la actividad fraccionada (CS FTL.1.220)",
-      "splitSchemeHint": "Sin ella, no se aplica ninguna ampliación. Con ella, confirme cada pausa afectada (o deje que lo indique la programación: un evento \"SPLIT\", \"BREAK\" o de hotel)."
+      "splitSchemeHint": "Sin ella, no se aplica ninguna ampliación. Con ella, confirme cada pausa afectada (o deje que lo indique la programación: un evento \"SPLIT\", \"BREAK\" o de hotel).",
+      "nearest": "Límite más próximo",
+      "left": "quedan {m}",
+      "over": "excedido en {m}",
+      "used": "{a} de {l}"
     },
     "documents": {
       "title": "Licencias, certificado médico y habilitaciones",
@@ -2288,7 +2294,9 @@
       "movementsShort": "movimientos",
       "hoursShort": "horas",
       "flightsShort": "{count, plural, one {vuelo} other {vuelos}}",
-      "mostFlown": "Más volado"
+      "mostFlown": "Más volado",
+      "tabFigures": "Cifras",
+      "tabBadges": "Insignias"
     },
     "map": {
       "title": "Mapa de vuelos",
@@ -2862,7 +2870,9 @@
       "pill": "Prueba · {days} d",
       "pillDemo": "Demo · {days} d",
       "pillLabel": "La prueba gratuita termina dentro de {days} días. Ver los planes.",
-      "pillShort": "{days} d"
+      "pillShort": "{days} d",
+      "trialShort": "Prueba gratuita: {days, plural, one {queda # día} other {quedan # días}}",
+      "trialAfter": "Después, solo lectura sin suscripción; no se elimina nada."
     },
     "photo": {
       "alt": "Foto de la aeronave {reg}",

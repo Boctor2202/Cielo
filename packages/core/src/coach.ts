@@ -150,6 +150,7 @@ const TEXT: Record<string, [string, string, string, string]> = {
   "start.roger": ["Meet Roger, the assistant that knows your logbook.", "Voici Roger, l'assistant qui connaît votre carnet.", "Das ist Roger, der Assistent, der Ihr Flugbuch kennt.", "Este es Roger, el asistente que conoce su logbook."],
   "roger.ask": ["Ask a question, or press one of the examples.", "Posez une question, ou choisissez un exemple.", "Stellen Sie eine Frage oder wählen Sie ein Beispiel.", "Haga una pregunta o elija un ejemplo."],
   "coach.setting": ["It is here. Turn it on: Geardown lights up each button and guides you step by step.", "C'est ici. Activez-le : Geardown éclaire chaque bouton et vous guide pas à pas.", "Hier ist er. Schalten Sie ihn ein: Geardown hebt jede Schaltfläche hervor und führt Sie Schritt für Schritt.", "Está aquí. Actívelo: Geardown resalta cada botón y le guía paso a paso."],
+  "ftl.margin": ["The limit closest to being reached, with the time left. The others are below. Indicative figures.", "La limite la plus proche, avec le temps restant. Les autres sont en dessous. Chiffres indicatifs.", "Die nächste Grenze mit der verbleibenden Zeit. Die anderen stehen darunter. Angaben unverbindlich.", "El límite más próximo, con el tiempo restante. Los demás están debajo. Cifras orientativas."],
   "tab.home": ["Home: your hours, your expiries and your next flights at a glance.", "Accueil : vos heures, vos échéances et vos prochains vols d'un coup d'œil.", "Start: Stunden, Ablaufdaten und nächste Flüge auf einen Blick.", "Inicio: sus horas, sus vencimientos y sus próximos vuelos de un vistazo."],
   "tab.logbook": ["Logbook: all your flights, to search, filter and correct.", "Carnet : tous vos vols, à chercher, filtrer et corriger.", "Flugbuch: alle Flüge zum Suchen, Filtern und Korrigieren.", "Logbook: todos sus vuelos, para buscar, filtrar y corregir."],
   "tab.new": ["This button adds a flight.", "Ce bouton ajoute un vol.", "Diese Schaltfläche fügt einen Flug hinzu.", "Este botón añade un vuelo."],
@@ -190,6 +191,8 @@ export interface CoachNews {
   since: string;
   /** the page to open; a platform left out does not announce it */
   open: { app?: string; web?: string };
+  /** true: only for a plan with every feature (Max, or the trial); the others would land on the paywall */
+  max?: boolean;
   steps: CoachStep[];
   /** [en, fr, de, es] */
   name: [string, string, string, string];
@@ -210,6 +213,20 @@ export const COACH_NEWS: CoachNews[] = [
       "Geardown ahora puede guiarle: el botón que debe pulsar se ilumina y un mensaje le dice qué hacer.",
     ],
   },
+  {
+    id: "ftl.margin",
+    since: "2026-12-28T00:00:00Z",
+    open: { app: "/ftl", web: "/app/ftl" },
+    max: true,
+    steps: [next("ftl.margin")],
+    name: ["What you can still fly", "Ce qu'il vous reste à voler", "Was Sie noch fliegen können", "Lo que aún puede volar"],
+    text: [
+      "The duty limits now show the hours you have left, and which limit comes first.",
+      "Les limites FTL montrent maintenant les heures qu'il vous reste, et la limite qui arrive en premier.",
+      "Die FTL-Grenzen zeigen jetzt die verbleibenden Stunden und welche Grenze zuerst erreicht wird.",
+      "Los límites FTL muestran ahora las horas que le quedan y qué límite llega primero.",
+    ],
+  },
 ];
 
 /** Past this, a feature is no longer news. */
@@ -217,7 +234,7 @@ export const NEWS_DAYS = 60;
 
 /** The new feature to show at this opening: the latest one not seen yet, one per opening. */
 export function coachNewsFor(
-  p: { platform: "app" | "web"; seen: readonly string[]; accountSince: string | undefined; now: number },
+  p: { platform: "app" | "web"; seen: readonly string[]; accountSince: string | undefined; now: number; max?: boolean },
   all: readonly CoachNews[] = COACH_NEWS,
 ): CoachNews | null {
   const joined = Date.parse(p.accountSince ?? "");
@@ -225,7 +242,7 @@ export function coachNewsFor(
   return (
     [...all].reverse().find((n) => {
       const out = Date.parse(n.since);
-      return !!n.open[p.platform] && !p.seen.includes(n.id) && joined < out && p.now >= out && p.now - out < NEWS_DAYS * 86400_000;
+      return !!n.open[p.platform] && (!n.max || !!p.max) && !p.seen.includes(n.id) && joined < out && p.now >= out && p.now - out < NEWS_DAYS * 86400_000;
     }) ?? null
   );
 }

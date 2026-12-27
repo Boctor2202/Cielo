@@ -1233,7 +1233,9 @@
           "flight28d": "Flight time, 28 days",
           "flightYear": "Flight time, calendar year",
           "flight12m": "Flight time, 12 months",
-          "duty28d": "Duty, 28 days"
+          "duty28d": "Duty, 28 days",
+          "duty7d": "Duty, 7 days",
+          "duty14d": "Duty, 14 days"
         },
         "places": "countries · {a} airports",
         "noOperator": "No operator",
@@ -2095,7 +2097,11 @@
       "splitUnconfirm": "Undo confirmation",
       "withinIfSplit": "covered if the split duty is confirmed",
       "splitScheme": "My operator applies split duty (CS FTL.1.220)",
-      "splitSchemeHint": "Without it, no extension is applied. With it, confirm each break concerned (or let the roster say so: a \"SPLIT\", \"BREAK\" or hotel event)."
+      "splitSchemeHint": "Without it, no extension is applied. With it, confirm each break concerned (or let the roster say so: a \"SPLIT\", \"BREAK\" or hotel event).",
+      "nearest": "Closest limit",
+      "left": "{m} left",
+      "over": "over by {m}",
+      "used": "{a} of {l}"
     },
     "documents": {
       "title": "Licences, medical and ratings",
@@ -2288,7 +2294,9 @@
       "movementsShort": "movements",
       "hoursShort": "hours",
       "flightsShort": "{count, plural, one {flight} other {flights}}",
-      "mostFlown": "Most flown"
+      "mostFlown": "Most flown",
+      "tabFigures": "Figures",
+      "tabBadges": "Badges"
     },
     "map": {
       "title": "Flightmap",
@@ -2862,7 +2870,9 @@
       "pill": "Trial · {days} d",
       "pillDemo": "Demo · {days} d",
       "pillLabel": "Free trial ends in {days} days. See the plans.",
-      "pillShort": "{days} d"
+      "pillShort": "{days} d",
+      "trialShort": "Free trial: {days, plural, one {# day} other {# days}} left",
+      "trialAfter": "Then read-only without a plan; nothing is deleted."
     },
     "photo": {
       "alt": "Photo of aircraft {reg}",

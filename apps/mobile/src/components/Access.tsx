@@ -36,9 +36,15 @@ export function AccessBanner() {
   const c = useTheme();
   if (access.trial && access.daysLeft) {
     return (
-      <Card>
-        <Txt>{t("access.trial", { n: access.daysLeft })}</Txt>
-        <Button kind="secondary" title={t("access.subscribe")} onPress={() => router.push("/subscription")} />
+      <Card onPress={() => router.push("/subscription")} style={{ paddingVertical: 12 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <Ionicons name="hourglass-outline" size={18} color={c.accent} />
+          <View style={{ flex: 1, gap: 1 }}>
+            <Txt style={{ fontWeight: "700", fontSize: 14 }}>{t("access.trialShort", { n: access.daysLeft })}</Txt>
+            <Txt variant="small">{t("access.trialAfter")}</Txt>
+          </View>
+          <Ionicons name="chevron-forward" size={16} color={c.muted} />
+        </View>
       </Card>
     );
   }

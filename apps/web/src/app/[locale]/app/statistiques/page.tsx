@@ -2,10 +2,11 @@
 
 import { Roll } from "@/components/ui/Roll";
 import { useCallback, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { countryName, distanceNm, groupTotals, normalizeRegistration, sumFlights, intlTag } from "@cielo/core";
 import { Fleet, TopAirports, type FleetItem } from "@/components/app/StatsLists";
-import { Card, Modal, PageTitle, Readout } from "@/components/app/ui";
+import { Card, Modal, PageTitle, Readout, Segmented } from "@/components/app/ui";
 import { HoursBars, SplitBar } from "@/components/app/Charts";
 import { useAirports } from "@/lib/airports";
 import { useDuration, useFlights, usePilot, useTable } from "@/lib/hooks";
@@ -29,6 +30,9 @@ export default function StatsPage() {
   const airportOf = useCallback((icao: string) => airports?.get(icao), [airports]);
   const countryOf = useCallback((icao: string) => airports?.get(icao)?.country, [airports]);
   const d = useDuration();
+  // the figures first; the badges have their own tab ("?tab=badges" opens on it)
+  const asked = useSearchParams().get("tab");
+  const [tab, setTab] = useState<"figures" | "badges">(asked === "badges" ? "badges" : "figures");
   const [year, setYear] = useState("");
   const [open, setOpen] = useState<"airports" | "countries" | null>(null);
   const router = useRouter();
@@ -97,12 +101,19 @@ export default function StatsPage() {
       <PageTitle
         title={t("title")}
         actions={
-          <select className="input !w-auto" value={year} onChange={(e) => setYear(e.target.value)} aria-label={tl("allYears")}>
+          tab === "badges" ? null : <select className="input !w-auto" value={year} onChange={(e) => setYear(e.target.value)} aria-label={tl("allYears")}>
             <option value="">{tl("allYears")}</option>
             {years.map((y) => <option key={y}>{y}</option>)}
           </select>
         }
       />
+      <div className="mb-5">
+        <Segmented value={tab} onChange={setTab} options={[{ value: "figures", label: t("tabFigures") }, { value: "badges", label: t("tabBadges") }]} />
+      </div>
+      {tab === "badges" ? (
+        flights && <Achievements flights={flights} opening={opening ?? []} airport={airportOf} pilot={pilot ? { fullName: pilot.fullName, rank: pilot.rank } : undefined} />
+      ) : (
+      <>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Readout
           label={t("distance")}
@@ -182,8 +193,8 @@ export default function StatsPage() {
           <LayoverNights flights={flights} homeBase={pilot?.homeBaseIcao} countryOf={countryOf} />
         </div>
       )}
-      {/* hours, filters and reports first; the badges come after */}
-      {flights && <div className="mt-5"><Achievements flights={flights} opening={opening ?? []} airport={airportOf} pilot={pilot ? { fullName: pilot.fullName, rank: pilot.rank } : undefined} /></div>}
+      </>
+      )}
     </>
   );
 }

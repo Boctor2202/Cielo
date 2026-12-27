@@ -169,13 +169,13 @@ const live = (id: string) => [...(targets.get(id) ?? [])].filter((t) => t.focuse
 
 export function CoachLayer() {
   const { on, allowed } = useCoach();
-  const { pilot } = useApp();
+  const { pilot, access } = useApp();
   const { choice, news, newsDone, newsOff } = useCoachState();
   const focused = useIsFocused();
   // a new feature first, once per opening; the tutorial goes on after it
   const pending = useMemo(
-    () => (allowed && !newsDone && !newsOff ? coachNewsFor({ platform: "app", seen: seenNews(), accountSince: pilot.trialStartedAt ?? pilot.createdAt, now: Date.now() }) : null),
-    [allowed, newsDone, newsOff, pilot.trialStartedAt, pilot.createdAt],
+    () => (allowed && !newsDone && !newsOff ? coachNewsFor({ platform: "app", seen: seenNews(), accountSince: pilot.trialStartedAt ?? pilot.createdAt, now: Date.now(), max: access.has("ftl") }) : null),
+    [access, allowed, newsDone, newsOff, pilot.trialStartedAt, pilot.createdAt],
   );
   useEffect(() => {
     if (!pending || !focused) return;

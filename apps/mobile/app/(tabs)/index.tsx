@@ -8,12 +8,9 @@ import { Pressable, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useIsFocused } from "expo-router";
 import {
-  FTL_LIMITS,
   analyseFtl,
-  limitApplies,
   buildDutyPeriods,
   computeRecency,
-  cumulativeLevel,
   dashboardPeriods,
   defaultGoals,
   formatDuration,
@@ -24,6 +21,8 @@ import {
   closestBadges,
   dashboardValue,
   dashboardWidgets,
+  widgetsFirst,
+  ftlMargins,
   discoveryBadges,
   hiddenWidgets,
   hoursByOperator,
@@ -42,6 +41,7 @@ import {
 } from "@cielo/core";
 import { Button, Card, Dot, Row, Screen, Txt, statusColor } from "../../src/components/ui";
 import { Track } from "../../src/components/Bars";
+import { NearestLimit, marginText } from "../../src/components/FtlMargin";
 import { DutyCard, HeroCard, LastFlightCard, PeriodTiles } from "../../src/components/Overview";
 import { formatDate, type I18nKey } from "../../src/i18n";
 import { isCloudEnabled } from "../../src/auth";
@@ -93,7 +93,8 @@ function Head({ id, title, chip, go, tone }: { id: WidgetId; title: string; chip
   );
 }
 
-const FTL_KEYS = ["duty7d", "duty14d", "duty28d", "flight28d", "flightYear", "flight12m"] as const;
+
+const openBadges = () => router.navigate({ pathname: "/stats", params: { tab: "badges" } });
 
 export default function Dashboard() {
   const { t, locale, flights, balances, licenses, pilot, session, access, rosterEvents, layovers, savePilot, store } = useApp();
@@ -107,9 +108,6 @@ export default function Dashboard() {
   // the pilot's widgets (synced with the website); while customising, a draft
   // an Air France pilot (HUD flights or flights with Air France): the HUD counter is offered
   const hudPilot = useMemo(() => isHudPilot(flights), [flights]);
-  const saved = useMemo(() => dashboardWidgets(pilot, { hud: hudPilot }), [pilot, hudPilot]);
-  const [draft, setDraft] = useState<WidgetPlacement[] | null>(null);
-  const widgets = draft ?? saved;
   // roster flights that ended and are not logged yet
   // recomputed when coming back to the dashboard (a draft may have been ignored meanwhile)
   const focused = useIsFocused();
@@ -142,6 +140,17 @@ export default function Dashboard() {
       .filter((e) => !e.deletedAt && e.startUtc > now && ["FLIGHT", "DEADHEAD", "STANDBY", "SIM", "GROUND"].includes(e.kind))
       .sort((a, b) => a.startUtc.localeCompare(b.startUtc))[0];
   }, [rosterEvents]);
+  // the next duty and what asks for action come before the hours, unless the pilot has arranged the widgets
+  const saved = useMemo(
+    () =>
+      dashboardWidgets(pilot, {
+        hud: hudPilot,
+        first: widgetsFirst({ hasDuty: !!nextDuty, hasFlights: !!recency.lastFlightDate, passengers: recency.passengers, expiryStates: expiries.map((x) => x.s.state), today }),
+      }),
+    [pilot, hudPilot, nextDuty, recency, expiries, today],
+  );
+  const [draft, setDraft] = useState<WidgetPlacement[] | null>(null);
+  const widgets = draft ?? saved;
   const lastFlight = useMemo(
     () => flights.filter((f) => !f.deletedAt && !f.isFstd).sort((a, b) => (b.outUtc ?? b.date).localeCompare(a.outUtc ?? a.date))[0],
     [flights],
@@ -181,7 +190,7 @@ export default function Dashboard() {
   );
 
   // each widget in its large form (the Overview as it was) and its small tile
-  const ftlLimit = (k: (typeof FTL_KEYS)[number]) => ({ actual: ftl.cumulative[k], limit: FTL_LIMITS[k] });
+  const margins = ftlMargins(ftl.cumulative, pilot.ftlRegime ?? "oro", new Date().toISOString());
   const large: Partial<Record<WidgetId, React.ReactNode>> = {
     hero: (
       <HeroCard
@@ -287,23 +296,16 @@ export default function Dashboard() {
     ftl: (
       <Card onPress={() => router.navigate("/ftl")}>
           <Head id="ftl" title={t("dash.ftl")} go />
-          {FTL_KEYS.filter((k) => limitApplies(k, pilot.ftlRegime ?? "oro")).map((k) => {
-            const actual = ftl.cumulative[k];
-            const limit = FTL_LIMITS[k];
-            const level = cumulativeLevel(actual, limit);
-            const pct = Math.min(1, limit ? actual / limit : 0);
-            return (
-              <View key={k} style={{ gap: 4 }}>
-                <Row style={{ justifyContent: "space-between" }}>
-                  <Txt variant="muted">{t(`dash.ftl.${k}` as I18nKey)}</Txt>
-                  <Txt mono variant="small" color={statusColor(c, level)}>
-                    {formatDuration(actual)} / {formatDuration(limit)}
-                  </Txt>
-                </Row>
-                <Track ratio={pct} color={statusColor(c, level)} />
-              </View>
-            );
-          })}
+          {margins.nearest ? <NearestLimit m={margins.nearest} t={t} /> : null}
+          {margins.rows.map((m) => (
+            <View key={m.key} style={{ gap: 4 }}>
+              <Row style={{ justifyContent: "space-between" }}>
+                <Txt variant="muted">{t(`dash.ftl.${m.key}` as I18nKey)}</Txt>
+                <Txt mono variant="small" color={statusColor(c, m.level)}>{marginText(m, t)}</Txt>
+              </Row>
+              <Track ratio={Math.min(1, m.actual / m.limit)} color={statusColor(c, m.level)} />
+            </View>
+          ))}
           <Txt variant="small">{t("dash.ftl.note")}</Txt>
         </Card>
     ),
@@ -322,7 +324,7 @@ export default function Dashboard() {
       </Card>
     ) : null,
     nextBadge: nearBadges.length ? (
-      <Card onPress={() => router.navigate("/stats")}>
+      <Card onPress={openBadges}>
         <Head id="nextBadge" title={t("dash.nextBadges")} go />
         {nearBadges.map((b) => (
           <Row key={b.id} style={{ alignItems: "center", gap: 12 }}>
@@ -362,12 +364,12 @@ export default function Dashboard() {
     lastFlight: lastFlight ? { value: `${lastFlight.depIcao} → ${lastFlight.arrIcao}`, sub: `${formatDate(lastFlight.date, locale)}${lastFlight.registration ? ` · ${lastFlight.registration}` : ""}`, chip: fmt(lastFlight.totalMin), go: () => router.push({ pathname: "/flight/[id]", params: { id: lastFlight.id } }) } : undefined,
     recency: { value: currency.alerts.length ? t("cur.alerts", { n: currency.alerts.length }) : t("cur.allGood"), color: currency.alerts.length ? c.warning : c.success, go: () => router.navigate("/currency") },
     expiries: expiries[0] ? { value: expiries[0].l.code, sub: formatDate(expiries[0].l.validUntil!, locale), color: statusColor(c, expiries[0].s.state), chip: expiries[0].s.daysLeft !== undefined ? (expiries[0].s.daysLeft < 0 ? t("dash.expired") : t("dash.daysLeft", { n: expiries[0].s.daysLeft })) : undefined, go: () => router.navigate("/documents") } : undefined,
-    ftl: { value: `${formatDuration(ftlLimit("flight28d").actual)} / ${formatDuration(ftlLimit("flight28d").limit)}`, sub: t("dash.ftl.flight28d"), color: statusColor(c, cumulativeLevel(ftlLimit("flight28d").actual, ftlLimit("flight28d").limit)), go: () => router.navigate("/ftl") },
+    ftl: { value: margins.nearest ? marginText(margins.nearest, t) : "—", sub: margins.nearest ? t(`dash.ftl.${margins.nearest.key}` as I18nKey) : t("ftl.regimeNone"), color: margins.nearest ? statusColor(c, margins.nearest.level) : undefined, go: () => router.navigate("/ftl") },
     byType: byType[0] ? { value: byType[0].key, sub: fmt(byType[0].minutes), go: () => router.navigate("/stats") } : undefined,
     countries: { value: String(places.countries.length), sub: t("dash.places", { a: places.airports }), color: c.accent, go: () => router.navigate("/stats") },
     byOperator: byOperator[0] ? { value: byOperator[0].key === "—" ? t("dash.noOperator") : byOperator[0].key, sub: fmt(byOperator[0].minutes), go: () => router.navigate("/logbook") } : undefined,
     nextLayover: layover ? { value: layover.airportIcao, sub: layover.arrivalUtc ? formatDate(layover.arrivalUtc.slice(0, 10), locale) : layover.hotelName, go: () => router.navigate("/layovers") } : { value: "—", sub: t("dash.noLayover"), go: () => router.navigate("/layovers") },
-    nextBadge: badge ? { value: t(`badges.d.${badge.id}` as I18nKey), sub: `${badge.value} / ${badge.target}`, color: "#A78BFA", go: () => router.navigate("/stats") } : undefined,
+    nextBadge: badge ? { value: t(`badges.d.${badge.id}` as I18nKey), sub: `${badge.value} / ${badge.target}`, color: "#A78BFA", go: openBadges } : undefined,
     jobs: { value: t("dash.jobsValue"), sub: t("dash.jobsSub"), color: c.accent, go: () => router.navigate("/jobs") },
     hud: { value: `T/O ${hud.takeoffs} · LDG ${hud.landings}`, sub: recency.hud?.valid && recency.hud.validUntil ? t("dash.validUntil", { date: formatDate(recency.hud.validUntil, locale) }) : t("dash.hudNotCurrent"), color: recency.hud?.valid ? c.success : c.warning, go: () => router.navigate("/currency") },
   };
@@ -387,7 +389,7 @@ export default function Dashboard() {
     // the next badge: its emblem, what it takes, how far along
     if (id === "nextBadge" && badge)
       return (
-        <Card onPress={() => router.navigate("/stats")} style={{ flex: 1, minHeight: 92, gap: 4 }}>
+        <Card onPress={openBadges} style={{ flex: 1, minHeight: 92, gap: 4 }}>
           <Txt variant="small" numberOfLines={1} style={{ fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase", fontSize: 10.5 }}>{widgetLabel(id, locale)}</Txt>
           <Row style={{ alignItems: "center", gap: 8 }}>
             <Emblem badge={badge} size={30} />
@@ -464,7 +466,7 @@ export default function Dashboard() {
         <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, marginTop: 4 }}>
           <View style={{ gap: 2, flex: 1 }}>
             <Txt variant="muted">{[t(`dash.greet_${dayPart()}` as I18nKey), pilotFirstName(pilot)].filter(Boolean).join(" ")}</Txt>
-            <Txt variant="title">{locale === "fr" ? "Vue d'ensemble" : "Overview"}</Txt>
+            <Txt variant="title">{{ fr: "Vue d'ensemble", de: "Übersicht", es: "Resumen", en: "Overview" }[locale]}</Txt>
           </View>
           {/* the flight in progress belongs to a signed-in pilot's logbook */}
           {session ? <LiveFlightCard /> : null}

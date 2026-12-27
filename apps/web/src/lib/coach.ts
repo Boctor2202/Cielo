@@ -146,7 +146,8 @@ export function usePendingNews() {
   const pilot = usePilot();
   const { newsDone, newsOff } = useCoachState();
   const since = pilot?.trialStartedAt ?? pilot?.createdAt;
-  return useMemo(() => (allowed && !newsDone && !newsOff ? coachNewsFor({ platform: "web", seen: seenNews(), accountSince: since, now: Date.now() }) : null), [allowed, newsDone, newsOff, since]);
+  const max = useAccess().has("ftl");
+  return useMemo(() => (allowed && !newsDone && !newsOff ? coachNewsFor({ platform: "web", seen: seenNews(), accountSince: since, now: Date.now(), max }) : null), [allowed, newsDone, newsOff, since, max]);
 }
 
 export function useCoach() {

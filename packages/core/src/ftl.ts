@@ -388,6 +388,33 @@ export function limitApplies(k: keyof typeof FTL_LIMITS, regime: FtlRegime | und
   return true;
 }
 
+export type FtlLimitKey = "duty7d" | "duty14d" | "duty28d" | "flight28d" | "flightYear" | "flight12m";
+export const FTL_LIMIT_KEYS: readonly FtlLimitKey[] = ["duty7d", "duty14d", "duty28d", "flight28d", "flightYear", "flight12m"];
+
+export interface FtlMargin {
+  key: FtlLimitKey;
+  actual: number;
+  limit: number;
+  /** minutes left before the limit; negative once it is exceeded */
+  left: number;
+  level: ReturnType<typeof cumulativeLevel>;
+}
+
+/**
+ * What is left under each cumulative limit of the pilot's scheme, and the limit closest to being reached (by share
+ * used). The calendar year is left out of the latter once it ends before the hours left could be flown.
+ */
+export function ftlMargins(cumulative: Record<FtlLimitKey, number>, regime: FtlRegime | undefined, nowUtc: string): { rows: FtlMargin[]; nearest: FtlMargin | undefined } {
+  const rows = FTL_LIMIT_KEYS.filter((k) => limitApplies(k, regime)).map((key) => {
+    const actual = cumulative[key];
+    const limit = FTL_LIMITS[key];
+    return { key, actual, limit, left: limit - actual, level: cumulativeLevel(actual, limit) };
+  });
+  const yearLeft = (Date.UTC(+nowUtc.slice(0, 4) + 1, 0, 1) - Date.parse(nowUtc)) / 60_000;
+  const nearest = rows.filter((r) => r.key !== "flightYear" || r.left <= yearLeft).reduce<FtlMargin | undefined>((a, b) => (!a || b.actual / b.limit > a.actual / a.limit ? b : a), undefined);
+  return { rows, nearest };
+}
+
 export function analyseFtl(duties: DutyPeriod[], nowUtc: string, settings: FtlSettings = DEFAULT_FTL_SETTINGS): FtlReport {
   const sorted = [...duties].sort((a, b) => a.reportUtc.localeCompare(b.reportUtc));
   const violations: FtlViolation[] = [];

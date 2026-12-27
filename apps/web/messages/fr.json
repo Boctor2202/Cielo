@@ -1233,7 +1233,9 @@
           "flight28d": "Temps de vol, 28 jours",
           "flightYear": "Temps de vol, année civile",
           "flight12m": "Temps de vol, 12 mois",
-          "duty28d": "Service, 28 jours"
+          "duty28d": "Service, 28 jours",
+          "duty7d": "Service, 7 jours",
+          "duty14d": "Service, 14 jours"
         },
         "places": "pays · {a} aéroports",
         "noOperator": "Sans opérateur",
@@ -2095,7 +2097,11 @@
       "splitUnconfirm": "Annuler la confirmation",
       "withinIfSplit": "couvert si le split duty est confirmé",
       "splitScheme": "Mon exploitant applique le split duty (CS FTL.1.220)",
-      "splitSchemeHint": "Sans cela, aucune extension n'est appliquée. Avec, confirmez chaque pause concernée (ou laissez le roster l'indiquer : événement « SPLIT », « BREAK », hôtel)."
+      "splitSchemeHint": "Sans cela, aucune extension n'est appliquée. Avec, confirmez chaque pause concernée (ou laissez le roster l'indiquer : événement « SPLIT », « BREAK », hôtel).",
+      "nearest": "Limite la plus proche",
+      "left": "encore {m}",
+      "over": "dépassé de {m}",
+      "used": "{a} sur {l}"
     },
     "documents": {
       "title": "Licences, médical et qualifications",
@@ -2288,7 +2294,9 @@
       "movementsShort": "mouvements",
       "hoursShort": "heures",
       "flightsShort": "{count, plural, one {vol} other {vols}}",
-      "mostFlown": "Le plus volé"
+      "mostFlown": "Le plus volé",
+      "tabFigures": "Chiffres",
+      "tabBadges": "Badges"
     },
     "map": {
       "title": "Flightmap",
@@ -2862,7 +2870,9 @@
       "pill": "Essai · {days} j",
       "pillDemo": "Démo · {days} j",
       "pillLabel": "L'essai gratuit se termine dans {days} jours. Voir les abonnements.",
-      "pillShort": "{days} j"
+      "pillShort": "{days} j",
+      "trialShort": "Essai gratuit : {days, plural, one {encore # jour} other {encore # jours}}",
+      "trialAfter": "Ensuite lecture seule sans abonnement ; rien n'est supprimé."
     },
     "photo": {
       "alt": "Photo de l'appareil {reg}",

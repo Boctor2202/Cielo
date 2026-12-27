@@ -1,8 +1,8 @@
 import { Achievements } from "../../src/components/Achievements";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { Flag } from "../../src/components/Flag";
 import { countryName, distanceNm, formatDuration, groupTotals, normalizeRegistration, sumFlights, type Flight } from "@cielo/core";
 import { Fleet, TopAirports, type FleetItem } from "../../src/components/StatsLists";
@@ -16,6 +16,13 @@ type Range = "all" | "y" | "m12";
 
 export default function Stats() {
   const { t, flights, pilot, locale, balances } = useApp();
+  // the figures first; the badges have their own tab ("/stats?tab=badges" opens on it)
+  const { tab: asked } = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<"figures" | "badges">(asked === "badges" ? "badges" : "figures");
+  useEffect(() => {
+    if (asked) setTab(asked === "badges" ? "badges" : "figures");
+  }, [asked]);
+  const pick = (v: "figures" | "badges") => (setTab(v), router.setParams({ tab: undefined }));
   const [range, setRange] = useState<Range>("all");
   const [open, setOpen] = useState<"airports" | "countries" | null>(null);
   const c = useTheme();
@@ -75,6 +82,24 @@ export default function Stats() {
     };
   }, [flights, range, today]);
 
+  const tabs = (
+    <Segmented<"figures" | "badges">
+      value={tab}
+      onChange={pick}
+      options={[
+        { value: "figures", label: t("stats.tabFigures") },
+        { value: "badges", label: t("stats.tabBadges") },
+      ]}
+    />
+  );
+  if (tab === "badges")
+    return (
+      <Screen columns>
+        {tabs}
+        <Achievements flights={flights} opening={balances} t={t} locale={locale} pilot={{ fullName: pilot.fullName, rank: pilot.rank }} />
+      </Screen>
+    );
+
   const max = (rows: { minutes: number }[]) => Math.max(1, ...rows.map((r) => r.minutes));
   const section = (title: string, rows: { key: string; minutes: number; flights: number }[], byFlights = false) =>
     rows.length ? (
@@ -93,7 +118,7 @@ export default function Stats() {
 
   return (
     <Screen columns>
-      <Achievements flights={flights} opening={balances} t={t} locale={locale} pilot={{ fullName: pilot.fullName, rank: pilot.rank }} />
+      {tabs}
       <Segmented<Range>
         value={range}
         onChange={setRange}
@@ -104,19 +129,18 @@ export default function Stats() {
         ]}
       />
       <Card>
-        <Row gap={space.md}>
+        <Row gap={space.md} style={{ alignItems: "flex-start" }}>
           <Stat label={t("stats.hours")} value={fmt(s.totals.totalMin)} sub={t("dash.flights", { n: s.totals.flights })} />
-          <Stat label={t("stats.distance")} value={`${s.nm.toLocaleString()} NM`} sub={t("stats.airportsCount", { n: s.airports })} />
+          <Stat label={t("dash.landings")} value={String(s.totals.landingsDay + s.totals.landingsNight)} />
         </Row>
         <Row gap={space.md}>
           <Stat label={t("dash.night")} value={fmt(s.totals.nightMin)} />
           <Stat label={t("dash.ifr")} value={fmt(s.totals.ifrMin)} />
-          <Stat label={t("dash.landings")} value={String(s.totals.landingsDay + s.totals.landingsNight)} />
         </Row>
       </Card>
       {/* what the figures count, one tap away (as on the website) */}
       <Card>
-        <Row gap={space.sm} style={{ flexWrap: "wrap" }}>
+        <Row gap={space.sm} style={{ flexWrap: "wrap", alignItems: "stretch" }}>
           <Tile
             label={t("stats.distance")}
             value={`${s.nm.toLocaleString(locale)} NM`}

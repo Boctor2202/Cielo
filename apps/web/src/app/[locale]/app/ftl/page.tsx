@@ -6,7 +6,7 @@ import { AirportInput } from "@/components/app/AirportInput";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
-  analyseFtl, buildDutyPeriods, cumulativeLevel, DEFAULT_FTL_SETTINGS, dutyPeriodsFromRoster, formatDuration, FTL_LIMITS, limitApplies, type FtlRegime, type FtlSettings,
+  analyseFtl, buildDutyPeriods, DEFAULT_FTL_SETTINGS, dutyPeriodsFromRoster, formatDuration, ftlMargins, type FtlMargin, type FtlRegime, type FtlSettings,
 } from "@cielo/core";
 import { Card, Field, Meter, PageTitle, Toggle } from "@/components/app/ui";
 import { useAirports } from "@/lib/airports";
@@ -74,17 +74,12 @@ export default function FtlPage() {
 
   if (!report) return <p className="text-muted">…</p>;
   const f = (m: number) => formatDuration(m);
-  const cumul = ([
-    ["duty7d", report.cumulative.duty7d, FTL_LIMITS.duty7d],
-    ["duty14d", report.cumulative.duty14d, FTL_LIMITS.duty14d],
-    ["duty28d", report.cumulative.duty28d, FTL_LIMITS.duty28d],
-    ["flight28d", report.cumulative.flight28d, FTL_LIMITS.flight28d],
-    ["flightYear", report.cumulative.flightYear, FTL_LIMITS.flightYear],
-    ["flight12m", report.cumulative.flight12m, FTL_LIMITS.flight12m],
-  ] as const).filter(([k]) => limitApplies(k, regime));
-  const recent = report.duties.slice(-25).reverse();
   const now = new Date().toISOString();
-
+  const { rows: margins, nearest } = ftlMargins(report.cumulative, regime, now);
+  const lvlOf = (m: FtlMargin) => (m.level === "ok" ? "ok" : m.level === "warning" ? "caution" : "warning");
+  const tone = (m: FtlMargin) => (m.level === "ok" ? "" : m.level === "warning" ? "text-caution" : "text-warning");
+  const marginText = (m: FtlMargin) => t(m.left < 0 ? "over" : "left", { m: f(Math.abs(m.left)) });
+  const recent = report.duties.slice(-25).reverse();
   return (
     <>
       <PageTitle title={t("title")} subtitle={t("subtitle")} />
@@ -98,17 +93,26 @@ export default function FtlPage() {
         <p className="mb-5 flex gap-2 rounded-lg border border-caution/40 bg-caution/10 px-4 py-3 text-sm"><AlertOctagon size={16} className="mt-0.5 shrink-0 text-caution" /> {t("noBase")}</p>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {cumul.map(([k, v, max]) => {
-          const lvl = cumulativeLevel(v, max);
-          return (
-            <div key={k} className="card p-4">
-              <p className="label-caps">{t(k)}</p>
-              <p className="num mt-1.5 text-2xl font-semibold"><Roll>{f(v)}</Roll> <span className="text-base text-muted">/ {max / 60} h</span></p>
-              <div className="mt-3"><Meter value={v} max={max} level={lvl === "ok" ? "ok" : lvl === "warning" ? "caution" : "warning"} /></div>
+      <div data-coach="ftl.margin" className="mb-3">
+        {nearest ? (
+          <div className="card flex flex-wrap items-end justify-between gap-x-6 gap-y-1 p-5">
+            <div>
+              <p className="label-caps">{t("nearest")} · {t(nearest.key)}</p>
+              <p className={`num mt-1.5 text-3xl font-semibold ${nearest.level === "ok" ? "text-success" : tone(nearest)}`}><Roll>{marginText(nearest)}</Roll></p>
             </div>
-          );
-        })}
+            <p className="num text-sm text-muted">{t("used", { a: f(nearest.actual), l: f(nearest.limit) })}</p>
+          </div>
+        ) : null}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {margins.map((m) => (
+          <div key={m.key} className="card p-4">
+            <p className="label-caps">{t(m.key)}</p>
+            <p className={`num mt-1.5 text-2xl font-semibold ${tone(m)}`}><Roll>{marginText(m)}</Roll></p>
+            <div className="mt-3"><Meter value={m.actual} max={m.limit} level={lvlOf(m)} /></div>
+            <p className="num mt-2 text-xs text-muted">{t("used", { a: f(m.actual), l: f(m.limit) })}</p>
+          </div>
+        ))}
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_320px]">

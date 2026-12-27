@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from "react";
 import { Pressable, Switch, View, type StyleProp, type ViewStyle } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { FTL_LIMITS, analyseFtl, buildDutyPeriods, cumulativeLevel, formatDuration, limitApplies, type FtlRegime } from "@cielo/core";
+import { analyseFtl, buildDutyPeriods, formatDuration, ftlMargins, type FtlRegime } from "@cielo/core";
 import { Card, Chip, Field, Row, Screen, Segmented, Txt, statusColor } from "../../src/components/ui";
 import { Track } from "../../src/components/Bars";
+import { NearestLimit, marginText } from "../../src/components/FtlMargin";
+import { Coach } from "../../src/coach";
 import { Requires } from "../../src/components/Access";
 import { AirportField } from "../../src/components/AirportField";
 import { formatDate, type I18nKey } from "../../src/i18n";
@@ -11,8 +13,6 @@ import { useApp } from "../../src/state";
 import { lookupAirport } from "../../src/airports";
 import { autoTimezone, saveFtlPrefs, saveSplitPrefs, timeZones, useFtlSettings } from "../../src/ftlSettings";
 import { space, useTheme } from "../../src/theme";
-
-const KEYS = ["duty7d", "duty14d", "duty28d", "flight28d", "flightYear", "flight12m"] as const;
 
 export default function FtlScreen() {
   return (
@@ -29,6 +29,7 @@ function Ftl() {
   const f = (m: number) => formatDuration(m);
   const { settings, prefs } = useFtlSettings();
   const report = useMemo(() => analyseFtl(buildDutyPeriods(flights, settings), new Date().toISOString(), settings), [flights, settings]);
+  const margins = ftlMargins(report.cumulative, settings.regime, new Date().toISOString());
   const duties = report.duties.slice(-20).reverse();
   const hm = (iso: string) => iso.slice(11, 16);
   const toggleSplit = (id: string) => {
@@ -46,20 +47,19 @@ function Ftl() {
           {settings.homeBaseIcao ? ` · ${settings.homeBaseIcao} · ${settings.homeTimezone}` : ""}
         </Txt>
         {report.missingBase && settings.regime !== "none" ? <Txt variant="small" color={c.caution}>{t("ftl.noBase")}</Txt> : null}
-        {KEYS.filter((k) => limitApplies(k, settings.regime)).map((k) => {
-          const actual = report.cumulative[k];
-          const limit = FTL_LIMITS[k];
-          const level = cumulativeLevel(actual, limit);
-          return (
-            <View key={k} style={{ gap: 4 }}>
-              <Row style={{ justifyContent: "space-between" }}>
-                <Txt variant="muted">{t(`dash.ftl.${k}` as I18nKey)}</Txt>
-                <Txt mono variant="small" color={statusColor(c, level)}>{f(actual)} / {f(limit)}</Txt>
-              </Row>
-              <Track ratio={limit ? actual / limit : 0} color={statusColor(c, level)} />
-            </View>
-          );
-        })}
+        <Coach id="ftl.margin">
+          {margins.nearest ? <NearestLimit m={margins.nearest} t={t} /> : <Txt variant="muted">{t("ftl.regimeNone")}</Txt>}
+        </Coach>
+        {margins.rows.map((m) => (
+          <View key={m.key} style={{ gap: 4 }}>
+            <Row style={{ justifyContent: "space-between", alignItems: "baseline" }}>
+              <Txt variant="muted">{t(`dash.ftl.${m.key}` as I18nKey)}</Txt>
+              <Txt mono variant="small" style={{ fontWeight: "700" }} color={statusColor(c, m.level)}>{marginText(m, t)}</Txt>
+            </Row>
+            <Track ratio={Math.min(1, m.actual / m.limit)} color={statusColor(c, m.level)} />
+            <Txt mono variant="small">{t("ftl.used", { a: f(m.actual), l: f(m.limit) })}</Txt>
+          </View>
+        ))}
       </Card>
 
       <Card>

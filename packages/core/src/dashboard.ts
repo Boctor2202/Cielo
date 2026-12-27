@@ -52,7 +52,7 @@ export interface WidgetPlacement {
   size: WidgetSize;
 }
 
-/** What a pilot sees before customising: the Overview as it was. */
+/** What a pilot sees before customising (see `first` in dashboardWidgets for what comes on top). */
 export const DEFAULT_WIDGETS: WidgetPlacement[] = [
   { id: "hero", size: "l" },
   { id: "periods", size: "l" },
@@ -77,14 +77,43 @@ export function isHudPilot(flights: Flight[]): boolean {
 
 /**
  * The pilot's widgets, cleaned: unknown ids and duplicates dropped, sizes the widget allows; the default if none.
- * `hud`: the HUD counter is added after the first widget for a pilot who flies with a HUD, unless taken off.
+ * `hud`: the HUD counter is added after the total time for a pilot who flies with a HUD, unless taken off.
+ * `first`: what matters today (see widgetsFirst), moved to the top; only for a pilot who has not arranged the widgets.
  */
-export function dashboardWidgets(pilot: Pick<Pilot, "dashboard"> | undefined, opts: { hud?: boolean } = {}): WidgetPlacement[] {
-  const list = cleanWidgets(pilot);
+export function dashboardWidgets(pilot: Pick<Pilot, "dashboard"> | undefined, opts: { hud?: boolean; first?: readonly WidgetId[] } = {}): WidgetPlacement[] {
+  const clean = cleanWidgets(pilot);
+  const first = Array.isArray(pilot?.dashboard?.widgets) ? [] : (opts.first ?? []);
+  const list = [...first.flatMap((id) => clean.filter((w) => w.id === id)), ...clean.filter((w) => !first.includes(w.id))];
   if (opts.hud && !list.some((w) => w.id === "hud") && !(pilot?.dashboard?.dropped ?? []).includes("hud")) {
-    return [...list.slice(0, 1), { id: "hud", size: "l" }, ...list.slice(1)];
+    const at = list.findIndex((w) => w.id === "hero") + 1 || 1;
+    return [...list.slice(0, at), { id: "hud", size: "l" }, ...list.slice(at)];
   }
   return list;
+}
+
+/** A 90-day recency that lapses within this many days is worth seeing first. */
+const RECENCY_SOON_DAYS = 14;
+
+/**
+ * What a pilot needs to see before the hours: the next duty when there is one, then what asks for action (passenger
+ * recency lost or about to lapse, a document expired or expiring).
+ * `pairs`: two widgets per row (the website), so the last flight completes an odd row.
+ */
+export function widgetsFirst(p: {
+  hasDuty: boolean;
+  hasFlights: boolean;
+  passengers: { valid: boolean; validUntil?: string };
+  expiryStates: readonly string[];
+  today: string;
+  pairs?: boolean;
+}): WidgetId[] {
+  const out: WidgetId[] = [];
+  if (p.hasDuty) out.push("nextDuty");
+  const { valid, validUntil } = p.passengers;
+  if (p.hasFlights && (!valid || (validUntil && validUntil <= addDaysIso(p.today, RECENCY_SOON_DAYS)))) out.push("recency");
+  if (p.expiryStates.some((s) => s === "expired" || s === "expiring")) out.push("expiries");
+  if (p.pairs && p.hasFlights && out.length % 2) out.push("lastFlight");
+  return out;
 }
 
 function cleanWidgets(pilot: Pick<Pilot, "dashboard"> | undefined): WidgetPlacement[] {

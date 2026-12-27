@@ -40,7 +40,7 @@ export function Honours({ flights, opening, airport }: { flights: Flight[]; open
       <div className="pointer-events-none absolute -top-16 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full opacity-40 blur-3xl" style={{ background: `radial-gradient(closest-side, ${to}, transparent)` }} />
       <div className="relative flex items-center justify-between">
         <p className="mono-label !text-[10px] !text-white/60">{t("honours")}</p>
-        <Link href="/app/statistiques" className="inline-flex items-center gap-0.5 text-xs font-semibold text-white/70 transition hover:text-white">
+        <Link href={{ pathname: "/app/statistiques", query: { tab: "badges" } }} className="inline-flex items-center gap-0.5 text-xs font-semibold text-white/70 transition hover:text-white">
           {t("allBadges")} <ChevronRight size={14} />
         </Link>
       </div>
@@ -90,7 +90,7 @@ export function Honours({ flights, opening, airport }: { flights: Flight[]; open
             {held.length > shown.length && (
               <li className="mb-[3px]">
                 <Link
-                  href="/app/statistiques"
+                  href={{ pathname: "/app/statistiques", query: { tab: "badges" } }}
                   title={t("allBadges")}
                   className="num grid h-[42px] w-[42px] place-items-center rounded-full border border-white/20 bg-white/[0.06] text-sm font-bold text-white/80 transition hover:border-white/50 hover:text-white"
                 >
