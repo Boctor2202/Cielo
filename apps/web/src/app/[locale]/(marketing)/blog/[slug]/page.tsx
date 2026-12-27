@@ -18,6 +18,7 @@ const writtenIn = (locale: string) => ({ locales: WRITTEN, noindex: !(WRITTEN as
 /** The feature each article is about, linked at its end (the logbook itself by default). */
 const FEATURE_OF: Record<string, FeatureKey> = {
   "oro-ftl-limites-temps-de-vol": "ftl",
+  "easa-medical-validity-45-days": "licenses",
   "endossements-faa-ac-61-65": "faa",
   "cinq-erreurs-carnet-de-vol": "audit",
   "paper-to-electronic-logbook": "import",
