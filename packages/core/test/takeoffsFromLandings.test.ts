@@ -17,6 +17,10 @@ describe("a landing means there was a takeoff", () => {
     expect(read(`${H},Landings Day,Landings Night`, [`${leg(1, "10:00", "11:30")},1,0`, `${leg(2, "10:00", "11:30")},0,0`, `${leg(3, "20:00", "21:30")},0,1`, `${leg(4, "15:00", "17:30")},0,1`]))
       .toEqual([[1, 0, 1, 0], [0, 0, 0, 0], [0, 1, 0, 1], [1, 0, 0, 1]]);
   });
+  it("the night time written in the document does not turn a night takeoff into a day one", () => {
+    expect(read(`${H},Night Time,Landings Day,Landings Night`, [`${leg(1, "05:30", "07:30")},0:45,1,0`, `${leg(2, "20:00", "21:30")},1:30,0,1`, `${leg(3, "15:00", "17:30")},0:50,0,1`]))
+      .toEqual([[0, 1, 1, 0], [0, 1, 0, 1], [1, 0, 0, 1]]);
+  });
   it("a document that records takeoffs keeps its blanks as zeros", () => {
     expect(read(`${H},Takeoffs Day,Takeoffs Night,Landings Day,Landings Night`, [`${leg(1, "10:00", "11:30")},1,,,`, `${leg(2, "10:00", "11:30")},,,1,`]))
       .toEqual([[1, 0, 0, 0], [0, 0, 1, 0]]);
