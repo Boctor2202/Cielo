@@ -23,6 +23,7 @@ const FEATURE_OF: Record<string, FeatureKey> = {
   "cinq-erreurs-carnet-de-vol": "audit",
   "paper-to-electronic-logbook": "import",
   "experience-recente-fcl-060": "stats",
+  "cross-country-time-faa-easa": "stats",
 };
 
 export function generateStaticParams() {
