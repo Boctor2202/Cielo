@@ -8,8 +8,8 @@ import { Track } from "./Bars";
 import { API_URL } from "../api";
 import { File, Paths } from "expo-file-system";
 import { formatDate } from "../i18n";
-import { Card, Row, Txt } from "./ui";
-import { useTheme } from "../theme";
+import { Card, Row, Txt, useWide } from "./ui";
+import { space, useTheme } from "../theme";
 import type { I18nKey } from "../i18n";
 
 export const TIER: Record<Tier, [string, string]> = {
@@ -50,6 +50,7 @@ export function Wings({ hours, tier, locked, width = 120 }: { hours: number; tie
 
 export function Achievements({ flights, opening, t, locale, pilot }: { flights: Flight[]; opening: OpeningBalance[]; t: (k: I18nKey, v?: Record<string, string | number>) => string; locale: Parameters<typeof formatDate>[1]; pilot?: { fullName?: string; rank?: string } }) {
   const c = useTheme();
+  const wide = useWide();
   const level = useMemo(() => hourLevel(flights, opening), [flights, opening]);
   const streak = useMemo(() => loggingStreak(flights), [flights]);
   const h = Math.floor(level.totalMin / 60);
@@ -112,6 +113,9 @@ export function Achievements({ flights, opening, t, locale, pilot }: { flights: 
   const track = c.scheme === "dark" ? "rgba(255,255,255,0.10)" : "rgba(10,22,38,0.08)";
   return (
     <>
+      {/* the levels and the streak: side by side on an iPad */}
+      <View style={wide ? { flexDirection: "row", gap: space.lg, alignItems: "flex-start" } : { gap: space.lg }}>
+      <View style={wide ? { flex: 1 } : null}>
       <Card>
         <Txt variant="h2">{t("badges.levels")}</Txt>
         <Row gap={14} style={{ alignItems: "center" }}>
@@ -139,6 +143,8 @@ export function Achievements({ flights, opening, t, locale, pilot }: { flights: 
           <Txt variant="small" style={{ fontWeight: "700", marginTop: 6 }} color={c.accent}>{t("badges.seeLevels", { n: HOUR_LEVELS.length })} ›</Txt>
         </Pressable>
       </Card>
+      </View>
+      <View style={wide ? { flex: 1 } : null}>
       <Card>
         <Txt variant="h2">{t("badges.streak")}</Txt>
         <Row gap={14} style={{ alignItems: "center" }}>
@@ -160,12 +166,15 @@ export function Achievements({ flights, opening, t, locale, pilot }: { flights: 
         </Row>
         <Txt variant="small">{t("badges.hint")}</Txt>
       </Card>
+      </View>
+      </View>
       <Card>
         <Txt variant="h2">{`${t("badges.discoveries")} · ${discoveries.filter((b) => b.unlocked).length}/${discoveries.length}`}</Txt>
+        <View style={wide ? { flexDirection: "row", flexWrap: "wrap", gap: 12 } : { gap: 12 }}>
         {series.map(({ key, steps, held, next }) => {
           const shown = held ?? steps[0]!;
           return (
-            <Pressable key={key} onPress={() => setOpenSeries(key)} style={{ flexDirection: "row", gap: 12, padding: 12, borderRadius: 16, overflow: "hidden", borderWidth: 1, borderStyle: held ? "solid" : "dashed", borderColor: c.scheme === "dark" ? "rgba(255,255,255,0.10)" : "rgba(10,22,38,0.12)" }}>
+            <Pressable key={key} onPress={() => setOpenSeries(key)} style={{ ...(wide ? { flexBasis: "48%", flexGrow: 1 } : null), flexDirection: "row", gap: 12, padding: 12, borderRadius: 16, overflow: "hidden", borderWidth: 1, borderStyle: held ? "solid" : "dashed", borderColor: c.scheme === "dark" ? "rgba(255,255,255,0.10)" : "rgba(10,22,38,0.12)" }}>
               {held ? <View style={{ position: "absolute", left: -30, top: -30, width: 100, height: 100, borderRadius: 50, backgroundColor: TIER[held.tier][0], opacity: 0.16 }} /> : null}
               <Emblem badge={shown} locked={!held} size={54} />
               <View style={{ flex: 1, gap: 3 }}>
@@ -196,6 +205,7 @@ export function Achievements({ flights, opening, t, locale, pilot }: { flights: 
             </Pressable>
           );
         })}
+        </View>
       </Card>
       <Modal visible={!!openSeries} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setOpenSeries(null)}>
         <View style={{ flex: 1, backgroundColor: c.scheme === "dark" ? "#0A1626" : "#F3F6F9" }}>

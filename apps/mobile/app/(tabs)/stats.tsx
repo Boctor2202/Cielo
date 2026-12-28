@@ -6,7 +6,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Flag } from "../../src/components/Flag";
 import { countryName, distanceNm, formatDuration, groupTotals, normalizeRegistration, sumFlights, typeHours, type Flight } from "@cielo/core";
 import { Fleet, TopAirports, type FleetItem } from "../../src/components/StatsLists";
-import { Card, Row, Screen, Segmented, Stat, Txt, tap } from "../../src/components/ui";
+import { Card, Row, Screen, Segmented, Stat, Txt, tap, useWide } from "../../src/components/ui";
 import { TypeHours } from "../../src/components/TypeHours";
 import { Coach } from "../../src/coach";
 import { BarRow } from "../../src/components/Bars";
@@ -20,6 +20,7 @@ export default function Stats() {
   const { t, flights, pilot, locale, balances } = useApp();
   // the figures first; the badges have their own tab ("/stats?tab=badges" opens on it)
   const { tab: asked } = useLocalSearchParams<{ tab?: string }>();
+  const wide = useWide();
   const [tab, setTab] = useState<"figures" | "badges">(asked === "badges" ? "badges" : "figures");
   useEffect(() => {
     if (asked) setTab(asked === "badges" ? "badges" : "figures");
@@ -97,7 +98,8 @@ export default function Stats() {
   );
   if (tab === "badges")
     return (
-      <Screen columns>
+      // on an iPad the badges lay themselves out in two columns: they are one block for the screen
+      <Screen style={wide ? { maxWidth: 1180 } : undefined}>
         {tabs}
         <Achievements flights={flights} opening={balances} t={t} locale={locale} pilot={{ fullName: pilot.fullName, rank: pilot.rank }} />
       </Screen>
