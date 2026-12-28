@@ -261,7 +261,7 @@ export const COACH_NEWS: CoachNews[] = [
   },
   {
     id: "stats.byType",
-    since: "2026-12-28T12:00:00Z",
+    since: "2026-12-28T09:32:00Z",
     open: { app: "/stats", web: "/app/statistiques" },
     steps: [next("stats.byType")],
     name: ["Your hours on each type", "Vos heures sur chaque type", "Ihre Stunden je Muster", "Sus horas en cada tipo"],
@@ -274,7 +274,7 @@ export const COACH_NEWS: CoachNews[] = [
   },
   {
     id: "logbook.cards",
-    since: "2026-12-28T12:00:00Z",
+    since: "2026-12-28T09:32:00Z",
     open: { app: "/logbook", web: "/app/carnet" },
     steps: [next("logbook.cards")],
     name: ["A new look for your logbook", "Votre carnet change de visage", "Ihr Flugbuch im neuen Look", "Su logbook estrena diseño"],
