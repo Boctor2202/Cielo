@@ -2503,7 +2503,19 @@
   "acft.flightsNo": "Solo la aeronave",
   "widget.dues": "Vencimientos",
   "widget.noDue": "Ningún vencimiento",
+  "widget.off": "OFF",
+  "widget.kind.FLIGHT": "Vuelo",
+  "widget.kind.STANDBY": "Imaginaria",
+  "widget.kind.SIM": "Simu",
+  "widget.kind.GROUND": "Tierra",
+  "widget.week": "Próximos 7 días",
+  "widget.recency": "Últimos 90 días",
+  "widget.total": "Tiempo total",
+  "widget.reached": "objetivo alcanzado",
+  "widget.noFlight": "Aún no hay vuelos",
+  "widget.indicative": "Orientativo",
+  "widget.maxFtl": "Límites de actividad: plan Max",
   "widget.max": "Programación: plan Max",
   "more.widgets": "Widgets en la pantalla de inicio",
-  "more.widgetsHint": "Sus horas, su próximo servicio y sus vencimientos. Mantenga pulsada una zona vacía de la pantalla de inicio, toque Editar, luego Añadir widget, y busque Geardown. También existen para la pantalla bloqueada."
+  "more.widgetsHint": "Diez widgets: próxima actividad, programación de 7 días, vencimientos, experiencia de 90 días, límites de actividad, horas, tiempo total, último vuelo, 12 meses y accesos directos. Mantenga pulsado un hueco de la pantalla de inicio, toque Editar, luego Añadir widget, y busque Geardown. Varios existen también para la pantalla bloqueada."
 }

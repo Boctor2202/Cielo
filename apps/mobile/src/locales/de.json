@@ -2503,7 +2503,19 @@
   "acft.flightsNo": "Nur das Luftfahrzeug",
   "widget.dues": "Fristen",
   "widget.noDue": "Keine Frist",
+  "widget.off": "OFF",
+  "widget.kind.FLIGHT": "Flug",
+  "widget.kind.STANDBY": "Bereitschaft",
+  "widget.kind.SIM": "Sim",
+  "widget.kind.GROUND": "Boden",
+  "widget.week": "Nächste 7 Tage",
+  "widget.recency": "Letzte 90 Tage",
+  "widget.total": "Gesamtzeit",
+  "widget.reached": "Ziel erreicht",
+  "widget.noFlight": "Noch kein Flug",
+  "widget.indicative": "Unverbindlich",
+  "widget.maxFtl": "Dienstzeiten: Max-Abo",
   "widget.max": "Dienstplan: Max-Abo",
   "more.widgets": "Widgets auf dem Home-Bildschirm",
-  "more.widgetsHint": "Ihre Stunden, Ihr nächster Dienst und Ihre Fristen. Halten Sie eine freie Stelle des Home-Bildschirms gedrückt, tippen Sie auf Bearbeiten, dann auf Widget hinzufügen, und suchen Sie Geardown. Es gibt sie auch für den Sperrbildschirm."
+  "more.widgetsHint": "Zehn Widgets: nächster Dienst, Dienstplan für 7 Tage, Fristen, 90-Tage-Erfahrung, Dienstzeiten, Stunden, Gesamtzeit, letzter Flug, 12 Monate und Kurzbefehle. Halten Sie eine freie Stelle auf dem Home-Bildschirm gedrückt, tippen Sie auf Bearbeiten, dann auf Widget hinzufügen, und suchen Sie nach Geardown. Mehrere gibt es auch für den Sperrbildschirm."
 }

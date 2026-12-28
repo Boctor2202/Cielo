@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { dutiesAhead, widgetDues, widgetMoments } from "../src/homeWidgets";
+import { dutiesAhead, widgetDues, widgetFtlDuties, widgetMoments, widgetMonths, widgetWeek } from "../src/homeWidgets";
+import type { DutyPeriod, Flight, RosterEvent } from "../src";
 
 const now = Date.parse("2026-12-28T10:00:00Z");
 const at = (iso: string) => Date.parse(iso);
@@ -23,5 +24,34 @@ describe("home screen widgets", () => {
     const items = [{ label: "Medical", until: "2027-01-02" }, { label: "Old", until: "2026-10-01" }, { label: "IR", until: "2027-06-30" }];
     expect(widgetDues(items, now)).toEqual([{ label: "Medical", days: 5, level: "soon" }, { label: "IR", days: 184, level: "ok" }]);
     expect(widgetDues(items, at("2027-01-03T00:00:00Z"))[0]).toEqual({ label: "Medical", days: -1, level: "late" });
+  });
+  it("show the week day by day: flights in order, standby, days off over several days, nothing", () => {
+    const ev = (kind: string, startUtc: string, endUtc: string, x: Partial<RosterEvent> = {}) => ({ kind, startUtc, endUtc, ...x }) as RosterEvent;
+    const w = widgetWeek(
+      [
+        ev("FLIGHT", "2026-12-28T12:00:00Z", "2026-12-28T13:30:00Z", { depIcao: "LFMN", arrIcao: "LFPO" }),
+        ev("FLIGHT", "2026-12-28T09:00:00Z", "2026-12-28T10:30:00Z", { depIcao: "LFPO", arrIcao: "LFMN", reportUtc: "2026-12-28T08:00:00Z" }),
+        ev("STANDBY", "2026-12-29T05:00:00Z", "2026-12-29T13:00:00Z", { title: "SBY" }),
+        ev("OFF", "2026-12-30T00:00:00Z", "2027-01-01T00:00:00Z"),
+        ev("FLIGHT", "2027-01-01T09:00:00Z", "2027-01-01T10:00:00Z", { depIcao: "LFPO", arrIcao: "LFMN", deletedAt: "2026-12-01T00:00:00Z" }),
+      ],
+      now,
+    );
+    expect(w.map((d) => d.kind)).toEqual(["FLIGHT", "STANDBY", "OFF", "OFF", "NONE", "NONE", "NONE"]);
+    expect(w[0]).toMatchObject({ route: ["LFPO", "LFMN", "LFPO"], start: at("2026-12-28T08:00:00Z") });
+    expect(w[2]!.start).toBeUndefined();
+  });
+  it("add up twelve months, simulators and deleted flights left out", () => {
+    const f = (date: string, totalMin: number, x: Partial<Flight> = {}) => ({ date, totalMin, ...x }) as Flight;
+    const m = widgetMonths([f("2026-12-01", 60), f("2026-12-20", 30), f("2026-01-31", 45), f("2025-12-31", 500), f("2026-12-02", 99, { isFstd: true }), f("2026-12-03", 99, { deletedAt: "x" })], "2026-12-28");
+    expect(m).toHaveLength(12);
+    expect(m[0]).toEqual({ month: "2026-01", min: 45 });
+    expect(m[11]).toEqual({ month: "2026-12", min: 90 });
+  });
+  it("count for the limits the rostered duties ended since the last logged one, once each", () => {
+    const d = (id: string, reportUtc: string, releaseUtc: string) => ({ id, reportUtc, releaseUtc }) as DutyPeriod;
+    const logged = [d("l", "2026-12-27T05:00:00Z", "2026-12-27T12:00:00Z")];
+    const roster = [d("same", "2026-12-27T05:00:00Z", "2026-12-27T12:00:00Z"), d("a", "2026-12-29T05:00:00Z", "2026-12-29T12:00:00Z"), d("b", "2026-12-31T05:00:00Z", "2026-12-31T12:00:00Z")];
+    expect(widgetFtlDuties(logged, roster, at("2026-12-30T00:00:00Z")).map((x) => x.id)).toEqual(["l", "a"]);
   });
 });

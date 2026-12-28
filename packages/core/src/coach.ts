@@ -337,10 +337,10 @@ export const COACH_NEWS: CoachNews[] = [
     steps: [next("settings.widgets")],
     name: ["Home screen widgets", "Des widgets sur l'écran d'accueil", "Widgets auf dem Home-Bildschirm", "Widgets en la pantalla de inicio"],
     text: [
-      "Your hours, next duty and deadlines can now sit on your iPhone's home screen.",
-      "Vos heures, votre prochain service et vos échéances peuvent maintenant s'afficher sur l'écran d'accueil.",
-      "Ihre Stunden, Ihr nächster Dienst und Ihre Fristen passen jetzt auf den Home-Bildschirm.",
-      "Sus horas, su próximo servicio y sus vencimientos pueden verse ahora en la pantalla de inicio.",
+      "Ten widgets for your iPhone's home screen: roster, deadlines, duty limits, hours, last flight and more.",
+      "Dix widgets pour l'écran d'accueil : planning, échéances, temps de service, heures, dernier vol et plus encore.",
+      "Zehn Widgets für den Home-Bildschirm: Dienstplan, Fristen, Dienstzeiten, Stunden, letzter Flug und mehr.",
+      "Diez widgets para la pantalla de inicio: programación, vencimientos, límites de actividad, horas, último vuelo y más.",
     ],
   },
 ];
