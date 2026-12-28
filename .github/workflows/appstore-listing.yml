@@ -28,6 +28,14 @@ on:
         description: "With build: also send the version to App Review"
         type: boolean
         default: false
+      creative:
+        description: "Instead of the listing: header and search images, for this version (e.g. 1.1). Alone: only show"
+        type: string
+        default: ""
+      creative_steps:
+        description: "With creative: --library, --place, --withdraw (see scripts/appstore/creative/upload.mjs)"
+        type: string
+        default: ""
       locale:
         description: "One language only (en-US or fr-FR); none: no listing text; empty: all"
         type: string
@@ -46,13 +54,17 @@ jobs:
         with:
           node-version: 22
       - run: |
-          if [ -n "$BUILD" ]; then
+          if [ -n "$CREATIVE" ]; then
+            node scripts/appstore/creative/upload.mjs --version="$CREATIVE" $CREATIVE_STEPS
+          elif [ -n "$BUILD" ]; then
             node scripts/appstore/submit.mjs --version="${BUILD%%/*}" --build="${BUILD##*/}" ${{ inputs.submit && '--submit' || '' }}
           else
             node scripts/appstore/listing.mjs ${{ inputs.check && '--check' || '' }} ${{ inputs.screenshots && '--screenshots' || '' }} ${{ inputs.setup && '--setup' || '' }} ${{ inputs.notes && '--notes' || '' }} ${{ inputs.locale && format('--locale={0}', inputs.locale) || '' }}
           fi
         env:
           BUILD: ${{ inputs.build }}
+          CREATIVE: ${{ inputs.creative }}
+          CREATIVE_STEPS: ${{ inputs.creative_steps }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}

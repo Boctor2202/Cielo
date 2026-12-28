@@ -26,7 +26,7 @@ const state = (v) => v.attributes.appStoreState ?? v.attributes.appVersionState;
 
 const [app] = (await api("GET", "/v1/apps?filter[bundleId]=app.geardown.logbook")).data;
 const version = (await api("GET", `/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&filter[versionString]=${VERSION}`)).data[0];
-if (!version || state(version) !== "PREPARE_FOR_SUBMISSION") throw new Error(`Version ${VERSION}: ${version ? state(version) : "not found"}, nothing done`);
+if (!version || !["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED"].includes(state(version))) throw new Error(`Version ${VERSION}: ${version ? state(version) : "not found"}, nothing done`);
 const build = (await api("GET", `/v1/builds?filter[app]=${app.id}&filter[version]=${BUILD}&filter[preReleaseVersion.version]=${VERSION}`)).data[0];
 if (build?.attributes.processingState !== "VALID") throw new Error(`Build ${VERSION} (${BUILD}): ${build?.attributes.processingState ?? "not found"}, nothing done`);
 await api("PATCH", `/v1/appStoreVersions/${version.id}/relationships/build`, { type: "builds", id: build.id });
