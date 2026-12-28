@@ -49,3 +49,21 @@ const builds = await api("GET", `/v1/builds?filter[app]=${app.id}&sort=-uploaded
 const included = (b, r) => builds.included?.find((i) => i.id === b.relationships[r]?.data?.id)?.attributes;
 for (const b of builds.data) console.log(`→ build ${included(b, "preReleaseVersion")?.version} (${b.attributes.version}): ${b.attributes.processingState}, internal ${included(b, "buildBetaDetail")?.internalBuildState}`);
 for (const g of (await api("GET", `/v1/apps/${app.id}/betaGroups`)).data) console.log(`→ group ${g.attributes.isInternalGroup ? "internal" : "external"}, all builds ${g.attributes.hasAccessToAllBuilds}`);
+for (const b of builds.data) {
+  const a = b.attributes;
+  const d = (await api("GET", `/v1/builds/${b.id}/buildBetaDetail`)).data?.attributes;
+  console.log(`→ build ${a.version}: iOS ${a.minOsVersion}+, uploaded ${a.uploadedDate}, expired ${a.expired}, encryption ${a.usesNonExemptEncryption}, audience ${a.buildAudienceType}, notify ${d?.autoNotifyEnabled}, external ${d?.externalBuildState}`);
+}
+// testers: how many and in what state, never who
+for (const g of (await api("GET", `/v1/apps/${app.id}/betaGroups`)).data) {
+  const t = (await api("GET", `/v1/betaGroups/${g.id}/betaTesters?limit=200`)).data;
+  const states = {};
+  for (const x of t) states[`${x.attributes.state}/${x.attributes.inviteType}`] = (states[`${x.attributes.state}/${x.attributes.inviteType}`] ?? 0) + 1;
+  let n = "?";
+  try {
+    n = (await api("GET", `/v1/betaGroups/${g.id}/builds?limit=5`)).data.map((b) => b.attributes.version).join(",");
+  } catch (e) {
+    n = e.message;
+  }
+  console.log(`→ group ${g.attributes.isInternalGroup ? "internal" : "external"} "${g.attributes.name}": testers ${JSON.stringify(states)}, builds ${n}`);
+}
