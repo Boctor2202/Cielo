@@ -95,6 +95,10 @@ await show("team accounts", async () => {
   const mails = new Set(testers.map((t) => t.attributes.email?.toLowerCase()));
   return `${u.length}, of which testers ${u.filter((x) => mails.has(x.attributes.username?.toLowerCase())).length}`;
 });
-await show("tester usage 30 days", async () => JSON.stringify((await api("GET", `/v1/apps/${app.id}/metrics/betaTesterUsages?period=P30D`)).data.map((d) => d.dataPoints?.map((p) => p.values))));
+await show("team accounts among the testers", async () => {
+  const u = (await api("GET", "/v1/users?limit=50")).data;
+  return u.map((x) => `tester ${testers.findIndex((t) => t.attributes.email?.toLowerCase() === x.attributes.username?.toLowerCase()) + 1}: ${x.attributes.roles.join("+")}, all apps ${x.attributes.allAppsVisible}`).join("; ");
+});
+for (const b of builds.data.slice(0, 2)) await show(`individual testers of build ${b.attributes.version}`, async () => (await api("GET", `/v1/builds/${b.id}/individualTesters?limit=50`)).data.map((t) => `tester ${testers.findIndex((x) => x.id === t.id) + 1}`).join(", ") || "none");
 await show("beta licence", async () => `${((await api("GET", `/v1/apps/${app.id}/betaLicenseAgreement`)).data?.attributes?.agreementText ?? "").length} characters`);
 for (const b of builds.data) await show(`usage of build ${b.attributes.version}`, async () => JSON.stringify((await api("GET", `/v1/builds/${b.id}/metrics/betaBuildUsages`)).data.map((d) => d.dataPoints?.map((p) => p.values))));
