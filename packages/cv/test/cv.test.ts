@@ -183,8 +183,25 @@ describe("one page", () => {
     const bytes = await buildCvPdf(d, { lang: "en" });
     writeFileSync("test/out/cv-heavy.pdf", bytes);
     expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+    // as in the app: the real fonts and a photo take more room, in every language
+    const f = (n: string) => new Uint8Array(readFileSync(`../../apps/web/public/fonts/cv/${n}`));
+    const face = (k: string) => ({ regular: f(`${k}-400.ttf`), semibold: f(`${k}-600.ttf`), bold: f(`${k}-700.ttf`) });
+    const photo = new Uint8Array(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"));
+    for (const lang of ["en", "fr", "es", "ru", "zh", "ar"] as const) {
+      const fonts = { ...face("Inter"), script: lang === "zh" ? face("NotoSansSC") : lang === "ar" ? face("NotoSansArabic") : undefined };
+      const by = await buildCvPdf(buildCvDocument({ ...heavy, locale: lang }), { lang, fonts, photo });
+      writeFileSync(`test/out/cv-heavy-${lang}.pdf`, by);
+      const p = await PDFDocument.load(by);
+      expect([lang, p.getPageCount(), Math.round(p.getPage(0).getWidth())]).toEqual([lang, 1, 595]);
+    }
     // the text version (and the JSON Resume) keep everything
     expect(cvToText(d)).toContain("Ramp agent");
     expect(cvToText(d)).toContain("Landings");
+  }, 60000);
+
+  it("keeps a number's thousands separator when it shortens the summary", async () => {
+    const { sentences } = await import("../src/pdf");
+    expect(sentences("Copiloto con 1.300 horas de vuelo. Riguroso y preparado.", 40)).toBe("Copiloto con 1.300 horas de vuelo.");
+    expect(sentences("Une phrase. Une autre", 100)).toBe("Une phrase. Une autre");
   });
 });

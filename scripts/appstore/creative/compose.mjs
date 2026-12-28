@@ -1,7 +1,8 @@
 // App Store creative assets (iOS 27): the product page header and the search results image, one of each per language.
 // Run: node scripts/appstore/creative/compose.mjs [--safe]  →  scripts/appstore/creative/final/<locale>/{header.png,search.jpg}
 //  - header 3840 × 1646, what matters inside 1646 × 661 at (1097, 493)
-//  - search 3840 × 2560, what matters inside 2168 × 1030 at (836, 765)
+//  - search 3840 × 2560, what matters inside 2168 × 1030 at (836, 765): the three middle screens and their captions,
+//    so that a cropped image still says what the app does; the App Store on iPhone shows nearly the whole image
 // (developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications)
 // --safe draws the safe area, to check. No price, no URL, no award in these images (Apple's rules).
 import { createRequire } from "node:module";
@@ -36,15 +37,24 @@ const header = ([a, b]) =>
 h1{left:0;right:0;top:985px;text-align:center;font-size:160px;line-height:1;white-space:nowrap}`,
   `<img class="bg" src="data:image/webp;base64,${JET}"><div class="shade"></div><h1>${a} <em>${b}</em></h1>${SAFE ? '<div class="safe" style="left:1097px;top:493px;width:1646px;height:661px"></div>' : ""}`);
 
-const search = ([a, b], home) =>
+/** The search image: five screens side by side, what every pilot needs and what other logbooks leave out. */
+const SEARCH = {
+  en: { title: ["More than", "a pilot logbook"], cols: ["Logbook", "FTL limits", "Totals", "Sleep", "1-page CV"] },
+  fr: { title: ["Bien plus qu'un", "carnet de vol"], cols: ["Carnet", "Limites FTL", "Totaux", "Sommeil", "CV 1 page"] },
+  de: { title: ["Mehr als", "ein Flugbuch"], cols: ["Flugbuch", "FTL-Grenzen", "Summen", "Schlaf", "CV: 1 Seite"] },
+  es: { title: ["Mucho más que", "un libro de vuelo"], cols: ["Vuelos", "Límites FTL", "Totales", "Sueño", "CV: 1 página"] },
+};
+const SCREENS = ["logbook", "ftl", "home", "sleep", "cv"];
+const search = ({ title: [a, b], cols }, shot) =>
   doc(3840, 2560, `.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.shade{position:absolute;inset:0;background:linear-gradient(100deg,rgba(6,12,24,.7) 20%,rgba(6,12,24,.12) 65%,rgba(6,12,24,.2))}
-h1{left:850px;top:1000px;font-size:190px;line-height:1.06;white-space:nowrap}
-.phone{position:absolute;left:2110px;top:600px;width:920px;padding:22px;border-radius:120px;background:linear-gradient(160deg,#3a465e,#0b1220);box-shadow:0 60px 160px rgba(0,0,0,.65),0 0 0 3px rgba(255,255,255,.16) inset}
-.phone img{display:block;width:100%;border-radius:98px}.scr{position:relative}
-.isl{position:absolute;left:50%;top:29px;width:262px;height:75px;margin-left:-131px;border-radius:41px;background:#000}.t{position:absolute;left:94px;top:40px;font-size:38px;font-weight:700}`,
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,12,24,.45),rgba(6,12,24,.2) 45%,rgba(6,12,24,0))}
+h1{left:0;right:0;top:160px;text-align:center;font-size:262px;line-height:1.02;white-space:nowrap}
+.col{position:absolute;width:704px;text-align:center}.col b{display:block;font-size:104px;line-height:1;font-weight:800;letter-spacing:-.02em;white-space:nowrap;text-shadow:0 4px 30px rgba(6,12,24,.8)}
+.phone{position:relative;margin-top:44px;padding:17px;border-radius:96px;background:linear-gradient(160deg,#3a465e,#0b1220);box-shadow:0 50px 130px rgba(0,0,0,.6),0 0 0 3px rgba(255,255,255,.18) inset}
+.phone img{display:block;width:100%;border-radius:80px}.isl{position:absolute;left:50%;top:40px;width:200px;height:57px;margin-left:-100px;border-radius:30px;background:#000}
+.sheet{margin-top:44px;border-radius:26px;overflow:hidden;box-shadow:0 50px 130px rgba(0,0,0,.6)}.sheet img{display:block;width:100%}`,
   `<img class="bg" src="data:image/jpeg;base64,${SKY}"><div class="shade"></div><h1>${a}<br><em>${b}</em></h1>
-<div class="phone"><div class="scr"><img src="data:image/jpeg;base64,${home}"><b class="t">9:41</b><i class="isl"></i></div></div>${SAFE ? '<div class="safe" style="left:836px;top:765px;width:2168px;height:1030px"></div>' : ""}`);
+${SCREENS.map((n, i) => `<div class="col" style="left:${68 + i * 750}px;top:790px"><b>${cols[i]}</b><div class="${n === "cv" ? "sheet" : "phone"}"><img src="data:image/jpeg;base64,${shot(n)}">${n === "cv" ? "" : '<i class="isl"></i>'}</div></div>`).join("")}${SAFE ? '<div class="safe" style="left:836px;top:765px;width:2168px;height:1030px"></div>' : ""}`);
 
 const browser = await chromium.launch();
 const tab = await browser.newPage({ deviceScaleFactor: 1 });
@@ -53,7 +63,7 @@ for (const [l, words] of Object.entries(TEXT)) {
   mkdirSync(out, { recursive: true });
   for (const [name, w, h, html] of [
     ["header.png", 3840, 1646, header(words)],
-    ["search.jpg", 3840, 2560, search(words, b64(join(here, "../shots/raw", l, "home.jpg")))],
+    ["search.jpg", 3840, 2560, search(SEARCH[l], (n) => b64(join(here, "../shots/raw", l, `${n}.jpg`)))],
   ]) {
     await tab.setViewportSize({ width: w, height: h });
     await tab.setContent(html, { waitUntil: "load" });

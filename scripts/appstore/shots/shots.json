@@ -15,20 +15,6 @@
   },
   {
     "file": {
-      "en": "en/import.jpg",
-      "fr": "fr/import.jpg"
-    },
-    "en": {
-      "title": "Import your <em>old logbook</em>.",
-      "text": "PDF, CSV, Excel, or photos with the Max plan."
-    },
-    "fr": {
-      "title": "Importez votre <em>ancien carnet</em>.",
-      "text": "PDF, CSV, Excel, ou photos avec la formule Max."
-    }
-  },
-  {
-    "file": {
       "en": "en/ftl.jpg",
       "fr": "fr/ftl.jpg"
     },
@@ -39,6 +25,77 @@
     "fr": {
       "title": "Vos <em>heures FTL restantes</em>.",
       "text": "Limites EASA, à titre indicatif. Formule Max."
+    }
+  },
+  {
+    "file": {
+      "en": "en/sleep.jpg",
+      "fr": "fr/sleep.jpg"
+    },
+    "en": {
+      "title": "Sleep better<br><em>on layovers</em>.",
+      "text": "When to sleep, on your body clock. Max plan."
+    },
+    "fr": {
+      "title": "Mieux dormir<br><em>en escale</em>.",
+      "text": "Quand dormir, à l'heure du corps. Formule Max."
+    }
+  },
+  {
+    "file": {
+      "en": "en/cv.jpg",
+      "fr": "fr/cv.jpg"
+    },
+    "en": {
+      "title": "Your pilot CV, <em>on one page</em>.",
+      "text": "Hours taken from your logbook. Max plan."
+    },
+    "fr": {
+      "title": "Votre CV pilote, <em>sur une page</em>.",
+      "text": "Heures tirées de votre carnet. Formule Max."
+    },
+    "sheet": true
+  },
+  {
+    "file": {
+      "en": "en/logbook.jpg",
+      "fr": "fr/logbook.jpg"
+    },
+    "en": {
+      "title": "Every flight, <em>easy to find</em>.",
+      "text": "Block times, distance, PF or PM, night and IFR."
+    },
+    "fr": {
+      "title": "Chaque vol, <em>facile à trouver</em>.",
+      "text": "Heures, distance, PF ou PM, nuit et IFR."
+    }
+  },
+  {
+    "file": {
+      "en": "en/new.jpg",
+      "fr": "fr/new.jpg"
+    },
+    "en": {
+      "title": "Log a flight <em>in seconds</em>.",
+      "text": "Last aircraft and function already filled in."
+    },
+    "fr": {
+      "title": "Un vol saisi <em>en un instant</em>.",
+      "text": "Dernier avion et fonction déjà remplis."
+    }
+  },
+  {
+    "file": {
+      "en": "en/import.jpg",
+      "fr": "fr/import.jpg"
+    },
+    "en": {
+      "title": "Import your <em>old logbook</em>.",
+      "text": "PDF, CSV, Excel, or photos with the Max plan."
+    },
+    "fr": {
+      "title": "Importez votre <em>ancien carnet</em>.",
+      "text": "PDF, CSV, Excel, ou photos avec la formule Max."
     }
   },
   {
@@ -57,20 +114,6 @@
   },
   {
     "file": {
-      "en": "en/logbook.jpg",
-      "fr": "fr/logbook.jpg"
-    },
-    "en": {
-      "title": "Every flight, <em>easy to find</em>.",
-      "text": "Block times, distance, PF or PM, night and IFR."
-    },
-    "fr": {
-      "title": "Chaque vol, <em>facile à trouver</em>.",
-      "text": "Heures, distance, PF ou PM, nuit et IFR."
-    }
-  },
-  {
-    "file": {
       "en": "en/documents.jpg",
       "fr": "fr/documents.jpg"
     },
@@ -81,20 +124,6 @@
     "fr": {
       "title": "Vos échéances, <em>avec rappels</em>.",
       "text": "Qualifications, licences et médical réunis."
-    }
-  },
-  {
-    "file": {
-      "en": "en/new.jpg",
-      "fr": "fr/new.jpg"
-    },
-    "en": {
-      "title": "Log a flight <em>in seconds</em>.",
-      "text": "Last aircraft and function already filled in."
-    },
-    "fr": {
-      "title": "Un vol saisi <em>en un instant</em>.",
-      "text": "Dernier avion et fonction déjà remplis."
     }
   },
   {

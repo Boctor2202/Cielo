@@ -21,7 +21,9 @@ const PAD = `body{width:2064px;height:2752px}.top{top:110px;left:130px;right:130
 h1{margin-top:40px;font-size:128px}p{margin:26px auto 0;font-size:54px;max-width:1700px}
 .phone{bottom:-50px;width:1660px;padding:28px;border-radius:84px}.phone img{border-radius:58px}.glow{width:1800px}
 .bar{height:80px;font-size:28px}.bar b{left:44px;top:22px}.bar i{display:none}.bar svg{right:40px;top:26px;height:25px}`;
-const page = (shot, t, pad = false) => `<!doctype html><html><head><meta charset="utf-8"><style>
+/** A document rather than a screen (the CV): the sheet on its own, without a device around it. */
+const sheetCss = (pad) => `.sheet{position:absolute;left:50%;transform:translateX(-50%);${pad ? "top:560px;width:1500px" : "top:790px;width:1180px"};border-radius:26px;box-shadow:0 60px 140px rgba(0,0,0,.6)}`;
+const page = (shot, t, pad = false, sheet = false) => `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:Manrope;src:url(data:font/woff2;base64,${MANROPE}) format("woff2");font-weight:200 800}
 *{margin:0;box-sizing:border-box}
 body{width:${W}px;height:${H}px;overflow:hidden;font-family:Manrope,sans-serif;color:#fff;
@@ -43,12 +45,12 @@ p{margin-top:32px;font-size:50px;line-height:1.3;color:rgba(255,255,255,.8);font
 .bar i{position:absolute;left:50%;top:32px;width:290px;height:82px;margin-left:-145px;border-radius:41px;background:#000}
 .bar svg{position:absolute;right:76px;top:50px;height:36px}
 .glow{position:absolute;left:50%;bottom:600px;width:1100px;height:700px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(34,197,94,.28),transparent);filter:blur(20px)}
-${pad ? PAD : ""}</style></head><body>
+${pad ? PAD : ""}${sheetCss(pad)}</style></head><body>
 <div class="glow"></div>
 <div class="top"><div class="brand" aria-label="Geardown"><span>GEAR</span><span class="r">D</span><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="17.3" stroke="currentColor" stroke-width="3.4"/><circle cx="20" cy="13.4" r="4.6" fill="#22C55E"/><circle cx="14" cy="23.8" r="4.6" fill="#22C55E"/><circle cx="26" cy="23.8" r="4.6" fill="#22C55E"/></svg><span class="r">WN</span></div>
-<h1>${t.title}</h1><p>${t.text}</p></div>
-<div class="phone"><div class="scr"><img src="data:image/jpeg;base64,${shot}"><div class="bar"><b>9:41</b><i></i><svg viewBox="0 0 134 36" fill="#fff"><rect x="0" y="22" width="7" height="12" rx="2"/><rect x="10" y="16" width="7" height="18" rx="2"/><rect x="20" y="9" width="7" height="25" rx="2"/><rect x="30" y="2" width="7" height="32" rx="2"/><path d="M63 34l-6-7a9 9 0 0 1 12 0zM51 21a18 18 0 0 1 24 0l-4 4a12 12 0 0 0-16 0zM45 14a27 27 0 0 1 36 0l-4 4a21 21 0 0 0-28 0z"/><rect x="88" y="5" width="38" height="26" rx="8" fill="none" stroke="#fff" stroke-width="2.5" opacity=".6"/><rect x="92" y="9" width="30" height="18" rx="4.5"/><rect x="128.500" y="13" width="3.500" height="10" rx="1.700" opacity=".6"/></svg></div></div></div>
-</body></html>`;
+<h1>${pad ? t.title.replace("<br>", " ") : t.title}</h1><p>${t.text}</p></div>
+${sheet ? `<img class="sheet" src="data:image/jpeg;base64,${shot}">` : `<div class="phone"><div class="scr"><img src="data:image/jpeg;base64,${shot}"><div class="bar"><b>9:41</b><i></i><svg viewBox="0 0 134 36" fill="#fff"><rect x="0" y="22" width="7" height="12" rx="2"/><rect x="10" y="16" width="7" height="18" rx="2"/><rect x="20" y="9" width="7" height="25" rx="2"/><rect x="30" y="2" width="7" height="32" rx="2"/><path d="M63 34l-6-7a9 9 0 0 1 12 0zM51 21a18 18 0 0 1 24 0l-4 4a12 12 0 0 0-16 0zM45 14a27 27 0 0 1 36 0l-4 4a21 21 0 0 0-28 0z"/><rect x="88" y="5" width="38" height="26" rx="8" fill="none" stroke="#fff" stroke-width="2.5" opacity=".6"/><rect x="92" y="9" width="30" height="18" rx="4.5"/><rect x="128.500" y="13" width="3.500" height="10" rx="1.700" opacity=".6"/></svg></div></div></div>
+`}</body></html>`;
 
 const browser = await chromium.launch();
 const tab = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
@@ -59,7 +61,7 @@ for (const [i, s] of SHOTS.entries()) {
     if (!existsSync(file)) { console.log(`skip ${s.file[locale]}`); continue; }
     const out = join(here, "final", locale);
     mkdirSync(out, { recursive: true });
-    await tab.setContent(page(readFileSync(file).toString("base64"), s[locale]), { waitUntil: "load" });
+    await tab.setContent(page(readFileSync(file).toString("base64"), s[locale], false, s.sheet), { waitUntil: "load" });
     await tab.screenshot({ path: join(out, `${i + 1}.jpg`), type: "jpeg", quality: 93 });
     console.log(`${locale}/${i + 1}.jpg`);
   }
@@ -72,7 +74,7 @@ for (const [i, s] of SHOTS.entries())
     if (!words || !existsSync(file)) { console.log(`skip ipad ${file}`); continue; }
     const out = join(here, "final/ipad", locale);
     mkdirSync(out, { recursive: true });
-    await tab.setContent(page(readFileSync(file).toString("base64"), words, true), { waitUntil: "load" });
+    await tab.setContent(page(readFileSync(file).toString("base64"), words, true, s.sheet), { waitUntil: "load" });
     await tab.screenshot({ path: join(out, `${i + 1}.jpg`), type: "jpeg", quality: 92 });
     console.log(`ipad/${locale}/${i + 1}.jpg`);
   }

@@ -14,10 +14,8 @@ import type { CvTheme } from "./types";
  * attached inside the PDF and the keywords in the metadata. Nothing in it names the software that made it.
  */
 
-const W = 595.28;
-const H = 841.89;
+const A4 = { w: 595.28, h: 841.89 };
 const M = 42;
-const CW = W - 2 * M;
 
 const hex = (h: string) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
 
@@ -90,8 +88,10 @@ interface Density {
   targetLine: boolean;
   /** the summary's length, 0 for all of it */
   summary: number;
+  /** laid out on a sheet this much larger, then brought back to A4: the text gets smaller */
+  zoom?: number;
 }
-const DENSITY: Density[] = [
+const LEVELS: Density[] = [
   { gap: 1, tight: false, licCols: 0, types: 4, typeMeta: true, hoursShort: false, jobs: 4, bullets: 2, edu: 3, eduMeta: true, merge: false, targetLine: true, summary: 0 },
   { gap: 0.92, tight: false, licCols: 2, types: 4, typeMeta: true, hoursShort: false, jobs: 4, bullets: 2, edu: 3, eduMeta: false, merge: false, targetLine: true, summary: 0 },
   { gap: 0.88, tight: false, licCols: 3, types: 3, typeMeta: true, hoursShort: false, jobs: 4, bullets: 1, edu: 3, eduMeta: false, merge: true, targetLine: true, summary: 0 },
@@ -99,6 +99,16 @@ const DENSITY: Density[] = [
   { gap: 0.82, tight: true, licCols: 3, types: 3, typeMeta: false, hoursShort: true, jobs: 3, bullets: 1, edu: 2, eduMeta: false, merge: true, targetLine: false, summary: 420 },
   { gap: 0.75, tight: true, licCols: 3, types: 3, typeMeta: false, hoursShort: true, jobs: 3, bullets: 0, edu: 2, eduMeta: false, merge: true, targetLine: false, summary: 320 },
   { gap: 0.68, tight: true, licCols: 3, types: 3, typeMeta: false, hoursShort: true, jobs: 3, bullets: 0, edu: 2, eduMeta: false, merge: true, targetLine: false, summary: 220 },
+];
+const [, , , L3, L4, , L6] = LEVELS as [Density, Density, Density, Density, Density, Density, Density];
+/** slightly smaller text before a job's details go; in the end the text shrinks until the page holds everything */
+const DENSITY: Density[] = [
+  ...LEVELS.slice(0, 4),
+  { ...L3, zoom: 1.07 },
+  L4,
+  { ...L4, zoom: 1.09 },
+  ...LEVELS.slice(5),
+  ...[1.09, 1.18, 1.3, 1.45, 1.7, 2].map((zoom) => ({ ...L6, zoom })),
 ];
 
 function fit(doc: CvDocument, d: Density): CvDocument {
@@ -148,8 +158,9 @@ function validity(meta?: string): string | undefined {
 }
 
 /** the first sentences of a text, within max characters (at least the first one) */
-function sentences(s: string, max: number): string {
-  const parts = s.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) ?? [s];
+export function sentences(s: string, max: number): string {
+  // a stop ends a sentence only before a space: "1.300 horas" stays whole
+  const parts = s.match(/[\s\S]+?[.!?]+(?:\s+|$)|[\s\S]+$/g) ?? [s];
   let out = "";
   for (const p of parts) {
     if (out && (out + p).length > max) break;
@@ -162,13 +173,17 @@ function sentences(s: string, max: number): string {
 export async function buildCvPdf(doc: CvDocument, opts: CvPdfOptions = {}): Promise<Uint8Array> {
   let out: { bytes: Uint8Array; pages: number } | undefined;
   for (const d of DENSITY) {
-    out = await render(fit(doc, d), opts, d);
+    out = await render(fit(doc, d), opts, d, d === DENSITY.at(-1));
     if (out.pages <= 1) break;
   }
   return out!.bytes;
 }
 
-async function render(doc: CvDocument, opts: CvPdfOptions, d: Density): Promise<{ bytes: Uint8Array; pages: number }> {
+async function render(doc: CvDocument, opts: CvPdfOptions, d: Density, last: boolean): Promise<{ bytes: Uint8Array; pages: number }> {
+  const zoom = d.zoom ?? 1;
+  const W = A4.w * zoom;
+  const H = A4.h * zoom;
+  const CW = W - 2 * M;
   const g = d.gap;
   const pad = d.tight ? 10 : 0;
   const pdf = await PDFDocument.create();
@@ -536,11 +551,14 @@ async function render(doc: CvDocument, opts: CvPdfOptions, d: Density): Promise<
 
   /* ---------- Footer on every page ---------- */
   const pages = pdf.getPages();
+  // too long for this level: no need to write the file, the next level is tried
+  if (pages.length > 1 && !last) return { bytes: new Uint8Array(), pages: pages.length };
   pages.forEach((p, i) => {
     const left = safe(`${doc.name} — Curriculum vitae`);
     draw(p, left, M, 24, 7.2, reg, MUTED);
     const right = `${i + 1} / ${pages.length}`;
     p.drawText(right, { x: W - M - reg.widthOfTextAtSize(right, 7.2), y: 24, size: 7.2, font: reg, color: MUTED });
+    if (zoom !== 1) p.scale(1 / zoom, 1 / zoom);
   });
 
   // Machine-readable copy for screening software: JSON Resume as an embedded file
