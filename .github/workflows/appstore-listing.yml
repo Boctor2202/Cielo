@@ -40,6 +40,10 @@ on:
         description: "One language only (en-US or fr-FR); none: no listing text; empty: all"
         type: string
         default: ""
+      widget_ids:
+        description: "Instead of the listing: App IDs of the widgets, show or apply"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -59,7 +63,9 @@ jobs:
         with:
           node-version: 22
       - run: |
-          if [ -n "$CREATIVE" ]; then
+          if [ -n "$WIDGET_IDS" ]; then
+            node scripts/appstore/widget-ids.mjs ${{ inputs.widget_ids == 'apply' && '--apply' || '' }}
+          elif [ -n "$CREATIVE" ]; then
             node scripts/appstore/creative/upload.mjs --version="$CREATIVE" $CREATIVE_STEPS
           elif [ -n "$BUILD" ]; then
             node scripts/appstore/submit.mjs --version="${BUILD%%/*}" --build="${BUILD##*/}" ${{ inputs.submit && '--submit' || '' }}
@@ -67,6 +73,7 @@ jobs:
             node scripts/appstore/listing.mjs ${{ inputs.check && '--check' || '' }} ${{ inputs.screenshots && '--screenshots' || '' }} ${{ inputs.setup && '--setup' || '' }} ${{ inputs.notes && '--notes' || '' }} ${{ inputs.locale && format('--locale={0}', inputs.locale) || '' }}
           fi
         env:
+          WIDGET_IDS: ${{ inputs.widget_ids }}
           BUILD: ${{ inputs.build }}
           CREATIVE: ${{ inputs.creative }}
           CREATIVE_STEPS: ${{ inputs.creative_steps }}

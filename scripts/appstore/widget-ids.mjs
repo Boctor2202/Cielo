@@ -1,0 +1,44 @@
+/**
+ * What the home screen widgets need at Apple: the widget extension's App ID and the App Groups capability on both
+ * App IDs. Shows what is there; --apply adds what is missing (nothing is ever removed).
+ * The App Group itself, and choosing it on each App ID, is not offered by Apple's API: developer.apple.com only.
+ */
+import { createPrivateKey, sign } from "node:crypto";
+
+const APP = "app.geardown.logbook";
+const WIDGETS = `${APP}.widgets`;
+const apply = process.argv.includes("--apply");
+const key = createPrivateKey(process.env.ASC_PRIVATE_KEY.replace(/\\n/g, "\n"));
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+function jwt() {
+  const now = Math.floor(Date.now() / 1000);
+  const body = `${b64({ alg: "ES256", kid: process.env.ASC_KEY_ID, typ: "JWT" })}.${b64({ iss: process.env.ASC_ISSUER_ID, iat: now, exp: now + 1100, aud: "appstoreconnect-v1" })}`;
+  return `${body}.${sign("sha256", Buffer.from(body), { key, dsaEncoding: "ieee-p1363" }).toString("base64url")}`;
+}
+async function api(method, path, data) {
+  const res = await fetch(`https://api.appstoreconnect.apple.com${path}`, { method, headers: { Authorization: `Bearer ${jwt()}`, "Content-Type": "application/json" }, body: data ? JSON.stringify({ data }) : undefined });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`${method} ${path.split("?")[0]} → ${res.status} ${(JSON.parse(text || "{}").errors ?? []).map((e) => e.detail).join(" / ")}`);
+  return text ? JSON.parse(text) : {};
+}
+const find = async (identifier) => (await api("GET", `/v1/bundleIds?filter[identifier]=${identifier}&limit=200`)).data.find((b) => b.attributes.identifier === identifier);
+const capabilities = async (id) => (await api("GET", `/v1/bundleIds/${id}/bundleIdCapabilities`)).data;
+
+for (const [identifier, name] of [[APP, "Geardown"], [WIDGETS, "Geardown Widgets"]]) {
+  let b = await find(identifier);
+  if (!b && apply && identifier === WIDGETS) {
+    b = (await api("POST", "/v1/bundleIds", { type: "bundleIds", attributes: { identifier, name, platform: "IOS" } })).data;
+    console.log(`→ ${identifier} created`);
+  }
+  if (!b) {
+    console.log(`→ ${identifier}: missing`);
+    continue;
+  }
+  let caps = await capabilities(b.id);
+  if (apply && !caps.some((c) => c.attributes.capabilityType === "APP_GROUPS")) {
+    await api("POST", "/v1/bundleIdCapabilities", { type: "bundleIdCapabilities", attributes: { capabilityType: "APP_GROUPS", settings: [] }, relationships: { bundleId: { data: { type: "bundleIds", id: b.id } } } });
+    console.log(`→ ${identifier}: App Groups enabled`);
+    caps = await capabilities(b.id);
+  }
+  console.log(`→ ${identifier} (${b.attributes.platform}): ${caps.map((c) => c.attributes.capabilityType + (c.attributes.settings?.length ? ` ${JSON.stringify(c.attributes.settings)}` : "")).join(", ")}`);
+}
