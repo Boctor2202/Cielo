@@ -48,6 +48,7 @@ export function Footer() {
               {t("vsLogten").replace("LogTen Pro", v.competitor)}
             </Link>
           ))}
+          <a href={SITE.alternativeToUrl} target="_blank" rel="noopener">AlternativeTo</a>
         </FooterCol>
         <FooterCol title={t("company")}>
           <Link href="/a-propos">{t("about")}</Link>

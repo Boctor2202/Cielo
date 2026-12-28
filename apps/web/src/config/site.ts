@@ -34,6 +34,8 @@ export const SITE = {
     youtube: "#",
     x: "#",
   },
+  /** Geardown's page on the software directory AlternativeTo: a plain link, no badge image loaded from there */
+  alternativeToUrl: "https://alternativeto.net/software/geardown/about/",
   /**
    * Real quotes from pilots, with their permission, in their own words. The section stays hidden while empty.
    * e.g. { quote: "…", name: "Marie L.", role: "A320 First Officer", since: "2026-11" }
@@ -74,7 +76,7 @@ export const SITE = {
   thirdParty: [] as { label: string; value: string; date: string; url?: string }[],
   /** profiles the company owns, for the Organization's sameAs (add X, YouTube, GitHub, Crunchbase… once they exist) */
   get sameAs(): string[] {
-    return [this.social.linkedin, this.social.instagram, this.social.youtube, this.social.x, this.stores.appStoreUrl, this.stores.playStoreUrl].filter((u) => u && u !== "#");
+    return [this.social.linkedin, this.social.instagram, this.social.youtube, this.social.x, this.alternativeToUrl, this.stores.appStoreUrl, this.stores.playStoreUrl].filter((u) => u && u !== "#");
   },
   /** where the account's data is hosted, said on the site only once confirmed (e.g. "eu"); null = not stated */
   dataRegion: null as "eu" | null,
