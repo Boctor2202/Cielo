@@ -75,3 +75,26 @@ for (const b of builds.data.slice(0, 2)) {
     console.log(`→ bundle ${b.attributes.version} ${a.bundleId} ${a.bundleType}: ${a.platformBuild ?? ""} sdk ${a.sdkBuild}, protocols ${JSON.stringify(a.deviceProtocols)}, arch ${JSON.stringify(a.supportedArchitectures)}, capabilities ${JSON.stringify(a.requiredCapabilities)}, entitlements ${JSON.stringify(a.entitlements)}`);
   }
 }
+// what a tester really receives, and what could hold an installation back (counts and states only, never who)
+const show = async (label, f) => {
+  try {
+    console.log(`→ ${label}: ${await f()}`);
+  } catch (e) {
+    console.log(`→ ${label}: ${e.message}`);
+  }
+};
+const testers = (await api("GET", `/v1/betaTesters?filter[apps]=${app.id}&limit=200`)).data;
+for (const [i, t] of testers.entries())
+  await show(`tester ${i + 1} (${t.attributes.state}, ${t.attributes.inviteType})`, async () => {
+    const got = (await api("GET", `/v1/betaTesters/${t.id}/builds?limit=20`)).data.map((b) => b.attributes.version);
+    const groups = (await api("GET", `/v1/betaTesters/${t.id}/betaGroups?limit=20`)).data.map((g) => g.attributes.name);
+    return `own builds ${got.join(",") || "none"}; groups ${groups.join(", ") || "none"}`;
+  });
+await show("team accounts", async () => {
+  const u = (await api("GET", "/v1/users?limit=50")).data;
+  const mails = new Set(testers.map((t) => t.attributes.email?.toLowerCase()));
+  return `${u.length}, of which testers ${u.filter((x) => mails.has(x.attributes.username?.toLowerCase())).length}`;
+});
+await show("tester usage 30 days", async () => JSON.stringify((await api("GET", `/v1/apps/${app.id}/metrics/betaTesterUsages?period=P30D`)).data.map((d) => d.dataPoints?.map((p) => p.values))));
+await show("beta licence", async () => `${((await api("GET", `/v1/apps/${app.id}/betaLicenseAgreement`)).data?.attributes?.agreementText ?? "").length} characters`);
+for (const b of builds.data) await show(`usage of build ${b.attributes.version}`, async () => JSON.stringify((await api("GET", `/v1/builds/${b.id}/metrics/betaBuildUsages`)).data.map((d) => d.dataPoints?.map((p) => p.values))));
