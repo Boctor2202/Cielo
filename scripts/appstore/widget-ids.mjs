@@ -42,3 +42,10 @@ for (const [identifier, name] of [[APP, "Geardown"], [WIDGETS, "Geardown Widgets
   }
   console.log(`→ ${identifier} (${b.attributes.platform}): ${caps.map((c) => c.attributes.capabilityType + (c.attributes.settings?.length ? ` ${JSON.stringify(c.attributes.settings)}` : "")).join(", ")}`);
 }
+
+// the latest builds as App Store Connect has them, and who can test them
+const app = (await api("GET", `/v1/apps?filter[bundleId]=${APP}`)).data[0];
+const builds = await api("GET", `/v1/builds?filter[app]=${app.id}&sort=-uploadedDate&limit=3&include=preReleaseVersion,buildBetaDetail`);
+const included = (b, r) => builds.included?.find((i) => i.id === b.relationships[r]?.data?.id)?.attributes;
+for (const b of builds.data) console.log(`→ build ${included(b, "preReleaseVersion")?.version} (${b.attributes.version}): ${b.attributes.processingState}, internal ${included(b, "buildBetaDetail")?.internalBuildState}`);
+for (const g of (await api("GET", `/v1/apps/${app.id}/betaGroups`)).data) console.log(`→ group ${g.attributes.isInternalGroup ? "internal" : "external"}, all builds ${g.attributes.hasAccessToAllBuilds}`);
