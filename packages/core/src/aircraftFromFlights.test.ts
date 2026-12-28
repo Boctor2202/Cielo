@@ -16,10 +16,14 @@ describe("aircraft from the flights", () => {
     expect(out[1]!.id).toBe(aircraftIdFor("p1", "FHGDN"));
     expect(out[1]!.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   });
-  it("leaves known (or deleted) aircraft, simulators, unknown types and non-registrations alone", () => {
+  it("leaves known (or deleted) aircraft, simulators and non-registrations alone", () => {
     const known = [{ registration: "F-HGDN", deletedAt: "2024-01-01" }] as unknown as Aircraft[];
-    const out = aircraftFromFlights([flight("FHGDN", "2024-01-01", "A320"), flight("SIM", "2024-01-01", "A320"), flight("F-SIMU", "2024-01-01", "A320", { isFstd: true }), flight("N12345", "2024-01-01", "ZZZZ")], known, types, "p1");
+    const out = aircraftFromFlights([flight("FHGDN", "2024-01-01", "A320"), flight("SIM", "2024-01-01", "A320"), flight("F-SIMU", "2024-01-01", "A320", { isFstd: true })], known, types, "p1");
     expect(out).toEqual([]);
+  });
+  it("lists an aircraft whose type is unknown or missing, to be completed", () => {
+    const out = aircraftFromFlights([flight("N12345", "2024-01-01", "ZZZZ"), flight("F-GABC", "2024-01-01")], [], types, "p1");
+    expect(out.map((a) => [a.registration, a.aircraftTypeId, a.defaultOperation])).toEqual([["F-GABC", "ref-UNKN", "single_pilot"], ["N12345", "ref-ZZZZ", "single_pilot"]]);
   });
   it("gives the same id on every device", () => {
     expect(aircraftIdFor("p1", "F-HGDN")).toBe(aircraftIdFor("p1", "fhgdn"));

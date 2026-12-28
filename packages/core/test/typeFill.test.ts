@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import { AIRCRAFT_TYPES } from "../../reference-data/src";
+import { retypeLogbook, typeFromText } from "../src/typeMatch";
+
+const f = (id: string, registration: string, icao?: string, over = {}) => ({ id, registration, aircraftTypeIcao: icao, ...over });
+
+describe("missing aircraft types", () => {
+  it("each designator is on the list once", () => {
+    const codes = AIRCRAFT_TYPES.map((t) => t.icao);
+    expect(new Set(codes).size).toBe(codes.length);
+  });
+  it.each([["TRIN", "TB20"], ["CP10", "CAP2"], ["DA7X", "FA7X"], ["P2010", "TECN"], ["GLID", "GLID"], ["C525", "C525"], ["SVNH", "SVNH"]])("%s", (text, icao) => expect(typeFromText(text, AIRCRAFT_TYPES)).toBe(icao));
+  it("come from the aircraft's record, else from its other flights, and go to its record", () => {
+    const r = retypeLogbook(
+      [f("1", "F-GABC"), f("2", "FGABC", "DR40"), f("3", "F-HXYZ"), f("4", "F-HXYZ", undefined, { signatureId: "s" }), f("5", "F-ZZZZ"), f("6", "", undefined, { aircraftModel: "P2010" })],
+      [{ id: "a", registration: "F-HXYZ", aircraftTypeId: "ref-C510" }, { id: "b", registration: "F-GABC", aircraftTypeId: "ref-UNKN" }],
+      AIRCRAFT_TYPES,
+    );
+    expect(r.flights.map((x) => [x.id, x.icao])).toEqual([["1", "DR40"], ["3", "C510"], ["6", "TECN"]]);
+    expect(r.aircraft).toEqual([{ id: "b", typeId: "ref-DR40" }]);
+  });
+  it("are left missing when the flights of a registration disagree, and on simulators", () => {
+    const r = retypeLogbook([f("1", "F-GABC"), f("2", "F-GABC", "DR40"), f("3", "F-GABC", "C172"), f("4", "SIM1", undefined, { isFstd: true }), f("5", "SIM1", "A320", { isFstd: true })], [], AIRCRAFT_TYPES);
+    expect(r).toEqual({ flights: [], aircraft: [] });
+  });
+});

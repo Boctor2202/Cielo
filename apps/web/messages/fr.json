@@ -124,7 +124,7 @@
             },
             {
               "q": "Les fonctions et le PF / PM sont-ils repris ?",
-              "a": "Oui quand le fichier les contient : temps par fonction (PIC, copilote, PICUS, double commande, instructeur), nom du commandant de bord, et pilote aux commandes ou non."
+              "a": "Oui quand le fichier les contient : temps par fonction (PIC, copilote, PICUS, double commande, instructeur), nom du commandant de bord, et pilot flying ou non."
             },
             {
               "q": "Puis-je importer plusieurs fichiers ?",
@@ -146,7 +146,7 @@
           "sections": [
             {
               "h": "17 contrôles de cohérence",
-              "p": "L'audit passe chaque vol en revue : chevauchements, heures dans le désordre, blocs anormalement longs, vitesse impossible entre deux aéroports, doublons, dates dans le futur, temps de nuit ou IFR supérieur au total, temps par fonction qui ne correspond pas au total, aéroports inconnus, avion ou nom du commandant manquant, atterrissages sans être pilote aux commandes, ruptures de continuité entre deux étapes."
+              "p": "L'audit passe chaque vol en revue : chevauchements, heures dans le désordre, blocs anormalement longs, vitesse impossible entre deux aéroports, doublons, dates dans le futur, temps de nuit ou IFR supérieur au total, temps par fonction qui ne correspond pas au total, aéroports inconnus, avion ou nom du commandant manquant, atterrissages sans être pilot flying, ruptures de continuité entre deux étapes."
             },
             {
               "h": "Chaque alerte s'explique",
@@ -1319,7 +1319,7 @@
       "rows": "Liste",
       "trend": "12 mois",
       "crewMore": "+{n}",
-      "pf": "Pilote aux commandes (PF)",
+      "pf": "Pilot flying (PF)",
       "me": "Moi"
     },
     "form": {
@@ -1346,7 +1346,7 @@
       "function": "Fonction",
       "picName": "Nom du CDB",
       "picSelf": "SELF (vous êtes CDB)",
-      "pilotFlying": "Pilote aux commandes (PF)",
+      "pilotFlying": "Pilot flying (PF)",
       "conditionsTitle": "Conditions",
       "ifr": "Vol IFR",
       "nightAuto": "Nuit calculée automatiquement",
@@ -1766,8 +1766,8 @@
         "ifrExceedsTotal": "Temps IFR supérieur au temps total",
         "functionMismatch": "Temps de fonction (PIC, copilote, DC…) incohérent avec le total",
         "pilotTimeMismatch": "Mono SE + mono ME + multipilote ≠ temps total",
-        "noLandings": "Pilote aux commandes sans atterrissage",
-        "landingsWithoutPF": "Atterrissages comptés sans être pilote aux commandes",
+        "noLandings": "Pilot flying sans atterrissage",
+        "landingsWithoutPF": "Atterrissages comptés sans être pilot flying",
         "futureDate": "Date dans le futur",
         "longBlock": "Temps bloc inhabituellement long",
         "implausibleSpeed": "Vitesse moyenne improbable ({kt} kt)",
@@ -1786,8 +1786,8 @@
         "ifrExceedsTotal": "Le temps IFR fait partie du temps total : il ne peut pas le dépasser.",
         "functionMismatch": "PIC, PICUS, copilote et double commande se partagent le temps de vol et ne peuvent pas le dépasser. Le temps instructeur ou examinateur se logue en plus (il peut couvrir tout le vol) ; un vol sans aucune fonction ne compte nulle part.",
         "pilotTimeMismatch": "Monopilote SE + monopilote ME + multipilote doit égaler le temps total. Colonnes vides : fréquent après un import ; à compléter si votre format l'exige.",
-        "noLandings": "Pilote aux commandes sans atterrissage : l'expérience récente (FCL.060) n'en tiendra pas compte.",
-        "landingsWithoutPF": "Normalement, seul le pilote aux commandes compte l'atterrissage. À vérifier, sans gravité.",
+        "noLandings": "Pilot flying sans atterrissage : l'expérience récente (FCL.060) n'en tiendra pas compte.",
+        "landingsWithoutPF": "Normalement, seul le pilot flying compte l'atterrissage. À vérifier, sans gravité.",
         "futureDate": "Un vol daté dans le futur fausse les totaux et les limites. Vérifiez l'année.",
         "longBlock": "Plus de 20 h de bloc : possible sur un vol très long, sinon une erreur de date ou d'heure.",
         "implausibleSpeed": "Distance entre aéroports divisée par le temps de vol : vitesse peu réaliste. Souvent un mauvais aéroport ou un temps de vol trop court.",
@@ -1884,7 +1884,16 @@
       "multiPilotCert": "Certifié multipilote",
       "rating": "Qualification",
       "flights": "{count, plural, =0 {aucun vol} one {# vol} other {# vols}}",
-      "empty": "Aucun appareil. Ils sont aussi créés automatiquement à la saisie d'un vol."
+      "empty": "Aucun appareil. Ils sont aussi créés automatiquement à la saisie d'un vol.",
+      "noType": "Type à renseigner",
+      "typeNoted": "Noté « {type} », un type que Geardown ne connaît pas. Choisissez-le dans la liste ou créez-le.",
+      "flightsTitle": "Corriger aussi ses vols ?",
+      "flightsBody": "Vols qui prendront la nouvelle immatriculation ou le nouveau type : {n}.",
+      "flightsSigned": "Parmi eux, vols signés qu'il faudra signer de nouveau : {n}.",
+      "flightsLocked": "Vols verrouillés laissés tels quels : {n}.",
+      "flightsYes": "Corriger les vols",
+      "flightsNo": "L'avion seulement",
+      "edit": "Modifier"
     },
     "roster": {
       "title": "Roster",
@@ -2352,7 +2361,7 @@
         "never": "Jamais (VFR)",
         "ask": "Selon l'appareil (multipilote = IFR)"
       },
-      "pilotFlying": "Pilote aux commandes par défaut",
+      "pilotFlying": "Pilot flying par défaut",
       "pfOptions": {
         "always": "Oui",
         "never": "Non",
@@ -3915,7 +3924,7 @@
       "f": {
         "function": "Fonction",
         "picName": "Nom du CDB",
-        "pilotFlying": "Pilote aux commandes (PF / PM)",
+        "pilotFlying": "Pilot flying (PF / PM)",
         "operation": "Opération (mono / multipilote)",
         "aircraft": "Immatriculation et type d'avion",
         "operator": "Exploitant",
@@ -3930,7 +3939,7 @@
         "approach": "Approche (ajouter)",
         "fstd": "Convertir en séance simulateur"
       },
-      "pf": "PF (aux commandes)",
+      "pf": "PF (pilot flying)",
       "pm": "PM (surveillance)",
       "single": "Monopilote",
       "multi": "Multipilote",

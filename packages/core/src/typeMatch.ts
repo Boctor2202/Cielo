@@ -16,9 +16,13 @@ const ALIASES: Record<string, string[]> = {
   TBM9: ["TBM900", "TBM910", "TBM930", "TBM940", "TBM960", "900", "910", "930", "940", "960"],
   E50P: ["EMB500", "PHENOM100"],
   E55P: ["EMB505", "PHENOM300"],
+  TECN: ["P2010"],
   B737: ["737700", "BBJ"],
   B738: ["737800", "BBJ2"],
 };
+
+/** Other codes for a type of the list: the official designator where the list has its everyday name, a common slip. */
+const SAME: Record<string, string> = { TRIN: "TB20", TOBA: "TB10", CP10: "CAP2", F900: "FA900", DA7X: "FA7X", DA8X: "FA8X", DA50X: "FA50", AS21: "ASK21", P06T: "TECN2" };
 
 /**
  * Words of a name: each word, its hyphen-free and space-free forms, its parts, and (for the logbook's text) a
@@ -54,6 +58,8 @@ export function typeFromText(text: string | null | undefined, types: TypeRef[], 
   const byIcao = new Map(types.map((t) => [t.icao.toUpperCase(), t.icao]));
   const exact = byIcao.get(text.trim().toUpperCase());
   if (exact) return exact;
+  const same = byIcao.get(SAME[text.trim().toUpperCase()] ?? "");
+  if (same) return same;
   const w = words(text, true);
   // a designator written among the names ("TB20, Socata Trinidad", "DA-42 TwinStar", "SR-22")
   for (const x of w) if (byIcao.has(x) && /\d/.test(x)) return byIcao.get(x);
@@ -83,22 +89,23 @@ export function typeFromText(text: string | null | undefined, types: TypeRef[], 
 }
 
 /**
- * Flights and aircraft saved with a name instead of a designator (imported before names were recognised): the
- * designator and model each should carry. Signed flights are left as signed.
+ * Flights and aircraft whose type is a name instead of a designator, or is missing: the designator and model each
+ * should carry. A missing type comes from the model written on the flight, else from the aircraft's record, else
+ * from the other flights of the same registration when they all agree. Signed flights are left as signed.
  */
 export function retypeLogbook<
-  F extends { id: string; aircraftTypeIcao?: string | null; signatureId?: string | null; deletedAt?: string | null; isFstd?: boolean },
-  A extends { id: string; aircraftTypeId: string; deletedAt?: string | null },
->(flights: F[], aircraft: A[], types: TypeRef[]): { flights: { id: string; icao: string; model: string }[]; aircraft: { id: string; typeId: string }[] } {
-  const known = new Set(types.map((t) => t.icao.toUpperCase()));
-  const byIcao = new Map(types.map((t) => [t.icao, t]));
+  F extends { id: string; aircraftTypeIcao?: string | null; aircraftModel?: string | null; registration?: string | null; signatureId?: string | null; deletedAt?: string | null; isFstd?: boolean },
+  A extends { id: string; aircraftTypeId: string; registration?: string; deletedAt?: string | null },
+>(flights: F[], aircraft: A[], types: (TypeRef & { id?: string })[]): { flights: { id: string; icao: string; model: string }[]; aircraft: { id: string; typeId: string }[] } {
+  const byCode = new Map(types.map((t) => [t.icao.toUpperCase(), t]));
+  const byId = new Map(types.flatMap((t) => (t.id ? [[t.id, t] as const] : [])));
   // the types the logbook already shows (known designators and names that resolve alone) settle the ambiguous names
   const prefer = new Set<string>();
   for (const f of flights) {
     const raw = f.aircraftTypeIcao?.trim();
     // a simulator session says nothing about the aircraft flown
     if (!raw || f.deletedAt || f.isFstd) continue;
-    const x = known.has(raw.toUpperCase()) ? types.find((t) => t.icao.toUpperCase() === raw.toUpperCase())?.icao : typeFromText(raw, types);
+    const x = byCode.get(raw.toUpperCase())?.icao ?? typeFromText(raw, types);
     if (x) prefer.add(x);
   }
   const memo = new Map<string, string | undefined>();
@@ -106,20 +113,45 @@ export function retypeLogbook<
     if (!memo.has(raw)) memo.set(raw, typeFromText(raw, types, prefer));
     return memo.get(raw);
   };
+  /** the type written on a flight, by designator or name */
+  const own = (f: F) => {
+    const raw = f.aircraftTypeIcao?.trim();
+    return raw ? (byCode.get(raw.toUpperCase())?.icao ?? resolve(raw)) : f.aircraftModel?.trim() ? resolve(f.aircraftModel.trim()) : undefined;
+  };
+  const norm = (r?: string | null) => (r ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  // by registration: what its flights say (null once they disagree), then what its record says, which wins
+  const flown = new Map<string, string | null>();
+  for (const f of flights) {
+    const k = norm(f.registration);
+    const x = !f.deletedAt && !f.isFstd && k ? own(f) : undefined;
+    if (x) flown.set(k, flown.has(k) && flown.get(k) !== x ? null : x);
+  }
+  const outA: { id: string; typeId: string }[] = [];
+  const recorded = new Map<string, string>();
+  for (const a of aircraft) {
+    if (a.deletedAt) continue;
+    const k = norm(a.registration);
+    const raw = /^ref-(.*)$/.exec(a.aircraftTypeId)?.[1]?.trim();
+    const known = byId.get(a.aircraftTypeId)?.icao ?? (raw ? byCode.get(raw.toUpperCase())?.icao : undefined);
+    if (known) {
+      if (k) recorded.set(k, known);
+      continue;
+    }
+    if (raw === undefined) continue;
+    const icao = (raw && raw !== "UNKN" ? resolve(raw) : undefined) ?? (k ? flown.get(k) : undefined);
+    if (!icao) continue;
+    outA.push({ id: a.id, typeId: byCode.get(icao.toUpperCase())?.id ?? `ref-${icao}` });
+    if (k) recorded.set(k, icao);
+  }
   const outF: { id: string; icao: string; model: string }[] = [];
   for (const f of flights) {
     const raw = f.aircraftTypeIcao?.trim();
-    if (f.deletedAt || f.signatureId || !raw || known.has(raw.toUpperCase())) continue;
-    const icao = resolve(raw);
-    const t = icao ? byIcao.get(icao) : undefined;
-    if (t) outF.push({ id: f.id, icao: t.icao, model: `${t.manufacturer} ${t.model}` });
-  }
-  const outA: { id: string; typeId: string }[] = [];
-  for (const a of aircraft) {
-    const raw = /^ref-(.+)$/.exec(a.aircraftTypeId)?.[1];
-    if (a.deletedAt || !raw || known.has(raw.toUpperCase())) continue;
-    const icao = resolve(raw);
-    if (icao) outA.push({ id: a.id, typeId: `ref-${icao}` });
+    if (f.deletedAt || f.signatureId || (raw && byCode.has(raw.toUpperCase()))) continue;
+    const k = norm(f.registration);
+    // a simulator session without a type stays so: its registration is a device, not an aircraft
+    const icao = own(f) ?? (!raw && !f.isFstd && k ? (recorded.get(k) ?? flown.get(k)) : undefined);
+    const t = icao ? byCode.get(icao.toUpperCase()) : undefined;
+    if (t && (raw || !f.isFstd)) outF.push({ id: f.id, icao: t.icao, model: `${t.manufacturer} ${t.model}` });
   }
   return { flights: outF, aircraft: outA };
 }

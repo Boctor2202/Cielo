@@ -659,7 +659,7 @@ const NAMES: Record<string, Record<string, string>> = {
   timeDisplay: { en: "Time display", fr: "Affichage des heures", es: "Formato de horas", de: "Zeitanzeige" },
   defaultFunction: { en: "Default function", fr: "Fonction par défaut", es: "Función por defecto", de: "Standardfunktion" },
   defaultIfr: { en: "IFR by default", fr: "IFR par défaut", es: "IFR por defecto", de: "IFR standardmäßig" },
-  defaultPilotFlying: { en: "Pilot flying by default", fr: "Pilote aux commandes par défaut", es: "Piloto a los mandos por defecto", de: "Steuernder Pilot standardmäßig" },
+  defaultPilotFlying: { en: "Pilot flying by default", fr: "Pilot flying par défaut", es: "Pilot flying por defecto", de: "Standardmäßig Pilot Flying" },
   homeBaseIcao: { en: "Home base", fr: "Base", es: "Base", de: "Heimatbasis" },
   theme: { en: "Theme", fr: "Thème", es: "Tema", de: "Design" },
   accent: { en: "Accent colour", fr: "Couleur d'accent", es: "Color de acento", de: "Akzentfarbe" },

@@ -52,7 +52,12 @@ export function useAircraftPhoto(registration: string | undefined): Photo | null
 
 export function AircraftPhoto({ registration }: { registration?: string }) {
   const { t } = useApp();
-  const reg = registration?.trim().toUpperCase();
+  // wait until the registration stops changing (typed in a form)
+  const [reg, setReg] = useState(registration?.trim().toUpperCase());
+  useEffect(() => {
+    const id = setTimeout(() => setReg(registration?.trim().toUpperCase()), 600);
+    return () => clearTimeout(id);
+  }, [registration]);
   const photo = useAircraftPhoto(reg);
   if (!photo) return null;
   const open = () => void Linking.openURL(photo.link);

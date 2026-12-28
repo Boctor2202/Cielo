@@ -1,6 +1,6 @@
 "use client";
 
-import { aircraftFromFlights, unsignedByHand, canonicalEndorsement, endorsementValidUntil, type Endorsement, misreadOperators, retypeLogbook, typeFromText,
+import { aircraftFromFlights, aircraftHolding, planAircraftEdit, unsignedByHand, canonicalEndorsement, endorsementValidUntil, type Endorsement, misreadOperators, retypeLogbook, typeFromText,
   markPilotFields, mergeCrew, planBulkEdit, type BulkEdit, type BulkEditPlan,
   operatorIndex,
   canonicalFlightContent, ownSignature, type SignedInfo, deriveFlightTimes, extraFlightFields, flightRevision, newId, stamp, SYNC_TABLES, type Aircraft, type AircraftType, type Flight,
@@ -405,6 +405,23 @@ export async function bulkEditFlights(ids: string[], edit: BulkEdit, airports: A
   const t = now();
   for (const f of plan.changed) await putFlight({ ...f, updatedAt: t });
   return plan;
+}
+
+/** What correcting an aircraft (registration, type) would do to its flights; nothing is written. */
+export async function previewAircraftEdit(id: string, after: { registration: string; type: AircraftType }, airports: AirportIndex): Promise<BulkEditPlan> {
+  const [before, all, flights, types] = await Promise.all([db().t("aircraft").get(id), db().t("aircraft").toArray(), db().t("flights").toArray(), allTypes()]);
+  if (!before) return { changed: [], locked: 0, signed: 0, unchanged: 0 };
+  return planAircraftEdit(before, after, flights, { airports: (i) => airports.get(i), aircraftType: (i) => findType(types, i) }, types, aircraftHolding(after.registration, all, id)?.id);
+}
+
+/** Saves a corrected aircraft, with its flights when asked. A registration another record holds: the two become one. */
+export async function editAircraft(id: string, a: Partial<Aircraft> & { registration: string; aircraftTypeId: string }, flights: Flight[]): Promise<void> {
+  guard();
+  const other = aircraftHolding(a.registration, await db().t("aircraft").toArray(), id);
+  await saveAircraft({ ...a, id: other?.id ?? id });
+  if (other) await softDelete("aircraft", id);
+  const t = now();
+  for (const f of flights) await putFlight({ ...f, updatedAt: t });
 }
 
 /** Writes one name on every flight of these people (keys of crewStats); returns how many flights changed. */

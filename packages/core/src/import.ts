@@ -58,7 +58,7 @@ const SYNONYMS: Record<ImportField, string[]> = {
   xc: ["xc", "cross country", "x country", "crosscountry", "duration xc", "time xc", "xc time", "navigation", "temps navigation", "temps de navigation"],
   remarks: ["remarks", "remarques", "notes", "note", "comments", "comment", "pilot comments", "observations", "remarks and endorsements", "route"],
   // pilot flying / pilot monitoring on the sector: a flag (true / false, PF / PM)
-  pilotFlying: ["pilot flying", "pf", "pf pm", "pilote aux commandes", "pf or pm"],
+  pilotFlying: ["pilot flying", "pf", "pf pm", "pilote aux commandes", "piloto a los mandos", "pf or pm"],
   fstdType: ["ac issim", "issim", "is sim", "fstd type", "simulator type", "sim type", "sim type", "simulator", "simulator type", "simulateur", "fstd", "fstd session type", "synthetic"],
   fstdTime: ["fstd time", "duration simulator", "duration sim", "duration fstd", "simulator duration", "time simulator", "sim time", "simulator time", "time sim", "simulated flight", "temps simulateur", "fstd total", "fstd session total time of session", "total time of session"],
 };

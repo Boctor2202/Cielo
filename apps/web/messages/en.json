@@ -1884,7 +1884,16 @@
       "multiPilotCert": "Multi-pilot certified",
       "rating": "Rating",
       "flights": "{count, plural, =0 {no flight} one {# flight} other {# flights}}",
-      "empty": "No aircraft yet. They are also created automatically when you log a flight."
+      "empty": "No aircraft yet. They are also created automatically when you log a flight.",
+      "noType": "Type to be completed",
+      "typeNoted": "Noted as \"{type}\", a type Geardown does not know. Choose it in the list or create it.",
+      "flightsTitle": "Correct its flights too?",
+      "flightsBody": "Flights that will take the new registration or type: {n}.",
+      "flightsSigned": "Of these, signed flights that will have to be signed again: {n}.",
+      "flightsLocked": "Locked flights left as they are: {n}.",
+      "flightsYes": "Correct the flights",
+      "flightsNo": "The aircraft only",
+      "edit": "Edit"
     },
     "roster": {
       "title": "Roster",

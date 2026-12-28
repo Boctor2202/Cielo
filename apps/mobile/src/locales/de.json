@@ -2489,5 +2489,13 @@
   "cs.signed": "Signierte Flüge: {n}. Ihre Signatur bleibt gültig, und der signierte PIC-Name bleibt in der PIC-Spalte.",
   "cs.done": "Flüge unter {name}: {n}",
   "cs.flights1": "1 Flug",
-  "cs.sims1": "1 Simulatorsitzung"
+  "cs.sims1": "1 Simulatorsitzung",
+  "acft.noType": "Muster fehlt noch",
+  "acft.typeNoted": "Notiert als „{type}“, ein Muster, das Geardown nicht kennt. Wählen Sie es in der Liste oder legen Sie es an.",
+  "acft.flightsTitle": "Auch die Flüge korrigieren?",
+  "acft.flightsBody": "Flüge, die das neue Kennzeichen oder Muster übernehmen: {n}.",
+  "acft.flightsSigned": "Davon unterschriebene Flüge, die neu unterschrieben werden müssen: {n}.",
+  "acft.flightsLocked": "Gesperrte Flüge bleiben unverändert: {n}.",
+  "acft.flightsYes": "Flüge korrigieren",
+  "acft.flightsNo": "Nur das Luftfahrzeug"
 }

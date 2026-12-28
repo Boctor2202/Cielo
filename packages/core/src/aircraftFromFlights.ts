@@ -33,7 +33,8 @@ export function aircraftIdFor(pilotId: string, registration: string): string {
 /**
  * The aircraft the logbook flies that have no record yet: one per registration found in the flights (simulator
  * sessions aside), with the type, operator and crew mode of its latest flight. A registration whose record the pilot
- * deleted is left alone, and so is one whose type the app does not know (a record needs its type).
+ * deleted is left alone. A type the app does not know is kept as written ("ref-XYZ"), a missing one as "ref-UNKN": the
+ * aircraft is on the list, marked as to be completed, instead of being silently left out.
  */
 export function aircraftFromFlights(flights: Flight[], aircraft: Aircraft[], types: AircraftType[], pilotId: string): Omit<Aircraft, "createdAt" | "updatedAt" | "deletedAt">[] {
   const known = new Set(aircraft.map((a) => normRegistration(a.registration)));
@@ -58,13 +59,12 @@ export function aircraftFromFlights(flights: Flight[], aircraft: Aircraft[], typ
   const out: Omit<Aircraft, "createdAt" | "updatedAt" | "deletedAt">[] = [];
   for (const [, { f, multi, n }] of latest) {
     const type = f.aircraftTypeIcao ? typeOf.get(f.aircraftTypeIcao.toUpperCase()) : undefined;
-    if (!type) continue;
-    const mode: OperationMode = type.multiPilot || multi * 2 > n ? "multi_pilot" : "single_pilot";
+    const mode: OperationMode = type?.multiPilot || multi * 2 > n ? "multi_pilot" : "single_pilot";
     out.push({
       id: aircraftIdFor(pilotId, f.registration!),
       pilotId,
       registration: f.registration!.trim().toUpperCase(),
-      aircraftTypeId: type.id,
+      aircraftTypeId: type?.id ?? `ref-${f.aircraftTypeIcao?.trim().toUpperCase() || "UNKN"}`,
       defaultOperation: mode,
       ...(f.operator ? { operator: f.operator } : {}),
     });

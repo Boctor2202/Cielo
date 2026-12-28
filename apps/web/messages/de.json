@@ -1884,7 +1884,16 @@
       "multiPilotCert": "Für Multi-Pilot zugelassen",
       "rating": "Berechtigung",
       "flights": "{count, plural, =0 {kein Flug} one {# Flug} other {# Flüge}}",
-      "empty": "Noch keine Luftfahrzeuge. Sie werden auch automatisch angelegt, wenn Sie einen Flug erfassen."
+      "empty": "Noch keine Luftfahrzeuge. Sie werden auch automatisch angelegt, wenn Sie einen Flug erfassen.",
+      "noType": "Muster fehlt noch",
+      "typeNoted": "Notiert als „{type}“, ein Muster, das Geardown nicht kennt. Wählen Sie es in der Liste oder legen Sie es an.",
+      "flightsTitle": "Auch die Flüge korrigieren?",
+      "flightsBody": "Flüge, die das neue Kennzeichen oder Muster übernehmen: {n}.",
+      "flightsSigned": "Davon unterschriebene Flüge, die neu unterschrieben werden müssen: {n}.",
+      "flightsLocked": "Gesperrte Flüge bleiben unverändert: {n}.",
+      "flightsYes": "Flüge korrigieren",
+      "flightsNo": "Nur das Luftfahrzeug",
+      "edit": "Bearbeiten"
     },
     "roster": {
       "title": "Dienstplan",

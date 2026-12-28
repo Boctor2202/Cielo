@@ -153,6 +153,12 @@ const TEXT: Record<string, [string, string, string, string]> = {
   "ftl.margin": ["The limit closest to being reached, with the time left. The others are below. Indicative figures.", "La limite la plus proche, avec le temps restant. Les autres sont en dessous. Chiffres indicatifs.", "Die nächste Grenze mit der verbleibenden Zeit. Die anderen stehen darunter. Angaben unverbindlich.", "El límite más próximo, con el tiempo restante. Los demás están debajo. Cifras orientativas."],
   "activity.roster": ["Your next duties. Press to open the whole roster.", "Vos prochains services. Touchez pour ouvrir tout le roster.", "Ihre nächsten Dienste. Tippen Sie, um den ganzen Dienstplan zu öffnen.", "Sus próximos servicios. Pulse para abrir toda la programación."],
   "flight.more": ["Approaches, night, remarks and the rest are here. Leave it open and it stays open next time.", "Les approches, la nuit, les remarques et le reste sont ici. Laissez-le ouvert : il le restera la prochaine fois.", "Anflüge, Nacht, Bemerkungen und der Rest sind hier. Bleibt es offen, ist es auch beim nächsten Mal offen.", "Las aproximaciones, la noche, las observaciones y el resto están aquí. Si lo deja abierto, seguirá abierto la próxima vez."],
+  "aircraft.edit": [
+    "Open an aircraft to correct its registration, type or operator. Geardown asks whether its flights follow.",
+    "Ouvrez un avion pour corriger son immatriculation, son type ou son exploitant. Geardown demande si ses vols suivent.",
+    "Öffnen Sie ein Luftfahrzeug, um Kennzeichen, Muster oder Betreiber zu korrigieren. Geardown fragt, ob die Flüge folgen.",
+    "Abra una aeronave para corregir su matrícula, tipo u operador. Geardown pregunta si sus vuelos se corrigen también.",
+  ],
   "stats.crew": [
     "The Crew tab: the people you flew with, your hours together, and names to merge when one person is written two ways.",
     "L'onglet Équipage : les personnes avec qui vous avez volé, vos heures ensemble, et les noms à fusionner quand une personne est écrite de deux façons.",
@@ -289,6 +295,19 @@ export const COACH_NEWS: CoachNews[] = [
       "Chaque mois s'ouvre sur son bilan, et chaque vol a sa carte : distance, PF ou PM, nuit.",
       "Jeder Monat beginnt mit seiner Bilanz, und jeder Flug hat seine Karte: Strecke, PF oder PM, Nacht.",
       "Cada mes se abre con su resumen y cada vuelo tiene su tarjeta: distancia, PF o PM, noche.",
+    ],
+  },
+  {
+    id: "aircraft.edit",
+    since: "2026-12-28T12:30:00Z",
+    open: { app: "/aircraft", web: "/app/appareils" },
+    steps: [next("aircraft.edit")],
+    name: ["Your aircraft", "Vos appareils", "Ihre Luftfahrzeuge", "Sus aeronaves"],
+    text: [
+      "The list now shows each aircraft's type, and you can correct an aircraft and its flights in one go.",
+      "La liste affiche maintenant le type de chaque avion, et vous pouvez corriger un avion et ses vols en une fois.",
+      "Die Liste zeigt jetzt das Muster jedes Luftfahrzeugs, und Sie können ein Luftfahrzeug samt seinen Flügen in einem Schritt korrigieren.",
+      "La lista muestra ahora el tipo de cada aeronave, y puede corregir una aeronave y sus vuelos de una vez.",
     ],
   },
   {
