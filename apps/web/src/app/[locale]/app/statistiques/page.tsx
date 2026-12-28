@@ -4,8 +4,9 @@ import { Roll } from "@/components/ui/Roll";
 import { Suspense, useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { countryName, distanceNm, groupTotals, normalizeRegistration, sumFlights, intlTag } from "@cielo/core";
+import { countryName, distanceNm, groupTotals, normalizeRegistration, sumFlights, typeHours, intlTag } from "@cielo/core";
 import { Fleet, TopAirports, type FleetItem } from "@/components/app/StatsLists";
+import { TypeHours } from "@/components/app/TypeHours";
 import { Card, Modal, PageTitle, Readout, Segmented } from "@/components/app/ui";
 import { HoursBars, SplitBar } from "@/components/app/Charts";
 import { useAirports } from "@/lib/airports";
@@ -83,7 +84,8 @@ function Stats() {
       airports: visited.size,
       allAirports: groupTotals(real, "airport").sort((a, b) => b.flights - a.flights),
       countryList: [...byCountry.entries()].map(([code, e]) => ({ code, airports: [...e.airports].sort(), movements: e.flights })).sort((a, b) => b.movements - a.movements),
-      byType: groupTotals(list, "aircraftTypeIcao").slice(0, 10),
+      // the paper totals belong to the whole career only: they have no year
+      byType: typeHours(list, year ? [] : (opening ?? [])),
       byYear: groupTotals(list, "year").sort((a, b) => a.key.localeCompare(b.key)),
       byFunction: (["PIC", "PICUS", "SIC", "DUAL", "FI", "FE"] as const).map((k) => ({ key: k, minutes: list.filter((f) => f.function === k && !f.isFstd).reduce((x, f) => x + f.totalMin, 0) })).filter((x) => x.minutes > 0),
       topAirports: groupTotals(real, "airport").sort((a, b) => b.flights - a.flights).slice(0, 10),
@@ -102,7 +104,7 @@ function Stats() {
         return [...m.values()].sort((a, b) => b.minutes - a.minutes).slice(0, 8);
       })(),
     };
-  }, [list, airports]);
+  }, [list, airports, opening, year]);
   const nf = new Intl.NumberFormat(intlTag(locale));
 
   return (
@@ -175,6 +177,11 @@ function Stats() {
         </ul>
       </Modal>
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
+        <div data-coach="stats.byType" className="min-w-0 lg:col-span-2">
+          <Card title={t("byType")} pad={false}>
+            <TypeHours rows={s.byType} format={(m) => d(m)} />
+          </Card>
+        </div>
         <Card title={t("conditions")}>
           <div className="space-y-6">
             <SplitBar a={{ label: t("day"), value: s.tot.totalMin - s.tot.nightMin }} b={{ label: t("night"), value: s.tot.nightMin }} format={(m) => d(m)} />
@@ -184,10 +191,7 @@ function Stats() {
         <Card title={t("byYear")}>
           <HoursBars data={s.byYear.map((x) => ({ label: x.key, minutes: x.minutes }))} format={(m) => d(m)} height={180} />
         </Card>
-        <Card title={t("byType")}>
-          <HoursBars horizontal data={s.byType.map((x) => ({ label: x.key, minutes: x.minutes }))} format={(m) => d(m)} height={160} />
-        </Card>
-        <Card title={t("byFunction")}>
+        <Card title={t("byFunction")} className="lg:col-span-2">
           <HoursBars horizontal data={s.byFunction.map((x) => ({ label: tfn(x.key).match(/\(([^)]+)\)/)?.[1] ?? x.key, minutes: x.minutes }))} format={(m) => d(m)} height={160} />
         </Card>
         <Card title={t("airports")} pad={false} className="lg:col-span-2">

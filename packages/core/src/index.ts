@@ -52,6 +52,7 @@ export * from "./dashboard";
 export * from "./timezones";
 export * from "./adsbTimes";
 export * from "./experience";
+export * from "./typeHours";
 export * from "./metrics";
 export * from "./importCheck";
 export * from "./importLocal";

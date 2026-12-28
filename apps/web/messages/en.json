@@ -2297,7 +2297,16 @@
       "flightsShort": "{count, plural, one {flight} other {flights}}",
       "mostFlown": "Most flown",
       "tabFigures": "Figures",
-      "tabBadges": "Badges"
+      "tabBadges": "Badges",
+      "noType": "No type",
+      "allTypes": "All types",
+      "sim": "Simulator",
+      "carried": "From paper",
+      "flightsLabel": "Flights",
+      "type": "Type",
+      "total": "Total",
+      "landings": "Landings",
+      "xcNote": "XC (cross-country) counts the time entered as such on your flights. To fill it in on several flights: Logbook, Select, Edit."
     },
     "map": {
       "title": "Flightmap",

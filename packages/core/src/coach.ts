@@ -153,6 +153,7 @@ const TEXT: Record<string, [string, string, string, string]> = {
   "ftl.margin": ["The limit closest to being reached, with the time left. The others are below. Indicative figures.", "La limite la plus proche, avec le temps restant. Les autres sont en dessous. Chiffres indicatifs.", "Die nächste Grenze mit der verbleibenden Zeit. Die anderen stehen darunter. Angaben unverbindlich.", "El límite más próximo, con el tiempo restante. Los demás están debajo. Cifras orientativas."],
   "activity.roster": ["Your next duties. Press to open the whole roster.", "Vos prochains services. Touchez pour ouvrir tout le roster.", "Ihre nächsten Dienste. Tippen Sie, um den ganzen Dienstplan zu öffnen.", "Sus próximos servicios. Pulse para abrir toda la programación."],
   "flight.more": ["Approaches, night, remarks and the rest are here. Leave it open and it stays open next time.", "Les approches, la nuit, les remarques et le reste sont ici. Laissez-le ouvert : il le restera la prochaine fois.", "Anflüge, Nacht, Bemerkungen und der Rest sind hier. Bleibt es offen, ist es auch beim nächsten Mal offen.", "Las aproximaciones, la noche, las observaciones y el resto están aquí. Si lo deja abierto, seguirá abierto la próxima vez."],
+  "stats.byType": ["PIC, SIC, dual and cross-country on each type. Night, IFR and landings are here too.", "PIC, SIC, double commande et navigation sur chaque type. La nuit, l'IFR et les atterrissages y sont aussi.", "PIC, SIC, Dual und Überland je Muster. Nacht, IFR und Landungen stehen ebenfalls hier.", "PIC, SIC, doble mando y travesía en cada tipo. La noche, el IFR y los aterrizajes también están aquí."],
   "tab.home": ["Home: your hours, your expiries and your next flights at a glance.", "Accueil : vos heures, vos échéances et vos prochains vols d'un coup d'œil.", "Start: Stunden, Ablaufdaten und nächste Flüge auf einen Blick.", "Inicio: sus horas, sus vencimientos y sus próximos vuelos de un vistazo."],
   "tab.logbook": ["Logbook: all your flights, to search, filter and correct.", "Carnet : tous vos vols, à chercher, filtrer et corriger.", "Flugbuch: alle Flüge zum Suchen, Filtern und Korrigieren.", "Logbook: todos sus vuelos, para buscar, filtrar y corregir."],
   "tab.new": ["This button adds a flight.", "Ce bouton ajoute un vol.", "Diese Schaltfläche fügt einen Flug hinzu.", "Este botón añade un vuelo."],
@@ -255,6 +256,19 @@ export const COACH_NEWS: CoachNews[] = [
       "Un nouveau vol montre maintenant l'essentiel, avec la fonction de votre dernier vol déjà choisie.",
       "Ein neuer Flug zeigt jetzt das Wesentliche, mit der Funktion Ihres letzten Fluges schon gewählt.",
       "Un vuelo nuevo muestra ahora lo esencial, con la función de su último vuelo ya elegida.",
+    ],
+  },
+  {
+    id: "stats.byType",
+    since: "2026-12-28T12:00:00Z",
+    open: { app: "/stats", web: "/app/statistiques" },
+    steps: [next("stats.byType")],
+    name: ["Your hours on each type", "Vos heures sur chaque type", "Ihre Stunden je Muster", "Sus horas en cada tipo"],
+    text: [
+      "Statistics now show PIC, SIC, dual and cross-country hours for each aircraft type.",
+      "Les statistiques montrent maintenant vos heures PIC, SIC, double commande et navigation pour chaque type d'avion.",
+      "Die Statistik zeigt jetzt PIC-, SIC-, Dual- und Überlandstunden für jedes Muster.",
+      "Las estadísticas muestran ahora las horas PIC, SIC, doble mando y travesía de cada tipo de aeronave.",
     ],
   },
 ];

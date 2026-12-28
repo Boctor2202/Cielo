@@ -2437,5 +2437,13 @@
   "retro.share": "Compartir o guardar",
   "retro.hide": "Ocultar",
   "retro.error": "No se pudo cargar el vídeo. Inténtalo de nuevo en un momento.",
-  "retro.textLive": "Tus vuelos, tus horas, tu vuelo más largo y la distancia recorrida en 2026, en 30 segundos, sacados de tu libro de vuelo. Para compartirlo, graba la pantalla."
+  "retro.textLive": "Tus vuelos, tus horas, tu vuelo más largo y la distancia recorrida en 2026, en 30 segundos, sacados de tu libro de vuelo. Para compartirlo, graba la pantalla.",
+  "stats.noType": "Sin tipo",
+  "stats.allTypes": "Todos los tipos",
+  "stats.sim": "Simulador",
+  "stats.carried": "Del papel",
+  "stats.flightsLabel": "Vuelos",
+  "stats.showAll": "Ver los {n} tipos",
+  "stats.showLess": "Ver menos",
+  "stats.xcNote": "XC (travesía) cuenta el tiempo anotado como tal en sus vuelos. Para rellenarlo en varios vuelos: Logbook, Seleccionar, Modificar."
 }

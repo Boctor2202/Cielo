@@ -2297,7 +2297,16 @@
       "flightsShort": "{count, plural, one {Flug} other {Flüge}}",
       "mostFlown": "Am häufigsten geflogen",
       "tabFigures": "Zahlen",
-      "tabBadges": "Abzeichen"
+      "tabBadges": "Abzeichen",
+      "noType": "Ohne Muster",
+      "allTypes": "Alle Muster",
+      "sim": "Simulator",
+      "carried": "Aus Papier",
+      "flightsLabel": "Flüge",
+      "type": "Muster",
+      "total": "Gesamt",
+      "landings": "Landungen",
+      "xcNote": "XC (Überland) zählt die Zeit, die in Ihren Flügen so eingetragen ist. Für mehrere Flüge: Flugbuch, Auswählen, Bearbeiten."
     },
     "map": {
       "title": "Flugkarte",

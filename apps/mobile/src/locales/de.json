@@ -2437,5 +2437,13 @@
   "retro.share": "Teilen oder sichern",
   "retro.hide": "Ausblenden",
   "retro.error": "Das Video konnte nicht geladen werden. Bitte gleich noch einmal versuchen.",
-  "retro.textLive": "Ihre Flüge, Stunden, Ihr längster Flug und die geflogene Strecke 2026 in 30 Sekunden, direkt aus Ihrem Flugbuch. Zum Teilen eine Bildschirmaufnahme machen."
+  "retro.textLive": "Ihre Flüge, Stunden, Ihr längster Flug und die geflogene Strecke 2026 in 30 Sekunden, direkt aus Ihrem Flugbuch. Zum Teilen eine Bildschirmaufnahme machen.",
+  "stats.noType": "Ohne Muster",
+  "stats.allTypes": "Alle Muster",
+  "stats.sim": "Simulator",
+  "stats.carried": "Aus Papier",
+  "stats.flightsLabel": "Flüge",
+  "stats.showAll": "Alle {n} Muster zeigen",
+  "stats.showLess": "Weniger zeigen",
+  "stats.xcNote": "XC (Überland) zählt die Zeit, die in Ihren Flügen so eingetragen ist. Für mehrere Flüge: Flugbuch, Auswählen, Bearbeiten."
 }

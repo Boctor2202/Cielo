@@ -2297,7 +2297,16 @@
       "flightsShort": "{count, plural, one {vuelo} other {vuelos}}",
       "mostFlown": "Más volado",
       "tabFigures": "Cifras",
-      "tabBadges": "Insignias"
+      "tabBadges": "Insignias",
+      "noType": "Sin tipo",
+      "allTypes": "Todos los tipos",
+      "sim": "Simulador",
+      "carried": "Del papel",
+      "flightsLabel": "Vuelos",
+      "type": "Tipo",
+      "total": "Total",
+      "landings": "Aterrizajes",
+      "xcNote": "XC (travesía) cuenta el tiempo anotado como tal en sus vuelos. Para rellenarlo en varios vuelos: Logbook, Seleccionar, Modificar."
     },
     "map": {
       "title": "Mapa de vuelos",

@@ -4,9 +4,11 @@ import { Modal, Pressable, ScrollView, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useLocalSearchParams } from "expo-router";
 import { Flag } from "../../src/components/Flag";
-import { countryName, distanceNm, formatDuration, groupTotals, normalizeRegistration, sumFlights, type Flight } from "@cielo/core";
+import { countryName, distanceNm, formatDuration, groupTotals, normalizeRegistration, sumFlights, typeHours, type Flight } from "@cielo/core";
 import { Fleet, TopAirports, type FleetItem } from "../../src/components/StatsLists";
 import { Card, Row, Screen, Segmented, Stat, Txt, tap } from "../../src/components/ui";
+import { TypeHours } from "../../src/components/TypeHours";
+import { Coach } from "../../src/coach";
 import { BarRow } from "../../src/components/Bars";
 import { lookupAirport } from "../../src/airports";
 import { todayUtc, useApp } from "../../src/state";
@@ -62,7 +64,8 @@ export default function Stats() {
       allAirports: groupTotals(real, "airport").sort((a, b) => b.flights - a.flights),
       countries: [...byCountry.entries()].map(([code, e]) => ({ code, airports: [...e.airports].sort(), moves: e.moves })).sort((a, b) => b.moves - a.moves),
       byYear: groupTotals(list, "year").sort((a, b) => b.key.localeCompare(a.key)).slice(0, 8),
-      byType: groupTotals(list, "aircraftTypeIcao").slice(0, 8),
+      // the paper totals belong to the whole career only: they have no year
+      byType: typeHours(list, range === "all" ? balances : []),
       topAirports: groupTotals(real, "airport").sort((a, b) => b.flights - a.flights).slice(0, 8),
       regs: (() => {
         // one tile per airframe: "FHOLK" and "F-HOLK" are the same aircraft; its latest type and model
@@ -80,7 +83,7 @@ export default function Stats() {
       })(),
       fn: fn.filter((x) => x.minutes > 0),
     };
-  }, [flights, range, today]);
+  }, [flights, balances, range, today]);
 
   const tabs = (
     <Segmented<"figures" | "badges">
@@ -195,8 +198,12 @@ export default function Stats() {
           ))}
         </Card>
       ) : null}
+      {s.byType.length ? (
+        <Coach id="stats.byType">
+          <TypeHours rows={s.byType} format={fmt} />
+        </Coach>
+      ) : null}
       {section(t("stats.byYear"), s.byYear)}
-      {section(t("stats.byType"), s.byType)}
       <TopAirports title={t("stats.airports")} items={s.topAirports} />
       <Fleet title={t("stats.registrations")} items={s.regs} format={fmt} />
       <View style={{ height: space.md }} />

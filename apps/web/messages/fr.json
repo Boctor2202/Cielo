@@ -2297,7 +2297,16 @@
       "flightsShort": "{count, plural, one {vol} other {vols}}",
       "mostFlown": "Le plus volé",
       "tabFigures": "Chiffres",
-      "tabBadges": "Badges"
+      "tabBadges": "Badges",
+      "noType": "Sans type",
+      "allTypes": "Tous les types",
+      "sim": "Simulateur",
+      "carried": "Repris papier",
+      "flightsLabel": "Vols",
+      "type": "Type",
+      "total": "Total",
+      "landings": "Atterrissages",
+      "xcNote": "XC (navigation) compte le temps saisi comme tel sur vos vols. Pour le remplir sur plusieurs vols : Carnet, Sélectionner, Modifier."
     },
     "map": {
       "title": "Flightmap",
