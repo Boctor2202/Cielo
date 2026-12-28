@@ -299,7 +299,7 @@ export const COACH_NEWS: CoachNews[] = [
   },
   {
     id: "aircraft.edit",
-    since: "2026-12-28T12:30:00Z",
+    since: "2026-12-28T12:29:00Z",
     open: { app: "/aircraft", web: "/app/appareils" },
     steps: [next("aircraft.edit")],
     name: ["Your aircraft", "Vos appareils", "Ihre Luftfahrzeuge", "Sus aeronaves"],
@@ -312,7 +312,7 @@ export const COACH_NEWS: CoachNews[] = [
   },
   {
     id: "stats.crew",
-    since: "2026-12-28T12:30:00Z",
+    since: "2026-12-28T12:29:00Z",
     open: { app: "/stats", web: "/app/statistiques" },
     steps: [next("stats.crew")],
     name: ["Your crew", "Votre équipage", "Ihre Crew", "Su tripulación"],
