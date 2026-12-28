@@ -51,7 +51,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: scripts/appstore
+          sparse-checkout: |
+            scripts/appstore
+            apps/mobile/store/appstore
           filter: blob:none
       - uses: actions/setup-node@v4
         with:
