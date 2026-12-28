@@ -215,6 +215,13 @@ async function main() {
   }
   const version = versions.find((v) => EDITABLE.has(v.attributes.appStoreState ?? v.attributes.appVersionState));
   if (version) {
+    // every language of the version, also the ones this file holds no text for
+    const all = (await api("GET", `/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations`)).data;
+    for (const l of all) {
+      const i = infoLocs.find((x) => x.attributes.locale === l.attributes.locale)?.attributes;
+      const sets = (await api("GET", `/v1/appStoreVersionLocalizations/${l.id}/appScreenshotSets`)).data.map((x) => x.attributes.screenshotDisplayType);
+      log(`Language ${l.attributes.locale} (${l.id}): name "${i?.name}", subtitle "${i?.subtitle}", what's new ${l.attributes.whatsNew ? "set" : "EMPTY"}, keywords "${l.attributes.keywords ?? ""}", screenshots ${sets.join(", ") || "none"}, description starts "${(l.attributes.description ?? "").slice(0, 400).replaceAll("\n", " / ")}"`);
+    }
     const chosen = (await api("GET", `/v1/appStoreVersions/${version.id}/build`).catch(() => null))?.data;
     log(`Build chosen for ${version.attributes.versionString}: ${chosen?.attributes.version ?? "none"}; release: ${version.attributes.releaseType}`);
   }
