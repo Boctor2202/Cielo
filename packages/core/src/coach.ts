@@ -165,6 +165,12 @@ const TEXT: Record<string, [string, string, string, string]> = {
     "Der Reiter Crew: mit wem Sie geflogen sind, Ihre gemeinsamen Stunden und Namen zum Zusammenführen, wenn eine Person zweimal vorkommt.",
     "La pestaña Tripulación: con quién ha volado, sus horas juntos y los nombres que fusionar cuando una persona aparece de dos formas.",
   ],
+  "settings.widgets": [
+    "How to add a widget to the home screen or the Lock Screen.",
+    "Comment ajouter un widget à l'écran d'accueil ou à l'écran verrouillé.",
+    "So fügen Sie dem Home-Bildschirm oder dem Sperrbildschirm ein Widget hinzu.",
+    "Cómo añadir un widget a la pantalla de inicio o a la pantalla bloqueada.",
+  ],
   "stats.byType": ["PIC, SIC, dual and cross-country on each type. Night, IFR and landings are here too.", "PIC, SIC, double commande et navigation sur chaque type. La nuit, l'IFR et les atterrissages y sont aussi.", "PIC, SIC, Dual und Überland je Muster. Nacht, IFR und Landungen stehen ebenfalls hier.", "PIC, SIC, doble mando y travesía en cada tipo. La noche, el IFR y los aterrizajes también están aquí."],
   "logbook.cards": ["Cards, compact list: choose here. Your choice is kept.", "Cartes ou liste compacte : choisissez ici. Votre choix est gardé.", "Karten oder kompakte Liste: Wählen Sie hier. Ihre Wahl bleibt erhalten.", "Tarjetas o lista compacta: elija aquí. Su elección se conserva."],
   "tab.home": ["Home: your hours, your expiries and your next flights at a glance.", "Accueil : vos heures, vos échéances et vos prochains vols d'un coup d'œil.", "Start: Stunden, Ablaufdaten und nächste Flüge auf einen Blick.", "Inicio: sus horas, sus vencimientos y sus próximos vuelos de un vistazo."],
@@ -321,6 +327,20 @@ export const COACH_NEWS: CoachNews[] = [
       "Voyez avec qui vous avez volé, et combien d'heures. En tant que PIC, vous pouvez maintenant indiquer votre copilote dans chaque vol.",
       "Sehen Sie, mit wem Sie geflogen sind und wie viele Stunden. Als PIC können Sie jetzt in jedem Flug Ihren Copiloten eintragen.",
       "Vea con quién ha volado y cuántas horas. Como PIC, ahora puede indicar su copiloto en cada vuelo.",
+    ],
+  },
+  {
+    // to be set to the release of version 1.2
+    id: "settings.widgets",
+    since: "2027-01-10T09:00:00Z",
+    open: { app: "/settings?s=display" },
+    steps: [next("settings.widgets")],
+    name: ["Home screen widgets", "Des widgets sur l'écran d'accueil", "Widgets auf dem Home-Bildschirm", "Widgets en la pantalla de inicio"],
+    text: [
+      "Your hours, next duty and deadlines can now sit on your iPhone's home screen.",
+      "Vos heures, votre prochain service et vos échéances peuvent maintenant s'afficher sur l'écran d'accueil.",
+      "Ihre Stunden, Ihr nächster Dienst und Ihre Fristen passen jetzt auf den Home-Bildschirm.",
+      "Sus horas, su próximo servicio y sus vencimientos pueden verse ahora en la pantalla de inicio.",
     ],
   },
 ];

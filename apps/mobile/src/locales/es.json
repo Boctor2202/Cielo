@@ -2500,5 +2500,10 @@
   "acft.flightsSigned": "De ellos, vuelos firmados que habrá que volver a firmar: {n}.",
   "acft.flightsLocked": "Vuelos bloqueados que no cambian: {n}.",
   "acft.flightsYes": "Corregir los vuelos",
-  "acft.flightsNo": "Solo la aeronave"
+  "acft.flightsNo": "Solo la aeronave",
+  "widget.dues": "Vencimientos",
+  "widget.noDue": "Ningún vencimiento",
+  "widget.max": "Programación: plan Max",
+  "more.widgets": "Widgets en la pantalla de inicio",
+  "more.widgetsHint": "Sus horas, su próximo servicio y sus vencimientos. Mantenga pulsada una zona vacía de la pantalla de inicio, toque Editar, luego Añadir widget, y busque Geardown. También existen para la pantalla bloqueada."
 }

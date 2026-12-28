@@ -8,6 +8,7 @@ import { useHeyRogerSetting } from "../src/heyRoger";
 import { VoiceSettingRow } from "../src/components/VoicePicker";
 import { useRogerStatus } from "../src/roger";
 import { Button, Card, Chip, Field, Row, Screen, Segmented, Select, ToggleRow, Txt } from "../src/components/ui";
+import { Coach } from "../src/coach";
 import { WIDGETS_IN_BUILD, liveActivityEnabled, setLiveActivityEnabled } from "../src/widgets/sync";
 import { EXPORT_SCOPES, layoutForAuthority, type ExportScope, type LayoutId } from "@cielo/export";
 
@@ -227,6 +228,12 @@ export default function SettingsScreen() {
         />
         <AppearancePicker theme={theme} />
         <EmailTipsRow />
+        {Platform.OS === "ios" && WIDGETS_IN_BUILD ? (
+          <Coach id="settings.widgets">
+            <Txt style={{ fontWeight: "600" }}>{t("more.widgets")}</Txt>
+            <Txt variant="muted">{t("more.widgetsHint")}</Txt>
+          </Coach>
+        ) : null}
         {Platform.OS === "ios" && WIDGETS_IN_BUILD ? (
           <ToggleRow
             label={t("more.liveActivity")}

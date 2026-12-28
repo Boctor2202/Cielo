@@ -83,3 +83,4 @@ export * from "./loggerPdf";
 export * from "./importSteps";
 export * from "./crewStats";
 export * from "./aircraftEdit";
+export * from "./homeWidgets";

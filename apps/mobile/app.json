@@ -3,7 +3,7 @@
     "name": "Geardown",
     "slug": "strato",
     "scheme": "geardown",
-    "version": "1.1",
+    "version": "1.2",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -123,6 +123,56 @@
         {
           "microphonePermission": "Geardown uses the microphone when you dictate a question to Roger, the assistant.",
           "speechRecognitionPermission": "Your dictated question is turned into text by Apple's speech recognition, for Roger, the assistant. Geardown keeps no recording."
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "bundleIdentifier": "app.geardown.logbook.widgets",
+          "groupIdentifier": "group.app.geardown.logbook",
+          "widgets": [
+            {
+              "name": "GeardownSummary",
+              "displayName": "Logbook",
+              "description": "Hours of the last 90 and 28 days, next duty and next deadline.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "./src/widgets/Summary.tsx"
+              }
+            },
+            {
+              "name": "GeardownDuty",
+              "displayName": "Next duty",
+              "description": "Your next duty from the roster.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "./src/widgets/Duty.tsx"
+              }
+            },
+            {
+              "name": "GeardownDeadlines",
+              "displayName": "Deadlines",
+              "description": "Licences, medical and recency: what expires next.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular"
+                ],
+                "initialLayout": "./src/widgets/Deadlines.tsx"
+              }
+            }
+          ]
         }
       ],
       "./plugins/withAndroidLintTranslations",

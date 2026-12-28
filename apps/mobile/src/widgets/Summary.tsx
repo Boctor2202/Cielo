@@ -1,6 +1,5 @@
-import React from "react";
 import { HStack, Image, Spacer, Text, VStack } from "@expo/ui/swift-ui";
-import { containerBackground, font, foregroundStyle, frame, lineLimit, monospacedDigit, padding } from "@expo/ui/swift-ui/modifiers";
+import { containerBackground, font, foregroundStyle, frame, lineLimit, monospacedDigit, padding, widgetURL } from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 
 /**
@@ -26,13 +25,14 @@ const Summary = (p: SummaryProps, env: WidgetEnvironment) => {
   const MUTED = "#93A6BC";
   const WARN = p.due?.level === "late" ? "#F87171" : p.due?.level === "soon" ? "#FBBF24" : MUTED;
   const fam = env.widgetFamily;
+  const open = widgetURL("geardown://logbook");
 
   if (fam === "accessoryInline") {
-    return <Text>{`✈︎ ${p.h90} · ${p.l.d90}`}</Text>;
+    return <Text modifiers={[open]}>{`✈︎ ${p.h90} · ${p.l.d90}`}</Text>;
   }
   if (fam === "accessoryRectangular") {
     return (
-      <VStack alignment="leading" spacing={1} modifiers={[containerBackground("clear", "widget")]}>
+      <VStack alignment="leading" spacing={1} modifiers={[containerBackground("clear", "widget"), open]}>
         <Text modifiers={[font({ size: 15, weight: "bold", design: "monospaced" })]}>{`${p.h90}  ${p.l.d90}`}</Text>
         {p.next ? <Text modifiers={[font({ size: 12 }), lineLimit(1)]}>{p.next.label}</Text> : null}
         {p.next ? <Text date={new Date(p.next.at)} dateStyle="relative" modifiers={[font({ size: 12 })]} /> : <Text modifiers={[font({ size: 12 })]}>{p.l.none}</Text>}
@@ -69,7 +69,7 @@ const Summary = (p: SummaryProps, env: WidgetEnvironment) => {
 
   if (fam === "systemSmall") {
     return (
-      <VStack alignment="leading" spacing={4} modifiers={[containerBackground(BG, "widget"), frame({ maxWidth: 9999, maxHeight: 9999, alignment: "topLeading" })]}>
+      <VStack alignment="leading" spacing={4} modifiers={[frame({ maxWidth: 9999, maxHeight: 9999, alignment: "topLeading" }), containerBackground(BG, "widget"), open]}>
         {hours}
         {p.next ? <Text modifiers={[font({ size: 11, design: "monospaced" }), foregroundStyle(ACCENT), lineLimit(1)]}>{p.next.label}</Text> : null}
       </VStack>
@@ -77,7 +77,7 @@ const Summary = (p: SummaryProps, env: WidgetEnvironment) => {
   }
 
   return (
-    <HStack alignment="top" spacing={14} modifiers={[containerBackground(BG, "widget")]}>
+    <HStack alignment="top" spacing={14} modifiers={[containerBackground(BG, "widget"), open]}>
       <VStack alignment="leading" modifiers={[frame({ maxWidth: 9999, maxHeight: 9999, alignment: "topLeading" })]}>{hours}</VStack>
       <VStack alignment="leading" spacing={10} modifiers={[frame({ maxWidth: 9999, maxHeight: 9999, alignment: "topLeading" }), padding({ top: 2 })]}>
         {nextBlock}

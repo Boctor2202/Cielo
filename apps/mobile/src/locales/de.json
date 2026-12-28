@@ -2500,5 +2500,10 @@
   "acft.flightsSigned": "Davon unterschriebene Flüge, die neu unterschrieben werden müssen: {n}.",
   "acft.flightsLocked": "Gesperrte Flüge bleiben unverändert: {n}.",
   "acft.flightsYes": "Flüge korrigieren",
-  "acft.flightsNo": "Nur das Luftfahrzeug"
+  "acft.flightsNo": "Nur das Luftfahrzeug",
+  "widget.dues": "Fristen",
+  "widget.noDue": "Keine Frist",
+  "widget.max": "Dienstplan: Max-Abo",
+  "more.widgets": "Widgets auf dem Home-Bildschirm",
+  "more.widgetsHint": "Ihre Stunden, Ihr nächster Dienst und Ihre Fristen. Halten Sie eine freie Stelle des Home-Bildschirms gedrückt, tippen Sie auf Bearbeiten, dann auf Widget hinzufügen, und suchen Sie Geardown. Es gibt sie auch für den Sperrbildschirm."
 }
