@@ -5,6 +5,8 @@
  *    aircraft table (AircraftID → TypeCode / Model) and is added to each flight as an "Aircraft Type" column.
  *  - LogTen Pro: tab-separated with columns named "flight_from", "flight_totalTime"…: the prefixes are dropped.
  *  - MyFlightbook and others with a single "Route" column ("LFPB LFMN", "LFPB-LFMN"): split into From / To.
+ *    MyFlightbook's own export goes further: what the pilot noted as "flight properties" (block times, IFR time,
+ *    PICUS, flight number, names…) comes as one column per property, given plain names here.
  *  - Logger: one CSV holding the flights, then the aircraft, pilots, airports and settings on lines of their own (no
  *    flightId), with ~600 columns: the flights are kept and given plain column names; a simulator session's device
  *    goes into the FSTD type and its session time into the FSTD time.
@@ -86,6 +88,7 @@ export function prepareLogbookTable(raw: string[][]): PreparedTable {
   const app = detectApp(header, rows);
   const cleanHeader = app === "LogTen" ? header.map((c) => c.replace(/^(flight|aircraft|aircraftType|pilot)_/i, "")) : header;
   if (app === "Logger") return loggerTable(header, rows.slice(at + 1));
+  if (app === "MyFlightbook" && header.some((c) => /^total flight time$/i.test(c))) return myFlightbookTable(header, rows.slice(at + 1));
   if (app === "Safelog") return withRoute(sumSplitColumns({ header: cleanHeader, rows: rows.slice(at + 1), app }));
   return withRoute({ header: cleanHeader, rows: rows.slice(at + 1), app });
 }
@@ -174,6 +177,103 @@ function loggerTable(header: string[], rows: string[][]): PreparedTable {
     });
   return { header: [...LOGGER_COLUMNS.map(([n]) => n), "FSTD type", "FSTD time"], rows: out, app: "Logger" };
 }
+
+const MFB_COLUMNS = ["Date", "Flight number", "From", "To", "Block out", "Takeoff time", "Landing time", "Block in", "Registration", "Aircraft type", "PIC name", "Total time", "Night", "IFR", "Takeoffs day", "Takeoffs night", "Landings day", "Landings night", "PIC", "PICUS", "SIC", "Dual", "Instructor", "Multi pilot", "Cross country", "Remarks", "Pilot flying", "FSTD type", "FSTD time"];
+
+/**
+ * MyFlightbook's CSV (column names from its public source, Backup.cs): fixed columns, then one per flight property the
+ * pilot uses, dates and times in UTC ("2026-05-01 23:10:00Z").
+ *  - "Landings" counts every landing, the "FS" columns only the full-stop ones: day = all − night;
+ *  - a local flight often has a single airport as its route;
+ *  - hours come in decimals and, for some, in h:mm (exact to the minute): h:mm is preferred;
+ *  - PICUS is noted on top of the SIC or PIC time: it is taken off it, so the function times add up to the total;
+ *  - without the "IFR Time" property, the time in cloud (IMC) is what the file has.
+ */
+function myFlightbookTable(header: string[], rows: string[][]): PreparedTable {
+  const h = header.map(lc);
+  const cell = (r: string[], ...names: string[]) => names.map((n) => (r[h.indexOf(n.toLowerCase())] ?? "").trim()).find(Boolean) ?? "";
+  const has = (...names: string[]) => names.some((n) => rows.some((r) => cell(r, n)));
+  const count = (v: string) => (/^\d+$/.test(v) ? Number(v) : 0);
+  const landings = (r: string[]) => count(cell(r, "Landings"));
+  // takeoffs are an optional property: used when noted on most flights with a landing, else left to the landings
+  const landed = rows.filter((r) => landings(r) > 0);
+  const takeoffs = landed.length > 0 && landed.filter((r) => count(cell(r, "Takeoffs (any)")) > 0).length >= landed.length / 2;
+  const noted = has("Pilot Flying Time") || has("Pilot Monitoring Time");
+  const out = rows.map((r) => {
+    const time = (exact: string, decimal: string) => toMin(cell(r, exact)) || toMin(cell(r, decimal));
+    const total = time("Total Flight Time (HH:MM)", "Total Flight Time");
+    const sim = total ? "" : cell(r, "Ground Simulator");
+    // training devices are aircraft named "SIM…"; an aircraft without a tail number is written "#…"
+    const tail = cell(r, "Display Tail", "Tail Number");
+    const device = /^sim/i.test(cell(r, "Tail Number"));
+    const anonymous = cell(r, "Tail Number").startsWith("#");
+
+    const route = cell(r, "Route").toUpperCase();
+    const codes = route.match(/\b[A-Z0-9]{3,4}\b/g)?.filter((c) => /[A-Z]/.test(c)) ?? [];
+    const from = cell(r, "From") || (codes[0] ?? "");
+    const to = cell(r, "To") || (codes.at(-1) ?? "");
+    const remarks = [cell(r, "Comments"), codes.length > 2 ? `Route: ${codes.join(" ")}` : ""].filter(Boolean).join(" · ");
+
+    // block times as noted, else the engine times when they span the logged total
+    let blockOut = cell(r, "Block Out Time");
+    let blockIn = cell(r, "Block In Time");
+    const [start, end] = [cell(r, "Engine Start"), cell(r, "Engine End")];
+    if (!blockOut && !blockIn && start && end) {
+      const span = (Date.parse(end.replace(" ", "T")) - Date.parse(start.replace(" ", "T"))) / 60_000;
+      if (Math.abs(span - total) <= 6) [blockOut, blockIn] = [start, end];
+    }
+    // the date is the one the pilot chose (local, or of the arrival): the UTC day of the off-block when a day apart
+    const written = cell(r, "Date");
+    const day = /^\d{4}-\d{2}-\d{2}/.exec(blockOut)?.[0];
+    const date = day && Math.abs(Date.parse(day) - Date.parse(written)) <= 86_400_000 ? day : written;
+
+    const picus = toMin(cell(r, "Supervised PIC Time (PICUS)"));
+    const within = (n: number) => (picus && n + picus > total ? Math.max(0, total - picus) : n);
+    const night = Math.min(landings(r), count(cell(r, "FS Night Landings")) + count(cell(r, "Landings - Touch and Go (Night)")));
+    const nightTakeoffs = count(cell(r, "Takeoffs - Night"));
+
+    // the designator, unless the model says more ("A220-300" for the family "A220")
+    const model = cell(r, "Model");
+    const family = cell(r, "ICAO Model");
+    const type = TYPE_CODE.test(family) && !model.toUpperCase().startsWith(`${family.toUpperCase()}-`) ? family : model || family;
+
+    return [
+      date,
+      cell(r, "Flight Number"),
+      sim ? "" : from,
+      sim ? "" : to,
+      blockOut,
+      cell(r, "Flight Start"),
+      cell(r, "Flight End"),
+      blockIn,
+      anonymous ? "" : tail,
+      type,
+      cell(r, "Name of PIC", "Captain Name"),
+      hhmm(total),
+      hhmm(toMin(cell(r, "Night"))),
+      hhmm(toMin(cell(r, "IFR Time", "IMC"))),
+      takeoffs ? String(Math.max(0, count(cell(r, "Takeoffs (any)")) - nightTakeoffs)) : "",
+      takeoffs ? String(nightTakeoffs) : "",
+      String(landings(r) - night),
+      String(night),
+      hhmm(within(time("PIC (HH:MM)", "PIC"))),
+      hhmm(picus),
+      hhmm(within(time("SIC Time (HH:MM)", "SIC"))),
+      hhmm(toMin(cell(r, "Dual Received"))),
+      hhmm(time("CFI Time (HH:MM)", "CFI")),
+      hhmm(toMin(cell(r, "Multi-Pilot Time"))),
+      hhmm(toMin(cell(r, "X-Country"))),
+      remarks,
+      !noted ? "" : cell(r, "Pilot Flying Time") ? "PF" : cell(r, "Pilot Monitoring Time") ? "PM" : "",
+      sim ? cell(r, "Simulator/Training Device Identifier") || model || (device ? tail : "") || "FSTD" : "",
+      sim ? hhmm(toMin(sim)) : "",
+    ];
+  });
+  return { header: MFB_COLUMNS, rows: out, app: "MyFlightbook" };
+}
+
+/** what an ICAO type designator looks like */
+const TYPE_CODE = /^[A-Z][A-Z0-9]{1,3}$/i;
 
 /** A single route column and no From / To columns: add them from the route. */
 function withRoute(t: PreparedTable): PreparedTable {

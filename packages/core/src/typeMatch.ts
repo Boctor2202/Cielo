@@ -19,6 +19,14 @@ const ALIASES: Record<string, string[]> = {
   TWEN: ["P2010"],
   B737: ["737700", "BBJ"],
   B738: ["737800", "BBJ2"],
+  // certification and full model names, as MyFlightbook and FAA logbooks write them
+  SIRA: ["P2002JF"],
+  BCS1: ["BD5001A10"],
+  BCS3: ["BD5001A11"],
+  CRJ2: ["CL6002B19"],
+  CRJ7: ["CL6002C10"],
+  CRJ9: ["CL6002D24"],
+  CRJX: ["CL6002E25"],
 };
 
 /** Other codes for a type of the list: the official designator where the list has its everyday name, a common slip. */

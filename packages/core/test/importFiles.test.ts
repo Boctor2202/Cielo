@@ -158,6 +158,25 @@ describe("exports of other logbook apps", () => {
     expect(rows[1]!.input!.function).toBe("DUAL");
   });
 
+  it("MyFlightbook: an airline pilot's export, with block times and flight properties", () => {
+    const { a, rows, ok } = readApp("myflightbook-airline.csv");
+    expect(a.app).toBe("MyFlightbook");
+    expect(a.checks).toEqual([]);
+    expect(ok).toHaveLength(5);
+    // off-block before midnight UTC although the pilot dated the flight the day after; a night landing counts once
+    expect(rows[0]!.input).toMatchObject({ date: "2026-05-01", out: "23:10", off: "23:22", on: "00:38", in: "00:45", flightNumber: "XX8020", registration: "HB-JCA", aircraftTypeIcao: "A220-300", function: "SIC", picName: "Anna Keller", landingsDay: 0, landingsNight: 1, takeoffsNight: 1, pilotFlying: true });
+    expect(rows[0]!.explicit).toMatchObject({ total: 95, night: 45, ifr: 95, copilot: 95, multiPilot: 95, xc: 95 });
+    // PICUS noted on top of the SIC time is not counted twice
+    expect(rows[1]!.input).toMatchObject({ function: "PICUS", pilotFlying: false });
+    expect(rows[1]!.explicit.picus).toBe(120);
+    expect(rows[1]!.explicit.copilot).toBeUndefined();
+    expect(rows[2]!.input).toMatchObject({ isFstd: true, fstdType: "FFS CH-101", fstdMin: 240 });
+    // a local flight whose route is one airport
+    expect(rows[3]!.input).toMatchObject({ depIcao: "LFPN", arrIcao: "LFPN", landingsDay: 5, landingsNight: 0 });
+    // engine times that span the total are the block times; the airports in between are kept
+    expect(rows[4]!.input).toMatchObject({ out: "14:00", in: "16:21", landingsDay: 2, landingsNight: 1, remarks: "Navigation · Route: LFPN LFOP LFRG LFPN" });
+  });
+
   it("Safelog: split function columns added up, local times converted to UTC", () => {
     const { a, rows, ok } = readApp("safelog-export.csv", (c) => (c.startsWith("EH") ? "Europe/Amsterdam" : undefined));
     expect(a.app).toBe("Safelog");
