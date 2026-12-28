@@ -1,5 +1,7 @@
 // App Store screenshots: each raw capture of the app, in a phone frame, under a headline, on Geardown's sky.
 // Run: node scripts/appstore/shots/compose.mjs  →  scripts/appstore/shots/final/<locale>/<n>.jpg (1290 × 2796, 6.9")
+//                                               and  scripts/appstore/shots/final/ipad/<locale>/<n>.jpg (2064 × 2752, 13")
+// The iPad takes the same words and its own captures (raw/ipad); "ipad" in shots.json replaces a shot there.
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { mkdirSync, readFileSync, existsSync } from "node:fs";
@@ -14,7 +16,12 @@ const SKY = readFileSync(join(root, "apps/mobile/assets/backdrop.jpg")).toString
 const SHOTS = JSON.parse(readFileSync(join(here, "shots.json"), "utf8"));
 const W = 1290, H = 2796;
 
-const page = (shot, t) => `<!doctype html><html><head><meta charset="utf-8"><style>
+/** The iPad's frame and sizes, over the iPhone's. */
+const PAD = `body{width:2064px;height:2752px}.top{top:110px;left:130px;right:130px;text-align:center}
+h1{margin-top:40px;font-size:128px}p{margin:26px auto 0;font-size:54px;max-width:1700px}
+.phone{bottom:-50px;width:1660px;padding:28px;border-radius:84px}.phone img{border-radius:58px}.glow{width:1800px}
+.bar{height:80px;font-size:28px}.bar b{left:44px;top:22px}.bar i{display:none}.bar svg{right:40px;top:26px;height:25px}`;
+const page = (shot, t, pad = false) => `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:Manrope;src:url(data:font/woff2;base64,${MANROPE}) format("woff2");font-weight:200 800}
 *{margin:0;box-sizing:border-box}
 body{width:${W}px;height:${H}px;overflow:hidden;font-family:Manrope,sans-serif;color:#fff;
@@ -36,7 +43,7 @@ p{margin-top:32px;font-size:50px;line-height:1.3;color:rgba(255,255,255,.8);font
 .bar i{position:absolute;left:50%;top:32px;width:290px;height:82px;margin-left:-145px;border-radius:41px;background:#000}
 .bar svg{position:absolute;right:76px;top:50px;height:36px}
 .glow{position:absolute;left:50%;bottom:600px;width:1100px;height:700px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(34,197,94,.28),transparent);filter:blur(20px)}
-</style></head><body>
+${pad ? PAD : ""}</style></head><body>
 <div class="glow"></div>
 <div class="top"><div class="brand" aria-label="Geardown"><span>GEAR</span><span class="r">D</span><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="17.3" stroke="currentColor" stroke-width="3.4"/><circle cx="20" cy="13.4" r="4.6" fill="#22C55E"/><circle cx="14" cy="23.8" r="4.6" fill="#22C55E"/><circle cx="26" cy="23.8" r="4.6" fill="#22C55E"/></svg><span class="r">WN</span></div>
 <h1>${t.title}</h1><p>${t.text}</p></div>
@@ -57,4 +64,16 @@ for (const [i, s] of SHOTS.entries()) {
     console.log(`${locale}/${i + 1}.jpg`);
   }
 }
+await tab.setViewportSize({ width: 2064, height: 2752 });
+for (const [i, s] of SHOTS.entries())
+  for (const locale of ["fr", "en"]) {
+    const words = s.ipad?.[locale] ?? s[locale];
+    const file = join(here, "raw/ipad", locale, s.ipad?.file ?? s.file[locale].split("/").pop());
+    if (!words || !existsSync(file)) { console.log(`skip ipad ${file}`); continue; }
+    const out = join(here, "final/ipad", locale);
+    mkdirSync(out, { recursive: true });
+    await tab.setContent(page(readFileSync(file).toString("base64"), words, true), { waitUntil: "load" });
+    await tab.screenshot({ path: join(out, `${i + 1}.jpg`), type: "jpeg", quality: 92 });
+    console.log(`ipad/${locale}/${i + 1}.jpg`);
+  }
 await browser.close();

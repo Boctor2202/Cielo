@@ -280,22 +280,26 @@ async function reviewSetup(app, info, version) {
   });
 }
 
-/** The App Store screenshots (iPhone 6.9"/6.7", 1290 × 2796) from shots/final/<fr|en>/1..n.jpg, replacing what is there. */
+/** The App Store screenshots, replacing what is there: iPhone 6.9"/6.7" (1290 × 2796) from shots/final/<fr|en>, iPad 13" (2064 × 2752) from shots/final/ipad/<fr|en>. */
 async function screenshots(versionId) {
+  await screenshotSet(versionId, "APP_IPHONE_67", SHOT_DIR);
+  await screenshotSet(versionId, "APP_IPAD_PRO_3GEN_129", join(SHOT_DIR, "ipad"));
+}
+async function screenshotSet(versionId, display, from) {
   const locs = (await api("GET", `/v1/appStoreVersions/${versionId}/appStoreVersionLocalizations`)).data;
   for (const [locale, dir] of Object.entries(SHOT_LOCALE).filter(([k]) => !ONLY || k === ONLY)) {
     const loc = locs.find((l) => l.attributes.locale === locale);
     if (!loc) { log(`${locale}: no localization`); continue; }
     const sets = (await api("GET", `/v1/appStoreVersionLocalizations/${loc.id}/appScreenshotSets`)).data;
-    let set = sets.find((x) => x.attributes.screenshotDisplayType === "APP_IPHONE_67");
+    let set = sets.find((x) => x.attributes.screenshotDisplayType === display);
     if (set) {
       for (const old of (await api("GET", `/v1/appScreenshotSets/${set.id}/appScreenshots`)).data) await api("DELETE", `/v1/appScreenshots/${old.id}`);
     } else {
-      set = (await api("POST", "/v1/appScreenshotSets", { data: { type: "appScreenshotSets", attributes: { screenshotDisplayType: "APP_IPHONE_67" }, relationships: { appStoreVersionLocalization: { data: { type: "appStoreVersionLocalizations", id: loc.id } } } } })).data;
+      set = (await api("POST", "/v1/appScreenshotSets", { data: { type: "appScreenshotSets", attributes: { screenshotDisplayType: display }, relationships: { appStoreVersionLocalization: { data: { type: "appStoreVersionLocalizations", id: loc.id } } } } })).data;
     }
-    const files = readdirSync(join(SHOT_DIR, dir)).filter((f) => /\.(jpg|png)$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b));
+    const files = readdirSync(join(from, dir)).filter((f) => /\.(jpg|png)$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b));
     for (const f of files) {
-      const buf = readFileSync(join(SHOT_DIR, dir, f));
+      const buf = readFileSync(join(from, dir, f));
       const shot = (await api("POST", "/v1/appScreenshots", { data: { type: "appScreenshots", attributes: { fileName: `${dir}-${f}`, fileSize: buf.length }, relationships: { appScreenshotSet: { data: { type: "appScreenshotSets", id: set.id } } } } })).data;
       for (const op of shot.attributes.uploadOperations) {
         const headers = Object.fromEntries((op.requestHeaders ?? []).map((h) => [h.name, h.value]));
@@ -304,7 +308,7 @@ async function screenshots(versionId) {
       }
       await api("PATCH", `/v1/appScreenshots/${shot.id}`, { data: { type: "appScreenshots", id: shot.id, attributes: { uploaded: true, sourceFileChecksum: createHash("md5").update(buf).digest("hex") } } });
     }
-    log(`${locale}: ${files.length} screenshots uploaded`);
+    log(`${locale} ${display}: ${files.length} screenshots uploaded`);
     await new Promise((r) => setTimeout(r, 15000));
     for (const x of (await api("GET", `/v1/appScreenshotSets/${set.id}/appScreenshots`)).data) log(`  ${x.attributes.fileName}: ${x.attributes.assetDeliveryState?.state} ${JSON.stringify(x.attributes.assetDeliveryState?.errors ?? [])}`);
   }

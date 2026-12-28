@@ -62,11 +62,11 @@
     },
     "en": {
       "title": "Every flight, <em>easy to find</em>.",
-      "text": "By airport, registration, type or flight number."
+      "text": "Block times, distance, PF or PM, night and IFR."
     },
     "fr": {
       "title": "Chaque vol, <em>facile à trouver</em>.",
-      "text": "Par aéroport, immatriculation, type ou numéro."
+      "text": "Heures, distance, PF ou PM, nuit et IFR."
     }
   },
   {
@@ -109,6 +109,17 @@
     "fr": {
       "title": "Chaque heure <em>compte</em>.",
       "text": "Ailes, badges et séries au fil de vos vols."
+    },
+    "ipad": {
+      "file": "types.jpg",
+      "en": {
+        "title": "Your hours, <em>by aircraft type</em>.",
+        "text": "PIC, SIC, dual and cross-country for each type."
+      },
+      "fr": {
+        "title": "Vos heures <em>par type d'avion</em>.",
+        "text": "PIC, SIC, dual et cross-country pour chaque type."
+      }
     }
   }
 ]
