@@ -32,6 +32,36 @@ if (build?.attributes.processingState !== "VALID") throw new Error(`Build ${VERS
 await api("PATCH", `/v1/appStoreVersions/${version.id}/relationships/build`, { type: "builds", id: build.id });
 console.log(`Build ${BUILD} chosen for ${VERSION}`);
 
+/** What's new for the languages listing.mjs holds no text for: only written where it is empty (App Review requires it). */
+const WHATS_NEW = {
+  "de-DE": `• Kürzeres Flugformular: das Wichtigste zuerst, Ihre letzte Funktion ist schon gewählt
+• Ihre nächsten Dienste oben in „Aktivität“
+• FTL: die verbleibenden Stunden je Grenze und die Grenze, die Sie zuerst erreichen
+• Verlängerung: der erste Tag, an dem Sie verlängern können, ohne Gültigkeit zu verlieren
+• Ein Tutorial, das zeigt, wo alles ist, und neue Funktionen vorstellt
+• Ihr Jahresrückblick
+• Der Import liest mehr Flugbuchformate
+• Dienstplan korrigiert: leere Tage gelten nicht mehr als freie Tage, und eine bestätigte Option wird zum Flug
+• Größere Texte und Schaltflächen`,
+  "es-ES": `• Formulario de vuelo más corto: lo esencial primero, con su última función ya elegida
+• Sus próximos servicios en la parte superior de Actividad
+• FTL: las horas que le quedan en cada límite y el que alcanzará primero
+• Revalidación: el primer día en que puede renovar sin acortar la validez
+• Un tutorial que muestra dónde está cada cosa y presenta las novedades
+• Su resumen del año
+• La importación lee más formatos de libro de vuelo
+• Programación corregida: un día vacío ya no aparece como día libre y una opción confirmada pasa a ser un vuelo
+• Textos y botones más grandes`,
+};
+for (const l of (await api("GET", `/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations`)).data) {
+  const { locale, whatsNew, description } = l.attributes;
+  if (!whatsNew && WHATS_NEW[locale]) {
+    await api("PATCH", `/v1/appStoreVersionLocalizations/${l.id}`, { type: "appStoreVersionLocalizations", id: l.id, attributes: { whatsNew: WHATS_NEW[locale] } });
+    console.log(`${locale}: what's new set`);
+  }
+  console.log(`${locale}: days mentioned: ${(description ?? "").match(/[^.\n]*\b(?:7|30)[ -]?(?:Tag|día|day|jour)[^.\n]*/gi)?.join(" | ") ?? "none"}`);
+}
+
 if (SUBMIT) {
   // a submission left open is only reused when it is empty or holds this version alone
   const open = (await api("GET", `/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES`)).data;
