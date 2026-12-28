@@ -127,7 +127,8 @@ export function MonthScrubber({
               <View key={m.key} pointerEvents="none" style={{ position: "absolute", right: 8, top: y(i) - 0.5, width: m.key.endsWith("-01") ? 9 : 5, height: 1, backgroundColor: c.muted + (m.key.endsWith("-01") ? "cc" : "70") }} />
             ))
           : null}
-        {height
+        {/* the years: only while the track is in use, at rest they would sit on the times of the flights */}
+        {height && shown
           ? years.filter((_, k) => k % step === 0).map((m) => (
               <View key={m.year} pointerEvents="none" style={{ position: "absolute", right: 19, top: y(m.i) - 7 }}>
                 <Txt variant="small" style={{ fontSize: 9, color: c.muted, ...font.semibold }}>{m.year}</Txt>

@@ -1314,7 +1314,10 @@
       "report": {
         "title": "Report",
         "hint": "Heures d'avant Geardown, comptées dans vos totaux"
-      }
+      },
+      "cards": "Cartes",
+      "rows": "Liste",
+      "trend": "12 mois"
     },
     "form": {
       "newTitle": "Nouveau vol",

@@ -2445,5 +2445,7 @@
   "stats.flightsLabel": "Vuelos",
   "stats.showAll": "Ver los {n} tipos",
   "stats.showLess": "Ver menos",
-  "stats.xcNote": "XC (travesía) cuenta el tiempo anotado como tal en sus vuelos. Para rellenarlo en varios vuelos: Logbook, Seleccionar, Modificar."
+  "stats.xcNote": "XC (travesía) cuenta el tiempo anotado como tal en sus vuelos. Para rellenarlo en varios vuelos: Logbook, Seleccionar, Modificar.",
+  "log.cards": "Tarjetas",
+  "log.landingsShort": "Aterrizajes"
 }

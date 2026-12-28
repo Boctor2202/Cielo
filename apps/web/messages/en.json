@@ -1314,7 +1314,10 @@
       "report": {
         "title": "Carried forward",
         "hint": "Hours from before Geardown, counted in your totals"
-      }
+      },
+      "cards": "Cards",
+      "rows": "List",
+      "trend": "12 months"
     },
     "form": {
       "newTitle": "New flight",

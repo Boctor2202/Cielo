@@ -1314,7 +1314,10 @@
       "report": {
         "title": "Übertrag",
         "hint": "Stunden aus der Zeit vor Geardown, in Ihren Summen enthalten"
-      }
+      },
+      "cards": "Karten",
+      "rows": "Liste",
+      "trend": "12 Monate"
     },
     "form": {
       "newTitle": "Neuer Flug",

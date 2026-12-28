@@ -10,24 +10,15 @@ import { useAirports } from "@/lib/airports";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { BackToTop } from "@/components/app/BackToTop";
-import { PRIVATE_OPERATOR, TRAINING_OPERATOR, operatorIndex, sumFlights } from "@cielo/core";
+import { PRIVATE_OPERATOR, TRAINING_OPERATOR, logbookMonths, operatorIndex, sumFlights } from "@cielo/core";
 import { Link, useRouter } from "@/i18n/navigation";
-import { Card, Empty, Overlay, PageTitle, useToast } from "@/components/app/ui";
+import { FUNCTION_TONE, FlightCard, MonthSummary } from "@/components/app/FlightCard";
+import { Card, Empty, Overlay, PageTitle, Segmented, useToast } from "@/components/app/ui";
 import { deleteFlights, setOperator as assignOperator } from "@/lib/repo";
 import { BulkEditModal } from "@/components/app/BulkEdit";
 import { useAirlineDirectory } from "@/lib/airlines";
 import { OperatorInput } from "@/components/app/OperatorInput";
 import { useDuration, useFlights, useFormatDate, useTable } from "@/lib/hooks";
-
-/** Function badges: command green, co-pilot blue, supervised command teal, instruction amber / violet. */
-const FUNCTION_TONE: Record<string, string> = {
-  PIC: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  SIC: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  PICUS: "bg-teal-500/15 text-teal-700 dark:text-teal-300",
-  DUAL: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  FI: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
-  FE: "bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300",
-};
 
 export default function Logbook() {
   const t = useTranslations("app.logbook");
@@ -56,6 +47,19 @@ export default function Logbook() {
     setHideSim(v);
     try {
       localStorage.setItem("gd:hide-sim", v ? "1" : "0");
+    } catch {}
+  };
+  // cards (with each month's summary) or the compact list, remembered on this device
+  const [view, setView] = useState<"cards" | "rows">("cards");
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("gd:logbook-view") === "rows") setView("rows");
+    } catch {}
+  }, []);
+  const pickView = (v: "cards" | "rows") => {
+    setView(v);
+    try {
+      localStorage.setItem("gd:logbook-view", v);
     } catch {}
   };
   // a link from the CV opens the logbook on the flights without an operator, ready to assign
@@ -172,6 +176,20 @@ export default function Logbook() {
     return out;
   }, [filtered, limit, fd]);
 
+  // the same flights for the cards: each month's summary counts all of it, also the flights further down not drawn yet
+  const cardMonths = useMemo(() => {
+    let left = limit;
+    return logbookMonths(filtered).flatMap((month) => {
+      if (left <= 0) return [];
+      const drawn = month.flights.slice(0, left);
+      left -= drawn.length;
+      return [{ month, drawn }];
+    });
+  }, [filtered, limit]);
+  const more = filtered.length > limit && (
+    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLimit(limit + 200)}>+ {Math.min(200, filtered.length - limit)}</button>
+  );
+
   return (
     <>
       <SignManyModal open={signMany} onClose={() => setSignMany(false)} flights={flights ?? []} />
@@ -213,10 +231,15 @@ export default function Logbook() {
         </button>
       </div>
 
-      <label className="-mt-2 mb-4 flex w-fit cursor-pointer items-center gap-2 text-sm text-muted hover:text-text">
-        <input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" checked={hideSim} onChange={(e) => toggleSim(e.target.checked)} />
-        {t("hideSim")}
-      </label>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-muted hover:text-text">
+          <input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" checked={hideSim} onChange={(e) => toggleSim(e.target.checked)} />
+          {t("hideSim")}
+        </label>
+        <div data-coach="logbook.cards">
+          <Segmented value={view} onChange={pickView} options={[{ value: "cards", label: t("cards") }, { value: "rows", label: t("rows") }]} />
+        </div>
+      </div>
 
       {/* flights without an operator: the CV cannot place them */}
       {unassigned > dismissedAt && operator !== "-" && (
@@ -256,7 +279,7 @@ export default function Logbook() {
         ))}
       </div>
 
-      <Card pad={false}>
+      <Card pad={false} className={view === "rows" || filtered.length === 0 ? "" : reports.length === 0 ? "hidden" : "overflow-hidden [&_ul]:border-b-0"}>
         {reports.length > 0 && (
           <ul className="border-b border-border">
             {reports.map((b) => (
@@ -285,7 +308,7 @@ export default function Logbook() {
         )}
         {flights && filtered.length === 0 && reports.length === 0 ? (
           <Empty icon={<NotebookPen size={36} />} text={t("empty")} />
-        ) : (
+        ) : view === "cards" ? null : (
           <>
             {/* Desktop: the flights by month, each month with its own totals */}
             <div className="hidden md:block">
@@ -399,14 +422,28 @@ export default function Logbook() {
                 <span className="num">{d(totals.totalMin + carried.total)}</span>
               </li>
             </ul>
-            {filtered.length > limit && (
-              <div className="border-t border-border p-3 text-center">
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLimit(limit + 200)}>+ {Math.min(200, filtered.length - limit)}</button>
-              </div>
-            )}
+            {more && <div className="border-t border-border p-3 text-center">{more}</div>}
           </>
         )}
       </Card>
+
+      {view === "cards" && (
+        <>
+          {cardMonths.map(({ month, drawn }) => (
+            <section key={month.key} className="mt-6 first:mt-0">
+              <MonthSummary month={month} />
+              <ul className="mt-3 grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+                {drawn.map((f) => (
+                  <li key={f.id} className="min-w-0">
+                    <FlightCard flight={f} operator={opLabel(ops.of(f))} onOpen={() => open(f.id)} selecting={selecting} picked={picked.has(f.id)} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          {more && <div className="p-4 text-center">{more}</div>}
+        </>
+      )}
 
       {selecting && (
         <Overlay>

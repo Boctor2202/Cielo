@@ -1314,7 +1314,10 @@
       "report": {
         "title": "Horas anteriores",
         "hint": "Horas de antes de Geardown, incluidas en sus totales"
-      }
+      },
+      "cards": "Tarjetas",
+      "rows": "Lista",
+      "trend": "12 meses"
     },
     "form": {
       "newTitle": "Nuevo vuelo",

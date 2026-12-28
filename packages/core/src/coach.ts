@@ -154,6 +154,7 @@ const TEXT: Record<string, [string, string, string, string]> = {
   "activity.roster": ["Your next duties. Press to open the whole roster.", "Vos prochains services. Touchez pour ouvrir tout le roster.", "Ihre nächsten Dienste. Tippen Sie, um den ganzen Dienstplan zu öffnen.", "Sus próximos servicios. Pulse para abrir toda la programación."],
   "flight.more": ["Approaches, night, remarks and the rest are here. Leave it open and it stays open next time.", "Les approches, la nuit, les remarques et le reste sont ici. Laissez-le ouvert : il le restera la prochaine fois.", "Anflüge, Nacht, Bemerkungen und der Rest sind hier. Bleibt es offen, ist es auch beim nächsten Mal offen.", "Las aproximaciones, la noche, las observaciones y el resto están aquí. Si lo deja abierto, seguirá abierto la próxima vez."],
   "stats.byType": ["PIC, SIC, dual and cross-country on each type. Night, IFR and landings are here too.", "PIC, SIC, double commande et navigation sur chaque type. La nuit, l'IFR et les atterrissages y sont aussi.", "PIC, SIC, Dual und Überland je Muster. Nacht, IFR und Landungen stehen ebenfalls hier.", "PIC, SIC, doble mando y travesía en cada tipo. La noche, el IFR y los aterrizajes también están aquí."],
+  "logbook.cards": ["Cards, compact list: choose here. Your choice is kept.", "Cartes ou liste compacte : choisissez ici. Votre choix est gardé.", "Karten oder kompakte Liste: Wählen Sie hier. Ihre Wahl bleibt erhalten.", "Tarjetas o lista compacta: elija aquí. Su elección se conserva."],
   "tab.home": ["Home: your hours, your expiries and your next flights at a glance.", "Accueil : vos heures, vos échéances et vos prochains vols d'un coup d'œil.", "Start: Stunden, Ablaufdaten und nächste Flüge auf einen Blick.", "Inicio: sus horas, sus vencimientos y sus próximos vuelos de un vistazo."],
   "tab.logbook": ["Logbook: all your flights, to search, filter and correct.", "Carnet : tous vos vols, à chercher, filtrer et corriger.", "Flugbuch: alle Flüge zum Suchen, Filtern und Korrigieren.", "Logbook: todos sus vuelos, para buscar, filtrar y corregir."],
   "tab.new": ["This button adds a flight.", "Ce bouton ajoute un vol.", "Diese Schaltfläche fügt einen Flug hinzu.", "Este botón añade un vuelo."],
@@ -269,6 +270,19 @@ export const COACH_NEWS: CoachNews[] = [
       "Les statistiques montrent maintenant vos heures PIC, SIC, double commande et navigation pour chaque type d'avion.",
       "Die Statistik zeigt jetzt PIC-, SIC-, Dual- und Überlandstunden für jedes Muster.",
       "Las estadísticas muestran ahora las horas PIC, SIC, doble mando y travesía de cada tipo de aeronave.",
+    ],
+  },
+  {
+    id: "logbook.cards",
+    since: "2026-12-28T12:00:00Z",
+    open: { app: "/logbook", web: "/app/carnet" },
+    steps: [next("logbook.cards")],
+    name: ["A new look for your logbook", "Votre carnet change de visage", "Ihr Flugbuch im neuen Look", "Su logbook estrena diseño"],
+    text: [
+      "Each month opens with its summary, and each flight has its card: distance, PF or PM, night.",
+      "Chaque mois s'ouvre sur son bilan, et chaque vol a sa carte : distance, PF ou PM, nuit.",
+      "Jeder Monat beginnt mit seiner Bilanz, und jeder Flug hat seine Karte: Strecke, PF oder PM, Nacht.",
+      "Cada mes se abre con su resumen y cada vuelo tiene su tarjeta: distancia, PF o PM, noche.",
     ],
   },
 ];

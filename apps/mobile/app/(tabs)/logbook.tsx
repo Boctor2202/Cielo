@@ -4,8 +4,10 @@ import { MonthScrubber } from "../../src/components/MonthScrubber";
 import { Alert, Animated, Pressable, ScrollView, SectionList, StyleSheet, TextInput, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
-import { PRIVATE_OPERATOR, TRAINING_OPERATOR, formatClock, formatDuration, operatorIndex, sumFlights, type Flight, intlTag } from "@cielo/core";
+import { PRIVATE_OPERATOR, TRAINING_OPERATOR, formatClock, formatDuration, logbookMonths, operatorIndex, sumFlights, type Flight, type LogbookMonth, intlTag } from "@cielo/core";
 import { useWide, Button, Chip, EmptyState, Row, Segmented, Txt, tap } from "../../src/components/ui";
+import { Coach } from "../../src/coach";
+import { DayLine, FN_TONE, FlightCard, MonthSummary } from "../../src/components/FlightCard";
 import { LogbookCalendar } from "../../src/components/LogbookCalendar";
 import Storage from "expo-sqlite/kv-store";
 import { formatDate, formatMonth } from "../../src/i18n";
@@ -21,15 +23,15 @@ import { signaturesFor } from "../../src/signing";
 import { useSyncStatus } from "../../src/syncStatus";
 import { font, glass, mono, space, useTheme, withAlpha } from "../../src/theme";
 
-/** Function badges: command green, co-pilot blue, supervised command teal, instruction amber / violet. */
-const FN_TONE: Record<string, string> = { PIC: "#34D399", SIC: "#38BDF8", PICUS: "#2DD4BF", DUAL: "#FBBF24", FI: "#A78BFA", FE: "#E879F9" };
-
 interface Section {
   key: string;
   title: string;
-  totals: ReturnType<typeof sumFlights>;
+  month: LogbookMonth;
   data: Flight[];
 }
+
+/** cards: one card a flight, with the month's summary; rows: the compact list; calendar: the month grid */
+type View3 = "cards" | "rows" | "calendar";
 
 /** a row counts as on screen once a tenth of it shows (the same object each render, as the list requires) */
 const VIEWABILITY = { itemVisiblePercentThreshold: 10 };
@@ -45,15 +47,16 @@ export default function Logbook() {
   const fmt = (m: number) => formatDuration(m, pilot.timeDisplay);
 
   const [q, setQ] = useState("");
-  // list or month calendar, remembered on this phone
-  const [view, setView] = useState<"list" | "calendar">(() => {
+  // cards, compact list or month calendar, remembered on this phone
+  const [view, setView] = useState<View3>(() => {
     try {
-      return Storage.getItemSync("logbook.view") === "calendar" ? "calendar" : "list";
+      const v = Storage.getItemSync("logbook.view");
+      return v === "calendar" || v === "rows" ? v : "cards";
     } catch {
-      return "list";
+      return "cards";
     }
   });
-  const pickView = (v: "list" | "calendar") => {
+  const pickView = (v: View3) => {
     setView(v);
     try {
       Storage.setItemSync("logbook.view", v);
@@ -220,14 +223,7 @@ export default function Logbook() {
   const short = (icao: string) => (airports().get(icao) ? airports().shortName(icao) : "");
 
   const sections = useMemo<Section[]>(() => {
-    const byMonth = new Map<string, Flight[]>();
-    for (const f of shown) {
-      const k = f.date.slice(0, 7);
-      const arr = byMonth.get(k) ?? [];
-      arr.push(f);
-      byMonth.set(k, arr);
-    }
-    return [...byMonth.entries()].map(([k, data]) => ({ key: k, title: formatMonth(k, locale), totals: sumFlights(data), data }));
+    return logbookMonths(shown).map((m) => ({ key: m.key, title: formatMonth(m.key, locale), month: m, data: m.flights }));
   }, [shown, locale]);
 
   const confirmDelete = (f: Flight) =>
@@ -243,8 +239,8 @@ export default function Logbook() {
   const [nearEnd, setNearEnd] = useState(false);
   const topFade = useRef(new Animated.Value(0)).current;
   const endFade = useRef(new Animated.Value(0)).current;
-  const topShown = far && view === "list" && !selecting;
-  const endShown = !nearEnd && view === "list" && !selecting && sections.length > 0 && shown.length > 12;
+  const topShown = far && view !== "calendar" && !selecting;
+  const endShown = !nearEnd && view !== "calendar" && !selecting && sections.length > 0 && shown.length > 12;
   useEffect(() => {
     Animated.timing(topFade, { toValue: topShown ? 1 : 0, duration: 180, useNativeDriver: true }).start();
   }, [topShown, topFade]);
@@ -313,7 +309,7 @@ export default function Logbook() {
         }}
         scrollEventThrottle={64}
         // the lift month by month stands for the scroll bar: iOS's own would make two
-        showsVerticalScrollIndicator={!(view === "list" && !selecting && sections.length >= 4)}
+        showsVerticalScrollIndicator={!(view !== "calendar" && !selecting && sections.length >= 4)}
         sections={view === "calendar" ? [] : sections}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
@@ -325,14 +321,17 @@ export default function Logbook() {
           <OpeningPrompt style={{ marginHorizontal: space.md, marginTop: space.sm }} />
           {flights.length ? (
             <View style={{ marginHorizontal: space.md, marginTop: space.sm, gap: space.sm }}>
-              <Segmented<"list" | "calendar">
-                value={view}
-                onChange={pickView}
-                options={[
-                  { value: "list", label: t("cal.list") },
-                  { value: "calendar", label: t("cal.calendar") },
-                ]}
-              />
+              <Coach id="logbook.cards">
+                <Segmented<View3>
+                  value={view}
+                  onChange={pickView}
+                  options={[
+                    { value: "cards", label: t("log.cards") },
+                    { value: "rows", label: t("cal.list") },
+                    { value: "calendar", label: t("cal.calendar") },
+                  ]}
+                />
+              </Coach>
               <Row style={{ alignItems: "center" }}>
               <Row style={{ flex: 1, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 14, backgroundColor: glass(c).strong }}>
                 <Ionicons name="search" size={16} color={c.muted} />
@@ -447,7 +446,7 @@ export default function Logbook() {
                   ) : null}
                 </View>
               ) : null}
-              {view === "list"
+              {view !== "calendar"
                 ? reports.map((b) => (
                     <Pressable
                       key={b.id}
@@ -472,7 +471,7 @@ export default function Logbook() {
                   ))
                 : null}
               {view === "calendar" ? <View style={{ marginHorizontal: -space.md }}><LogbookCalendar flights={shown} /></View> : null}
-              {view === "list" && (q.trim() || filtersOn) ? (
+              {view !== "calendar" && (q.trim() || filtersOn) ? (
                 <Txt variant="small" style={{ marginTop: 6, marginLeft: 4 }}>
                   {t("log.found", { n: shown.length, time: fmt(sumFlights(shown).totalMin) })}
                 </Txt>
@@ -482,15 +481,17 @@ export default function Logbook() {
           </>
         }
         ListEmptyComponent={view === "calendar" && flights.length ? undefined : q.trim() || filtersOn ? <EmptyState title={t("log.noMatch")} /> : <EmptyState title={t("log.empty")} hint={t("log.emptyHint")} action={<Button kind="secondary" title={t("uimp.title")} onPress={() => router.push("/import" as never)} />} />}
-        renderSectionHeader={({ section }) => (
+        renderSectionHeader={({ section }) => view === "cards" ? (
+          <MonthSummary month={section.month} title={section.title} format={fmt} />
+        ) : (
           <Row style={{ justifyContent: "space-between", marginHorizontal: space.md + 4, marginTop: space.lg, paddingHorizontal: 4, paddingVertical: 6 }}>
             <Txt variant="h2" style={{ fontSize: 20, fontWeight: "700", textTransform: "capitalize" }}>
               {section.title}
             </Txt>
             <Txt mono variant="small">
               {t("log.monthTotal", {
-                n: section.totals.flights + section.totals.fstdSessions,
-                time: fmt(section.totals.totalMin),
+                n: section.data.length,
+                time: fmt(section.month.loggedMin),
               })}
             </Txt>
           </Row>
@@ -499,18 +500,60 @@ export default function Logbook() {
           const first = index === 0;
           const last = index === section.data.length - 1;
           const d = new Date(`${f.date}T12:00:00Z`);
+          const pending = pendingIds.has(f.id) ? (
+            <Row gap={4} style={{ alignItems: "center" }}>
+              <Ionicons name="cloud-upload-outline" size={12} color={c.scheme === "dark" ? "#FBBF24" : "#B45309"} />
+              <Txt variant="small" style={{ fontSize: 11 }} color={c.scheme === "dark" ? "#FBBF24" : "#B45309"}>{t(sync.mode === "error" ? "sync.flightRefused" : "sync.flightPending")}</Txt>
+            </Row>
+          ) : null;
+          const box = selecting ? (
+            <View style={{ alignSelf: "center", width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: picked.has(f.id) ? c.accent : c.muted, backgroundColor: picked.has(f.id) ? c.accent : "transparent", alignItems: "center", justifyContent: "center" }}>
+              {picked.has(f.id) ? <Ionicons name="checkmark" size={15} color="#fff" /> : null}
+            </View>
+          ) : null;
+          const press = {
+            onPress: () => {
+              tap();
+              if (selecting) toggle(f.id);
+              else router.push({ pathname: "/flight/[id]", params: { id: f.id } });
+            },
+            onLongPress: () => {
+              tap("medium");
+              confirmDelete(f);
+            },
+            delayLongPress: 350,
+          };
+          if (view === "cards")
+            return (
+              <>
+                {section.data[index - 1]?.date !== f.date ? <DayLine date={f.date} day={section.month.days[f.date]!} format={fmt} /> : null}
+                <Pressable
+                  {...press}
+                  accessibilityRole="button"
+                  style={({ pressed }) => ({
+                    marginHorizontal: space.md,
+                    marginTop: 8,
+                    padding: 14,
+                    borderRadius: 18,
+                    borderWidth: 1,
+                    borderColor: picked.has(f.id) ? c.accent : glass(c).edge,
+                    backgroundColor: picked.has(f.id) ? c.accent + "22" : pressed ? glass(c).pane : glass(c).strong,
+                    transform: [{ scale: pressed ? 0.99 : 1 }],
+                  })}
+                >
+                  <Row gap={12}>
+                    {box}
+                    <View style={{ flex: 1, gap: 8 }}>
+                      <FlightCard flight={f} operator={opLabel(ops.of(f))} format={fmt} />
+                      {pending}
+                    </View>
+                  </Row>
+                </Pressable>
+              </>
+            );
           return (
             <Pressable
-              onPress={() => {
-                tap();
-                if (selecting) toggle(f.id);
-                else router.push({ pathname: "/flight/[id]", params: { id: f.id } });
-              }}
-              onLongPress={() => {
-                tap("medium");
-                confirmDelete(f);
-              }}
-              delayLongPress={350}
+              {...press}
               style={({ pressed }) => ({
                 marginHorizontal: space.md,
                 marginTop: first ? space.sm : 0,
@@ -527,11 +570,7 @@ export default function Logbook() {
               })}
             >
               <Row gap={12}>
-                {selecting ? (
-                  <View style={{ alignSelf: "center", width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: picked.has(f.id) ? c.accent : c.muted, backgroundColor: picked.has(f.id) ? c.accent : "transparent", alignItems: "center", justifyContent: "center" }}>
-                    {picked.has(f.id) ? <Ionicons name="checkmark" size={15} color="#fff" /> : null}
-                  </View>
-                ) : null}
+                {box}
                 {/* a coloured edge: night flights indigo, IFR sky, VFR green, simulator violet (as on the website) */}
                 <View style={{ width: 3, alignSelf: "stretch", borderRadius: 2, backgroundColor: f.isFstd ? "#A78BFA" : f.nightMin > 0 ? "#818CF8" : f.ifrMin > 0 ? "#38BDF8" : "#34D399" }} />
                 {/* date block: day of month, short weekday */}
@@ -578,12 +617,7 @@ export default function Logbook() {
                       {[f.aircraftTypeIcao, !f.isFstd && f.outUtc ? `${formatClock(f.outUtc)}–${formatClock(f.inUtc)}` : "", f.flightNumber, opLabel(ops.of(f))].filter(Boolean).join(" · ")}
                     </Txt>
                   </Row>
-                  {pendingIds.has(f.id) ? (
-                    <Row gap={4} style={{ alignItems: "center" }}>
-                      <Ionicons name="cloud-upload-outline" size={12} color={c.scheme === "dark" ? "#FBBF24" : "#B45309"} />
-                      <Txt variant="small" style={{ fontSize: 11 }} color={c.scheme === "dark" ? "#FBBF24" : "#B45309"}>{t(sync.mode === "error" ? "sync.flightRefused" : "sync.flightPending")}</Txt>
-                    </Row>
-                  ) : null}
+                  {pending}
                 </View>
                 <View style={{ alignItems: "flex-end", gap: 4 }}>
                   <View style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, backgroundColor: withAlpha(c.accent, c.scheme === "dark" ? 0.16 : 0.1) }}>
@@ -700,7 +734,7 @@ export default function Logbook() {
           </Row>
         </View>
       ) : null}
-      {view === "list" && !selecting ? (
+      {view !== "calendar" && !selecting ? (
         <MonthScrubber
           months={sections.map((s) => ({ key: s.key, label: s.title }))}
           current={monthAt}

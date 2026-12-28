@@ -2445,5 +2445,7 @@
   "stats.flightsLabel": "Flüge",
   "stats.showAll": "Alle {n} Muster zeigen",
   "stats.showLess": "Weniger zeigen",
-  "stats.xcNote": "XC (Überland) zählt die Zeit, die in Ihren Flügen so eingetragen ist. Für mehrere Flüge: Flugbuch, Auswählen, Bearbeiten."
+  "stats.xcNote": "XC (Überland) zählt die Zeit, die in Ihren Flügen so eingetragen ist. Für mehrere Flüge: Flugbuch, Auswählen, Bearbeiten.",
+  "log.cards": "Karten",
+  "log.landingsShort": "Landungen"
 }
