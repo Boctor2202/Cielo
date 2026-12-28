@@ -171,6 +171,97 @@
                 ],
                 "initialLayout": "./src/widgets/Deadlines.tsx"
               }
+            },
+            {
+              "name": "GeardownTotal",
+              "displayName": "Total time",
+              "description": "Your total hours and the way to your next goal.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryCircular",
+                  "accessoryRectangular"
+                ],
+                "initialLayout": "./src/widgets/Total.tsx"
+              }
+            },
+            {
+              "name": "GeardownRecency",
+              "displayName": "Recency",
+              "description": "Takeoffs and landings of the last 90 days, passengers and night.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryCircular",
+                  "accessoryRectangular"
+                ],
+                "initialLayout": "./src/widgets/Recency.tsx"
+              }
+            },
+            {
+              "name": "GeardownFtl",
+              "displayName": "Flight time limits",
+              "description": "Time left under the nearest cumulative limits. Indicative, Max plan.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryCircular",
+                  "accessoryRectangular"
+                ],
+                "initialLayout": "./src/widgets/Ftl.tsx"
+              }
+            },
+            {
+              "name": "GeardownWeek",
+              "displayName": "Roster week",
+              "description": "The next seven days of your roster. Max plan.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium",
+                  "systemLarge"
+                ],
+                "initialLayout": "./src/widgets/Week.tsx"
+              }
+            },
+            {
+              "name": "GeardownLastFlight",
+              "displayName": "Last flight",
+              "description": "The flight you logged last.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "./src/widgets/LastFlight.tsx"
+              }
+            },
+            {
+              "name": "GeardownMonths",
+              "displayName": "Hours by month",
+              "description": "Your hours over the last twelve months.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium",
+                  "systemLarge"
+                ],
+                "initialLayout": "./src/widgets/Months.tsx"
+              }
+            },
+            {
+              "name": "GeardownQuick",
+              "displayName": "Shortcuts",
+              "description": "New flight, roster, statistics and Roger in one tap.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryCircular"
+                ],
+                "initialLayout": "./src/widgets/Quick.tsx"
+              }
             }
           ]
         }
