@@ -1255,7 +1255,7 @@
     "logbook": {
       "title": "Libro de vuelo",
       "entries": "{count, plural, =0 {Ningún registro} one {# registro} other {# registros}}",
-      "searchPlaceholder": "Aeropuerto, matrícula, tipo, observación…",
+      "searchPlaceholder": "Aeropuerto, matrícula, tipo, tripulante, observación…",
       "allYears": "Todos los años",
       "allTypes": "Todos los tipos",
       "import": "Importar",
@@ -1317,7 +1317,10 @@
       },
       "cards": "Tarjetas",
       "rows": "Lista",
-      "trend": "12 meses"
+      "trend": "12 meses",
+      "crewMore": "+{n}",
+      "pf": "Piloto a los mandos (PF)",
+      "me": "Yo"
     },
     "form": {
       "newTitle": "Nuevo vuelo",
@@ -1456,7 +1459,11 @@
       "durationNoTimes": "Tiempo de vuelo (sin horas)",
       "durationNoTimesHint": "Sin horas de calzos: el tiempo de vuelo anotado en su libro, contado en sus totales.",
       "more": "Más detalles",
-      "moreHint": "Noche, tiempo de instrumentos, aproximaciones, observaciones…"
+      "moreHint": "Noche, tiempo de instrumentos, aproximaciones, observaciones…",
+      "sic": "Copiloto (SIC)",
+      "secondFi": "Alumno u otro piloto",
+      "otherCrew": "Resto de la tripulación",
+      "otherCrewHint": "Nombres separados por comas"
     },
     "signature": {
       "title": "Firma del vuelo",
@@ -2309,7 +2316,8 @@
       "type": "Tipo",
       "total": "Total",
       "landings": "Aterrizajes",
-      "xcNote": "XC (travesía) cuenta el tiempo anotado como tal en sus vuelos. Para rellenarlo en varios vuelos: Logbook, Seleccionar, Modificar."
+      "xcNote": "XC (travesía) cuenta el tiempo anotado como tal en sus vuelos. Para rellenarlo en varios vuelos: Logbook, Seleccionar, Modificar.",
+      "tabCrew": "Tripulación"
     },
     "map": {
       "title": "Mapa de vuelos",
@@ -4281,6 +4289,41 @@
       "note": "Cifras a la fecha del vídeo. Sesiones de simulador no incluidas.",
       "textLive": "Tus vuelos, tus horas, tu vuelo más largo y la distancia recorrida en 2026, en 30 segundos, sacados de tu libro de vuelo.",
       "noteLive": "Al día con tu libro de vuelo. Sesiones de simulador no incluidas. Para compartirlo, graba la pantalla."
+    },
+    "crewStats": {
+      "people": "Personas con las que ha volado",
+      "named": "Vuelos con nombre de tripulante",
+      "top": "Con quien más ha volado",
+      "search": "Buscar un nombre",
+      "sort": "Ordenar por",
+      "byFlights": "Vuelos",
+      "byHours": "Horas",
+      "byLast": "Recientes",
+      "flights": "{n, plural, one {# vuelo} other {# vuelos}}",
+      "sims": "{n, plural, one {# sesión de simulador} other {# sesiones de simulador}}",
+      "last": "Último el {date}",
+      "firstFlight": "Primera vez",
+      "lastFlight": "Última vez",
+      "hoursTogether": "Horas juntos",
+      "youPf": "Usted era PF",
+      "theyPf": "Su colega era PF",
+      "written": "También escrito: {names}",
+      "open": "Todos los vuelos",
+      "crew": "Tripulación",
+      "empty": "Todavía no hay nombres de tripulantes en su logbook. Si es PIC, indique su copiloto en el vuelo; si no, el nombre del PIC.",
+      "noMatch": "Nadie con ese nombre.",
+      "sameTitle": "¿La misma persona?",
+      "sameHint": "Estos nombres se parecen. Fusiónelos para contar sus vuelos juntos.",
+      "notSame": "No es la misma",
+      "merge": "Fusionar",
+      "mergeNames": "Fusionar nombres",
+      "mergeRename": "Renombrar o fusionar",
+      "pick": "Marque los nombres de la misma persona",
+      "cancel": "Cancelar",
+      "keep": "Nombre que se conserva",
+      "effect": "{n, plural, one {# vuelo llevará} other {# vuelos llevarán}} este nombre. Después, los nombres no se separan automáticamente.",
+      "signed": "Vuelos firmados: {n}. Su firma sigue siendo válida, y el nombre del PIC firmado queda en la columna PIC.",
+      "done": "Hecho: {n, plural, one {# vuelo} other {# vuelos}} a nombre de {name}"
     }
   },
   "why": {

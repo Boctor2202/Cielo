@@ -1,7 +1,7 @@
 "use client";
 
 import { aircraftFromFlights, unsignedByHand, canonicalEndorsement, endorsementValidUntil, type Endorsement, misreadOperators, retypeLogbook, typeFromText,
-  markPilotFields, planBulkEdit, type BulkEdit, type BulkEditPlan,
+  markPilotFields, mergeCrew, planBulkEdit, type BulkEdit, type BulkEditPlan,
   operatorIndex,
   canonicalFlightContent, ownSignature, type SignedInfo, deriveFlightTimes, extraFlightFields, flightRevision, newId, stamp, SYNC_TABLES, type Aircraft, type AircraftType, type Flight,
   type FlightFormInput, type Layover, type License, type Locale, type OpeningBalance, type Pilot, type RosterEvent,
@@ -11,6 +11,7 @@ import { aircraftFromFlights, unsignedByHand, canonicalEndorsement, endorsementV
   purgedFlight,
   purgedRevision,
 } from "@cielo/core";
+import { supabase } from "./supabase";
 import { AIRCRAFT_TYPES, type AirportIndex } from "@cielo/reference-data";
 import { db, localStore } from "./db";
 import { ReadOnlyError, writeAllowed } from "./write-guard";
@@ -404,6 +405,19 @@ export async function bulkEditFlights(ids: string[], edit: BulkEdit, airports: A
   const t = now();
   for (const f of plan.changed) await putFlight({ ...f, updatedAt: t });
   return plan;
+}
+
+/** Writes one name on every flight of these people (keys of crewStats); returns how many flights changed. */
+export async function mergePeople(keys: string[], name: string): Promise<number> {
+  guard();
+  const { changed } = mergeCrew(await db().t("flights").toArray(), keys, name);
+  const t = now();
+  for (const f of changed) await putFlight({ ...f, updatedAt: t });
+  // the link with a colleague's account (automatic signatures) follows the name
+  const token = (await supabase()?.auth.getSession())?.data.session?.access_token;
+  if (token && changed.length)
+    void fetch("/api/crew", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ action: "rename", keys, name }) }).catch(() => undefined);
+  return changed.length;
 }
 
 /** Moves the selected flights to the bin (they can be restored from it). */

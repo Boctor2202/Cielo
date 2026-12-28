@@ -10,15 +10,15 @@ import { useAirports } from "@/lib/airports";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { BackToTop } from "@/components/app/BackToTop";
-import { PRIVATE_OPERATOR, TRAINING_OPERATOR, logbookMonths, operatorIndex, sumFlights } from "@cielo/core";
+import { PRIVATE_OPERATOR, TRAINING_OPERATOR, crewNames, logbookMonths, operatorIndex, sumFlights } from "@cielo/core";
 import { Link, useRouter } from "@/i18n/navigation";
-import { FUNCTION_TONE, FlightCard, MonthSummary } from "@/components/app/FlightCard";
+import { CockpitLine, FUNCTION_TONE, FlightCard, MonthSummary } from "@/components/app/FlightCard";
 import { Card, Empty, Overlay, PageTitle, Segmented, useToast } from "@/components/app/ui";
 import { deleteFlights, setOperator as assignOperator } from "@/lib/repo";
 import { BulkEditModal } from "@/components/app/BulkEdit";
 import { useAirlineDirectory } from "@/lib/airlines";
 import { OperatorInput } from "@/components/app/OperatorInput";
-import { useDuration, useFlights, useFormatDate, useTable } from "@/lib/hooks";
+import { useDuration, useFlights, useFormatDate, usePilot, useTable } from "@/lib/hooks";
 
 export default function Logbook() {
   const t = useTranslations("app.logbook");
@@ -28,6 +28,7 @@ export default function Logbook() {
   const access = useAccess();
   const [signMany, setSignMany] = useState(false);
   const flights = useFlights();
+  const self = usePilot()?.fullName;
   const balances = useTable("opening_balances");
   const d = useDuration();
   const fd = useFormatDate();
@@ -84,7 +85,7 @@ export default function Logbook() {
         (!type || (type === "FSTD" ? f.isFstd : f.aircraftTypeIcao === type)) &&
         (!operator || (operator === "-" ? !ops.of(f) : ops.of(f) === operator)) &&
         !(hideSim && f.isFstd) &&
-        (!s || [f.depIcao, f.arrIcao, f.registration, f.aircraftTypeIcao, f.flightNumber, f.remarks, f.picName, f.fstdType, ops.of(f)].some((x) => x?.toUpperCase().includes(s))),
+        (!s || [f.depIcao, f.arrIcao, f.registration, f.aircraftTypeIcao, f.flightNumber, f.remarks, crewNames(f), f.fstdType, ops.of(f)].some((x) => x?.toUpperCase().includes(s))),
     );
   }, [flights, q, year, type, operator, ops, hideSim]);
   const totals = useMemo(() => sumFlights(filtered), [filtered]);
@@ -372,6 +373,7 @@ export default function Logbook() {
                             <span className="min-w-0 text-sm">
                               {!f.isFstd && <span className="num block font-medium">{f.outUtc?.slice(11, 16) ?? "--"} <span className="text-muted">→</span> {f.inUtc?.slice(11, 16) ?? "--"} <span className="text-[11px] text-muted">UTC</span></span>}
                               <span className="block truncate text-xs text-muted">{[f.flightNumber, op].filter(Boolean).join(" · ") || "\u00a0"}</span>
+                              <CockpitLine flight={f} self={self} className="mt-0.5" />
                             </span>
                             {/* aircraft and function */}
                             <span className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -409,6 +411,7 @@ export default function Logbook() {
                     <div className="min-w-0">
                       <p className="num font-semibold">{f.isFstd ? `FSTD · ${f.fstdType ?? ""}` : `${f.depIcao} → ${f.arrIcao}`}</p>
                       <p className="truncate text-xs text-muted">{fd(f.date)} · {f.registration} {f.aircraftTypeIcao} · {f.function}</p>
+                      <CockpitLine flight={f} self={self} className="mt-0.5" />
                     </div>
                     <div className="text-right">
                       <p className="num font-semibold">{d(f.isFstd ? f.fstdMin : f.totalMin)}</p>
@@ -435,7 +438,7 @@ export default function Logbook() {
               <ul className="mt-3 grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
                 {drawn.map((f) => (
                   <li key={f.id} className="min-w-0">
-                    <FlightCard flight={f} operator={opLabel(ops.of(f))} onOpen={() => open(f.id)} selecting={selecting} picked={picked.has(f.id)} />
+                    <FlightCard self={self} flight={f} operator={opLabel(ops.of(f))} onOpen={() => open(f.id)} selecting={selecting} picked={picked.has(f.id)} />
                   </li>
                 ))}
               </ul>

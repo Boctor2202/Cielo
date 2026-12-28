@@ -1255,7 +1255,7 @@
     "logbook": {
       "title": "Logbook",
       "entries": "{count, plural, =0 {No entries} one {# entry} other {# entries}}",
-      "searchPlaceholder": "Airport, registration, type, remark…",
+      "searchPlaceholder": "Airport, registration, type, crew, remark…",
       "allYears": "All years",
       "allTypes": "All types",
       "import": "Import",
@@ -1317,7 +1317,10 @@
       },
       "cards": "Cards",
       "rows": "List",
-      "trend": "12 months"
+      "trend": "12 months",
+      "crewMore": "+{n}",
+      "pf": "Pilot flying",
+      "me": "Me"
     },
     "form": {
       "newTitle": "New flight",
@@ -1456,7 +1459,11 @@
       "durationNoTimes": "Flight time (no times)",
       "durationNoTimesHint": "Without off- and on-block times: the flight time written in your logbook, counted in your totals.",
       "more": "More details",
-      "moreHint": "Night, instrument time, approaches, remarks…"
+      "moreHint": "Night, instrument time, approaches, remarks…",
+      "sic": "First officer (SIC)",
+      "secondFi": "Student or other pilot",
+      "otherCrew": "Other crew",
+      "otherCrewHint": "Names separated by commas"
     },
     "signature": {
       "title": "Flight signature",
@@ -2309,7 +2316,8 @@
       "type": "Type",
       "total": "Total",
       "landings": "Landings",
-      "xcNote": "XC (cross-country) counts the time entered as such on your flights. To fill it in on several flights: Logbook, Select, Edit."
+      "xcNote": "XC (cross-country) counts the time entered as such on your flights. To fill it in on several flights: Logbook, Select, Edit.",
+      "tabCrew": "Crew"
     },
     "map": {
       "title": "Flightmap",
@@ -4281,6 +4289,41 @@
       "note": "Figures as of the video's date. Simulator sessions not counted.",
       "textLive": "Your flights, hours, longest flight and distance flown in 2026, in 30 seconds, straight from your logbook.",
       "noteLive": "Up to date with your logbook. Simulator sessions not counted. To share it, record your screen."
+    },
+    "crewStats": {
+      "people": "People flown with",
+      "named": "Flights with a crew name",
+      "top": "Flown with most",
+      "search": "Search a name",
+      "sort": "Sort by",
+      "byFlights": "Flights",
+      "byHours": "Hours",
+      "byLast": "Latest",
+      "flights": "{n, plural, one {# flight} other {# flights}}",
+      "sims": "{n, plural, one {# simulator session} other {# simulator sessions}}",
+      "last": "Last on {date}",
+      "firstFlight": "First time",
+      "lastFlight": "Last time",
+      "hoursTogether": "Hours together",
+      "youPf": "You were PF",
+      "theyPf": "They were PF",
+      "written": "Also written: {names}",
+      "open": "All the flights",
+      "crew": "Crew",
+      "empty": "No crew name in your logbook yet. When you are PIC, enter your first officer in the flight; otherwise, the PIC name.",
+      "noMatch": "No one by that name.",
+      "sameTitle": "Same person?",
+      "sameHint": "These names look alike. Merge them to count their flights together.",
+      "notSame": "Not the same",
+      "merge": "Merge",
+      "mergeNames": "Merge names",
+      "mergeRename": "Rename or merge",
+      "pick": "Tick the names of the same person",
+      "cancel": "Cancel",
+      "keep": "Name to keep",
+      "effect": "{n, plural, one {# flight} other {# flights}} will carry this name. The names are not separated again automatically.",
+      "signed": "Signed flights: {n}. Their signatures stay valid, and the PIC name that was signed stays in the PIC column.",
+      "done": "Done: {n, plural, one {# flight} other {# flights}} under {name}"
     }
   },
   "why": {

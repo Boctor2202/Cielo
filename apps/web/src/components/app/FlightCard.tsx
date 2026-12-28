@@ -1,8 +1,8 @@
 "use client";
 
-import { Check, Moon, Plane, ShieldCheck, MonitorCog } from "lucide-react";
+import { Check, Moon, Plane, ShieldCheck, MonitorCog, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { distanceNm, intlTag, loggedMin, pfOrPm, type Flight, type LogbookMonth } from "@cielo/core";
+import { cockpit, distanceNm, intlTag, loggedMin, pfOrPm, type Flight, type LogbookMonth } from "@cielo/core";
 import { useAirports } from "@/lib/airports";
 import { useDuration, useFormatDate } from "@/lib/hooks";
 
@@ -63,8 +63,29 @@ export function MonthSummary({ month }: { month: LogbookMonth }) {
   );
 }
 
+/** The two pilots of a flight, the one in command first, the pilot flying in bold; nothing when the other one is not named. */
+export function CockpitLine({ flight, self, className = "" }: { flight: Flight; self?: string; className?: string }) {
+  const t = useTranslations("app.logbook");
+  const c = cockpit(flight, self);
+  if (!c) return null;
+  return (
+    <span className={`flex w-full min-w-0 items-center gap-1.5 text-xs text-muted ${className}`}>
+      <Users size={13} className="shrink-0" aria-hidden />
+      <span className="min-w-0 truncate">
+        {c.pilots.map((p, i) => (
+          <span key={i}>
+            {i > 0 && " · "}
+            {p.pf ? <b className="font-bold text-text" title={t("pf")}>{p.name ?? t("me")}</b> : (p.name ?? t("me"))}
+          </span>
+        ))}
+        {c.more.length > 0 && <span title={c.more.map((m) => m.name).join(", ")}> {t("crewMore", { n: c.more.length })}</span>}
+      </span>
+    </span>
+  );
+}
+
 /** One flight: the route with its time and distance, block times, function and conditions. */
-export function FlightCard({ flight: f, operator, onOpen, selecting, picked }: { flight: Flight; operator?: string; onOpen: () => void; selecting: boolean; picked: boolean }) {
+export function FlightCard({ flight: f, operator, self, onOpen, selecting, picked }: { flight: Flight; operator?: string; self?: string; onOpen: () => void; selecting: boolean; picked: boolean }) {
   const t = useTranslations("app.logbook");
   const ts = useTranslations("app.stats");
   const tfn = useTranslations("app.functions");
@@ -125,6 +146,7 @@ export function FlightCard({ flight: f, operator, onOpen, selecting, picked }: {
           {end(f.arrIcao, f.inUtc, b?.name, true)}
         </span>
       )}
+      <CockpitLine flight={f} self={self} className="!text-[13px]" />
       <span className="flex w-full flex-wrap items-center gap-1.5 border-t border-border pt-3">
         <span title={tfn(f.function)} className={`${tag} ${FUNCTION_TONE[f.function] ?? "bg-surface-2 text-muted"}`}>{f.function}</span>
         {role && <span className={`${tag} ${role === "PF" ? "bg-amber-500/15 text-amber-700 dark:text-amber-300" : "bg-surface-2 text-muted"}`}>{role}</span>}

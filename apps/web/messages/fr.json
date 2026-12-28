@@ -1255,7 +1255,7 @@
     "logbook": {
       "title": "Carnet de vol",
       "entries": "{count, plural, =0 {Aucune entrée} one {# entrée} other {# entrées}}",
-      "searchPlaceholder": "Aéroport, immatriculation, type, remarque…",
+      "searchPlaceholder": "Aéroport, immatriculation, type, équipage, remarque…",
       "allYears": "Toutes les années",
       "allTypes": "Tous les types",
       "import": "Importer",
@@ -1317,7 +1317,10 @@
       },
       "cards": "Cartes",
       "rows": "Liste",
-      "trend": "12 mois"
+      "trend": "12 mois",
+      "crewMore": "+{n}",
+      "pf": "Pilote aux commandes (PF)",
+      "me": "Moi"
     },
     "form": {
       "newTitle": "Nouveau vol",
@@ -1456,7 +1459,11 @@
       "durationNoTimes": "Temps de vol (sans heures)",
       "durationNoTimesHint": "Sans heures de départ et d'arrivée : le temps de vol inscrit dans votre carnet, compté dans vos totaux.",
       "more": "Plus de détails",
-      "moreHint": "Nuit, temps aux instruments, approches, remarques…"
+      "moreHint": "Nuit, temps aux instruments, approches, remarques…",
+      "sic": "Copilote (SIC)",
+      "secondFi": "Élève ou autre pilote",
+      "otherCrew": "Autres membres d'équipage",
+      "otherCrewHint": "Noms séparés par des virgules"
     },
     "signature": {
       "title": "Signature du vol",
@@ -2309,7 +2316,8 @@
       "type": "Type",
       "total": "Total",
       "landings": "Atterrissages",
-      "xcNote": "XC (navigation) compte le temps saisi comme tel sur vos vols. Pour le remplir sur plusieurs vols : Carnet, Sélectionner, Modifier."
+      "xcNote": "XC (navigation) compte le temps saisi comme tel sur vos vols. Pour le remplir sur plusieurs vols : Carnet, Sélectionner, Modifier.",
+      "tabCrew": "Équipage"
     },
     "map": {
       "title": "Flightmap",
@@ -4281,6 +4289,41 @@
       "note": "Chiffres arrêtés à la date de la vidéo. Séances simulateur non comptées.",
       "textLive": "Vos vols, vos heures, votre plus long vol et la distance parcourue en 2026, en 30 secondes, tirés de votre carnet.",
       "noteLive": "Chiffres à jour de votre carnet. Séances simulateur non comptées. Pour la partager, faites un enregistrement de l'écran."
+    },
+    "crewStats": {
+      "people": "Personnes avec qui vous avez volé",
+      "named": "Vols avec un nom d'équipage",
+      "top": "Le plus souvent avec",
+      "search": "Chercher un nom",
+      "sort": "Trier par",
+      "byFlights": "Vols",
+      "byHours": "Heures",
+      "byLast": "Récents",
+      "flights": "{n, plural, one {# vol} other {# vols}}",
+      "sims": "{n, plural, one {# séance de simulateur} other {# séances de simulateur}}",
+      "last": "Dernier le {date}",
+      "firstFlight": "Première fois",
+      "lastFlight": "Dernière fois",
+      "hoursTogether": "Heures ensemble",
+      "youPf": "Vous étiez PF",
+      "theyPf": "Votre collègue PF",
+      "written": "Aussi écrit : {names}",
+      "open": "Tous les vols",
+      "crew": "Équipage",
+      "empty": "Aucun nom d'équipage dans votre carnet pour l'instant. Quand vous êtes PIC, indiquez votre copilote dans le vol ; sinon, le nom du PIC.",
+      "noMatch": "Personne à ce nom.",
+      "sameTitle": "La même personne ?",
+      "sameHint": "Ces noms se ressemblent. Fusionnez-les pour compter leurs vols ensemble.",
+      "notSame": "Pas la même",
+      "merge": "Fusionner",
+      "mergeNames": "Fusionner des noms",
+      "mergeRename": "Renommer ou fusionner",
+      "pick": "Cochez les noms de la même personne",
+      "cancel": "Annuler",
+      "keep": "Nom à garder",
+      "effect": "{n, plural, one {# vol portera} other {# vols porteront}} ce nom. Les noms ne se séparent plus automatiquement ensuite.",
+      "signed": "Vols signés : {n}. Leur signature reste valable, et le nom du PIC signé reste dans la colonne PIC.",
+      "done": "C'est fait : {n, plural, one {# vol} other {# vols}} au nom de {name}"
     }
   },
   "why": {

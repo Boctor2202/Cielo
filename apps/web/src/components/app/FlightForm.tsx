@@ -8,13 +8,14 @@ import { useEffect, useRef, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   defaultIfrFor, deriveFlightTimes, isoDate, PILOT_FUNCTIONS, type Aircraft, type Approach, type Flight, type FlightFormInput, type Pilot,
-  APPROACH_TYPES, EXTRA_FLIGHT_FIELDS, distanceNm, operatorIndex, isPilot, extraFieldsFor, frameworkOf, LOGGED_SHARES, shareLabel, usualFunction } from "@cielo/core";
+  APPROACH_TYPES, EXTRA_FLIGHT_FIELDS, distanceNm, operatorIndex, isPilot, extraFieldsFor, frameworkOf, LOGGED_SHARES, shareLabel, usualFunction, crewFields, crewFromFields, crewStats, inCommand } from "@cielo/core";
 import { useRouter } from "@/i18n/navigation";
 import { useAirports } from "@/lib/airports";
 import { useDuration, useFlights, useTable, useTypes } from "@/lib/hooks";
 import { announceGains } from "@/lib/gains";
 import { useAirlineDirectory } from "@/lib/airlines";
 import { OperatorInput } from "./OperatorInput";
+import { CrewInput } from "./CrewInput";
 import { findType, flightToInput, saveFlight, softDelete } from "@/lib/repo";
 import { db } from "@/lib/db";
 import { useAccess } from "@/lib/access";
@@ -75,6 +76,9 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
   const gear = useGear();
   const [signOpen, setSignOpen] = useState(false);
   const access = useAccess();
+  // the other pilot when in command, and the rest of the crew
+  const [crew, setCrew] = useState(() => crewFields({ function: flight?.function ?? v.function, crew: v.crew ?? [] }));
+  const people = useMemo(() => crewStats(allFlights ?? [], pilot?.fullName), [allFlights, pilot?.fullName]);
   const set = <K extends keyof FlightFormInput>(k: K, val: FlightFormInput[K]) => setV((s) => ({ ...s, [k]: val }));
 
   // Pilot defaults arrive asynchronously for new flights.
@@ -124,6 +128,7 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
     gear.busy();
     const input: FlightFormInput = {
       ...v,
+      crew: crewFromFields(v.crew, { function: v.function, ...crew, picChanged: (v.picName ?? "").trim() !== (flight?.picName ?? prefill?.picName ?? "").trim() }),
       aircraftId: aircraft?.id ?? null,
       registration: v.registration?.trim().toUpperCase() || aircraft?.registration,
       aircraftTypeIcao: type?.icao ?? v.aircraftTypeIcao,
@@ -150,8 +155,9 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
     toast(t("saved"));
     if (again) {
       // Next leg: depart from where we landed, keep the aircraft and crew.
-      const next = { ...blank(pilot), date: saved.date, depIcao: saved.arrIcao, aircraftId: saved.aircraftId, registration: saved.registration, aircraftTypeIcao: saved.aircraftTypeIcao, function: saved.function, picName: saved.picName, ifr: saved.ifrMin > 0, pilotFlying: pilot?.defaultPilotFlying === "alternate" ? !saved.pilotFlying : saved.pilotFlying };
+      const next = { ...blank(pilot), date: saved.date, depIcao: saved.arrIcao, aircraftId: saved.aircraftId, registration: saved.registration, aircraftTypeIcao: saved.aircraftTypeIcao, function: saved.function, picName: saved.picName, crew: saved.crew, ifr: saved.ifrMin > 0, pilotFlying: pilot?.defaultPilotFlying === "alternate" ? !saved.pilotFlying : saved.pilotFlying };
       setV(next);
+      setCrew(crewFields(next));
       setNightManual(false);
       setIfrManual(false);
       if (flight) router.push("/app/carnet/nouveau");
@@ -428,8 +434,18 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
                 ))}
               </select>
             </Field>
-            <Field label={t("picName")}>
-              <input className="input" disabled={v.function === "PIC"} placeholder={v.function === "PIC" ? t("picSelf") : ""} value={v.function === "PIC" ? "" : (v.picName ?? "")} onChange={(e) => set("picName", e.target.value)} />
+            {v.function !== "PIC" && (
+              <Field label={t("picName")}>
+                <CrewInput value={v.picName ?? ""} onChange={(x) => set("picName", x)} people={people} />
+              </Field>
+            )}
+            {inCommand(v.function) && (
+              <Field label={t(v.function === "PIC" ? "sic" : "secondFi")} coach="flight.sic">
+                <CrewInput value={crew.second} onChange={(second) => setCrew((s) => ({ ...s, second }))} people={people} />
+              </Field>
+            )}
+            <Field label={t("otherCrew")} hint={t("otherCrewHint")}>
+              <CrewInput list value={crew.others} onChange={(others) => setCrew((s) => ({ ...s, others }))} people={people} />
             </Field>
           </div>
           <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">

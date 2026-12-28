@@ -1,3 +1,4 @@
+import { personKey } from "@cielo/core";
 import { adminDb, userFrom } from "@/lib/server/admin";
 import { overLimit } from "@/lib/server/usage";
 import { rateLimited } from "@/lib/places";
@@ -10,7 +11,7 @@ export const maxDuration = 60;
  * Signatures between Geardown pilots.
  * GET  /api/crew → the pilot's captains (names in the PIC column) and their link, flight matches with other
  *                  logbooks, link requests received, flights to sign.
- * POST /api/crew { action, … } → link | respondLink | unlink | requestOlder | sign | refuse | autoApprove
+ * POST /api/crew { action, … } → link | respondLink | rename | unlink | requestOlder | sign | refuse | autoApprove
  */
 
 const clip = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
@@ -158,6 +159,19 @@ export async function POST(req: Request) {
       await db.from("crew_links").update({ status: accept ? "accepted" : "refused", responded_at: now, updated_at: now }).eq("id", id);
       if (accept) await createRequests(db, l.requester_id, { linkId: id });
       return Response.json({ ok: true });
+    }
+
+    case "rename": {
+      // the pilot merged names in their logbook: their own links follow, unless the new name already has one
+      const name = clip(body.name, 120);
+      const keys = new Set((Array.isArray(body.keys) ? body.keys : []).slice(0, 50).map((k) => clip(k, 160)));
+      if (!name || !keys.size) return Response.json({ error: "input" }, { status: 400 });
+      const { data: links } = await db.from("crew_links").select("id, crew_name, status").eq("requester_id", me).in("status", ["pending", "accepted"]);
+      // one open link per name: an accepted one goes before a request still waiting
+      const from = (links ?? []).filter((l) => keys.has(personKey(l.crew_name))).sort((a, b) => a.status.localeCompare(b.status))[0];
+      if (!from || (links ?? []).some((l) => norm(l.crew_name) === norm(name))) return Response.json({ renamed: 0 });
+      const { error } = await db.from("crew_links").update({ crew_name: name, updated_at: now }).eq("id", from.id).eq("requester_id", me);
+      return Response.json({ renamed: error ? 0 : 1 });
     }
 
     case "unlink": {

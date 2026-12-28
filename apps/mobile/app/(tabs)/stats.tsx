@@ -1,3 +1,4 @@
+import { CrewStats } from "../../src/components/CrewStats";
 import { Achievements } from "../../src/components/Achievements";
 import React, { useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, View } from "react-native";
@@ -15,17 +16,19 @@ import { todayUtc, useApp } from "../../src/state";
 import { glass, space, useTheme } from "../../src/theme";
 
 type Range = "all" | "y" | "m12";
+type Tab = "figures" | "crew" | "badges";
+const tabOf = (v?: string): Tab => (v === "badges" || v === "crew" ? v : "figures");
 
 export default function Stats() {
   const { t, flights, pilot, locale, balances } = useApp();
-  // the figures first; the badges have their own tab ("/stats?tab=badges" opens on it)
+  // the figures first; the crew and the badges have their own tabs ("/stats?tab=crew", "/stats?tab=badges" open on them)
   const { tab: asked } = useLocalSearchParams<{ tab?: string }>();
   const wide = useWide();
-  const [tab, setTab] = useState<"figures" | "badges">(asked === "badges" ? "badges" : "figures");
+  const [tab, setTab] = useState<Tab>(tabOf(asked));
   useEffect(() => {
-    if (asked) setTab(asked === "badges" ? "badges" : "figures");
+    if (asked) setTab(tabOf(asked));
   }, [asked]);
-  const pick = (v: "figures" | "badges") => (setTab(v), router.setParams({ tab: undefined }));
+  const pick = (v: Tab) => (setTab(v), router.setParams({ tab: undefined }));
   const [range, setRange] = useState<Range>("all");
   const [open, setOpen] = useState<"airports" | "countries" | null>(null);
   const c = useTheme();
@@ -58,6 +61,7 @@ export default function Stats() {
     }
     const fn = (["picMin", "copilotMin", "dualMin", "instructorMin"] as const).map((k) => ({ key: k, minutes: list.reduce((x, f: Flight) => x + (f[k] ?? 0), 0) }));
     return {
+      list,
       totals,
       nm: Math.round(nm),
       airports: new Set(real.flatMap((f) => [f.depIcao, f.arrIcao])).size,
@@ -87,15 +91,37 @@ export default function Stats() {
   }, [flights, balances, range, today]);
 
   const tabs = (
-    <Segmented<"figures" | "badges">
-      value={tab}
-      onChange={pick}
+    <Coach id="stats.crew">
+      <Segmented<Tab>
+        value={tab}
+        onChange={pick}
+        options={[
+          { value: "figures", label: t("stats.tabFigures") },
+          { value: "crew", label: t("stats.tabCrew") },
+          { value: "badges", label: t("stats.tabBadges") },
+        ]}
+      />
+    </Coach>
+  );
+  const ranges = (
+    <Segmented<Range>
+      value={range}
+      onChange={setRange}
       options={[
-        { value: "figures", label: t("stats.tabFigures") },
-        { value: "badges", label: t("stats.tabBadges") },
+        { value: "all", label: t("stats.all") },
+        { value: "y", label: today.slice(0, 4) },
+        { value: "m12", label: t("dash.m12") },
       ]}
     />
   );
+  if (tab === "crew")
+    return (
+      <Screen>
+        {tabs}
+        {ranges}
+        <CrewStats flights={s.list} />
+      </Screen>
+    );
   if (tab === "badges")
     return (
       // on an iPad the badges lay themselves out in two columns: they are one block for the screen
@@ -124,15 +150,7 @@ export default function Stats() {
   return (
     <Screen columns>
       {tabs}
-      <Segmented<Range>
-        value={range}
-        onChange={setRange}
-        options={[
-          { value: "all", label: t("stats.all") },
-          { value: "y", label: today.slice(0, 4) },
-          { value: "m12", label: t("dash.m12") },
-        ]}
-      />
+      {ranges}
       <Card>
         <Row gap={space.md} style={{ alignItems: "flex-start" }}>
           <Stat label={t("stats.hours")} value={fmt(s.totals.totalMin)} sub={t("dash.flights", { n: s.totals.flights })} />

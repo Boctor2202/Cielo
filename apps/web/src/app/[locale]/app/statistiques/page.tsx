@@ -12,6 +12,7 @@ import { HoursBars, SplitBar } from "@/components/app/Charts";
 import { useAirports } from "@/lib/airports";
 import { useDuration, useFlights, usePilot, useTable } from "@/lib/hooks";
 import { Achievements } from "@/components/app/Achievements";
+import { CrewStats } from "@/components/app/CrewStats";
 import { Flag, LayoverNights } from "@/components/app/LayoverNights";
 import { useRouter } from "@/i18n/navigation";
 import { Earth } from "lucide-react";
@@ -40,9 +41,9 @@ function Stats() {
   const airportOf = useCallback((icao: string) => airports?.get(icao), [airports]);
   const countryOf = useCallback((icao: string) => airports?.get(icao)?.country, [airports]);
   const d = useDuration();
-  // the figures first; the badges have their own tab ("?tab=badges" opens on it)
+  // the figures first; the crew and the badges have their own tabs ("?tab=crew", "?tab=badges" open on them)
   const asked = useSearchParams().get("tab");
-  const [tab, setTab] = useState<"figures" | "badges">(asked === "badges" ? "badges" : "figures");
+  const [tab, setTab] = useState<"figures" | "crew" | "badges">(asked === "badges" || asked === "crew" ? asked : "figures");
   const [year, setYear] = useState("");
   const [open, setOpen] = useState<"airports" | "countries" | null>(null);
   const router = useRouter();
@@ -119,9 +120,11 @@ function Stats() {
         }
       />
       <div className="mb-5">
-        <Segmented value={tab} onChange={setTab} options={[{ value: "figures", label: t("tabFigures") }, { value: "badges", label: t("tabBadges") }]} />
+        <Segmented value={tab} onChange={setTab} options={[{ value: "figures", label: t("tabFigures") }, { value: "crew", label: <span data-coach="stats.crew">{t("tabCrew")}</span> }, { value: "badges", label: t("tabBadges") }]} />
       </div>
-      {tab === "badges" ? (
+      {tab === "crew" ? (
+        flights && <CrewStats flights={list} all={flights} self={pilot?.fullName} />
+      ) : tab === "badges" ? (
         flights && <Achievements flights={flights} opening={opening ?? []} airport={airportOf} pilot={pilot ? { fullName: pilot.fullName, rank: pilot.rank } : undefined} />
       ) : (
       <>

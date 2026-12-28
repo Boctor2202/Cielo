@@ -1,5 +1,6 @@
 import Storage from "expo-sqlite/kv-store";
 import {
+  crewOf,
   defaultIfrFor,
   deriveFlightTimes,
   formatClock,
@@ -98,13 +99,19 @@ export interface DraftContext {
   crewNames?: Map<string, string>;
 }
 
-/** Crew code → the name the pilot wrote as PIC on a flight confirmed from a roster leg naming that captain. */
+/** Crew code → the name the pilot wrote for that captain or first officer on a flight confirmed from the roster. */
 export function learnCrewNames(events: RosterEvent[], flights: Flight[]): Map<string, string> {
   const byId = new Map(events.map((e) => [e.id, e]));
   const names = new Map<string, string>();
   for (const f of [...flights].reverse()) {
-    const cpt = f.rosterEventId ? byId.get(f.rosterEventId)?.crew?.find((c) => c.role === "CPT")?.name : undefined;
-    if (!f.deletedAt && cpt && f.picName && f.picName !== "SELF" && f.picName !== cpt) names.set(cpt, f.picName);
+    const roster = f.rosterEventId && !f.deletedAt ? byId.get(f.rosterEventId)?.crew : undefined;
+    if (!roster?.length) continue;
+    const crew = crewOf(f);
+    for (const [role, seat] of [["CPT", "pic"], ["FO", "sic"]] as const) {
+      const code = roster.find((c) => c.role === role)?.name;
+      const name = crew.find((p) => p.seat === seat)?.name;
+      if (code && name && name !== code) names.set(code, name);
+    }
   }
   return names;
 }
@@ -167,7 +174,7 @@ export function draftToFlight(e: RosterEvent, ctx: DraftContext): Partial<Flight
     prev.registration?.toUpperCase().replace(/[^A-Z0-9]/g, "") === input.registration.toUpperCase().replace(/[^A-Z0-9]/g, "") &&
     Date.parse(e.startUtc) - Date.parse(prev.inUtc) >= 0 &&
     Date.parse(e.startUtc) - Date.parse(prev.inUtc) < 14 * 3600_000;
-  const crewPic = sameDuty && prev!.picName && prev!.picName !== "SELF" ? prev!.picName : undefined;
+  const crewPic = sameDuty ? crewOf(prev!).find((p) => p.seat === "pic")?.name : undefined;
   const { warnings: _w, ...times } = deriveFlightTimes(input, { airports: lookupAirport, aircraftType: type, aircraft: ac });
   return {
     pilotId: pilot.id,
@@ -190,7 +197,7 @@ export function draftToFlight(e: RosterEvent, ctx: DraftContext): Partial<Flight
     approaches: [],
     isFstd: false,
     fstdMin: 0,
-    crew: rosterCrew.length ? rosterCrew.map((c) => ({ name: nameOf(c.name), role: c.role })) : sameDuty ? (prev!.crew ?? []) : [],
+    crew: rosterCrew.length ? rosterCrew.map((c) => ({ name: nameOf(c.name), role: c.role })) : sameDuty ? (prev!.crew ?? []).filter((m) => m.role !== "PIC") : [],
     remarks: undefined,
     signatureId: null,
     locked: false,

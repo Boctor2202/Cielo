@@ -1,4 +1,5 @@
 import { Coach, CoachLayer } from "../../src/coach";
+import { CrewField } from "../../src/components/CrewField";
 import { GearButton, useGear } from "../../src/components/GearButton";
 import React, { useMemo, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
@@ -28,6 +29,10 @@ import {
   parseFlightReport,
   operatorIndex,
   usualFunction,
+  crewFields,
+  crewFromFields,
+  crewStats,
+  inCommand,
 } from "@cielo/core";
 import Storage from "expo-sqlite/kv-store";
 import { announceGains } from "../../src/gains";
@@ -78,6 +83,9 @@ interface FormState {
   operation: OperationMode | null;
   function: PilotFunction;
   picName: string;
+  /** the other pilot when in command, and the rest of the crew (names separated by commas) */
+  second: string;
+  others: string;
   ifr: boolean;
   pilotFlying: boolean;
   autoLandings: boolean;
@@ -227,6 +235,7 @@ function FlightForm() {
         operation: f.multiPilotMin > 0 ? "multi_pilot" : "single_pilot",
         function: f.function,
         picName: f.picName ?? "",
+        ...crewFields(f),
         ifr: f.ifrMin > 0,
         pilotFlying: f.pilotFlying,
         autoLandings: false,
@@ -280,6 +289,8 @@ function FlightForm() {
       operation: null,
       function: usualFunction(flights, pilot.defaultFunction),
       picName: "",
+      second: "",
+      others: "",
       ifr: defaultIfrFor(pilot.defaultIfr, type),
       pilotFlying: pf,
       autoLandings: true,
@@ -311,6 +322,7 @@ function FlightForm() {
     };
   }
 
+  const people = useMemo(() => crewStats(flights, pilot.fullName), [flights, pilot.fullName]);
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm((s) => ({ ...s, [k]: v }));
 
   const plainReg = (r?: string | null) => (r ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -461,7 +473,11 @@ function FlightForm() {
         aircraftModel: input.aircraftModel,
         ...times,
         function: input.function,
-        picName: input.picName ?? (input.function === "PIC" ? "SELF" : undefined),
+        // untouched, it stays as stored (it is part of what a signature covers)
+        picName:
+          existing && existing.function === input.function && form.picName === (existing.picName ?? "")
+            ? existing.picName
+            : input.function === "PIC" ? "SELF" : input.picName === "SELF" ? undefined : input.picName,
         // capped at block time, as the web's buildFlight does (FSTD: block time is 0)
         actualImcMin: Math.min(input.actualImcMin ?? 0, times.totalMin),
         xcMin: Math.min(input.xcMin ?? 0, times.totalMin),
@@ -471,7 +487,7 @@ function FlightForm() {
         fstdType: input.isFstd ? input.fstdType : undefined,
         fstdQualification: input.isFstd ? input.fstdQualification : undefined,
         fstdMin: input.isFstd ? (input.fstdMin ?? 0) : 0,
-        crew: existing?.crew ?? [],
+        crew: crewFromFields(existing?.crew, { function: form.function, second: form.second, others: form.others, picChanged: form.picName.trim() !== (existing?.picName ?? "") }),
         remarks: input.remarks,
         ...extraFlightFields(input, times.totalMin),
         loggedShare: input.loggedShare,
@@ -700,13 +716,13 @@ function FlightForm() {
               <Chip key={fn} label={fn} selected={form.function === fn} onPress={() => set("function", fn)} />
             ))}
           </Row>
-          <Field
-            label={t("flight.picName")}
-            value={form.picName}
-            onChangeText={(s) => set("picName", s)}
-            placeholder={form.function === "PIC" ? t("flight.self") : ""}
-            autoCapitalize="words"
-          />
+          {form.function !== "PIC" ? <CrewField label={t("flight.picName")} value={form.picName === "SELF" ? "" : form.picName} onChange={(s) => set("picName", s)} people={people} /> : null}
+          {inCommand(form.function) ? (
+            <Coach id="flight.sic">
+              <CrewField label={t(form.function === "PIC" ? "flight.sic" : "flight.secondFi")} value={form.second} onChange={(s) => set("second", s)} people={people} />
+            </Coach>
+          ) : null}
+          <CrewField list label={t("flight.otherCrew")} placeholder={t("flight.otherCrewHint")} value={form.others} onChange={(s) => set("others", s)} people={people} />
           <ToggleRow label={t("flight.ifr")} value={form.ifr} onChange={(v) => set("ifr", v)} />
           <ToggleRow label={t("flight.pilotFlying")} value={form.pilotFlying} onChange={(v) => set("pilotFlying", v)} />
           <ToggleRow label={t("flight.autoLandings")} value={form.autoLandings} onChange={(v) => set("autoLandings", v)} />

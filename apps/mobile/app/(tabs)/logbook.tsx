@@ -4,10 +4,10 @@ import { MonthScrubber } from "../../src/components/MonthScrubber";
 import { Alert, Animated, Pressable, ScrollView, SectionList, StyleSheet, TextInput, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
-import { PRIVATE_OPERATOR, TRAINING_OPERATOR, formatClock, formatDuration, logbookMonths, operatorIndex, sumFlights, type Flight, type LogbookMonth, intlTag } from "@cielo/core";
+import { PRIVATE_OPERATOR, TRAINING_OPERATOR, crewNames, formatClock, formatDuration, logbookMonths, operatorIndex, sumFlights, type Flight, type LogbookMonth, intlTag } from "@cielo/core";
 import { useWide, Button, Chip, EmptyState, Row, Segmented, Txt, tap } from "../../src/components/ui";
 import { Coach } from "../../src/coach";
-import { DayLine, FN_TONE, FlightCard, MonthSummary } from "../../src/components/FlightCard";
+import { CockpitLine, DayLine, FN_TONE, FlightCard, MonthSummary } from "../../src/components/FlightCard";
 import { LogbookCalendar } from "../../src/components/LogbookCalendar";
 import Storage from "expo-sqlite/kv-store";
 import { formatDate, formatMonth } from "../../src/i18n";
@@ -102,7 +102,7 @@ export default function Logbook() {
       if (hideSim && f.isFstd) return false;
       if (fOp && (fOp === "-" ? !!ops.of(f) || f.isFstd : ops.of(f) !== fOp)) return false;
       if (!words.length) return true;
-      const hay = [f.depIcao, f.arrIcao, f.registration, f.aircraftTypeIcao, f.flightNumber, f.picName, f.remarks, f.function, f.date, ops.of(f)].filter(Boolean).join(" ").toLowerCase();
+      const hay = [f.depIcao, f.arrIcao, f.registration, f.aircraftTypeIcao, f.flightNumber, crewNames(f), f.remarks, f.function, f.date, ops.of(f)].filter(Boolean).join(" ").toLowerCase();
       return words.every((w) => hay.includes(w));
     });
   }, [flights, q, fYear, fType, fFn, fCond, fOp, ops, hideSim]);
@@ -617,6 +617,7 @@ export default function Logbook() {
                       {[f.aircraftTypeIcao, !f.isFstd && f.outUtc ? `${formatClock(f.outUtc)}–${formatClock(f.inUtc)}` : "", f.flightNumber, opLabel(ops.of(f))].filter(Boolean).join(" · ")}
                     </Txt>
                   </Row>
+                  <CockpitLine flight={f} />
                   {pending}
                 </View>
                 <View style={{ alignItems: "flex-end", gap: 4 }}>

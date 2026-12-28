@@ -1255,7 +1255,7 @@
     "logbook": {
       "title": "Flugbuch",
       "entries": "{count, plural, =0 {Keine Einträge} one {# Eintrag} other {# Einträge}}",
-      "searchPlaceholder": "Flugplatz, Kennzeichen, Muster, Bemerkung…",
+      "searchPlaceholder": "Flugplatz, Kennzeichen, Muster, Crew, Bemerkung…",
       "allYears": "Alle Jahre",
       "allTypes": "Alle Muster",
       "import": "Import",
@@ -1317,7 +1317,10 @@
       },
       "cards": "Karten",
       "rows": "Liste",
-      "trend": "12 Monate"
+      "trend": "12 Monate",
+      "crewMore": "+{n}",
+      "pf": "Pilot Flying",
+      "me": "Ich"
     },
     "form": {
       "newTitle": "Neuer Flug",
@@ -1456,7 +1459,11 @@
       "durationNoTimes": "Flugzeit (ohne Uhrzeiten)",
       "durationNoTimesHint": "Ohne Block-Uhrzeiten: die im Flugbuch eingetragene Flugzeit, in Ihren Summen gezählt.",
       "more": "Weitere Angaben",
-      "moreHint": "Nacht, Instrumentenzeit, Anflüge, Bemerkungen…"
+      "moreHint": "Nacht, Instrumentenzeit, Anflüge, Bemerkungen…",
+      "sic": "Copilot (SIC)",
+      "secondFi": "Schüler oder anderer Pilot",
+      "otherCrew": "Weitere Crew",
+      "otherCrewHint": "Namen durch Kommas getrennt"
     },
     "signature": {
       "title": "Flugsignatur",
@@ -2309,7 +2316,8 @@
       "type": "Muster",
       "total": "Gesamt",
       "landings": "Landungen",
-      "xcNote": "XC (Überland) zählt die Zeit, die in Ihren Flügen so eingetragen ist. Für mehrere Flüge: Flugbuch, Auswählen, Bearbeiten."
+      "xcNote": "XC (Überland) zählt die Zeit, die in Ihren Flügen so eingetragen ist. Für mehrere Flüge: Flugbuch, Auswählen, Bearbeiten.",
+      "tabCrew": "Crew"
     },
     "map": {
       "title": "Flugkarte",
@@ -4281,6 +4289,41 @@
       "note": "Zahlen zum Datum des Videos. Simulatorsitzungen nicht gezählt.",
       "textLive": "Ihre Flüge, Ihre Stunden, Ihr längster Flug und die geflogene Strecke 2026 in 30 Sekunden, direkt aus Ihrem Flugbuch.",
       "noteLive": "Aktuell mit Ihrem Flugbuch. Simulatorsitzungen nicht gezählt. Zum Teilen eine Bildschirmaufnahme machen."
+    },
+    "crewStats": {
+      "people": "Personen, mit denen Sie flogen",
+      "named": "Flüge mit Crewnamen",
+      "top": "Am häufigsten mit",
+      "search": "Namen suchen",
+      "sort": "Sortieren nach",
+      "byFlights": "Flüge",
+      "byHours": "Stunden",
+      "byLast": "Zuletzt",
+      "flights": "{n, plural, one {# Flug} other {# Flüge}}",
+      "sims": "{n, plural, one {# Simulatorsitzung} other {# Simulatorsitzungen}}",
+      "last": "Zuletzt am {date}",
+      "firstFlight": "Erstes Mal",
+      "lastFlight": "Letztes Mal",
+      "hoursTogether": "Gemeinsame Stunden",
+      "youPf": "Sie waren PF",
+      "theyPf": "Kollege/Kollegin war PF",
+      "written": "Auch geschrieben: {names}",
+      "open": "Alle Flüge",
+      "crew": "Crew",
+      "empty": "Noch kein Crewname in Ihrem Flugbuch. Tragen Sie als PIC Ihren Copiloten im Flug ein, sonst den Namen des PIC.",
+      "noMatch": "Niemand mit diesem Namen.",
+      "sameTitle": "Dieselbe Person?",
+      "sameHint": "Diese Namen ähneln sich. Führen Sie sie zusammen, um ihre Flüge gemeinsam zu zählen.",
+      "notSame": "Nicht dieselbe",
+      "merge": "Zusammenführen",
+      "mergeNames": "Namen zusammenführen",
+      "mergeRename": "Umbenennen oder zusammenführen",
+      "pick": "Namen derselben Person ankreuzen",
+      "cancel": "Abbrechen",
+      "keep": "Name, der bleibt",
+      "effect": "{n, plural, one {# Flug trägt} other {# Flüge tragen}} dann diesen Namen. Die Namen lassen sich danach nicht automatisch trennen.",
+      "signed": "Signierte Flüge: {n}. Ihre Signatur bleibt gültig, und der signierte PIC-Name bleibt in der PIC-Spalte.",
+      "done": "Fertig: {n, plural, one {# Flug} other {# Flüge}} unter {name}"
     }
   },
   "why": {

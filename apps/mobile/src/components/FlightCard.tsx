@@ -1,7 +1,7 @@
 import React from "react";
 import { View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { distanceNm, formatClock, intlTag, loggedMin, pfOrPm, type Flight, type LogbookMonth } from "@cielo/core";
+import { cockpit, distanceNm, formatClock, intlTag, loggedMin, pfOrPm, type Flight, type LogbookMonth } from "@cielo/core";
 import { airports, lookupAirport } from "../airports";
 import { useApp } from "../state";
 import { glass, space, useTheme, withAlpha } from "../theme";
@@ -80,6 +80,28 @@ export function DayLine({ date, day, format }: { date: string; day: { rows: numb
   );
 }
 
+/** The two pilots of a flight, the one in command first, the pilot flying in bold; nothing when the other one is not named. */
+export function CockpitLine({ flight }: { flight: Flight }) {
+  const { t, pilot } = useApp();
+  const c = useTheme();
+  const k = cockpit(flight, pilot.fullName);
+  if (!k) return null;
+  return (
+    <Row gap={6} style={{ alignItems: "center" }}>
+      <Ionicons name="people-outline" size={14} color={c.muted} />
+      <Txt variant="small" numberOfLines={1} style={{ flex: 1, fontSize: 13 }}>
+        {k.pilots.map((p, i) => (
+          <React.Fragment key={i}>
+            {i ? " · " : ""}
+            {p.pf ? <Txt style={{ fontSize: 13, fontWeight: "800" }}>{p.name ?? t("log.me")}</Txt> : (p.name ?? t("log.me"))}
+          </React.Fragment>
+        ))}
+        {k.more.length ? ` ${t("log.crewMore", { n: k.more.length })}` : ""}
+      </Txt>
+    </Row>
+  );
+}
+
 /** One flight: the route with its time and distance, block times, function and conditions. */
 export function FlightCard({ flight: f, operator, format }: { flight: Flight; operator?: string; format: (m: number) => string }) {
   const { t, locale } = useApp();
@@ -127,6 +149,7 @@ export function FlightCard({ flight: f, operator, format }: { flight: Flight; op
           {end(f.arrIcao, f.inUtc, true)}
         </View>
       )}
+      <CockpitLine flight={f} />
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, paddingTop: 10, borderTopWidth: 1, borderTopColor: glass(c).edge }}>
         <Tag label={f.function} tone={FN_TONE[f.function]} />
         {role ? <Tag label={role} tone={role === "PF" ? PF : undefined} /> : null}

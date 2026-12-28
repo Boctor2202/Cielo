@@ -153,6 +153,12 @@ const TEXT: Record<string, [string, string, string, string]> = {
   "ftl.margin": ["The limit closest to being reached, with the time left. The others are below. Indicative figures.", "La limite la plus proche, avec le temps restant. Les autres sont en dessous. Chiffres indicatifs.", "Die nächste Grenze mit der verbleibenden Zeit. Die anderen stehen darunter. Angaben unverbindlich.", "El límite más próximo, con el tiempo restante. Los demás están debajo. Cifras orientativas."],
   "activity.roster": ["Your next duties. Press to open the whole roster.", "Vos prochains services. Touchez pour ouvrir tout le roster.", "Ihre nächsten Dienste. Tippen Sie, um den ganzen Dienstplan zu öffnen.", "Sus próximos servicios. Pulse para abrir toda la programación."],
   "flight.more": ["Approaches, night, remarks and the rest are here. Leave it open and it stays open next time.", "Les approches, la nuit, les remarques et le reste sont ici. Laissez-le ouvert : il le restera la prochaine fois.", "Anflüge, Nacht, Bemerkungen und der Rest sind hier. Bleibt es offen, ist es auch beim nächsten Mal offen.", "Las aproximaciones, la noche, las observaciones y el resto están aquí. Si lo deja abierto, seguirá abierto la próxima vez."],
+  "stats.crew": [
+    "The Crew tab: the people you flew with, your hours together, and names to merge when one person is written two ways.",
+    "L'onglet Équipage : les personnes avec qui vous avez volé, vos heures ensemble, et les noms à fusionner quand une personne est écrite de deux façons.",
+    "Der Reiter Crew: mit wem Sie geflogen sind, Ihre gemeinsamen Stunden und Namen zum Zusammenführen, wenn eine Person zweimal vorkommt.",
+    "La pestaña Tripulación: con quién ha volado, sus horas juntos y los nombres que fusionar cuando una persona aparece de dos formas.",
+  ],
   "stats.byType": ["PIC, SIC, dual and cross-country on each type. Night, IFR and landings are here too.", "PIC, SIC, double commande et navigation sur chaque type. La nuit, l'IFR et les atterrissages y sont aussi.", "PIC, SIC, Dual und Überland je Muster. Nacht, IFR und Landungen stehen ebenfalls hier.", "PIC, SIC, doble mando y travesía en cada tipo. La noche, el IFR y los aterrizajes también están aquí."],
   "logbook.cards": ["Cards, compact list: choose here. Your choice is kept.", "Cartes ou liste compacte : choisissez ici. Votre choix est gardé.", "Karten oder kompakte Liste: Wählen Sie hier. Ihre Wahl bleibt erhalten.", "Tarjetas o lista compacta: elija aquí. Su elección se conserva."],
   "tab.home": ["Home: your hours, your expiries and your next flights at a glance.", "Accueil : vos heures, vos échéances et vos prochains vols d'un coup d'œil.", "Start: Stunden, Ablaufdaten und nächste Flüge auf einen Blick.", "Inicio: sus horas, sus vencimientos y sus próximos vuelos de un vistazo."],
@@ -283,6 +289,19 @@ export const COACH_NEWS: CoachNews[] = [
       "Chaque mois s'ouvre sur son bilan, et chaque vol a sa carte : distance, PF ou PM, nuit.",
       "Jeder Monat beginnt mit seiner Bilanz, und jeder Flug hat seine Karte: Strecke, PF oder PM, Nacht.",
       "Cada mes se abre con su resumen y cada vuelo tiene su tarjeta: distancia, PF o PM, noche.",
+    ],
+  },
+  {
+    id: "stats.crew",
+    since: "2026-12-28T12:30:00Z",
+    open: { app: "/stats", web: "/app/statistiques" },
+    steps: [next("stats.crew")],
+    name: ["Your crew", "Votre équipage", "Ihre Crew", "Su tripulación"],
+    text: [
+      "See who you flew with, and how many hours. As PIC, you can now enter your first officer in each flight.",
+      "Voyez avec qui vous avez volé, et combien d'heures. En tant que PIC, vous pouvez maintenant indiquer votre copilote dans chaque vol.",
+      "Sehen Sie, mit wem Sie geflogen sind und wie viele Stunden. Als PIC können Sie jetzt in jedem Flug Ihren Copiloten eintragen.",
+      "Vea con quién ha volado y cuántas horas. Como PIC, ahora puede indicar su copiloto en cada vuelo.",
     ],
   },
 ];
