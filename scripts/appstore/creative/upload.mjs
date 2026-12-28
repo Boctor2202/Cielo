@@ -13,9 +13,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const VERSION = process.argv.find((a) => a.startsWith("--version="))?.split("=")[1];
 if (!VERSION) throw new Error("--version is required");
 const [LIBRARY, PLACE, WITHDRAW] = ["--library", "--place", "--withdraw"].map((a) => process.argv.includes(a));
+// rev: change it when an image is redrawn; the library then takes the new one and --place swaps it in
 const KINDS = [
   { file: "header.png", type: "PRODUCT_PAGE_HEADER_ASSET" },
-  { file: "search.jpg", type: "APP_STORE_SEARCH_RESULTS_ASSET" },
+  { file: "search.jpg", type: "APP_STORE_SEARCH_RESULTS_ASSET", rev: "five screens" },
 ];
 const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 
@@ -56,7 +57,7 @@ const show = async () => {
 };
 await show();
 
-const refName = (l, k) => `${VERSION} ${l.attributes.locale} ${k.file.split(".")[0]}`;
+const refName = (l, k) => `${VERSION} ${l.attributes.locale} ${k.file.split(".")[0]}${k.rev ? ` ${k.rev}` : ""}`;
 const usable = (i) => !["FAILED", "AWAITING_UPLOAD", "REJECTED", "ARCHIVED"].includes(i.attributes.state);
 if (LIBRARY) {
   for (const l of locales)
@@ -98,9 +99,11 @@ if (PLACE) {
   for (const l of locales) {
     const there = await placementsOf(l);
     for (const k of KINDS) {
-      if (there.some((p) => p.attributes.placementType === k.type)) continue;
       const img = images.find((i) => i.attributes.referenceName === refName(l, k) && usable(i));
       if (!img) throw new Error(`${refName(l, k)} is not in the library`);
+      const now = there.filter((p) => p.attributes.placementType === k.type);
+      if (now.some((p) => p.relationships?.image?.data?.id === img.id)) continue;
+      for (const p of now) await api("DELETE", `/v1/appAssetLibraryPlacements/${p.id}`);
       await api("POST", "/v1/appAssetLibraryPlacements", {
         type: "appAssetLibraryPlacements",
         attributes: { placementType: k.type },
