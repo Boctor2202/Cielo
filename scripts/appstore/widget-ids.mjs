@@ -67,3 +67,11 @@ for (const g of (await api("GET", `/v1/apps/${app.id}/betaGroups`)).data) {
   }
   console.log(`→ group ${g.attributes.isInternalGroup ? "internal" : "external"} "${g.attributes.name}": testers ${JSON.stringify(states)}, builds ${n}`);
 }
+// what Apple read in the two latest builds: app and extensions, entitlements, devices
+for (const b of builds.data.slice(0, 2)) {
+  const r = await api("GET", `/v1/builds/${b.id}?include=buildBundles&limit[buildBundles]=10`);
+  for (const x of (r.included ?? []).filter((i) => i.type === "buildBundles")) {
+    const a = x.attributes;
+    console.log(`→ bundle ${b.attributes.version} ${a.bundleId} ${a.bundleType}: ${a.platformBuild ?? ""} sdk ${a.sdkBuild}, protocols ${JSON.stringify(a.deviceProtocols)}, arch ${JSON.stringify(a.supportedArchitectures)}, capabilities ${JSON.stringify(a.requiredCapabilities)}, entitlements ${JSON.stringify(a.entitlements)}`);
+  }
+}
