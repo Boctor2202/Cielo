@@ -99,6 +99,9 @@ export function ImportReview({
       {check && Object.keys(dupOf).length > 0 && (
         <p className="mb-2 text-sm font-semibold">{t("dupLine", { dups: Object.keys(dupOf).length, kept: check.kept })}</p>
       )}
+      {check && check.noType.flights > 0 && (
+        <p className="mb-2 text-sm text-[var(--warning)]">{t("noType", { count: check.noType.flights, regs: check.noType.registrations.slice(0, 6).join(", ") + (check.noType.registrations.length > 6 ? "…" : "") })}</p>
+      )}
       {after && (
         <div className="mb-3 grid gap-2 sm:grid-cols-2">
           {[

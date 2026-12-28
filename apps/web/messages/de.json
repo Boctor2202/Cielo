@@ -1577,6 +1577,7 @@
         "error": "Dieses PDF konnte nicht gelesen werden. Senden Sie es uns über \"Problem melden\", und wir ergänzen sein Layout.",
         "mapping": "Spalten werden erkannt…",
         "none": "Kein Flug in diesem Dokument gefunden.",
+        "timeout": "Das Lesen dieses Dokuments hat zu lange gedauert. Senden Sie weniger Seiten auf einmal oder einen CSV- oder Excel-Export Ihres Flugbuchs: Er wird sofort gelesen.",
         "busy": "Der Leser ist ausgelastet, versuchen Sie es in einer Minute erneut.",
         "too_big": "Dieses PDF ist zu groß zum Senden (über 3 MB, meist ein Scan). Senden Sie weniger Seiten auf einmal oder Fotos der Seiten.",
         "xls": "Altes Excel-Format (.xls): Öffnen Sie es in Excel oder Numbers, speichern Sie es als .xlsx oder CSV und legen Sie es dann hier ab.",
@@ -1732,6 +1733,7 @@
           "page": "{from} bis {to}: {read} gelesen bei {expected} eingetragen",
           "pageNoDate": "{read} gelesen bei {expected} eingetragen"
         },
+        "noType": "{count} Flug/Flüge ohne Flugzeugmuster ({regs}). Enthält Ihre Datei eine Musterspalte, prüfen Sie, ob sie erkannt wurde. Sonst öffnen Sie nach dem Import Flugzeuge und wählen Sie jedes Muster: Die Flüge werden ergänzt.",
         "dupLine": "{dups} Flug/Flüge schon im Flugbuch, ausgelassen · {kept} neu",
         "afterAll": "Gesamtzeit nach dem Import",
         "afterFlight": "Danach ohne Simulator",

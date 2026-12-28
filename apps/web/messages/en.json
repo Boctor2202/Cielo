@@ -1577,6 +1577,7 @@
         "error": "This PDF could not be read. Send it to us from \"Report a problem\" and we'll add its layout.",
         "mapping": "Recognising the columns…",
         "none": "No flight found in this document.",
+        "timeout": "This document took too long to read. Send fewer pages at a time, or a CSV or Excel export of your logbook: it is read at once.",
         "busy": "The reader is busy, try again in a minute.",
         "too_big": "This PDF is too heavy to send (over 3 MB, usually a scan). Send fewer pages at a time, or photos of the pages.",
         "xls": "Old Excel format (.xls): open it in Excel or Numbers, save it as .xlsx or CSV, then drop it here.",
@@ -1732,6 +1733,7 @@
           "page": "{from} to {to}: {read} read for {expected} written",
           "pageNoDate": "{read} read for {expected} written"
         },
+        "noType": "{count} flight(s) without an aircraft type ({regs}). If your file has a type column, check that it is recognised. Otherwise, after the import, open Aircraft and choose each type: its flights are filled in.",
         "dupLine": "{dups} flight(s) already in your logbook, left out · {kept} new",
         "afterAll": "All time after the import",
         "afterFlight": "Flight time after (without simulator)",

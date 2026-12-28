@@ -554,7 +554,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
         <input type="checkbox" className="mt-0.5" checked={share} onChange={(e) => setShare(e.target.checked)} />
         <span>{t("share")}</span>
       </label>
-      {pdfState && <p className={`mt-2 text-sm ${pdfState === "reading" || pdfState === "mapping" ? "text-accent" : "text-[var(--warning)]"}`}>{t(`pdf.${["reading", "mapping", "plan", "unauthorized", "rate_limited", "none", "busy", "too_big", "xls", "unreadable"].includes(pdfState) ? pdfState : "error"}`)}</p>}
+      {pdfState && <p className={`mt-2 text-sm ${pdfState === "reading" || pdfState === "mapping" ? "text-accent" : "text-[var(--warning)]"}`}>{t(`pdf.${["reading", "mapping", "plan", "unauthorized", "rate_limited", "none", "busy", "timeout", "too_big", "xls", "unreadable"].includes(pdfState) ? pdfState : "error"}`)}</p>}
       {source && <p className="text-sm font-semibold text-accent">{source === "learned" ? t("readLearned") : source === "report" ? t("readReport") : t("readAi", { source })}</p>}
       {pdfRows && reviewNode}
       <p className="mt-2 text-xs text-muted">{t("fromApps")}</p>

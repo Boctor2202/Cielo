@@ -192,7 +192,7 @@ export async function mapTable(header: string[], rows: string[][]): Promise<{ so
 }
 
 export class ImportAiError extends Error {
-  constructor(public code: "refused" | "too_long") {
+  constructor(public code: "refused" | "too_long" | "timeout") {
     super(code);
   }
 }

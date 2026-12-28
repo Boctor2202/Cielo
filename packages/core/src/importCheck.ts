@@ -42,6 +42,8 @@ export interface ImportCheck {
   flags: Record<number, RowFlag[]>;
   /** rows left out as already in the logbook (by row index), with the flight they match */
   duplicateOf: Record<number, DuplicateMatch>;
+  /** kept flights that would be saved without an aircraft type, and their registrations (most flown first) */
+  noType: { flights: number; registrations: string[] };
 }
 
 /** Same minute, or a one-minute rounding (decimal hours in the file). */
@@ -129,7 +131,11 @@ export function checkImport(rows: ImportedRow[], built: { rowIndex: number; flig
   for (const l of lines) for (const row of l.rows) if (l.field !== "vfr" && l.field !== "fstd") add(row, l.field);
   for (const row of timesToCheck) add(row, "times");
   for (const row of airportsToCheck) add(row, "airport");
-  return { lines, rejected, kept: built.length, timesToCheck, airportsToCheck, flags, duplicateOf };
+  const untyped = built.filter((b) => !b.flight.isFstd && !b.flight.aircraftTypeIcao && !b.flight.aircraftModel);
+  const perReg = new Map<string, number>();
+  for (const { flight } of untyped) if (flight.registration) perReg.set(flight.registration, (perReg.get(flight.registration) ?? 0) + 1);
+  const noType = { flights: untyped.length, registrations: [...perReg].sort((a, b) => b[1] - a[1]).map(([r]) => r) };
+  return { lines, rejected, kept: built.length, timesToCheck, airportsToCheck, flags, duplicateOf, noType };
 }
 
 /** The logbook's totals once an import is saved: all time (flights and simulator) and flight time alone. */

@@ -1577,6 +1577,7 @@
         "error": "No se ha podido leer este PDF. Envíenoslo desde \"Informar de un problema\" y añadiremos su formato.",
         "mapping": "Reconociendo las columnas…",
         "none": "No se ha encontrado ningún vuelo en este documento.",
+        "timeout": "La lectura de este documento ha tardado demasiado. Envíe menos páginas a la vez, o una exportación CSV o Excel de su libro: se lee al momento.",
         "busy": "El lector está ocupado, inténtelo de nuevo dentro de un minuto.",
         "too_big": "Este PDF pesa demasiado para enviarlo (más de 3 MB, normalmente un escaneo). Envíe menos páginas cada vez, o fotos de las páginas.",
         "xls": "Formato Excel antiguo (.xls): ábralo en Excel o Numbers, guárdelo como .xlsx o CSV y suéltelo aquí.",
@@ -1732,6 +1733,7 @@
           "page": "Del {from} al {to}: {read} leído para {expected} escrito",
           "pageNoDate": "{read} leído para {expected} escrito"
         },
+        "noType": "{count} vuelo(s) sin tipo de avión ({regs}). Si su archivo tiene una columna de tipo, compruebe que se reconoce. Si no, después de importar, abra Aviones y elija cada tipo: sus vuelos se completan.",
         "dupLine": "{dups} vuelo(s) ya en su libro, dejados de lado · {kept} nuevo(s)",
         "afterAll": "Total general tras la importación",
         "afterFlight": "Total después, sin simulador",

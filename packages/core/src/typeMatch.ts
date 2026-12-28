@@ -16,13 +16,13 @@ const ALIASES: Record<string, string[]> = {
   TBM9: ["TBM900", "TBM910", "TBM930", "TBM940", "TBM960", "900", "910", "930", "940", "960"],
   E50P: ["EMB500", "PHENOM100"],
   E55P: ["EMB505", "PHENOM300"],
-  TECN: ["P2010"],
+  TWEN: ["P2010"],
   B737: ["737700", "BBJ"],
   B738: ["737800", "BBJ2"],
 };
 
 /** Other codes for a type of the list: the official designator where the list has its everyday name, a common slip. */
-const SAME: Record<string, string> = { TRIN: "TB20", TOBA: "TB10", CP10: "CAP2", F900: "FA900", DA7X: "FA7X", DA8X: "FA8X", DA50X: "FA50", AS21: "ASK21", P06T: "TECN2" };
+const SAME: Record<string, string> = { TRIN: "TB20", TOBA: "TB10", CP10: "CAP2", F900: "FA900", DA7X: "FA7X", DA8X: "FA8X", DA50X: "FA50", AS21: "ASK21", P06T: "TECN2", A210: "AAT3", K100: "KODI" };
 
 /**
  * Words of a name: each word, its hyphen-free and space-free forms, its parts, and (for the logbook's text) a

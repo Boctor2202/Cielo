@@ -11,6 +11,10 @@ import { rateLimited } from "@/lib/places";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
+/** The reading is given up before the server cuts it (300 s), so the pilot gets an answer and the failure is logged. */
+const READ_LIMIT_MS = 270_000;
+/** Parts of a PDF read side by side. */
+const PDF_PARALLEL = 12;
 
 /**
  * POST /api/import-any — the universal import. Whatever the pilot has, in one door:
@@ -30,6 +34,7 @@ const MAX_IMAGES = 12;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 export async function POST(req: Request) {
+  const started = Date.now();
   const user = await userFrom(req).catch(() => null);
   if (!user) return Response.json({ error: "unauthorized" }, { status: 401 });
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
@@ -189,7 +194,7 @@ export async function POST(req: Request) {
     } else if (kind === "text" && text.trim()) content = [{ type: "text", text: `Document:\n${text}` }];
     else return Response.json({ error: "bad_request" }, { status: 400 });
     // handwritten pages take more care to read than a printed statement
-    const r = kind === "pdf" ? await extractPdfLegs(Uint8Array.from(Buffer.from(pdf, "base64")), today) : await extractLegs(content, today, kind === "images" ? "high" : "medium");
+    const r = await inTime(started, kind === "pdf" ? extractPdfLegs(Uint8Array.from(Buffer.from(pdf, "base64")), today) : extractLegs(content, today, kind === "images" ? "high" : "medium"));
     await keep(`ai:${r.source}`, r.legs.length);
     if (!r.legs.length) await logImport("none", { reader: r.source });
     // a paper logbook: the flights read against the totals printed at the foot of its pages
@@ -216,6 +221,19 @@ export async function POST(req: Request) {
   }
 }
 
+/** The reading, or a "timeout" error once the time the server gives is nearly spent. */
+async function inTime<T>(started: number, reading: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new ImportAiError("timeout")), Math.max(0, started + READ_LIMIT_MS - Date.now()));
+  });
+  try {
+    return await Promise.race([reading, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * A PDF read a few pages at a time, the parts side by side: a whole logbook or a long statement holds more
  * flights than one answer can carry (it ended "too long"). A part still too long is split again, down to a page.
@@ -239,11 +257,11 @@ async function extractPdfLegs(bytes: Uint8Array, today: string): Promise<Awaited
       return { ...joinParts(halves), legs: halves.flatMap((h) => h.legs), pages: halves.flatMap((h) => h.pages ?? []) };
     }
   };
-  // four parts at a time, results kept in page order
+  // several parts at a time, results kept in page order
   const results: Awaited<ReturnType<typeof extractLegs>>[] = new Array(parts.length);
   let next = 0;
   await Promise.all(
-    Array.from({ length: Math.min(4, parts.length) }, async () => {
+    Array.from({ length: Math.min(PDF_PARALLEL, parts.length) }, async () => {
       for (let k = next++; k < parts.length; k = next++) results[k] = await read(parts[k]!);
     }),
   );

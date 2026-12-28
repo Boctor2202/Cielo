@@ -106,6 +106,9 @@ export function ImportReview({
         <Txt variant="small">{t("irv.counts", { f: flights, s: sessions })}</Txt>
         {source ? <Txt variant="small" color={c.accent}>{source}</Txt> : null}
         {check && Object.keys(dupOf).length ? <Txt style={{ fontWeight: "700" }}>{t("irv.dupLine", { dups: Object.keys(dupOf).length, kept: check.kept })}</Txt> : null}
+        {check && check.noType.flights > 0 ? (
+          <Txt variant="small" color={c.warning}>{t("irv.noType", { count: check.noType.flights, regs: check.noType.registrations.slice(0, 6).join(", ") + (check.noType.registrations.length > 6 ? "…" : "") })}</Txt>
+        ) : null}
         {after ? (
           <View style={{ flexDirection: "row", gap: 8 }}>
             {[

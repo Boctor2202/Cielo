@@ -48,3 +48,11 @@ describe("simulator sessions", () => {
     expect(c.flags).toEqual({});
   });
 });
+
+describe("flights read without an aircraft type", () => {
+  it("are counted with their registrations, most flown first; simulators and typed flights are not", () => {
+    const x: Partial<Flight>[] = [{ registration: "F-HGDA" }, { registration: "F-HGDB" }, { registration: "F-HGDB" }, { registration: "F-HGDC", aircraftTypeIcao: "A320" }, { isFstd: true }];
+    const c = checkImport(x.map((_, i) => row(i, {})), x.map((f, i) => ({ rowIndex: i, flight: fl(60, f) })));
+    expect(c.noType).toEqual({ flights: 3, registrations: ["F-HGDB", "F-HGDA"] });
+  });
+});

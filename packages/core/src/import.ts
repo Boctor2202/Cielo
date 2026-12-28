@@ -97,7 +97,7 @@ const norm = (s: string) =>
 
 /* ---------- what a column's values look like ---------- */
 
-type Kind = "date" | "icao" | "clock" | "duration" | "reg" | "regLoose" | "actype" | "func" | "int" | "text" | "hm" | "bool" | "pfpm";
+type Kind = "date" | "icao" | "clock" | "duration" | "reg" | "regLoose" | "actype" | "func" | "int" | "text" | "hm" | "bool" | "pfpm" | "typeName";
 
 const DATE_RE = /^(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})([ t]\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?\s*(z|utc)?)?$/i;
 /** 15-Mar-2024, 15 Mar 2024, 15 mars 2024, Mar 15, 2024, March 15 2024 */
@@ -131,7 +131,7 @@ const FUNC_RE = /^(pic|sic|picus|p1|p2|p1s|p1us|fo|f\/o|cdb|opl|cpt|capt|captain
 type Profile = Record<Kind, number> & { filled: number };
 
 function profile(values: string[]): Profile {
-  const p: Profile = { date: 0, icao: 0, clock: 0, duration: 0, reg: 0, regLoose: 0, actype: 0, func: 0, int: 0, text: 0, hm: 0, bool: 0, pfpm: 0, filled: 0 };
+  const p: Profile = { date: 0, icao: 0, clock: 0, duration: 0, reg: 0, regLoose: 0, actype: 0, func: 0, int: 0, text: 0, hm: 0, bool: 0, pfpm: 0, typeName: 0, filled: 0 };
   const vals = values.map((v) => v.trim()).filter(Boolean);
   if (!vals.length) return p;
   for (const v of vals) {
@@ -143,6 +143,8 @@ function profile(values: string[]): Profile {
     if (REG_RE.test(u)) p.reg++;
     if (/^[A-Z][A-Z0-9]{4,5}$/.test(u) && u === v) p.regLoose++;
     if (TYPE_RE.test(u) && /\d/.test(u)) p.actype++;
+    // a type written out: "A220-300", "172S", "DA42 VI", "A318/A320" (letters and digits, not a time, a date or a registration)
+    if (/[a-z]/i.test(v) && /\d/.test(v) && v.length <= 40 && !DATE_RE.test(v) && !isNamedDate(v) && !CLOCK_RE.test(v) && !DUR_RE.test(v) && !REG_RE.test(u)) p.typeName++;
     if (FUNC_RE.test(v)) p.func++;
     if (/^\d{1,2}$/.test(v)) p.int++;
     if (/^\d{1,4}[:h]\d{2}(:\d{2})?$|^\d{1,3}[.,]\d{1,2}$/.test(v)) p.hm++;
@@ -164,7 +166,8 @@ function fit(field: ImportField, p: Profile): number {
     case "out": case "off": case "on": case "in": return p.clock;
     // registrations without their hyphen (PHXYZ, FHZUN) as some apps store them
     case "registration": return Math.max(p.reg, p.regLoose * 0.6, p.actype * 0.3);
-    case "type": return Math.max(p.actype, p.text * 0.6);
+    // a column that holds registrations is never the type, whatever its title ("Aircraft")
+    case "type": return p.reg > 0.7 ? 0 : Math.max(p.actype, p.text * 0.6);
     case "function": return p.func;
     case "total": case "night": case "ifr": case "pic": case "picus": case "copilot": case "dual": case "instructor": case "multiPilot":
     case "singleEngine": case "multiEngine": case "xc": case "fstdTime":
@@ -248,6 +251,8 @@ export function detectMapping(header: string[], sample: string[][] = []): Record
   else if (result.arr === -1) take("arr", apts.find((i) => i > result.dep) ?? apts[0]);
   take("registration", free((p) => p.reg > 0.7)[0]);
   take("type", free((p) => p.actype > 0.7 && p.reg < 0.3)[0]);
+  // else a type written out ("A220-300", "172S"), under a title that says so: designators, when there are any, come first
+  take("type", free((p) => Math.max(p.actype, p.typeName, p.text) > 0.7 && p.reg < 0.3).find((i) => /\b(type|typ|tipo|variant|variante|equipment|equip|model|modele|muster|modelo|icao type|aircraft|avion|aeronef|flugzeug|aeronave)\b/.test(norm(header[i]!)) && !/\b(sim|simulator|fstd|flight|vol|operation|name|class|category|remarks?)\b/.test(norm(header[i]!))));
   take("function", free((p) => p.func > 0.7)[0]);
 
   // clock times: block out / in (and takeoff / landing when there are four), in file order
