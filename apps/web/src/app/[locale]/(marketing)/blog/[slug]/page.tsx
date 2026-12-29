@@ -89,7 +89,9 @@ export default async function PostPage({ params }: { params: Promise<{ locale: L
       <p className="mt-4 text-lg text-muted">{c.excerpt}</p>
       <div className="mt-10 space-y-5 text-[17px] leading-relaxed">
         {c.body.map((para, i) =>
-          para.startsWith("## ") ? (
+          para.startsWith("| ") ? (
+            <Grid key={i} text={para} />
+          ) : para.startsWith("## ") ? (
             <h2 key={i} className="pt-4 text-2xl font-bold tracking-tight">
               {para.slice(3)}
             </h2>
@@ -128,6 +130,27 @@ export default async function PostPage({ params }: { params: Promise<{ locale: L
   );
 }
 
+/** A Markdown table: its first row is the header, its first column the name of each row. Scrolls sideways on a phone. */
+function Grid({ text }: { text: string }) {
+  const [head, , ...rows] = text.split("\n").map((l) => l.split("|").slice(1, -1).map((c) => c.trim()));
+  return (
+    <div className="overflow-x-auto rounded-xl border border-border lg:-mx-24" tabIndex={0} role="region" aria-label={head[0]}>
+      <table className="w-full min-w-[720px] text-left text-sm leading-snug">
+        <thead className="bg-surface">
+          <tr>{head.map((c) => <th key={c} scope="col" className="px-3 py-2.5 font-semibold">{c}</th>)}</tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {rows.map((r) => (
+            <tr key={r[0]} className="align-top">
+              {r.map((c, k) => (k ? <td key={k} className="px-3 py-2.5 text-muted">{c}</td> : <th key={k} scope="row" className="px-3 py-2.5 font-semibold">{c}</th>))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /** A paragraph with its links: "[label](https://…)" goes to the official text, "[label](/blog/…)" to another page of the site. */
 function Linked({ text, locale }: { text: string; locale: string }) {
   const parts = text.split(/(\[[^\]]+\]\((?:https:\/\/|\/)[^)\s]*\))/g);
@@ -138,7 +161,8 @@ function Linked({ text, locale }: { text: string; locale: string }) {
         if (inner) {
           const [, label, path] = inner;
           const blog = /^\/blog\/([\w-]+)$/.exec(path);
-          const href = blog ? postHref(blog[1])(locale) : (path as StaticPathname);
+          const vs = /^\/vs\/([\w-]+)$/.exec(path);
+          const href = vs ? { pathname: "/vs/[slug]" as const, params: { slug: vs[1] } } : blog ? postHref(blog[1])(locale) : (path as StaticPathname);
           return (
             <Link key={i} href={href} className="font-medium text-accent underline underline-offset-2">
               {label}

@@ -18,6 +18,7 @@ export const PILOT_LOGBOOK = {
     { q: "How much does it cost?", a: `The first ${TRIAL_DAYS} days are free, without a card. After that, Basic costs €${p.basic.yearly} a year and Max €${p.premium.yearly} a year. You can still read and export your logbook after cancelling.` },
   ],
   links: [
+    { label: "The ten main logbook apps compared", href: postHref("meilleurs-carnets-de-vol-electroniques")("en") },
     { label: "Geardown vs LogTen Pro", href: vs("logten-pro") },
     { label: "Geardown vs ForeFlight Logbook", href: vs("foreflight") },
     { label: "Geardown vs CrewLounge PILOTLOG", href: vs("crewlounge-pilotlog") },

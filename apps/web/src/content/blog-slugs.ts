@@ -3,6 +3,7 @@
  * POSTS) is in French. The addresses used before redirect both ways (next.config.ts): never remove one.
  */
 export const EN_SLUGS: Record<string, string> = {
+  "meilleurs-carnets-de-vol-electroniques": "best-pilot-logbook-apps",
   "oro-ftl-limites-temps-de-vol": "easa-flight-time-limitations-oro-ftl",
   "carnet-de-vol-reglementation-pays": "pilot-logbook-requirements-by-country",
   "endossements-faa-ac-61-65": "faa-endorsements-ac-61-65k",
