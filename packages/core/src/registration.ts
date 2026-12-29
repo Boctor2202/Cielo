@@ -10,3 +10,6 @@ export function normalizeRegistration(raw?: string): string | undefined {
   return r;
 }
 
+
+/** An EASA qualification number written as the registration ("EU-A0123"): the device is a simulator, whatever its type says. */
+export const isFstdNumber = (registration?: string) => /^EU[- ]?A[- ]?\d{3,5}$/i.test((registration ?? "").trim());

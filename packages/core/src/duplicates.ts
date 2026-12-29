@@ -1,3 +1,4 @@
+import { isFstdNumber } from "./registration";
 import { crewOf, personKey } from "./crewStats";
 import type { Flight } from "./types";
 
@@ -40,6 +41,8 @@ export function findDuplicate(f: F, logbook: F[]): DuplicateMatch | null {
       if (e.date === f.date && e.registration && e.registration === f.registration && (e.fstdMin || 0) === (f.totalMin || 0)) return { kind: "exact", flight: e };
       continue;
     }
+    // the other way round: a session of the file that an earlier import logged here as a flight
+    if (f.isFstd && !e.isFstd && isFstdNumber(f.registration) && e.date === f.date && e.registration === f.registration && (f.fstdMin || 0) === (e.totalMin || 0)) return { kind: "exact", flight: e };
     if (!!e.isFstd !== !!f.isFstd) continue;
     if (f.isFstd) {
       if (e.date === f.date && Math.abs((e.fstdMin || 0) - (f.fstdMin || 0)) <= 5) return { kind: (e.fstdMin || 0) === (f.fstdMin || 0) ? "exact" : "probable", flight: e };

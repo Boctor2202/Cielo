@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { analyseTable, applyImportChoices, detectDelimiter, editImportedRow, legsToRows, normalizeRegistration, parseCsv, parseDuration, parseFlexibleDate, rowsToFlights, sheetCellText } from "../src";
+import { analyseTable, applyImportChoices, detectDelimiter, editImportedRow, findDuplicate, legsToRows, normalizeRegistration, parseCsv, parseDuration, parseFlexibleDate, rowsToFlights, sheetCellText } from "../src";
 
 /**
  * Real-world logbook files, read end to end as the apps read them: delimiter, header row, column mapping, date
@@ -277,6 +277,22 @@ describe("the check before importing", () => {
 });
 
 describe("training devices written as aircraft", () => {
+  it("takes an EASA qualification number as a simulator, in a table, a PDF and against a flight already logged", () => {
+    const a = analyseTable([
+      ["Date", "From", "To", "Aircraft ID", "Aircraft Type", "Total Time", "PIC", "IFR"],
+      ["2024-03-16", "EGLC", "LFLB", "EU-A0123", "C525 M2", "2:00", "2:00", "2:00"],
+      ["2024-03-17", "EGLC", "LFLB", "F-HXYZ", "C525 M2", "2:00", "2:00", "2:00"],
+    ]);
+    const [sim, flight] = rowsToFlights(a.rows, a.mapping, { dateOrder: a.dateOrder });
+    expect(sim!.input).toMatchObject({ isFstd: true, fstdMin: 120, registration: "EU-A0123" });
+    expect(flight!.input).toMatchObject({ isFstd: false });
+    const [leg] = legsToRows([{ date: "2024-03-16", dep: "EGLC", arr: "LFLB", registration: "EU-A0123", aircraftType: "C525 M2", totalMin: 120, picMin: 120 }], (c) => c, { function: "PIC", pilotFlying: true });
+    expect(leg!.input).toMatchObject({ isFstd: true, fstdMin: 120, registration: "EU-A0123" });
+    const base = { id: "a", date: "2024-03-16", outUtc: undefined, offUtc: undefined, deletedAt: null, registration: "EU-A0123" };
+    const logged = { ...base, depIcao: "EGLC", arrIcao: "LFLB", totalMin: 120, isFstd: false, fstdMin: 0 };
+    expect(findDuplicate({ ...base, id: "b", depIcao: "FSTD", arrIcao: "FSTD", totalMin: 0, isFstd: true, fstdMin: 120 } as never, [logged as never])?.flight.id).toBe("a");
+  });
+
   it("takes a SIM registration or an ALSIM / FNPT type as a simulator session, not flight time", () => {
     const table = [
       ["flight_date", "departure_airport", "arrival_airport", "aircraft_registration", "aircraft_model", "total_flight_time", "landings_day", "is_simulator"],
