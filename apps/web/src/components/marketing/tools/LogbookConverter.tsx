@@ -22,7 +22,8 @@ export function LogbookConverter({ locale }: { locale: Locale }) {
   const [loaded, setLoaded] = useState<{ lib: Lib; airports: AirportIndex; source: Source; name: string } | null>(null);
   const [error, setError] = useState<ConvertError | "error" | null>(null);
   const [busy, setBusy] = useState<"read" | "pdf" | "xlsx" | null>(null);
-  const [fn, setFn] = useState<DefaultFunction>("PIC");
+  // null: as the file says when it writes function times, else PIC
+  const [picked, setFn] = useState<DefaultFunction | null>(null);
   const [order, setOrder] = useState<DateOrder | undefined>();
   const [pilot, setPilot] = useState("");
   const [licence, setLicence] = useState("");
@@ -35,7 +36,7 @@ export function LogbookConverter({ locale }: { locale: Locale }) {
     setLoaded(null);
     setDone(false);
     setOrder(undefined);
-    setFn("PIC");
+    setFn(null);
     try {
       const [lib, { loadAirports }] = await Promise.all([import("@/lib/converter"), import("@/lib/airports")]);
       const [airports, source] = await Promise.all([loadAirports(), read(lib)]);
@@ -51,11 +52,15 @@ export function LogbookConverter({ locale }: { locale: Locale }) {
   const result = useMemo(() => {
     if (!loaded) return null;
     try {
-      return loaded.lib.convert(loaded.source, loaded.airports, { function: fn, dateOrder: order });
+      const run = (f: DefaultFunction) => loaded.lib.convert(loaded.source, loaded.airports, { function: f, dateOrder: order });
+      if (picked) return run(picked);
+      const r = run("FILE");
+      return r.hasFunctions || !r.noFunction ? r : run("PIC");
     } catch {
       return null;
     }
-  }, [loaded, fn, order]);
+  }, [loaded, picked, order]);
+  const fn: DefaultFunction = picked ?? (result?.hasFunctions ? "FILE" : "PIC");
 
   async function download(kind: "pdf" | "xlsx") {
     if (!result) return;
@@ -81,9 +86,9 @@ export function LogbookConverter({ locale }: { locale: Locale }) {
 
   const fd = (d?: string) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString(DATE_LOCALE[locale], { day: "numeric", month: "long", year: "numeric" }) : "");
   const table = loaded?.source.kind === "table" ? loaded.source.table : null;
-  const lines = result?.check.lines.filter((l) => (FIELDS as readonly string[]).includes(l.field) && (l.geardown || l.file)) ?? [];
+  const lines = result?.lines.filter((l) => (FIELDS as readonly string[]).includes(l.field) && (l.converted || l.file)) ?? [];
   const value = (field: string, v?: number) => (v === undefined ? t.absent : field === "landings" ? String(v) : formatDuration(v));
-  const differs = lines.some((l) => l.rows.length);
+  const differs = lines.some((l) => l.differs);
   const empty = !!loaded && !result?.flights.length;
   const app = loaded?.source.kind === "table" ? loaded.source.app : loaded?.source.app;
 
@@ -123,7 +128,7 @@ export function LogbookConverter({ locale }: { locale: Locale }) {
               <label className="mt-4 block rounded-xl border border-[var(--warning)] p-4">
                 <span className="text-sm font-semibold">{t.noFunction(result.noFunction)}</span>
                 <select className="input mt-2" value={fn} onChange={(e) => setFn(e.target.value as DefaultFunction)}>
-                  {(["PIC", "SIC", "DUAL"] as const).map((f) => <option key={f} value={f}>{t.functions[f]}</option>)}
+                  {(["FILE", "PIC", "SIC", "DUAL"] as const).filter((f) => f !== "FILE" || result.hasFunctions).map((f) => <option key={f} value={f}>{t.functions[f]}</option>)}
                 </select>
               </label>
             ) : null}
@@ -140,12 +145,14 @@ export function LogbookConverter({ locale }: { locale: Locale }) {
                   <tr key={l.field}>
                     <th scope="row" className="py-2 text-left font-medium">{t.fields[l.field as (typeof FIELDS)[number]]}</th>
                     <td className="num py-2 text-right text-muted">{value(l.field, l.file)}</td>
-                    <td className={`num py-2 text-right font-semibold ${l.rows.length ? "text-[var(--warning)]" : ""}`}>{value(l.field, l.geardown)}</td>
+                    <td className={`num py-2 text-right font-semibold ${l.differs ? "text-[var(--warning)]" : ""}`}>{value(l.field, l.converted)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
             {result.opening.totalMin ? <p className="mt-3 text-sm">{t.carried(formatDuration(result.opening.totalMin))}</p> : null}
+            {result.simInTotal ? <p className="mt-3 text-sm">{t.simInTotal(formatDuration(result.simInTotal))}</p> : null}
+            {result.noTime ? <p className="mt-3 text-sm">{t.noTime(result.noTime)}</p> : null}
             <p className="mt-3 text-xs text-muted">{differs ? `${t.differs} ` : ""}{t.computed}</p>
             {result.check.rejected.length ? (
               <details className="mt-4 rounded-xl border border-border p-4 text-sm">

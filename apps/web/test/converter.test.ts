@@ -30,7 +30,7 @@ describe("the public converter", () => {
       const r = convert(sourceFromTable(parseCsv(readFileSync(f, "utf8"))), airports, { function: "PIC" });
       expect(r.flights.length).toBeGreaterThan(0);
       const total = r.check.lines.find((l) => l.field === "total")!;
-      if (total.file !== undefined) expect(Math.abs(total.file - total.geardown)).toBeLessThanOrEqual(r.flights.length);
+      if (total.file !== undefined) expect(Math.abs(total.file - total.geardown)).toBe(0);
       expect(r.first! <= r.last!).toBe(true);
     });
 
@@ -49,6 +49,22 @@ describe("the public converter", () => {
     expect([r.totals.copilotMin, r.totals.picMin]).toEqual([195, 0]);
     // the second line takes the type of the first, same registration
     expect(r.flights[1]!.aircraftTypeIcao).toBe("A320");
+  });
+
+  const LOGTEN = "Date,From,To,Out,In,Aircraft ID,Aircraft Type,Total Time,PIC,Night,Simulator,Day Ldg,Remarks\n";
+  it("a LogTen file with a previous logbook, a simulator session and empty cells: the file's own totals", () => {
+    const s = sourceFromTable(parseCsv(LOGTEN + "2020-01-01,LFPG,LFPG,,,FICTIF,FICTIF,1000:00,800:00,50:00,,900,totaux antérieurs\n2026-11-05,LFPG,LEMD,16:05,18:17,F-HXYZ,A320,2:12,2:12,,,1,\n2026-11-06,LEMD,LFPG,05:50,07:55,F-HXYZ,A320,2:00,,0:30,,0,\n2026-11-07,LFPG,LFMN,07:10,08:45,F-HXYZ,A320,1:30,1:30,,,1,\n"));
+    const r = convert(s, airports, { function: "FILE" });
+    const line = (f: string) => r.lines.find((l) => l.field === f)!;
+    expect(r.opening.totalMin).toBe(60_000);
+    expect(line("total")).toMatchObject({ file: 60_000 + 132 + 120 + 90, converted: 60_000 + 132 + 120 + 90, differs: false });
+    // the night cell left empty is no night, the flight without function time stays without
+    expect(line("night")).toMatchObject({ file: 3030, converted: 3030 });
+    expect(line("pic")).toMatchObject({ file: 48_000 + 222, converted: 48_000 + 222 });
+    expect(line("landings").converted).toBe(902);
+    expect([r.noFunction, r.totals.copilotMin]).toEqual([1, 0]);
+    expect(convert(s, airports, { function: "SIC" }).totals.copilotMin).toBe(120);
+    expect(r.totals.totalMin).toBe(line("total").converted);
   });
 
   it("days before months can be chosen", () => {

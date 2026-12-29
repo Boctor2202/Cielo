@@ -19,6 +19,8 @@ export function assembleFlight(
     explicit?: ExplicitTimes;
     source?: Flight["source"];
     rosterEventId?: string | null;
+    /** the written total always wins, to the minute (a conversion), not only when it is over 5 minutes from the clocks */
+    exactTotal?: boolean;
   },
 ): Flight {
   const { type, aircraft, existing } = opts;
@@ -28,7 +30,7 @@ export function assembleFlight(
 
   // Files with totals but no clock times, or whose times disagree with the total written: trust the total (the
   // logbook's own figure; a misread or mistyped hour must not add or remove flight time).
-  if (ex.total !== undefined && !input.isFstd && (d.totalMin === 0 || Math.abs(d.totalMin - ex.total) > 5)) {
+  if (ex.total !== undefined && !input.isFstd && (d.totalMin === 0 || Math.abs(d.totalMin - ex.total) > (opts.exactTotal ? 0 : 5))) {
     const total = ex.total;
     d.totalMin = total;
     d.airMin = total;
