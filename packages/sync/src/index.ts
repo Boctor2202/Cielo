@@ -97,6 +97,9 @@ function isPushable(table: TableName, row: AnyRow, pilotId: string): boolean {
     case "aircraft_types":
       // Public reference rows (ownerPilotId null) are read-only for clients.
       return row.ownerPilotId === pilotId;
+    case "flight_revisions":
+      // entries the server wrote (a signature by link, a correction): brought to the device, never sent back (refused)
+      return row.pilotId === pilotId && row.source !== "server";
     default:
       return row.pilotId === pilotId;
   }
@@ -277,9 +280,10 @@ export function createSupabaseSync(options: SupabaseSyncOptions): SupabaseSync {
       if (next === after) throw new Error("pagination did not advance");
       after = next;
     }
-    const local = ((await store.all(table)) as unknown as AnyRow[]).filter((r) => isPushable(table, r, pilotId));
+    const local = ((await store.all(table)) as unknown as AnyRow[]).filter((r) => r.pilotId === pilotId);
     const localIds = new Set(local.map((r) => r.id));
     const toPush = local.filter((r) => {
+      if (!isPushable(table, r, pilotId)) return false;
       const s = server.get(r.id);
       return s === undefined || time(r.updatedAt) > time(s);
     });

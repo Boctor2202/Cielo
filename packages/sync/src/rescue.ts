@@ -17,6 +17,8 @@ const EPOCH = "1970-01-01T00:00:00.000Z";
 const lastPush = (t: TableName) => `lastPush:${t}`;
 const mine = (table: TableName, r: Record<string, unknown>, pilotId: string) =>
   table === "pilots" ? r.id === pilotId : table === "aircraft_types" ? r.ownerPilotId === pilotId : r.pilotId === pilotId;
+/** written by the server: already there, never sent by a device */
+const fromServer = (table: TableName, r: Record<string, unknown>) => table === "flight_revisions" && r.source === "server";
 
 /** Rows of this pilot changed on this device and not pushed yet. */
 export async function unsyncedCount(store: LocalStore, pilotId: string): Promise<number> {
@@ -24,7 +26,7 @@ export async function unsyncedCount(store: LocalStore, pilotId: string): Promise
   for (const table of SYNC_TABLES) {
     const since = (await store.getMeta(lastPush(table))) ?? EPOCH;
     const rows = (await store.changedSince(table, since)) as unknown as Record<string, unknown>[];
-    n += rows.filter((r) => mine(table, r, pilotId) && String(r.updatedAt) > since).length;
+    n += rows.filter((r) => mine(table, r, pilotId) && !fromServer(table, r) && String(r.updatedAt) > since).length;
   }
   return n;
 }

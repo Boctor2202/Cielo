@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AircraftType, Flight, Pilot, TableName } from "@cielo/core";
-import { createSupabaseSync, lastPullKey, lastPushKey } from "../src/index";
+import { createSupabaseSync, lastPullKey, lastPushKey, unsyncedCount } from "../src/index";
 import { markPilotFields } from "@cielo/core";
 import { FakeSupabase, MemoryStore } from "./fakes";
 
@@ -334,5 +334,22 @@ describe("full comparison with the server", () => {
     expect(res.ok).toBe(false);
     expect(res.errors[0]?.message).toContain("row f005");
     expect(fake.table("flights").size).toBe(947);
+  });
+});
+
+describe("history entries written by the server", () => {
+  const rev = (id: string, source: string, at: string) => ({ id, createdAt: at, updatedAt: at, deletedAt: null, pilotId: ME, flightId: "f1", at, action: "update", source, changes: [] });
+  it("are brought to the device and never sent back, the pilot's own still are", async () => {
+    const { store, fake, sync } = setup(["flight_revisions"]);
+    fake.table("flight_revisions").set("srv", { id: "srv", created_at: "2026-11-10T10:00:00.000000+00:00", updated_at: "2026-11-10T10:00:00.000000+00:00", deleted_at: null, pilot_id: ME, flight_id: "f1", at: "2026-11-10T10:00:00.000000+00:00", action: "update", source: "server", changes: [] });
+    expect((await sync.syncNow()).pulled.flight_revisions).toBe(1);
+    await store.bulkPut("flight_revisions", [rev("mine", "ios", "2026-11-10T11:00:00.000Z")] as never);
+    expect(await unsyncedCount(store, ME)).toBe(1);
+    fake.requests = [];
+    const again = await sync.syncNow();
+    expect(again.ok).toBe(true);
+    expect(again.pushed.flight_revisions).toBe(1);
+    expect(fake.table("flight_revisions").has("mine")).toBe(true);
+    expect(await unsyncedCount(store, ME)).toBe(0);
   });
 });
