@@ -2771,7 +2771,11 @@
         "birthDate": "Geburtsdatum",
         "authority": "Lizenzbehörde",
         "currentTypes": "Aktuelle Muster",
-        "currentTypesHint": "Die Luftfahrzeuge, die Sie derzeit fliegen (ICAO-Kennungen). Drücken Sie nach jedem die Eingabetaste.",
+        "currentTypesHint": "Die Muster, die Sie derzeit fliegen. Geben Sie einen Namen oder ein Modell ein: Der ICAO-Code wird automatisch eingetragen.",
+        "searchType": "Latitude, A320, 737-800…",
+        "addType": "Muster hinzufügen…",
+        "unknownType": "Nicht in unserer Liste: diesen Code verwenden",
+        "noType": "Kein Muster gefunden. Versuchen Sie einen anderen Namen oder den ICAO-Code.",
         "emailChange": "Ändern unter Einstellungen › Konto"
       },
       "details": "Pilotenangaben",

@@ -9,6 +9,8 @@ type TypeRef = { icao: string; manufacturer: string; model: string };
 
 /** Names the reference list does not spell out (marketing names, sub-models). */
 const ALIASES: Record<string, string[]> = {
+  C680: ["680"],
+  C68A: ["680A"],
   P46T: ["M500", "M600", "M700", "500TP", "600TP", "701TP", "MERIDIAN"],
   PA46: ["MALIBU", "MIRAGE", "M350"],
   TBM7: ["TBM700", "700A", "700B", "700C2"],
@@ -162,4 +164,41 @@ export function retypeLogbook<
     if (t && (raw || !f.isFstd)) outF.push({ id: f.id, icao: t.icao, model: `${t.manufacturer} ${t.model}` });
   }
   return { flights: outF, aircraft: outA };
+}
+
+const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+const squeeze = (s: string) => plain(s).replace(/[^A-Z0-9]/g, "");
+
+/**
+ * Aircraft types for what a pilot types: the ICAO code, the name on the nose ("Latitude"), the maker's model
+ * ("680A", "737-800") or the type rating ("C680A"), in any order and with or without hyphens. Best first.
+ */
+export function searchAircraftTypes<T extends TypeRef & { classOrTypeRating?: string; deletedAt?: string | null }>(types: readonly T[], query: string, limit = 8): T[] {
+  const words = plain(query).split(/\s+/).map(squeeze).filter(Boolean);
+  const whole = squeeze(query);
+  if (!whole) return [];
+  const ranked: { t: T; rank: number }[] = [];
+  for (const t of types) {
+    if (t.deletedAt) continue;
+    const icao = squeeze(t.icao);
+    const rating = squeeze(t.classOrTypeRating ?? "");
+    const names = [t.manufacturer, t.model, ...(ALIASES[t.icao] ?? [])];
+    const hay = [icao, rating, ...names.map(squeeze)].join(" ");
+    const starts = [icao, ...names.flatMap((n) => [squeeze(n), ...plain(n).split(/[^A-Z0-9]+/)])];
+    let rank: number;
+    if (icao === whole) rank = 0;
+    else if (rating === whole) rank = 1;
+    else if (icao.startsWith(whole)) rank = 2;
+    else if (words.every((w) => starts.some((x) => x.startsWith(w)))) rank = 3;
+    else if (words.every((w) => hay.includes(w)) || hay.includes(whole)) rank = 4;
+    else continue;
+    ranked.push({ t, rank });
+  }
+  return ranked.sort((a, b) => a.rank - b.rank || a.t.icao.localeCompare(b.t.icao)).slice(0, limit).map((x) => x.t);
+}
+
+/** The name behind a code ("C68A" → "Cessna Citation Latitude"), undefined for a code the list does not know. */
+export function aircraftTypeName(types: readonly TypeRef[] | undefined, icao: string): string | undefined {
+  const t = types?.find((x) => x.icao.toUpperCase() === icao.trim().toUpperCase());
+  return t && `${t.manufacturer} ${t.model}`.trim();
 }

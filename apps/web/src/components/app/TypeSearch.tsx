@@ -2,9 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { AircraftType } from "@cielo/core";
-
-const fold = (s: string) => s.toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+import { searchAircraftTypes, type AircraftType } from "@cielo/core";
 
 /**
  * The aircraft type, searched by ICAO code, maker or model ("A320", "Airbus", "Citation"): the best few
@@ -17,24 +15,7 @@ export function TypeSearch({ value, onChange, types, disabled }: { value: string
   const list = useRef<HTMLUListElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
 
-  const hits = useMemo(() => {
-    const q = fold(value.trim());
-    if (!types?.length) return [];
-    if (!q) return [];
-    const words = q.split(/\s+/);
-    return types
-      .map((t) => {
-        const hay = fold(`${t.icao} ${t.manufacturer} ${t.model}`);
-        if (!words.every((w) => hay.includes(w))) return null;
-        // the code itself first, then codes starting with it, then the rest
-        const rank = t.icao === q ? 0 : t.icao.startsWith(q) ? 1 : fold(t.model).startsWith(q) ? 2 : 3;
-        return { t, rank };
-      })
-      .filter((x): x is { t: AircraftType; rank: number } => !!x)
-      .sort((a, b) => a.rank - b.rank || a.t.icao.localeCompare(b.t.icao))
-      .slice(0, 8)
-      .map((x) => x.t);
-  }, [value, types]);
+  const hits = useMemo(() => searchAircraftTypes(types ?? [], value), [value, types]);
 
   useLayoutEffect(() => {
     if (!open) return;

@@ -2771,7 +2771,11 @@
         "birthDate": "Date de naissance",
         "authority": "Autorité de la licence",
         "currentTypes": "Types actuels",
-        "currentTypesHint": "Les avions que vous pilotez en ce moment (codes OACI). Appuyez sur Entrée après chacun.",
+        "currentTypesHint": "Les avions que vous pilotez en ce moment. Tapez un nom ou un modèle : le code OACI se met tout seul.",
+        "searchType": "Latitude, A320, 737-800…",
+        "addType": "Ajouter un avion…",
+        "unknownType": "Absent de notre liste : utiliser ce code",
+        "noType": "Aucun avion trouvé. Essayez un autre nom, ou son code OACI.",
         "emailChange": "Modifier dans Paramètres › Compte"
       },
       "details": "Fiche pilote",
