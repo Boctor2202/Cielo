@@ -13,7 +13,9 @@ import {
   formatDuration,
   ftlMargins,
   goalProgress,
+  widgetDayPlace,
   widgetDues,
+  widgetDutyName,
   widgetFtlDuties,
   widgetMoments,
   widgetMonths,
@@ -114,10 +116,10 @@ async function endAll() {
 }
 
 const DUTY_KINDS = new Set(["FLIGHT", "DEADHEAD", "SIM", "GROUND", "STANDBY"]);
-const legLabel = (e: RosterEvent) =>
+const legLabel = (e: RosterEvent, kind: (k: string) => string) =>
   e.kind === "FLIGHT" || e.kind === "DEADHEAD"
     ? [e.flightNumber, e.depIcao && e.arrIcao ? `${e.depIcao} → ${e.arrIcao}` : ""].filter(Boolean).join(" ")
-    : e.title || e.kind;
+    : widgetDutyName(e.title, kind(e.kind));
 
 type Entry<P> = { date: Date; props: P };
 /** A dated entry, only when it shows something else than the one before. */
@@ -145,11 +147,12 @@ export function WidgetSync() {
     if (!WIDGETS_IN_BUILD || Platform.OS !== "ios") return null;
     const now = Date.now();
     const fmt = (m: number) => formatDuration(m, pilot.timeDisplay);
+    const kindText = (k: string) => t(`widget.kind.${k}` as I18nKey);
     const duties = !hasRoster
       ? []
       : rosterEvents
           .filter((e) => !e.deletedAt && DUTY_KINDS.has(e.kind))
-          .map((e) => ({ label: legLabel(e), at: Date.parse(e.reportUtc ?? e.startUtc) }))
+          .map((e) => ({ label: legLabel(e, kindText), at: Date.parse(e.reportUtc ?? e.startUtc) }))
           .filter((d) => d.at > now);
     const dues = [
       ...licenses.filter((l) => !l.deletedAt && l.validUntil).map((l) => ({ label: l.code, until: l.validUntil! })),
@@ -195,15 +198,15 @@ export function WidgetSync() {
         .map((m) => ({ label: t(`dash.ftl.${m.key}` as I18nKey), left: marginText(m, t), ratio: Math.min(1, m.actual / m.limit), level: m.level }));
     };
     const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
-    const dayText = (d: WidgetDay) => (d.kind === "NONE" ? "" : d.kind === "OFF" ? t("widget.off") : d.route.length ? d.route.join(" → ") : d.title || t(`widget.kind.${d.kind}` as I18nKey));
+    const dayText = (d: WidgetDay) => (d.kind === "NONE" ? "" : d.kind === "OFF" ? t("widget.off") : d.route.length ? d.route.join(" → ") : widgetDutyName(d.title, kindText(d.kind)));
     const weekAt = (at: number): WeekWidgetProps["days"] =>
       !hasRoster
         ? []
         : widgetWeek(rosterEvents, at).map((d) => ({
             name: weekday.format(d.at),
             date: String(new Date(d.at).getUTCDate()),
-            // the column of the medium widget is narrow: the last airport, or the kind of day
-            short: d.kind === "NONE" ? "" : d.kind === "OFF" ? t("widget.off") : d.route[d.route.length - 1] ?? t(`widget.kind.${d.kind}` as I18nKey),
+            // the column of the medium widget is narrow: where the day leads (not the base of a round trip), or its kind
+            short: d.kind === "NONE" ? "" : d.kind === "OFF" ? t("widget.off") : widgetDayPlace(d.route) ?? t(`widget.kind.${d.kind}` as I18nKey),
             text: dayText(d),
             time: d.start === undefined ? "" : `${new Date(d.start).toISOString().slice(11, 16)} UTC`,
             kind: d.kind,
@@ -241,7 +244,7 @@ export function WidgetSync() {
       const ahead = dutiesAhead(duties, at);
       const due = widgetDues(dues, at).map((d) => ({ label: d.label, when: dueText(d), level: d.level }));
       // no key left undefined: the entries are stored in iOS preferences, which refuse empty values
-      summary.push({ date, props: { ...hoursOn(date.toISOString().slice(0, 10)), l, ...(ahead[0] ? { next: ahead[0] } : {}), ...(due[0] ? { due: due[0] } : {}) } });
+      summary.push({ date, props: { ...hoursOn(date.toISOString().slice(0, 10)), l, ...(ahead[0] ? { next: { ...ahead[0], day: day.format(ahead[0].at) } } : {}), ...(due[0] ? { due: due[0] } : {}) } });
       next.push({ date, props: { title: l.next, none: hasRoster ? l.none : t("widget.max"), duties: ahead.map((d) => ({ ...d, when: clock(d.at) })) } });
       deadlines.push({ date, props: { title: t("widget.dues"), none: t("widget.noDue"), dues: due } });
       push(ftl, date, { title: t("dash.ftl"), none: hasFtl ? t("ftl.regimeNone") : t("widget.maxFtl"), note: t("widget.indicative"), rows: limitsAt(at) });
@@ -330,7 +333,7 @@ export function WidgetSync() {
         );
         const leg = legs.find((e) => Date.parse(e.endUtc) > now) ?? legs[legs.length - 1];
         const props: DutyProps = {
-          leg: leg ? legLabel(leg) : t("widget.duty"),
+          leg: leg ? legLabel(leg, (k) => t(`widget.kind.${k}` as I18nKey)) : t("widget.duty"),
           std: leg ? Date.parse(leg.startUtc) : undefined,
           reportAt,
           fdpEnd: reportAt + cur.maxFdpMin * 60_000,

@@ -21,6 +21,15 @@ export function widgetMoments(now: number, dutyStarts: readonly number[], days =
 export const dutiesAhead = <T extends { at: number }>(duties: readonly T[], at: number, n = 2): T[] =>
   duties.filter((d) => d.at > at).sort((a, b) => a.at - b.at).slice(0, n);
 
+/**
+ * The words of a duty that is not a flight: its title, unless it is a bare roster code ("ON", "SBY", "RES"), which says
+ * nothing without the roster around it; the kind of duty then stands for it.
+ */
+export function widgetDutyName(title: string | undefined, kind: string): string {
+  const t = (title ?? "").trim();
+  return !t || /^(\d*ON|SBY|STBY|RES|RSV|SIM|GND|[A-Z]{1,2}\d?)$/i.test(t) ? kind : t;
+}
+
 export interface WidgetDue {
   label: string;
   /** days left at that instant; negative once expired */
@@ -50,6 +59,11 @@ export interface WidgetDay {
   /** first report (or start) of the day */
   start?: number;
 }
+/** The one airport that sums up a day of flying: the last one, or the last away from base when the day ends where it began. */
+export const widgetDayPlace = (route: readonly string[]): string | undefined => {
+  const last = route.at(-1);
+  return last !== route[0] ? last : ([...route].reverse().find((a) => a !== last) ?? last);
+};
 const DAY_RANK: Record<string, WidgetDay["kind"]> = { FLIGHT: "FLIGHT", DEADHEAD: "FLIGHT", SIM: "SIM", GROUND: "GROUND", STANDBY: "STANDBY", OFF: "OFF", REST: "OFF", LEAVE: "OFF" };
 const RANK: WidgetDay["kind"][] = ["FLIGHT", "SIM", "GROUND", "STANDBY", "OFF"];
 /** The roster day by day (UTC) from that instant: what each day holds, the most demanding event first. */

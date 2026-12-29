@@ -1,5 +1,5 @@
 import { Gauge, HStack, Image, Spacer, Text, VStack } from "@expo/ui/swift-ui";
-import { containerBackground, font, foregroundStyle, frame, gaugeStyle, lineLimit, minimumScaleFactor, widgetURL } from "@expo/ui/swift-ui/modifiers";
+import { containerBackground, font, foregroundStyle, frame, gaugeStyle, lineLimit, minimumScaleFactor, monospacedDigit, widgetURL } from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 
 /** Home screen and Lock Screen widget: takeoffs and landings of the last 90 days, and until when they count. */
@@ -43,14 +43,14 @@ const Recency = (p: RecencyWidgetProps, env: WidgetEnvironment) => {
         <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(ACCENT), lineLimit(1)]}>{p.title}</Text>
       </HStack>
       <Spacer />
-      {small && first ? <Text modifiers={[font({ size: 30, weight: "bold", design: "monospaced" }), foregroundStyle(COLORS[first.level]), lineLimit(1)]}>{first.count}</Text> : null}
+      {small && first ? <Text modifiers={[font({ size: 30, weight: "bold" }), monospacedDigit(), foregroundStyle(COLORS[first.level]), lineLimit(1)]}>{first.count}</Text> : null}
       {small && first ? <Text modifiers={[font({ size: 14, weight: "semibold" }), foregroundStyle("#FFFFFF"), lineLimit(1), minimumScaleFactor(0.7)]}>{first.label}</Text> : null}
       {small && first ? <Text modifiers={[font({ size: 12 }), foregroundStyle(MUTED), lineLimit(2), minimumScaleFactor(0.8)]}>{first.when}</Text> : null}
       {small
         ? null
         : p.rows.map((r, i) => (
             <HStack key={String(i)} spacing={10}>
-              <Text modifiers={[font({ size: 20, weight: "bold", design: "monospaced" }), foregroundStyle(COLORS[r.level]), lineLimit(1)]}>{r.count}</Text>
+              <Text modifiers={[font({ size: 20, weight: "bold" }), monospacedDigit(), foregroundStyle(COLORS[r.level]), lineLimit(1)]}>{r.count}</Text>
               <Text modifiers={[font({ size: 14, weight: "semibold" }), foregroundStyle("#FFFFFF"), lineLimit(1)]}>{r.label}</Text>
               <Spacer />
               <Text modifiers={[font({ size: 12 }), foregroundStyle(MUTED), lineLimit(1), minimumScaleFactor(0.8)]}>{r.when}</Text>

@@ -1,5 +1,5 @@
 import { HStack, Image, Spacer, Text, VStack } from "@expo/ui/swift-ui";
-import { containerBackground, font, foregroundStyle, frame, lineLimit, minimumScaleFactor, widgetURL } from "@expo/ui/swift-ui/modifiers";
+import { containerBackground, font, foregroundStyle, frame, lineLimit, minimumScaleFactor, monospacedDigit, widgetURL } from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 
 /** Home screen widget: the flight logged last. */
@@ -27,14 +27,14 @@ const LastFlight = (p: LastFlightWidgetProps, env: WidgetEnvironment) => {
       <Spacer />
       {f ? (
         <HStack spacing={small ? 5 : 12}>
-          <Text modifiers={[font({ size: small ? 19 : 30, weight: "bold", design: "monospaced" }), foregroundStyle("#FFFFFF"), lineLimit(1), minimumScaleFactor(0.5)]}>{f.dep}</Text>
+          <Text modifiers={[font({ size: small ? 19 : 30, weight: "bold" }), monospacedDigit(), foregroundStyle("#FFFFFF"), lineLimit(1), minimumScaleFactor(0.5)]}>{f.dep}</Text>
           <Image systemName="arrow.right" size={small ? 11 : 16} color={ACCENT} />
-          <Text modifiers={[font({ size: small ? 19 : 30, weight: "bold", design: "monospaced" }), foregroundStyle("#FFFFFF"), lineLimit(1), minimumScaleFactor(0.5)]}>{f.arr}</Text>
+          <Text modifiers={[font({ size: small ? 19 : 30, weight: "bold" }), monospacedDigit(), foregroundStyle("#FFFFFF"), lineLimit(1), minimumScaleFactor(0.5)]}>{f.arr}</Text>
         </HStack>
       ) : (
         <Text modifiers={[font({ size: 14 }), foregroundStyle("#FFFFFF"), lineLimit(2)]}>{p.none}</Text>
       )}
-      {f ? <Text modifiers={[font({ size: small ? 16 : 18, weight: "semibold", design: "monospaced" }), foregroundStyle(ACCENT), lineLimit(1)]}>{f.time}</Text> : null}
+      {f ? <Text modifiers={[font({ size: small ? 16 : 18, weight: "semibold" }), monospacedDigit(), foregroundStyle(ACCENT), lineLimit(1)]}>{f.time}</Text> : null}
       {f ? <Text modifiers={[font({ size: 12 }), foregroundStyle(MUTED), lineLimit(1), minimumScaleFactor(0.7)]}>{small ? f.date : `${f.date} · ${f.aircraft}`}</Text> : null}
       {f && small ? <Text modifiers={[font({ size: 11 }), foregroundStyle(MUTED), lineLimit(1), minimumScaleFactor(0.7)]}>{f.aircraft}</Text> : null}
     </VStack>

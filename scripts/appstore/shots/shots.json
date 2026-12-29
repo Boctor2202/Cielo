@@ -43,6 +43,20 @@
   },
   {
     "file": {
+      "en": "en/widgets.jpg",
+      "fr": "fr/widgets.jpg"
+    },
+    "en": {
+      "title": "Now on your<br><em>home screen</em>.",
+      "text": "Ten widgets. Roster and FTL ones: Max plan."
+    },
+    "fr": {
+      "title": "Vos heures sur <em>l'écran d'accueil</em>.",
+      "text": "Dix widgets. Roster et FTL : formule Max."
+    }
+  },
+  {
+    "file": {
       "en": "en/cv.jpg",
       "fr": "fr/cv.jpg"
     },
@@ -127,18 +141,7 @@
     }
   },
   {
-    "file": {
-      "en": "en/badges.jpg",
-      "fr": "fr/badges.jpg"
-    },
-    "en": {
-      "title": "Every hour <em>counts</em>.",
-      "text": "Wings, badges and streaks as you fly."
-    },
-    "fr": {
-      "title": "Chaque heure <em>compte</em>.",
-      "text": "Ailes, badges et séries au fil de vos vols."
-    },
+    "file": {},
     "ipad": {
       "file": "types.jpg",
       "en": {

@@ -31,16 +31,14 @@ const TEXT = {
     privacyPolicyUrl: "https://geardown.app/fr/legal/confidentialite",
     supportUrl: "https://geardown.app/fr/contact",
     marketingUrl: "https://geardown.app/fr",
-    promotionalText: "Nouveau : vos prochains services en premier, vos heures de vol restantes et une saisie plus courte. Toutes les fonctions gratuites pendant 30 jours, sans carte.",
-    whatsNew: `• Saisie de vol plus courte : l'essentiel d'abord, votre dernière fonction déjà choisie
-• Vos prochains services en haut d'Activité
-• FTL : les heures qu'il vous reste sous chaque limite, et celle qui arrive en premier
-• Prorogation : le premier jour où renouveler sans raccourcir votre validité
-• Un tutoriel qui montre où se trouvent les choses, et les nouveautés à leur arrivée
-• Votre rétrospective de l'année
-• L'import lit davantage de formats de carnet
-• Roster corrigé : un jour vide n'est plus affiché comme jour OFF, et une option confirmée devient un vol
-• Textes et boutons agrandis`,
+    promotionalText: "Nouveau : dix widgets pour l'écran d'accueil et l'écran verrouillé. Toutes les fonctions gratuites pendant 30 jours, sans carte.",
+    whatsNew: `• Dix widgets : temps total, 90 derniers jours, prochain service, 7 prochains jours, heures FTL restantes, échéances, dernier vol, mois par mois et raccourcis
+• Plusieurs existent aussi pour l'écran verrouillé
+• Jour de vol : votre service sur l'écran verrouillé et dans la Dynamic Island, dès une heure avant la présentation (formule Max)
+• Équipage : notez avec qui vous avez volé et retrouvez vos heures par collègue
+• Statistiques : PIC, SIC, double commande et cross-country pour chaque type d'avion
+• Avions : modifiez une fiche, avec sa photo
+• L'import lit les exports MyFlightbook`,
     description: `Geardown est le carnet de vol électronique des pilotes de ligne, d'affaires et privés, des élèves et des instructeurs. Saisissez un vol en quelques secondes, gardez des totaux justes et soyez prêt pour votre prochain contrôle, entretien ou dossier de licence.
 
 SAISIR PLUS VITE
@@ -59,6 +57,10 @@ RESTER À JOUR
 • Expérience récente : 3 décollages et atterrissages en 90 jours, prorogation SEP / MEP par l'expérience
 • Licences, médical et qualifications avec rappels d'échéance
 • Le premier jour où proroger sans raccourcir votre validité
+
+SUR L'ÉCRAN D'ACCUEIL ET L'ÉCRAN VERROUILLÉ
+• Dix widgets : temps total, expérience récente, échéances, dernier vol, heures par mois et raccourcis
+• Prochain service, 7 prochains jours et heures FTL restantes avec la formule Max
 
 EXPORTS ET SIGNATURES
 • Exports PDF aux formats EASA, FAA, CASA, UK CAA et Transport Canada, plus CSV et Excel
@@ -96,16 +98,14 @@ Confidentialité : https://geardown.app/fr/legal/confidentialite`,
     privacyPolicyUrl: "https://geardown.app/en/legal/privacy",
     supportUrl: "https://geardown.app/en/contact",
     marketingUrl: "https://geardown.app/en",
-    promotionalText: "New: your next duties up front, the flight hours you have left, and a shorter flight form. Try every feature free for 30 days, with no card.",
-    whatsNew: `• Shorter flight form: the essentials first, your last function already chosen
-• Your next duties at the top of Activity
-• FTL: the hours left under each limit, and the one you reach first
-• Revalidation: the first day you can renew without shortening your validity
-• A tutorial that shows you where things are, and new features as they arrive
-• Your year in review
-• Imports read more logbook formats
-• Roster fixes: empty days are no longer shown as days off, and a confirmed option becomes a flight
-• Larger text and buttons`,
+    promotionalText: "New: ten widgets for your Home Screen and Lock Screen. Try every feature free for 30 days, with no card.",
+    whatsNew: `• Ten widgets: total time, last 90 days, next duty, next 7 days, FTL hours left, deadlines, last flight, month by month and shortcuts
+• Several also come for the Lock Screen
+• Flight day: your duty on the Lock Screen and in the Dynamic Island, from one hour before report (Max plan)
+• Crew: note who you flew with and see your hours with each colleague
+• Statistics: PIC, SIC, dual and cross-country for each aircraft type
+• Aircraft: edit an aircraft's details, with its photo
+• Imports read MyFlightbook exports`,
     description: `Geardown is the electronic pilot logbook for airline, business and private pilots, students and instructors. Log a flight in seconds, keep your totals right, and be ready for your next check, interview or licence application.
 
 LOG FASTER
@@ -124,6 +124,10 @@ STAY CURRENT
 • Recency: 3 take-offs and landings in 90 days, SEP / MEP revalidation by experience
 • Licences, medical and ratings with expiry reminders
 • Know the first day you can revalidate without shortening your validity
+
+ON YOUR HOME SCREEN AND LOCK SCREEN
+• Ten widgets: total time, recency, deadlines, last flight, hours by month and shortcuts
+• Next duty, next 7 days and FTL hours left with the Max plan
 
 EXPORTS AND SIGNATURES
 • PDF exports in EASA, FAA, CASA, UK CAA and Transport Canada layouts, plus CSV and Excel

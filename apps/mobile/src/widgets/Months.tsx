@@ -1,5 +1,5 @@
 import { HStack, Image, RoundedRectangle, Spacer, Text, VStack } from "@expo/ui/swift-ui";
-import { containerBackground, font, foregroundStyle, frame, lineLimit, minimumScaleFactor, widgetURL } from "@expo/ui/swift-ui/modifiers";
+import { containerBackground, font, foregroundStyle, frame, lineLimit, minimumScaleFactor, monospacedDigit, widgetURL } from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 
 /** Home screen widget: hours of the last twelve months; large: also the types flown most over them. */
@@ -29,7 +29,7 @@ const Months = (p: MonthsWidgetProps, env: WidgetEnvironment) => {
         <Image systemName="chart.bar.fill" size={12} color={ACCENT} />
         <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(ACCENT), lineLimit(1)]}>{p.title}</Text>
         <Spacer />
-        <Text modifiers={[font({ size: 14, weight: "bold", design: "monospaced" }), foregroundStyle("#FFFFFF"), lineLimit(1)]}>{p.total}</Text>
+        <Text modifiers={[font({ size: 14, weight: "bold" }), monospacedDigit(), foregroundStyle("#FFFFFF"), lineLimit(1)]}>{p.total}</Text>
       </HStack>
       <Text modifiers={[font({ size: 11 }), foregroundStyle(MUTED), lineLimit(1)]}>{p.now}</Text>
       <Spacer />
@@ -45,10 +45,10 @@ const Months = (p: MonthsWidgetProps, env: WidgetEnvironment) => {
       {large
         ? p.types.map((x, i) => (
             <HStack key={String(i)} spacing={8}>
-              <Text modifiers={[font({ size: 13, weight: "semibold", design: "monospaced" }), foregroundStyle("#FFFFFF"), lineLimit(1), minimumScaleFactor(0.7), frame({ width: 48, alignment: "leading" })]}>{x.name}</Text>
+              <Text modifiers={[font({ size: 13, weight: "semibold" }), monospacedDigit(), foregroundStyle("#FFFFFF"), lineLimit(1), minimumScaleFactor(0.7), frame({ width: 48, alignment: "leading" })]}>{x.name}</Text>
               <RoundedRectangle cornerRadius={3} modifiers={[frame({ width: Math.max(4, Math.round(x.ratio * 150)), height: 7 }), foregroundStyle("#2F6B52")]} />
               <Spacer />
-              <Text modifiers={[font({ size: 12, design: "monospaced" }), foregroundStyle(MUTED), lineLimit(1)]}>{x.time}</Text>
+              <Text modifiers={[font({ size: 12 }), monospacedDigit(), foregroundStyle(MUTED), lineLimit(1)]}>{x.time}</Text>
             </HStack>
           ))
         : null}

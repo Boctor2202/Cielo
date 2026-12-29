@@ -1,5 +1,5 @@
 import { Gauge, HStack, Image, ProgressView, Spacer, Text, VStack } from "@expo/ui/swift-ui";
-import { containerBackground, font, foregroundStyle, frame, gaugeStyle, lineLimit, minimumScaleFactor, tint, widgetURL } from "@expo/ui/swift-ui/modifiers";
+import { containerBackground, font, foregroundStyle, frame, gaugeStyle, lineLimit, minimumScaleFactor, monospacedDigit, tint, widgetURL } from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 
 /** Home screen and Lock Screen widget: the logbook's total time and the way to the next goal. Texts come translated. */
@@ -33,7 +33,7 @@ const Total = (p: TotalWidgetProps, env: WidgetEnvironment) => {
     return (
       <VStack alignment="leading" spacing={1} modifiers={[containerBackground("clear", "widget"), open]}>
         <Text modifiers={[font({ size: 12 }), lineLimit(1)]}>{p.title}</Text>
-        <Text modifiers={[font({ size: 17, weight: "bold", design: "monospaced" }), lineLimit(1), minimumScaleFactor(0.7)]}>{p.total}</Text>
+        <Text modifiers={[font({ size: 17, weight: "bold" }), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.7)]}>{p.total}</Text>
         {p.goal ? <Text modifiers={[font({ size: 12 }), lineLimit(1)]}>{`${pct} · ${p.goal.label}`}</Text> : null}
       </VStack>
     );
@@ -45,7 +45,7 @@ const Total = (p: TotalWidgetProps, env: WidgetEnvironment) => {
         <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(ACCENT), lineLimit(1)]}>{p.title}</Text>
       </HStack>
       <Spacer />
-      <Text modifiers={[font({ size: fam === "systemSmall" ? 28 : 38, weight: "bold", design: "monospaced" }), foregroundStyle("#FFFFFF"), lineLimit(1), minimumScaleFactor(0.5)]}>{p.total}</Text>
+      <Text modifiers={[font({ size: fam === "systemSmall" ? 28 : 38, weight: "bold" }), monospacedDigit(), foregroundStyle("#FFFFFF"), lineLimit(1), minimumScaleFactor(0.5)]}>{p.total}</Text>
       <Text modifiers={[font({ size: 12 }), foregroundStyle(MUTED), lineLimit(1), minimumScaleFactor(0.8)]}>{p.sub}</Text>
       {p.goal ? <ProgressView value={p.goal.ratio} modifiers={[tint(ACCENT)]} /> : null}
       {p.goal ? (

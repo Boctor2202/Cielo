@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dutiesAhead, widgetDues, widgetFtlDuties, widgetMoments, widgetMonths, widgetWeek } from "../src/homeWidgets";
+import { dutiesAhead, widgetDayPlace, widgetDues, widgetDutyName, widgetFtlDuties, widgetMoments, widgetMonths, widgetWeek } from "../src/homeWidgets";
 import type { DutyPeriod, Flight, RosterEvent } from "../src";
 
 const now = Date.parse("2026-12-28T10:00:00Z");
@@ -19,6 +19,10 @@ describe("home screen widgets", () => {
     const d = [{ at: at("2026-12-30T05:00:00Z"), label: "b" }, { at: at("2026-12-29T05:00:00Z"), label: "a" }];
     expect(dutiesAhead(d, now).map((x) => x.label)).toEqual(["a", "b"]);
     expect(dutiesAhead(d, at("2026-12-29T05:00:00Z")).map((x) => x.label)).toEqual(["b"]);
+  });
+  it("name a duty by its kind when its title is a bare roster code", () => {
+    for (const t of ["ON", "3ON", "SBY", "", undefined]) expect(widgetDutyName(t, "Standby")).toBe("Standby");
+    for (const t of ["SIMU LOE", "CRM", "Réserve"]) expect(widgetDutyName(t, "x")).toBe(t);
   });
   it("count the days left as they go by", () => {
     const items = [{ label: "Medical", until: "2027-01-02" }, { label: "Old", until: "2026-10-01" }, { label: "IR", until: "2027-06-30" }];
@@ -40,6 +44,12 @@ describe("home screen widgets", () => {
     expect(w.map((d) => d.kind)).toEqual(["FLIGHT", "STANDBY", "OFF", "OFF", "NONE", "NONE", "NONE"]);
     expect(w[0]).toMatchObject({ route: ["LFPO", "LFMN", "LFPO"], start: at("2026-12-28T08:00:00Z") });
     expect(w[2]!.start).toBeUndefined();
+  });
+  it("sum up a day of flying by where it leads", () => {
+    expect(widgetDayPlace(["LFPO", "LFMN", "LFPO"])).toBe("LFMN");
+    expect(widgetDayPlace(["LFPO", "LFMN", "LFPO", "LEMD"])).toBe("LEMD");
+    expect(widgetDayPlace(["LFPO"])).toBe("LFPO");
+    expect(widgetDayPlace([])).toBeUndefined();
   });
   it("add up twelve months, simulators and deleted flights left out", () => {
     const f = (date: string, totalMin: number, x: Partial<Flight> = {}) => ({ date, totalMin, ...x }) as Flight;

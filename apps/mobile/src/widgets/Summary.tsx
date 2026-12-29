@@ -1,5 +1,5 @@
 import { HStack, Image, Spacer, Text, VStack } from "@expo/ui/swift-ui";
-import { containerBackground, font, foregroundStyle, frame, lineLimit, monospacedDigit, padding, widgetURL } from "@expo/ui/swift-ui/modifiers";
+import { containerBackground, font, foregroundStyle, frame, lineLimit, minimumScaleFactor, monospacedDigit, padding, widgetURL } from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 
 /**
@@ -12,8 +12,8 @@ export type SummaryProps = {
   m12: string;
   /** labels: "90 j", "28 j", "12 mois", "Prochain service", "Échéance" */
   l: { d90: string; d28: string; m12: string; next: string; due: string; none: string };
-  /** next roster duty: route or title, start time (ms) */
-  next?: { label: string; at: number };
+  /** next roster duty: route or title, day ("Tue 29"), start time (ms) */
+  next?: { label: string; day: string; at: number };
   /** next deadline: "Licence TR C680", "dans 12 j", late or soon */
   due?: { label: string; when: string; level: "ok" | "soon" | "late" };
 };
@@ -33,7 +33,7 @@ const Summary = (p: SummaryProps, env: WidgetEnvironment) => {
   if (fam === "accessoryRectangular") {
     return (
       <VStack alignment="leading" spacing={1} modifiers={[containerBackground("clear", "widget"), open]}>
-        <Text modifiers={[font({ size: 15, weight: "bold", design: "monospaced" })]}>{`${p.h90}  ${p.l.d90}`}</Text>
+        <Text modifiers={[font({ size: 15, weight: "bold" }), monospacedDigit()]}>{`${p.h90}  ${p.l.d90}`}</Text>
         {p.next ? <Text modifiers={[font({ size: 12 }), lineLimit(1)]}>{p.next.label}</Text> : null}
         {p.next ? <Text date={new Date(p.next.at)} dateStyle="relative" modifiers={[font({ size: 12 })]} /> : <Text modifiers={[font({ size: 12 })]}>{p.l.none}</Text>}
       </VStack>
@@ -47,9 +47,9 @@ const Summary = (p: SummaryProps, env: WidgetEnvironment) => {
         <Text modifiers={[font({ size: 11, weight: "semibold" }), foregroundStyle(ACCENT)]}>GEARDOWN</Text>
       </HStack>
       <Spacer />
-      <Text modifiers={[font({ size: fam === "systemSmall" ? 30 : 34, weight: "bold", design: "monospaced" }), monospacedDigit(), foregroundStyle("#FFFFFF")]}>{p.h90}</Text>
+      <Text modifiers={[font({ size: fam === "systemSmall" ? 30 : 34, weight: "bold" }), monospacedDigit(), foregroundStyle("#FFFFFF")]}>{p.h90}</Text>
       <Text modifiers={[font({ size: 12 }), foregroundStyle(MUTED)]}>{p.l.d90}</Text>
-      <Text modifiers={[font({ size: 12, design: "monospaced" }), foregroundStyle(MUTED)]}>{`${p.h28} · ${p.l.d28}`}</Text>
+      <Text modifiers={[font({ size: 12 }), monospacedDigit(), foregroundStyle(MUTED)]}>{`${p.h28} · ${p.l.d28}`}</Text>
     </VStack>
   );
 
@@ -58,7 +58,7 @@ const Summary = (p: SummaryProps, env: WidgetEnvironment) => {
       <Text modifiers={[font({ size: 11, weight: "semibold" }), foregroundStyle(MUTED)]}>{p.l.next}</Text>
       {p.next ? (
         <>
-          <Text modifiers={[font({ size: 14, weight: "semibold", design: "monospaced" }), foregroundStyle("#FFFFFF"), lineLimit(1)]}>{p.next.label}</Text>
+          <Text modifiers={[font({ size: 14, weight: "semibold" }), monospacedDigit(), foregroundStyle("#FFFFFF"), lineLimit(1)]}>{p.next.label}</Text>
           <Text date={new Date(p.next.at)} dateStyle="relative" modifiers={[font({ size: 12 }), foregroundStyle(ACCENT)]} />
         </>
       ) : (
@@ -71,7 +71,7 @@ const Summary = (p: SummaryProps, env: WidgetEnvironment) => {
     return (
       <VStack alignment="leading" spacing={4} modifiers={[frame({ maxWidth: 9999, maxHeight: 9999, alignment: "topLeading" }), containerBackground(BG, "widget"), open]}>
         {hours}
-        {p.next ? <Text modifiers={[font({ size: 11, design: "monospaced" }), foregroundStyle(ACCENT), lineLimit(1)]}>{p.next.label}</Text> : null}
+        {p.next ? <Text modifiers={[font({ size: 11 }), monospacedDigit(), foregroundStyle(ACCENT), lineLimit(1), minimumScaleFactor(0.7)]}>{`${p.next.day} · ${p.next.label}`}</Text> : null}
       </VStack>
     );
   }

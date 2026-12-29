@@ -26,7 +26,7 @@ const DutyActivity = (p: DutyProps, env: LiveActivityEnvironment) => {
   const start = new Date(p.reportAt);
   const end = new Date(p.fdpEnd);
   const timer = (size: number) => (
-    <Text timerInterval={{ lower: start, upper: end }} countsDown modifiers={[font({ size, weight: "bold", design: "monospaced" }), monospacedDigit(), foregroundStyle(ACCENT)]} />
+    <Text timerInterval={{ lower: start, upper: end }} countsDown modifiers={[font({ size, weight: "bold" }), monospacedDigit(), foregroundStyle(ACCENT)]} />
   );
   return {
     banner: (
@@ -36,13 +36,13 @@ const DutyActivity = (p: DutyProps, env: LiveActivityEnvironment) => {
           <Text modifiers={[font({ size: 13, weight: "semibold" }), foregroundStyle(ACCENT)]}>GEARDOWN</Text>
           <Spacer />
           <Text modifiers={[font({ size: 12 }), foregroundStyle(MUTED)]}>{`${p.l.report} `}</Text>
-          <Text date={start} dateStyle="time" modifiers={[font({ size: 12, design: "monospaced" }), foregroundStyle(MUTED)]} />
+          <Text date={start} dateStyle="time" modifiers={[font({ size: 12 }), monospacedDigit(), foregroundStyle(MUTED)]} />
         </HStack>
         <HStack alignment="bottom">
           <VStack alignment="leading" spacing={2}>
             <Text modifiers={[font({ size: 12 }), foregroundStyle(MUTED)]}>{p.l.next}</Text>
-            <Text modifiers={[font({ size: 16, weight: "semibold", design: "monospaced" }), lineLimit(1)]}>{p.leg}</Text>
-            {p.std ? <Text date={new Date(p.std)} dateStyle="time" modifiers={[font({ size: 13, design: "monospaced" }), foregroundStyle(MUTED)]} /> : null}
+            <Text modifiers={[font({ size: 16, weight: "semibold" }), monospacedDigit(), lineLimit(1)]}>{p.leg}</Text>
+            {p.std ? <Text date={new Date(p.std)} dateStyle="time" modifiers={[font({ size: 13 }), monospacedDigit(), foregroundStyle(MUTED)]} /> : null}
           </VStack>
           <Spacer />
           <VStack alignment="trailing" spacing={2}>
@@ -58,7 +58,7 @@ const DutyActivity = (p: DutyProps, env: LiveActivityEnvironment) => {
     expandedLeading: (
       <VStack alignment="leading" spacing={2} modifiers={[padding({ leading: 6 })]}>
         <Text modifiers={[font({ size: 12 }), foregroundStyle(MUTED)]}>{p.l.next}</Text>
-        <Text modifiers={[font({ size: 15, weight: "semibold", design: "monospaced" }), lineLimit(1)]}>{p.leg}</Text>
+        <Text modifiers={[font({ size: 15, weight: "semibold" }), monospacedDigit(), lineLimit(1)]}>{p.leg}</Text>
       </VStack>
     ),
     expandedTrailing: (
@@ -70,7 +70,7 @@ const DutyActivity = (p: DutyProps, env: LiveActivityEnvironment) => {
     expandedBottom: (
       <HStack modifiers={[padding({ horizontal: 6 })]}>
         <Text modifiers={[font({ size: 12 }), foregroundStyle(MUTED)]}>{`${p.l.report} `}</Text>
-        <Text date={start} dateStyle="time" modifiers={[font({ size: 12, design: "monospaced" }), foregroundStyle(MUTED)]} />
+        <Text date={start} dateStyle="time" modifiers={[font({ size: 12 }), monospacedDigit(), foregroundStyle(MUTED)]} />
         <Spacer />
         <Text modifiers={[font({ size: 12 }), foregroundStyle(MUTED)]}>{p.l.sectors}</Text>
       </HStack>
