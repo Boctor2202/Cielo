@@ -8,6 +8,7 @@ import {
   type AircraftType, type CheckField, type DateOrder, type Flight, type ImportCheck, type ImportedRow, type LogbookLeg, type LogTenOpening, type OpeningBalance, type PdfTextItem, type PilotFunction, type TableAnalysis, type Totals,
 } from "@cielo/core";
 import { AIRCRAFT_TYPES, type AirportIndex } from "@cielo/reference-data";
+import { parseGeardownPdf } from "./geardownPdf";
 
 /** Why a file could not be converted: each has its own message on the page. */
 export type ConvertError = "xls" | "unreadable" | "pdf" | "columns" | "photo" | "too_big";
@@ -57,6 +58,8 @@ export function sourceFromPdf(pages: PdfTextItem[][]): Source {
   if (logten) return { kind: "legs", app: "LogTen", legs: logten.legs, opening: logten.opening };
   const logger = parseLoggerPdf(pages);
   if (logger) return { kind: "legs", app: "Logger", legs: logger.legs, opening: logger.opening };
+  const own = parseGeardownPdf(pages);
+  if (own) return { kind: "legs", app: "Geardown", legs: own.legs, opening: own.opening };
   throw new ConvertFailure("pdf");
 }
 
@@ -115,6 +118,8 @@ export function convert(source: Source, airports: AirportIndex, opts: { function
 
   // a column the file fills is the pilot's own record: an empty cell in it means none, not "work it out"
   const table = source.kind === "table";
+  // an airline statement gives the clocks, a logbook its own total
+  const written = table || !source.airline;
   const flown = rows.filter((r) => r.input && !r.input.isFstd && !r.errors.length);
   const fills = (f: "night" | "total" | (typeof FUNCTION_TIMES)[number]) => all.some((r) => (r.explicit[f] ?? 0) > 0);
   const hasFunctions = table && FUNCTION_TIMES.some(fills);
@@ -154,7 +159,7 @@ export function convert(source: Source, airports: AirportIndex, opts: { function
     .map((r) => {
       const input = { ...r.input!, depIcao: icao(r.input!.depIcao), arrIcao: icao(r.input!.arrIcao) };
       const type = typeOf(input.aircraftTypeIcao) ?? (input.registration ? byReg.get(input.registration) : undefined);
-      return { rowIndex: r.rowIndex, flight: assembleFlight(input, { airports: (c) => airports.get(c), type, pilotId: "converter", explicit: r.explicit, source: "import", exactTotal: table }) };
+      return { rowIndex: r.rowIndex, flight: assembleFlight(input, { airports: (c) => airports.get(c), type, pilotId: "converter", explicit: r.explicit, source: "import", exactTotal: written }) };
     });
   const flights = built.map((b) => b.flight).sort((a, b) => (a.outUtc ?? a.date).localeCompare(b.outUtc ?? b.date));
   const check = checkImport(rows, built, [], source.kind === "legs" ? 1 : 2);

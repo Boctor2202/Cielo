@@ -6,6 +6,8 @@ import { buildLogbookPdf } from "@cielo/export";
 import { AirportIndex, expandAirports, type AirportFile } from "@cielo/reference-data";
 import file from "@cielo/reference-data/airports.json";
 import { convert, SAMPLE_CSV, sourceFromPdf, sourceFromTable } from "../src/lib/converter";
+import { parseGeardownPdf } from "../src/lib/geardownPdf";
+import { pdfText } from "../src/lib/pdfPages";
 
 const airports = new AirportIndex(expandAirports(file as unknown as AirportFile));
 const core = join(__dirname, "../../../packages/core/test");
@@ -65,6 +67,26 @@ describe("the public converter", () => {
     expect([r.noFunction, r.totals.copilotMin]).toEqual([1, 0]);
     expect(convert(s, airports, { function: "SIC" }).totals.copilotMin).toBe(120);
     expect(r.totals.totalMin).toBe(line("total").converted);
+  });
+
+  it("Geardown's own EASA PDF is read back: same totals, page by page", async () => {
+    const head = "Date,From,To,Out,In,Aircraft ID,Aircraft Type,Total Time,PIC,SIC,PICUS,Night,IFR,Simulator,Day Ldg,PIC name,Remarks\n";
+    const lines = Array.from({ length: 45 }, (_, i) => {
+      const day = `2026-11-${String((i % 28) + 1).padStart(2, "0")}`;
+      if (i % 15 === 7) return `${day},,,,,,A320,,,,,,,4:00,,,recurrent`;
+      return i % 3 ? `${day},LFPG,LEMD,16:05,18:17,VP-BXYZ,A320,2:12,,2:12,,0:40,2:12,,0,Alexandra Longname,note ${i}` : `${day},LEMD,LFPG,05:50,07:55,F-HXYZ,C680,2:05,2:05,,,,2:05,,1,,`;
+    });
+    const s = sourceFromTable(parseCsv(`${head}2020-01-01,LFPG,LFPG,,,FICTIF,FICTIF,1880:53,1484:17,,,50:00,484:17,,1900,,totaux antérieurs\n${lines.join("\n")}`));
+    const r = convert(s, airports, { function: "FILE" });
+    const pages = await pdfText(await buildLogbookPdf(r.flights, { layout: "EASA", pilotName: "Thomas Mercier", opening: r.opening }), 100);
+    const own = parseGeardownPdf(pages)!;
+    expect(own.checked).toEqual({ pages: 3, mismatches: 0 });
+    expect(own.legs).toHaveLength(r.flights.length);
+    const again = convert(sourceFromPdf(pages), airports, { function: "PIC" });
+    expect(again.check.rejected).toEqual([]);
+    const keys = ["totalMin", "picMin", "copilotMin", "nightMin", "ifrMin", "multiPilotMin", "landingsDay", "takeoffsDay", "fstdMin"] as const;
+    for (const k of keys) expect([k, again.totals[k]]).toEqual([k, r.totals[k]]);
+    expect(again.flights.map((f) => [f.date, f.depIcao, f.registration]).sort()).toEqual(r.flights.map((f) => [f.date, f.depIcao, f.registration]).sort());
   });
 
   it("days before months can be chosen", () => {
