@@ -123,7 +123,7 @@ export function ImportReview({
 
   return (
     <Card title={t("title")} action={<span className="text-sm text-muted">{t("counts", { flights, sessions })}</span>}>
-      {check && Object.keys(dupOf).length > 0 && (
+      {check && !fills && Object.keys(dupOf).length > 0 && (
         <p className="mb-2 text-sm font-semibold">{t("dupLine", { dups: Object.keys(dupOf).length, kept: check.kept })}</p>
       )}
       {after && (

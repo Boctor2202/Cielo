@@ -133,7 +133,7 @@ export function ImportReview({
         <Txt variant="h2">{t("irv.title")}</Txt>
         <Txt variant="small">{t("irv.counts", { f: flights, s: sessions })}</Txt>
         {source ? <Txt variant="small" color={c.accent}>{source}</Txt> : null}
-        {check && Object.keys(dupOf).length ? <Txt style={{ fontWeight: "700" }}>{t("irv.dupLine", { dups: Object.keys(dupOf).length, kept: check.kept })}</Txt> : null}
+        {check && !fills && Object.keys(dupOf).length ? <Txt style={{ fontWeight: "700" }}>{t("irv.dupLine", { dups: Object.keys(dupOf).length, kept: check.kept })}</Txt> : null}
         {after ? (
           <View style={{ flexDirection: "row", gap: 8 }}>
             {[
