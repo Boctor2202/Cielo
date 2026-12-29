@@ -32,19 +32,21 @@ export interface Totals {
   hudLandings: number;
   groundTrainingMin: number;
   soloMin: number;
+  /** line flying under supervision */
+  lifusMin: number;
 }
 
 export const ZERO_TOTALS: Totals = Object.freeze({
   flights: 0, totalMin: 0, airMin: 0, singlePilotSeMin: 0, singlePilotMeMin: 0, multiPilotMin: 0, picMin: 0,
   picusMin: 0, copilotMin: 0, dualMin: 0, instructorMin: 0, examinerMin: 0, nightMin: 0, ifrMin: 0,
   actualImcMin: 0, xcMin: 0, takeoffsDay: 0, takeoffsNight: 0, landingsDay: 0, landingsNight: 0, approaches: 0,
-  fstdSessions: 0, fstdMin: 0, simInstrumentMin: 0, holdings: 0, hudTakeoffs: 0, hudLandings: 0, groundTrainingMin: 0, soloMin: 0,
+  fstdSessions: 0, fstdMin: 0, simInstrumentMin: 0, holdings: 0, hudTakeoffs: 0, hudLandings: 0, groundTrainingMin: 0, soloMin: 0, lifusMin: 0,
 }) as Totals;
 
 const SUM_KEYS = [
   "totalMin", "airMin", "singlePilotSeMin", "singlePilotMeMin", "multiPilotMin", "picMin", "picusMin", "copilotMin",
   "dualMin", "instructorMin", "examinerMin", "nightMin", "ifrMin", "actualImcMin", "xcMin", "takeoffsDay",
-  "takeoffsNight", "landingsDay", "landingsNight", "fstdMin", "simInstrumentMin", "holdings", "hudTakeoffs", "hudLandings", "groundTrainingMin", "soloMin",
+  "takeoffsNight", "landingsDay", "landingsNight", "fstdMin", "simInstrumentMin", "holdings", "hudTakeoffs", "hudLandings", "groundTrainingMin", "soloMin", "lifusMin",
 ] as const;
 
 export function sumFlights(flights: Flight[], base: Totals = ZERO_TOTALS): Totals {

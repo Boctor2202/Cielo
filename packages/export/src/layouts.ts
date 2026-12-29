@@ -1,4 +1,4 @@
-import { formatClock, formatDateShort, shareLabel, type Flight, type Totals } from "@cielo/core";
+import { formatClock, formatDateShort, formatDuration, shareLabel, type Flight, type Totals } from "@cielo/core";
 
 export type LayoutId = "EASA" | "UK" | "FAA" | "CASA" | "TCCA" | "SACAA" | "HKCAD";
 
@@ -37,6 +37,8 @@ const remarks = (f: Flight) => {
   if (f.hudTakeoffs || f.hudLandings) parts.push(`HUD T/O ${f.hudTakeoffs ?? 0} LDG ${f.hudLandings ?? 0}`);
   if (f.loggedShare && f.loggedShare < 1) parts.push(`Augmented crew ${shareLabel(f.loggedShare)}`);
   if (f.safetyPilotName) parts.push(`Safety pilot/instr. ${f.safetyPilotName}`);
+  // no official layout has a LIFUS column
+  if (f.lifusMin) parts.push(`LIFUS ${formatDuration(f.lifusMin)}`);
   if (f.purpose) parts.push(f.purpose);
   // who signed, when the export knows it (see buildLogbookPdf's signatures)
   if (f.signatureId) parts.push((f as Flight & { signedLabel?: string }).signedLabel ?? "Signed");

@@ -198,6 +198,7 @@ export async function prepareImportedRows(store: SqliteStore, pilot: Pilot, type
       fstdMin: input.isFstd ? (input.fstdMin ?? 0) : 0,
       crew: input.crew ?? [],
       remarks: input.remarks || undefined,
+      lifusMin: Math.min(input.lifusMin ?? 0, d.totalMin) || undefined,
       hudTakeoffs: input.hudTakeoffs || undefined,
       hudLandings: input.hudLandings || undefined,
       signatureId: null,

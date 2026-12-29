@@ -196,6 +196,7 @@ export function applyBulkEdit(f: Flight, e: BulkEdit, ctx: BulkEditContext): Fli
         xcMin: scale(f.xcMin) ?? 0,
         simInstrumentMin: scale(f.simInstrumentMin),
         soloMin: scale(f.soloMin),
+        lifusMin: scale(f.lifusMin),
         // each function and operation column keeps its part of the flight (a flight split PIC / co-pilot stays split)
         picMin: scale(f.picMin) ?? 0,
         picusMin: scale(f.picusMin) ?? 0,

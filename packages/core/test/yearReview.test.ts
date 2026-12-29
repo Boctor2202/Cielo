@@ -15,7 +15,7 @@ describe("yearReview", () => {
     f("2026-06-01", "LFPB", "LFMN", 90, { deletedAt: "2026-06-02T00:00:00Z" }), // deleted
     f("2025-12-31", "LFPB", "LFMN", 90), // other year
   ];
-  const r = yearReview(flights, 2026, (c) => P[c], { locale: "fr-FR", name: "cyrille boctor", asOf: new Date("2026-12-24T12:00:00Z") })!;
+  const r = yearReview(flights, 2026, (c) => P[c], { locale: "fr-FR", name: "cyrille boctor", asOf: new Date("2026-12-24T12:00:00Z"), country: (c) => ({ LF: "FR", EG: "GB" })[c.slice(0, 2)] })!;
   it("counts the year's flown flights only", () => {
     expect(r.flights).toBe(3);
     expect(r.hours).toBe(4); // 210 min
@@ -33,6 +33,22 @@ describe("yearReview", () => {
     expect(r.longest?.slice(0, 3)).toEqual(["LFPB", "LFMN", 95]);
     expect(r.nm).toBeGreaterThan(700);
     expect(r.weeks).toBe(33.8);
+  });
+  it("countries, favourite route, biggest day", () => {
+    expect(r.countries).toEqual(["FR", "GB"]);
+    expect(r.route).toEqual(["EGLF", "LFPB", 2]);
+    expect(r.busiest).toEqual(["2 mai", 2, 115]);
+    expect(r.tails).toBe(0);
+  });
+  it("the crew is a number of people, never their names", () => {
+    const withCrew = [
+      f("2026-05-02", "LFPB", "EGLF", 60, { function: "PIC", registration: "F-ABCD", crew: [{ name: "Jane Sample", role: "SIC" }] }),
+      f("2026-05-03", "EGLF", "LFPB", 60, { function: "PIC", registration: "FABCD", crew: [{ name: "SAMPLE Jane", role: "SIC" }, { name: "Paul Demo", role: "CREW" }] }),
+    ];
+    const y = yearReview(withCrew, 2026, (c) => P[c], { name: "Thomas Mercier" })!;
+    expect(y.crew).toBe(2);
+    expect(y.tails).toBe(1);
+    expect(JSON.stringify(y)).not.toMatch(/sample|demo/i);
   });
   it("none without flights in the year", () => {
     expect(yearReview([flights[5]!], 2026, (c) => P[c])).toBeNull();

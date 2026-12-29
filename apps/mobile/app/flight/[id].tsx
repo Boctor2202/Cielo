@@ -113,6 +113,7 @@ interface FormState {
   hudLandings: number;
   ground: string;
   solo: string;
+  lifus: string;
   safetyPilot: string;
   purpose: string;
   via: string;
@@ -263,6 +264,7 @@ function FlightForm() {
         hudLandings: f.hudLandings ?? 0,
         ground: f.groundTrainingMin ? formatDuration(f.groundTrainingMin) : "",
         solo: f.soloMin ? formatDuration(f.soloMin) : "",
+        lifus: f.lifusMin ? formatDuration(f.lifusMin) : "",
         safetyPilot: f.safetyPilotName ?? "",
         purpose: f.purpose ?? "",
         via: (f.via ?? []).join(" "),
@@ -317,6 +319,7 @@ function FlightForm() {
       hudLandings: 0,
       ground: "",
       solo: "",
+      lifus: "",
       safetyPilot: "",
       purpose: "",
       via: "",
@@ -412,6 +415,7 @@ function FlightForm() {
       hudLandings: form.hudLandings || undefined,
       groundTrainingMin: parseDuration(normDuration(form.ground)) ?? undefined,
       soloMin: parseDuration(normDuration(form.solo)) ?? undefined,
+      lifusMin: parseDuration(normDuration(form.lifus)) ?? undefined,
       safetyPilotName: form.safetyPilot || undefined,
       purpose: form.purpose || undefined,
       via: form.via.split(/[\s,;-]+/).filter(Boolean),
@@ -946,7 +950,7 @@ function ExtraEntries({ form, set }: { form: FormState; set: <K extends keyof Fo
   const { t, pilot } = useApp();
   const c = useTheme();
   const wanted = extraFieldsFor(frameworkOf(pilot), pilot.authority);
-  const filled = !!(form.simInstr || form.holdings || form.ground || form.solo || form.safetyPilot || form.purpose || form.via);
+  const filled = !!(form.simInstr || form.holdings || form.ground || form.solo || form.lifus || form.safetyPilot || form.purpose || form.via);
   const [open, setOpen] = useState(wanted.length > 0 || filled);
   // the HUD counts are with the takeoffs and landings, not here
   const order = [...wanted, ...EXTRA_FLIGHT_FIELDS.filter((k) => !wanted.includes(k))].filter((k) => k !== "hudTakeoffs" && k !== "hudLandings");
@@ -956,6 +960,8 @@ function ExtraEntries({ form, set }: { form: FormState; set: <K extends keyof Fo
         return <DurationField key={k} label={t("flight.x.simInstrumentMin")} hint={t("flight.cappedHint")} value={form.simInstr} onChange={(s) => set("simInstr", s)} />;
       case "groundTrainingMin":
         return <DurationField key={k} label={t("flight.x.groundTrainingMin")} hint={t("flight.x.groundHint")} value={form.ground} onChange={(s) => set("ground", s)} />;
+      case "lifusMin":
+        return <DurationField key={k} label={t("flight.x.lifusMin")} hint={t("flight.x.lifusHint")} value={form.lifus} onChange={(s) => set("lifus", s)} />;
       case "soloMin":
         return <DurationField key={k} label={t("flight.x.soloMin")} hint={t("flight.cappedHint")} value={form.solo} onChange={(s) => set("solo", s)} />;
       case "holdings":

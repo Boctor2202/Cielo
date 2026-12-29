@@ -686,6 +686,7 @@ function ExtraEntries({ v, set, pilot }: { v: FlightFormInput; set: <K extends k
       case "simInstrumentMin":
       case "groundTrainingMin":
       case "soloMin":
+      case "lifusMin":
         return <DurationInput value={v[k] || undefined} onChange={(m) => set(k, m)} />;
       case "holdings":
       case "hudTakeoffs":
@@ -703,7 +704,7 @@ function ExtraEntries({ v, set, pilot }: { v: FlightFormInput; set: <K extends k
       {open ? (
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {order.map((k) => (
-            <Field key={k} label={t(k)} hint={k === "groundTrainingMin" ? t("groundHint") : undefined}>
+            <Field key={k} label={t(k)} hint={k === "groundTrainingMin" ? t("groundHint") : k === "lifusMin" ? t("lifusHint") : undefined}>
               {field(k)}
             </Field>
           ))}

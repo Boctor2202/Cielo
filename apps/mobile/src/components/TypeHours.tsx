@@ -28,7 +28,9 @@ export function TypeHours({ rows, format }: { rows: Hours[]; format: (m: number)
   );
   /** keeps the last line on the same columns as the others */
   const blank = (k: number) => Array.from({ length: k }, (_, i) => <View key={`b${i}`} style={{ flexBasis: "22%", flexGrow: 1 }} />);
-  const main = (r: Hours) => (
+  const main = (r: Hours) => {
+    const extra = [r.picusMin, r.lifusMin, r.instructorMin].filter(Boolean).length;
+    return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
       {cell("PIC", time(r.picMin))}
       {cell("SIC", time(r.sicMin))}
@@ -36,10 +38,12 @@ export function TypeHours({ rows, format }: { rows: Hours[]; format: (m: number)
       {cell("XC", time(r.xcMin))}
       {/* in sight as soon as there is some: a type flown under supervision only would show four dashes */}
       {r.picusMin ? cell("PICUS", time(r.picusMin)) : null}
+      {r.lifusMin ? cell("LIFUS", time(r.lifusMin)) : null}
       {r.instructorMin ? cell("FI", time(r.instructorMin)) : null}
-      {r.picusMin || r.instructorMin ? blank(4 - Number(!!r.picusMin) - Number(!!r.instructorMin)) : null}
+      {extra ? blank(4 - extra) : null}
     </View>
-  );
+    );
+  };
   const rest = (r: Hours) => (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, padding: 10, borderRadius: 12, backgroundColor: glass(c).input }}>
       {cell(t("dash.night"), time(r.nightMin))}

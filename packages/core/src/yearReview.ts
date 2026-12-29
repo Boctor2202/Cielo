@@ -1,3 +1,4 @@
+import { crewStats } from "./crewStats";
 import type { Flight } from "./types";
 
 /**
@@ -6,7 +7,7 @@ import type { Flight } from "./types";
  * so every pilot with flights in the year gets one, without anything rendered or stored by us.
  */
 export interface YearReview {
-  lang: "fr" | "en" | "es";
+  lang: "fr" | "en" | "es" | "de";
   name: string;
   flights: number;
   hours: number;
@@ -22,6 +23,16 @@ export interface YearReview {
   weeks: number;
   nm: number;
   lon0: number;
+  /** ISO codes of the countries, in the order they were first visited */
+  countries: string[];
+  /** the pair flown most, both ways together: [one end, the other, legs] */
+  route: [string, string, number] | null;
+  /** the day with the most flights: [date, flights, block minutes] */
+  busiest: [string, number, number] | null;
+  /** different aircraft (registrations) */
+  tails: number;
+  /** different people on board, a number only: no name leaves the logbook */
+  crew: number;
 }
 
 type Coords = (icao: string) => [number, number] | undefined;
@@ -37,12 +48,12 @@ export function yearReview(
   flights: Flight[],
   year: number,
   coords: Coords,
-  opts: { locale?: string; name?: string | null; asOf?: Date } = {},
+  opts: { locale?: string; name?: string | null; asOf?: Date; country?: (icao: string) => string | undefined } = {},
 ): YearReview | null {
   const fs = flights.filter((f) => !f.deletedAt && f.date?.startsWith(`${year}-`) && (f.totalMin ?? 0) > 0);
   if (!fs.length) return null;
   const loc = (opts.locale ?? "en").slice(0, 2);
-  const lang: YearReview["lang"] = loc === "fr" || loc === "es" ? loc : "en";
+  const lang: YearReview["lang"] = loc === "fr" || loc === "es" || loc === "de" ? loc : "en";
   const asOf = opts.asOf ?? new Date();
   const code = (c?: string | null) => (c ?? "").trim().toUpperCase();
 
@@ -51,11 +62,26 @@ export function yearReview(
   const count = new Map<string, number>();
   const types = new Map<string, number>();
   const months = Array<number>(12).fill(0);
+  const countries = new Set<string>();
+  const routes = new Map<string, number>();
+  const tails = new Set<string>();
+  const days = new Map<string, [number, number]>();
   let longest: Flight | null = null;
   let first = fs[0]!.date;
-  for (const f of fs) {
+  for (const f of [...fs].sort((x, y) => (x.outUtc ?? x.date).localeCompare(y.outUtc ?? y.date))) {
     const a = code(f.depIcao), b = code(f.arrIcao);
     for (const x of [a, b]) if (x) (seen.add(x), count.set(x, (count.get(x) ?? 0) + 1));
+    for (const x of [a, b]) {
+      const c = x ? opts.country?.(x) : undefined;
+      if (c) countries.add(c);
+    }
+    if (a && b && a !== b) {
+      const pair = [a, b].sort().join(" ");
+      routes.set(pair, (routes.get(pair) ?? 0) + 1);
+    }
+    if (f.registration) tails.add(code(f.registration).replace(/-/g, ""));
+    const day = days.get(f.date) ?? [0, 0];
+    days.set(f.date, [day[0] + 1, day[1] + f.totalMin]);
     const pa = a ? coords(a) : undefined, pb = b ? coords(b) : undefined;
     if (pa && pb) nm += nmBetween(pa, pb);
     const t = code(f.aircraftTypeIcao);
@@ -69,6 +95,9 @@ export function yearReview(
   const firstDay = Date.UTC(+first.slice(0, 4), +first.slice(5, 7) - 1, +first.slice(8, 10));
   const weeks = Math.max(1, Math.round(((asOf.getTime() - firstDay) / 86_400_000 / 7) * 10) / 10);
   const L = longest as Flight | null;
+  const dayName = (d: Date) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", timeZone: "UTC" }).format(d);
+  const route = [...routes].sort((x, y) => y[1] - x[1])[0];
+  const busy = [...days].sort((x, y) => y[1][0] - x[1][0] || y[1][1] - x[1][1])[0];
   return {
     lang,
     name: (opts.name ?? "").trim().split(/\s+/)[0]?.replace(/^./, (c) => c.toUpperCase()) ?? "",
@@ -81,10 +110,15 @@ export function yearReview(
     fav,
     longest: L ? [code(L.depIcao), code(L.arrIcao), L.totalMin, coords(code(L.depIcao)) ?? null, coords(code(L.arrIcao)) ?? null] : null,
     months,
-    asOf: new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", timeZone: "UTC" }).format(asOf),
+    asOf: dayName(asOf),
     weeks,
     nm: Math.round(nm),
     lon0: (fav ? coords(fav)?.[1] : undefined) ?? 5,
+    countries: [...countries],
+    route: route ? [...(route[0].split(" ") as [string, string]), route[1]] : null,
+    busiest: busy ? [dayName(new Date(`${busy[0]}T12:00:00Z`)), busy[1][0], busy[1][1]] : null,
+    tails: tails.size,
+    crew: crewStats(fs, opts.name ?? undefined).length,
   };
 }
 

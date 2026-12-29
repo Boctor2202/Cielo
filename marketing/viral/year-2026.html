@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=1080">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="common.css">
 <style>
@@ -45,7 +45,7 @@
 <script>
 /* One pilot's year, one scene per number, each with its own little animation.
    The data comes in the URL hash (base64 JSON, see render-year.cjs); without it, a sample. */
-const SAMPLE={lang:"en",name:"",flights:166,hours:267,night:32,landings:96,airports:63,type:"C68A",fav:"LFPB",longest:["LCLK","LFPB",296],months:[0,0,0,0,26,25,27,25,19,14,15,15],asOf:"22 December",weeks:51};
+const SAMPLE={lang:"en",name:"",flights:166,hours:267,night:32,landings:96,airports:63,type:"C68A",fav:"LFPB",longest:["LCLK","LFPB",296],months:[0,0,0,0,26,25,27,25,19,14,15,15],asOf:"22 December",weeks:51,nm:98400,lon0:2.4,countries:["FR","GB","CH","IT","ES","DE","GR","CY","PT","BE","NL","AT","SE","MA"],route:["EGLF","LFPB",18],busiest:["12 June",4,415],tails:6,crew:21};
 let D=SAMPLE;try{if(location.hash.length>1)D=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))))}catch(e){}
 const hm=m=>`${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`;
 const T={
@@ -54,19 +54,29 @@ const T={
   ni:["After sunset","hours at night","Owl mode: on 🦉"],ld:["Touchdowns","landings","Butter or firm, we don't judge 🧈"],
   mo:"Busiest month",months:["January","February","March","April","May","June","July","August","September","October","November","December"],L:"JFMAMJJASOND",pf:n=>`${n} flights`,
   di:["Total distance","nautical miles",l=>l>=1?`≈ ${fmt(l,1)}× around the Earth 🌍`:`≈ ${fmt(l*100)}% of the way around the Earth 🌍`],lo:"Longest flight",ap:["Collected","airports"],fav:a=>`Home from home: ${a} 📍`,map:"Your map keeps growing 🗺️",
+  ac:["Your aircraft of the year",n=>`${n} different aircraft flown`],bz:["Your biggest day","flights in one day"],rt:["Your favourite route","times","You know it by heart ❤️"],co:["Passport stamped","countries"],cr:["In good company","crew members","Thanks for the ride 🤝"],
   end:'What did <span class="g">your 2026</span><br>look like? 👇',note:d=>`Flights flown in 2026 and logged in Geardown, as of ${d}. Simulator sessions not counted.`,loc:"en"},
  fr:{hi:n=>n?`${n}, votre 2026`:"Votre 2026",h0:'dans le <span class="g">carnet</span>',
   fl:["Vous avez fait","vols",x=>`≈ ${x} par semaine ✈️`],hr:["En l'air","heures",d=>`Soit ${d} jours entiers là-haut ☁️`],
   ni:["Après le coucher du soleil","heures de nuit","Mode hibou activé 🦉"],ld:["Toucher des roues","atterrissages","Kiss ou ferme, on ne juge pas 🧈"],
   mo:"Le mois le plus chargé",months:["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"],L:"JFMAMJJASOND",pf:n=>`${n} vols`,
   di:["Distance parcourue","milles nautiques",l=>l>=1?`≈ ${fmt(l,1)} fois le tour de la Terre 🌍`:`≈ ${fmt(l*100)} % du tour de la Terre 🌍`],lo:"Votre plus long vol",ap:["Collectionnés","aéroports"],fav:a=>`Aéroport fétiche : ${a} 📍`,map:"Votre carte s'agrandit 🗺️",
+  ac:["Votre avion de l'année",n=>`${n} appareils différents`],bz:["Votre plus grosse journée","vols en un jour"],rt:["Votre ligne préférée","fois","Vous la connaissez par cœur ❤️"],co:["Passeport tamponné","pays"],cr:["En bonne compagnie","équipiers","Merci à eux 🤝"],
   end:'Et <span class="g">votre 2026</span>,<br>elle ressemblait à quoi ? 👇',note:d=>`Vols effectués en 2026 et enregistrés dans Geardown, au ${d}. Séances simulateur non comptées.`,loc:"fr"},
  es:{hi:n=>n?`${n}, tu 2026`:"Tu 2026",h0:'en el <span class="g">logbook</span>',
   fl:["Has hecho","vuelos",x=>`≈ ${x} por semana ✈️`],hr:["En el aire","horas",d=>`${d} días enteros allá arriba ☁️`],
   ni:["Tras la puesta de sol","horas de noche","Modo búho activado 🦉"],ld:["Tomas","aterrizajes","Suave o firme, no juzgamos 🧈"],
   mo:"El mes con más vuelos",months:["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],L:"EFMAMJJASOND",pf:n=>`${n} vuelos`,
   di:["Distancia recorrida","millas náuticas",l=>l>=1?`≈ ${fmt(l,1)} vueltas a la Tierra 🌍`:`≈ ${fmt(l*100)} % de la vuelta a la Tierra 🌍`],lo:"Tu vuelo más largo",ap:["Coleccionados","aeropuertos"],fav:a=>`Aeropuerto favorito: ${a} 📍`,map:"Tu mapa no para de crecer 🗺️",
-  end:'¿Y <span class="g">tu 2026</span>,<br>cómo fue? 👇',note:d=>`Vuelos realizados en 2026 y registrados en Geardown, a ${d}. Sesiones de simulador no incluidas.`,loc:"es"}};
+  ac:["Tu avión del año",n=>`${n} aeronaves distintas`],bz:["Tu día más intenso","vuelos en un día"],rt:["Tu ruta favorita","veces","Te la sabes de memoria ❤️"],co:["Pasaporte sellado","países"],cr:["En buena compañía","compañeros","Gracias a todos 🤝"],
+  end:'¿Y <span class="g">tu 2026</span>,<br>cómo fue? 👇',note:d=>`Vuelos realizados en 2026 y registrados en Geardown, a ${d}. Sesiones de simulador no incluidas.`,loc:"es"},
+ de:{hi:n=>n?`${n}, Ihr 2026`:"Ihr 2026",h0:'im <span class="g">Flugbuch</span>',
+  fl:["Sie flogen","Flüge",x=>`≈ ${x} pro Woche ✈️`],hr:["In der Luft","Stunden",d=>`Das sind ${d} volle Tage da oben ☁️`],
+  ni:["Nach Sonnenuntergang","Nachtstunden","Eulenmodus: an 🦉"],ld:["Aufgesetzt","Landungen","Butterweich oder fest, wir urteilen nicht 🧈"],
+  mo:"Der stärkste Monat",months:["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],L:"JFMAMJJASOND",pf:n=>`${n} Flüge`,
+  di:["Gesamtstrecke","Seemeilen",l=>l>=1?`≈ ${fmt(l,1)}× um die Erde 🌍`:`≈ ${fmt(l*100)} % des Wegs um die Erde 🌍`],lo:"Längster Flug",ap:["Gesammelt","Flughäfen"],fav:a=>`Ihr zweites Zuhause: ${a} 📍`,map:"Ihre Karte wächst weiter 🗺️",
+  ac:["Ihr Flugzeug des Jahres",n=>`${n} verschiedene Flugzeuge`],bz:["Ihr größter Tag","Flüge an einem Tag"],rt:["Ihre Lieblingsstrecke","Mal","Die kennen Sie auswendig ❤️"],co:["Pass gestempelt","Länder"],cr:["In guter Gesellschaft","Crewmitglieder","Danke an alle 🤝"],
+  end:'Und wie war<br><span class="g">Ihr 2026</span>? 👇',note:d=>`Flüge aus 2026, in Geardown erfasst, Stand ${d}. Simulatorsitzungen nicht gezählt.`,loc:"de"}};
 const t9=T[D.lang]||T.en;
 const $=(id)=>document.getElementById(id);
 const fmt=(n,d=0)=>(+n).toLocaleString(t9.loc,{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -88,6 +98,8 @@ function confetti(t){const cv=$('cf'),cx=cv.getContext('2d');cx.clearRect(0,0,10
     for(let k=0;k<70;k++){const a=rnd(k+b*100)*Math.PI*2,v=500+rnd(k*3+b)*900,x=ox+Math.cos(a)*v*u,y=oy+Math.sin(a)*v*u-300*u+900*u*u;
       cx.save();cx.globalAlpha=cl(1.6-u*.8);cx.translate(x,y);cx.rotate(u*8+k);cx.fillStyle=C[k%5];cx.fillRect(-9,-5,18,10);cx.restore();}});}
 
+/* The scenes were drawn at a fast pace: played SLOW times slower, then held HOLD seconds so every number can be read. */
+const SLOW=1.35,HOLD=.8;
 const SC=[];
 const add=(dur,html,fn)=>{const d=document.createElement('div');d.className='scene';d.innerHTML=html;$('stage').appendChild(d);SC.push({d,dur,fn});};
 
@@ -97,12 +109,12 @@ add(3.2,`${cloud(300,'h_c1')}${cloud(220,'h_c2',.6)}${cloud(360,'h_c3',.8)}${hea
  (u)=>{P($('h_c1'),-320+u*120,420);P($('h_c2'),860-u*90,1380);P($('h_c3'),640+u*60,280);
   for(let i=0;i<4;i++){const a=.1+i*.12;$('y'+i).style.transform=`translateY(${(1-pop((u-a)/.5))*-260}px)`;$('y'+i).style.opacity=cl((u-a)/.1);$('y'+i).style.color=i===3?'#22C55E':''}
   const x=-460+ease(u/2.6)*1600;P($('h_p'),x,1330-ease(u/2.6)*260,-8);gear('h_p',0);});
-BURSTS.push([.75,540,760]);
+BURSTS.push([.75*SLOW,540,760]);
 
 /* flights: planes take off one after the other */
-add(2.8,`<div class="ill">${cloud(260,'f_c1',.5)}${cloud(200,'f_c2',.35)}${[0,1,2].map(i=>plane(300-i*50,i?'':D.type,'f_p'+i)).join('')}</div>`+stat('f',t9.fl[0],t9.fl[1],t9.fl[2](fmt(D.flights/(D.weeks||51),1))),
+add(2.8,`<div class="ill">${cloud(260,'f_c1',.5)}${cloud(200,'f_c2',.35)}${[0,1,2,3,4].map(i=>plane(300-(i*50)%130,i?'':D.type,'f_p'+i)).join('')}</div>`+stat('f',t9.fl[0],t9.fl[1],t9.fl[2](fmt(D.flights/(D.weeks||51),1))),
  (u)=>{P($('f_c1'),700-u*80,120);P($('f_c2'),80-u*40,360);
-  [0,1,2].forEach(i=>{const v=u-i*.45;const x=-340+v*620,y=700-Math.max(0,v-.25)*360;P($('f_p'+i),x,y,v>.25?-14:0);gear('f_p'+i,v<.6?1:0)});
+  [0,1,2,3,4].forEach(i=>{const v=u-i*.6;const x=-340+v*620,y=700-Math.max(0,v-.25)*360;P($('f_p'+i),x,y,v>.25?-14:0);gear('f_p'+i,v<.6?1:0)});
   count('f',D.flights,u);});
 
 /* hours: a clock spinning through the year */
@@ -114,13 +126,19 @@ add(2.8,`<div class="ill"><svg class="abs" id="clk" width="560" height="560" vie
   const a=u*2.6;P($('k_p'),540-85+Math.cos(a)*350,400-40+Math.sin(a)*350,a*57.3+90);gear('k_p',0);
   count('h',D.hours,u);});
 
+/* the aircraft flown most: it crosses the sky above its name */
+if(D.type)add(2.8,`<div class="ill">${cloud(300,'t_c1',.55)}${cloud(220,'t_c2',.35)}${cloud(260,'t_c3',.45)}${plane(760,D.type,'t_p')}</div>${head(t9.ac[0])}<div class="big"><b id="t_n">${D.type}</b></div>${D.tails>1?`<div class="fun" id="t_f" style="top:1430px">${t9.ac[1](D.tails)}</div>`:''}`,
+ (u)=>{P($('t_c1'),1080-u*420,90);P($('t_c2'),700-u*260,560);P($('t_c3'),300-u*340,330);gear('t_p',0);
+  const e=ease(u/1.3);P($('t_p'),-800+e*960+Math.max(0,u-1.3)*14,250+Math.sin(u*2.2)*16,-3+Math.sin(u*1.7)*1.2);
+  $('t_n').style.transform=`scale(${u<.5?.0001:pop((u-.5)/.5)})`;const f=$('t_f');if(f)f.style.opacity=cl((u-1.3)/.3);});
+
 /* night: the sky goes dark, a moon rises, a plane crosses it */
 if(D.night>0)add(2.8,`<div class="night" id="n_bg"></div><div class="ill">
   ${[...Array(46)].map((_,k)=>`<div class="abs" id="st${k}" style="width:${4+rnd(k)*6}px;height:${4+rnd(k)*6}px;border-radius:50%;background:#fff"></div>`).join('')}
   <svg class="abs" id="moon" width="380" height="380" viewBox="0 0 380 380"><circle cx="190" cy="190" r="185" fill="#FDE68A" opacity=".18"/><circle cx="190" cy="190" r="150" fill="#FEF3C7"/><circle cx="140" cy="150" r="26" fill="#FDE68A"/><circle cx="230" cy="230" r="34" fill="#FDE68A"/><circle cx="220" cy="120" r="14" fill="#FDE68A"/></svg>
   <div class="abs" id="n_p" style="width:300px"><img src="img/plane-side.png" style="width:300px;filter:brightness(0)"></div></div>`+stat('n',t9.ni[0],t9.ni[1],t9.ni[2]),
  (u)=>{for(let k=0;k<46;k++)P($('st'+k),rnd(k*7)*1060,rnd(k*11)*800,0,.6+.4*Math.sin(u*6+k));
-  P($('moon'),350,440-ease(u/1.2)*260);P($('n_p'),-320+u*560,330-u*30,-4);count('n',D.night,u);});
+  P($('moon'),350,440-ease(u/1.2)*260);P($('n_p'),-320+u*400,330-u*24,-4);count('n',D.night,u);});
 
 /* landings: a plane flares and touches down, tyre smoke */
 if(D.landings>0)add(2.8,`<div class="ill"><div class="abs" style="left:0;top:650px;width:1080px;height:110px;background:#26354A"></div>
@@ -139,6 +157,18 @@ add(3.6,`${head(t9.mo)}<div class="hook" style="top:220px"><div class="h" id="m_
   $('m_h').style.transform=`scale(${u<1.4?.0001:pop((u-1.4)/.45)})`;
   const f=cl((u-1.6)/1.9),i=Math.min(11,Math.floor(f*12)),hop=Math.sin((f*12-i)*Math.PI);
   const b=$('b'+i);P($('m_p'),90+b.parentElement.offsetLeft+b.offsetWidth/2-75,560+640-b.offsetHeight-40-110-hop*80,-hop*10);$('m_p').style.opacity=u>1.6?1:0;gear('m_p',1);});
+
+/* the biggest day: one hop per flight */
+if(D.busiest&&D.busiest[1]>1){const [day,N,mn]=D.busiest,H=Math.min(N,8),w=880/H,hop=i=>`M${100+i*w} 560 Q${100+(i+.5)*w} ${560-Math.min(420,w*1.5)} ${100+(i+1)*w} 560`;
+  add(3,`<div class="ill"><svg class="abs" width="1080" height="820"><line x1="60" y1="560" x2="1020" y2="560" stroke="#2A4462" stroke-width="6" stroke-linecap="round"/>
+    ${[...Array(H)].map((_,i)=>`<path d="${hop(i)}" fill="none" stroke="rgba(232,238,245,.25)" stroke-width="5" stroke-dasharray="10 14"/><path id="z${i}" d="${hop(i)}" fill="none" stroke="#22C55E" stroke-width="9" stroke-linecap="round"/>`).join('')}
+    ${[...Array(H+1)].map((_,i)=>`<circle id="zd${i}" cx="${100+i*w}" cy="560" r="17" fill="#22C55E"/>`).join('')}</svg><div class="abs" id="z_p"><img src="img/plane-side.png" style="width:150px;display:block"></div></div>`
+    +stat('b',t9.bz[0],t9.bz[1],`${day} · ${hm(mn)}`),
+   (u)=>{const f=Math.min(H-.0001,Math.max(0,(u-.3)/2)*H),k=Math.floor(f);
+    for(let i=0;i<H;i++){const p=$('z'+i),L=p.getTotalLength(),v=cl(f-i);p.style.strokeDasharray=L;p.style.strokeDashoffset=L*(1-v);p.style.opacity=v>0?1:0;}
+    for(let i=0;i<=H;i++)$('zd'+i).setAttribute('r',f>=i-.02?17:10);
+    const p=$('z'+k),L=p.getTotalLength(),a=p.getPointAtLength(L*(f-k)),b=p.getPointAtLength(Math.min(L,L*(f-k)+2)),c=p.getPointAtLength(Math.max(0,L*(f-k)-2));
+    P($('z_p'),a.x-75,a.y-62,Math.atan2(b.y-c.y,b.x-c.x)/(Math.PI/180)*(f>=H-.001?0:.6));count('b',N,u);});}
 
 /* longest flight: a map, the plane flies from A to B along the great circle */
 const rad=Math.PI/180;
@@ -168,6 +198,13 @@ if(D.longest){const [A,B,m,pa,pb]=D.longest;
     P($('o_p'),a[0]+(b[0]-a[0])*r-55,a[1]+(b[1]-a[1])*r-55,Math.atan2(b[1]-a[1],b[0]-a[0])/rad,1+.25*Math.sin(s*Math.PI));
     $('o_n').textContent=hm(Math.round(m*s));});}
 
+/* the favourite route: there and back, again and again */
+if(D.route&&D.route[2]>2){const [A,B,N]=D.route,end=(x,t)=>`<g transform="translate(${x},560)"><circle r="26" fill="#22C55E" opacity=".25"/><circle r="14" fill="#22C55E"/><text y="86" text-anchor="middle" font-size="54" font-weight="800" fill="#E8EEF5" font-family="Manrope">${t}</text></g>`;
+  add(3,`<div class="ill"><svg class="abs" width="1080" height="820"><path id="r_a" d="M170 560 Q540 60 910 560" fill="none" stroke="rgba(34,197,94,.55)" stroke-width="8" stroke-dasharray="6 18" stroke-linecap="round"/>${end(170,A)}${end(910,B)}</svg>
+    <div class="abs" id="r_p"><img src="img/plane-side.png" id="r_i" style="width:210px;display:block"></div></div>`+stat('r',t9.rt[0],t9.rt[1],t9.rt[2]),
+   (u)=>{const p=$('r_a'),L=p.getTotalLength(),c=(u*.62)%2,back=c>1,x=back?2-c:c,s=x*x*(3-2*x),a=p.getPointAtLength(L*s),b=p.getPointAtLength(Math.min(L,L*s+2)),d=p.getPointAtLength(Math.max(0,L*s-2));
+    P($('r_p'),a.x-105,a.y-80,Math.atan2(b.y-d.y,b.x-d.x)/(Math.PI/180)*.7);$('r_i').style.transform=back?'scaleX(-1)':'';count('r',N,u);});}
+
 /* total distance: a spinning globe, the plane goes round it */
 if(D.nm>0){const laps=D.nm/21600;
   add(3,`<div class="ill"><canvas class="abs" id="gl" width="760" height="760" style="left:160px;top:30px"></canvas>
@@ -189,6 +226,21 @@ add(2.8,`<div class="ill">${[...Array(NP)].map((_,k)=>`<div class="abs" id="pn${
  (u)=>{for(let k=0;k<NP;k++){const a=.1+k*(1.3/NP),e=$('pn'+k);P(e,80+rnd(k*3)*860,60+rnd(k*7+1)*640-(1-pop((u-a)/.4))*200);e.style.opacity=cl((u-a)/.1);}
   count('a',D.airports,u);});
 
+/* countries: their flags pop up one after the other */
+const CC=(D.countries||[]).filter(c=>/^[A-Z]{2}$/.test(c));
+if(CC.length>1){const n=Math.min(CC.length,42),cols=n<=4?n:n<=12?4:n<=20?5:n<=30?6:7,rows=Math.ceil(n/cols),cw=960/Math.max(cols,3),ch=Math.min(cw*.92,760/rows),fs=Math.min(cw,ch)*.86;
+  const pos=k=>{const r=Math.floor(k/cols),inRow=r===rows-1?n-cols*(rows-1):cols;return[540+((k%cols)-(inRow-1)/2)*cw,410+(r-(rows-1)/2)*ch]};
+  add(3,`<div class="ill">${CC.slice(0,n).map((c,k)=>`<div class="abs" id="fg${k}" style="width:${cw}px;height:${ch}px;line-height:${ch}px;text-align:center;font-size:${fs}px">${String.fromCodePoint(...[...c].map(x=>x.charCodeAt(0)+127397))}</div>`).join('')}</div>`+stat('c',t9.co[0],t9.co[1],''),
+   (u)=>{for(let k=0;k<n;k++){const a=.2+k*(1.5/n),e=$('fg'+k),[x,y]=pos(k);P(e,x-cw/2,y-ch/2+Math.sin(u*3+k)*5,(rnd(k)-.5)*10,Math.max(.0001,pop((u-a)/.4)));e.style.opacity=cl((u-a)/.1);}
+    count('c',CC.length,u);});}
+
+/* the crew: a number, never a name */
+if(D.crew>2){const n=Math.min(D.crew,24),cols=n<=6?3:n<=12?4:6,rows=Math.ceil(n/cols),cw=900/cols,ch=Math.min(cw,720/rows),fs=Math.min(cw,ch)*.78,F=['👩‍✈️','👨‍✈️'];
+  add(2.8,`<div class="ill">${[...Array(n)].map((_,k)=>`<div class="abs" id="cw${k}" style="width:${cw}px;height:${ch}px;line-height:${ch}px;text-align:center;font-size:${fs}px">${F[k%2]}</div>`).join('')}</div>`+stat('w',t9.cr[0],t9.cr[1],t9.cr[2]),
+   (u)=>{for(let k=0;k<n;k++){const r=Math.floor(k/cols),inRow=r===rows-1?n-cols*(rows-1):cols,a=.1+k*(1.3/n),v=pop((u-a)/.4);
+     P($('cw'+k),540+((k%cols)-(inRow-1)/2)*cw-cw/2,410+(r-(rows-1)/2)*ch-ch/2-Math.abs(Math.sin(u*3+k*.9))*14,0,Math.max(.0001,v));$('cw'+k).style.opacity=cl((u-a)/.1);}
+    count('w',D.crew,u);});}
+
 /* end: a plane tows the banner, then the question */
 add(4.2,`<div class="abs" id="e_b"><div class="banner" style="left:0">geardown.app</div></div>${plane(300,'','e_p')}
   <div class="center" style="top:120px"><span class="wm" style="font-size:80px" id="e_w"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
@@ -197,29 +249,43 @@ add(4.2,`<div class="abs" id="e_b"><div class="banner" style="left:0">geardown.a
   $('e_w').style.transform=`scale(${pop((u-.3)/.5)})`;$('e_q').style.opacity=cl((u-.6)/.3);});
 
 $('note').textContent=t9.note(D.asOf);
-let acc=0;SC.forEach(s=>{s.a=acc;acc+=s.dur;});const MONTH=SC[MONTH_AT];
+let acc=0;SC.forEach(s=>{s.a=acc;s.len=s.dur*SLOW+HOLD;acc+=s.len;});const MONTH=SC[MONTH_AT];
 const LAST=SC[SC.length-1];
-BURSTS.push([MONTH.a+1.9,540,420]); // the busiest month
-BURSTS.push([LAST.a+.6,540,900]);
+BURSTS.push([MONTH.a+1.9*SLOW,540,420]); // the busiest month
+BURSTS.push([LAST.a+.6*SLOW,540,900]);
 window.setT=(t)=>{
   fx(t);confetti(t);
-  SC.forEach((s,i)=>{const o=win(t,s.a,i===SC.length-1?99:s.a+s.dur,.25);s.d.style.opacity=o;s.d.style.display=o?'':'none';if(o)s.fn(t-s.a);});
+  SC.forEach((s,i)=>{const o=win(t,s.a,i===SC.length-1?99:s.a+s.len,.25);s.d.style.opacity=o;s.d.style.display=o?'':'none';if(o)s.fn((t-s.a)/SLOW);});
   $('note').style.opacity=win(t,SC[1].a,LAST.a,.25);
 };
 window.LENGTH=acc;
 </script>
 <script src="common.js"></script>
 <script>
-/* ?play: the reel plays by itself in a browser (geardown.app/retro/), fitted to the screen, with a replay button at the end. */
+/* ?play: the reel plays by itself in a browser (geardown.app/retro/), fitted to the screen, with a replay
+   button at the end. Like a story: tap the right side for the next number, the left side for the one before, hold to pause. */
 if(/[?&]play\b/.test(location.search)){
   const st=document.createElement('style');
-  st.textContent='html{width:100%;height:100%;background:#030812}body{position:absolute;left:0;top:0;transform-origin:0 0}#rp{position:absolute;left:50%;top:1610px;transform:translateX(-50%);display:none;align-items:center;gap:18px;padding:26px 54px;border-radius:999px;border:0;background:#22C55E;color:#07111F;font:800 44px Manrope,sans-serif;cursor:pointer;box-shadow:0 20px 60px rgba(0,0,0,.5)}';
+  st.textContent='html{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#pg{position:absolute;left:40px;right:40px;top:44px;display:flex;gap:10px}#pg i{flex:1;height:8px;border-radius:8px;background:rgba(232,238,245,.25);overflow:hidden}#pg b{display:block;height:100%;width:0;background:#E8EEF5}html{width:100%;height:100%;background:#030812}body{position:absolute;left:0;top:0;transform-origin:0 0}#rp{position:absolute;left:50%;top:1610px;transform:translateX(-50%);display:none;align-items:center;gap:18px;padding:26px 54px;border-radius:999px;border:0;background:#22C55E;color:#07111F;font:800 44px Manrope,sans-serif;cursor:pointer;box-shadow:0 20px 60px rgba(0,0,0,.5)}';
   document.head.appendChild(st);
   const fit=()=>{const k=Math.min(innerWidth/1080,innerHeight/1920);document.body.style.transform=`translate(${(innerWidth-1080*k)/2}px,${(innerHeight-1920*k)/2}px) scale(${k})`;};
   fit();addEventListener('resize',fit);
-  const rp=document.createElement('button');rp.id='rp';rp.innerHTML='&#x21bb; '+({fr:'Revoir',es:'Ver de nuevo'}[D.lang]||'Watch again');document.body.appendChild(rp);
-  let t0=0;const loop=(now)=>{const t=(now-t0)/1000;window.setT(Math.min(t,window.LENGTH));if(t<window.LENGTH)requestAnimationFrame(loop);else rp.style.display='inline-flex';};
-  const go=()=>{rp.style.display='none';t0=performance.now();requestAnimationFrame(loop);};
+  const rp=document.createElement('button');rp.id='rp';rp.innerHTML='&#x21bb; '+({fr:'Revoir',es:'Ver de nuevo',de:'Noch einmal'}[D.lang]||'Watch again');document.body.appendChild(rp);
+  const pg=document.createElement('div');pg.id='pg';pg.innerHTML=SC.map(()=>'<i><b></b></i>').join('');document.body.appendChild(pg);const seg=[...pg.querySelectorAll('b')];
+  let T=0,last=0,on=false,held=false;
+  const draw=()=>{window.setT(T);SC.forEach((s,i)=>{seg[i].style.width=cl((T-s.a)/s.len)*100+'%';});};
+  const loop=(now)=>{const dt=Math.min(.1,(now-last)/1000);last=now;if(!held)T=Math.min(window.LENGTH,T+dt);draw();if(T<window.LENGTH)requestAnimationFrame(loop);else{on=false;rp.style.display='inline-flex';}};
+  const run=()=>{rp.style.display='none';if(!on){on=true;last=performance.now();requestAnimationFrame(loop);}};
+  const go=()=>{T=0;held=false;run();};
+  const skip=(d)=>{let i=SC.length-1;while(i>0&&T<SC[i].a)i--;
+    if(d>0){if(i===SC.length-1)return;T=SC[i+1].a;}else T=T-SC[i].a>1.2||i===0?SC[i].a:SC[i-1].a;
+    T+=.001;run();};
+  let down=0;
+  addEventListener('pointerdown',(e)=>{if(e.target===rp||!T)return;down=performance.now();held=true;});
+  addEventListener('pointerup',(e)=>{if(!down)return;const quick=performance.now()-down<250;down=0;held=false;if(quick)skip(e.clientX<innerWidth*.35?-1:1);});
+  addEventListener('pointercancel',()=>{down=0;held=false;});
+  addEventListener('contextmenu',(e)=>e.preventDefault());
+  addEventListener('keydown',(e)=>{if(e.key==='ArrowRight')skip(1);else if(e.key==='ArrowLeft')skip(-1);else if(e.key===' '&&e.target!==rp){e.preventDefault();held=!held;}});
   rp.onclick=go;
   window.setT(0);
   Promise.all([window.ready,document.fonts.ready]).then(()=>setTimeout(go,400));

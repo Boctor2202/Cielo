@@ -1414,8 +1414,8 @@
         "yesterday": "ayer"
       },
       "extra": {
-        "title": "Otros datos",
-        "hint": "Datos que exigen algunas autoridades (FAA, CASA, Nueva Zelanda, Canadá). Opcionales.",
+        "title": "LIFUS y otros datos",
+        "hint": "Vuelo en línea bajo supervisión y campos que piden algunas autoridades (FAA, CASA, Nueva Zelanda, Canadá). Opcionales.",
         "hintAuthority": "Exigido por su autoridad ({authority}) para el libro de vuelo. Opcional.",
         "show": "Mostrar",
         "simInstrumentMin": "Instrumentos simulados (capota)",
@@ -1425,6 +1425,8 @@
         "groundTrainingMin": "Instrucción en tierra recibida",
         "groundHint": "No es tiempo de vuelo: se mantiene aparte de los totales.",
         "soloMin": "Solo",
+        "lifusMin": "LIFUS (vuelo en línea bajo supervisión)",
+        "lifusHint": "Se anota además de su función (PIC, SIC…): no cambia su tiempo total.",
         "safetyPilotName": "Piloto de seguridad / instructor",
         "purpose": "Propósito del vuelo",
         "via": "Escalas intermedias"
@@ -1562,7 +1564,8 @@
         "crew3Name": "Nombre del 3.er piloto",
         "crew4Name": "Nombre del 4.º piloto",
         "studentName": "Nombre del alumno",
-        "actualImc": "Tiempo IMC real"
+        "actualImc": "Tiempo IMC real",
+        "lifus": "Tiempo LIFUS"
       },
       "autoDetected": "{count} de {total} columnas reconocidas automáticamente. Compruebe la vista previa de abajo y después importe.",
       "checkColumns": "Comprobar o corregir las columnas",
@@ -4306,13 +4309,13 @@
     "retro": {
       "kicker": "Retrospectiva 2026",
       "title": "Tu año en vídeo",
-      "text": "Tus vuelos, tus horas, tu vuelo más largo y la distancia recorrida en 2026, en 30 segundos. Listo para publicar como story o reel.",
+      "text": "Tus vuelos, tus horas, tu vuelo más largo y la distancia recorrida en 2026, en un minuto aproximadamente. Listo para publicar como story o reel.",
       "play": "Ver el vídeo",
       "share": "Compartir",
       "download": "Descargar",
       "hide": "Ocultar",
       "note": "Cifras a la fecha del vídeo. Sesiones de simulador no incluidas.",
-      "textLive": "Tus vuelos, tus horas, tu vuelo más largo y la distancia recorrida en 2026, en 30 segundos, sacados de tu libro de vuelo.",
+      "textLive": "Tus vuelos, tus horas, tu vuelo más largo y la distancia recorrida en 2026, en un minuto aproximadamente, sacados de tu libro de vuelo.",
       "noteLive": "Al día con tu libro de vuelo. Sesiones de simulador no incluidas. Para compartirlo, graba la pantalla."
     },
     "crewStats": {

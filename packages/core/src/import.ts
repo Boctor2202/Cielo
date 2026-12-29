@@ -11,13 +11,13 @@ export type ImportField =
   | "date" | "flightNumber" | "dep" | "arr" | "out" | "off" | "on" | "in" | "registration" | "type"
   | "function" | "picName" | "total" | "night" | "ifr" | "landingsDay" | "landingsNight" | "takeoffsDay"
   | "takeoffsNight" | "pic" | "picus" | "copilot" | "dual" | "instructor" | "multiPilot" | "singleEngine" | "multiEngine" | "xc"
-  | "remarks" | "fstdType" | "fstdTime" | "pilotFlying" | "sicName" | "crew3Name" | "crew4Name" | "studentName" | "actualImc";
+  | "remarks" | "fstdType" | "fstdTime" | "pilotFlying" | "sicName" | "crew3Name" | "crew4Name" | "studentName" | "actualImc" | "lifus";
 
 export const IMPORT_FIELDS: ImportField[] = [
   "date", "flightNumber", "dep", "arr", "out", "off", "on", "in", "registration", "type", "function", "picName",
   "total", "night", "ifr", "takeoffsDay", "takeoffsNight", "landingsDay", "landingsNight", "pic", "picus", "copilot", "dual",
   "instructor", "multiPilot", "singleEngine", "multiEngine", "xc", "remarks", "fstdType", "fstdTime", "pilotFlying",
-  "sicName", "crew3Name", "crew4Name", "studentName", "actualImc",
+  "sicName", "crew3Name", "crew4Name", "studentName", "actualImc", "lifus",
 ];
 
 /** The other people on board, besides the pilot in command. */
@@ -51,6 +51,8 @@ const SYNONYMS: Record<ImportField, string[]> = {
   ifr: ["ifr", "duration ifr", "ifr time", "time ifr", "instrument", "actual instrument", "ifr temps", "operational condition time ifr", "temps ifr", "imc", "instrument flying"],
   // instrument time in cloud, when the file also has an IFR column (alone, it stands for the IFR time)
   actualImc: ["actual inst", "actual instrument", "actual imc", "imc", "imc time", "time imc", "actual instrument time", "duration actual instrument"],
+  // line flying under supervision (line training)
+  lifus: ["lifus", "lifus time", "time lifus", "line flying under supervision", "line training"],
   landingsDay: ["landings day", "ldgs day", "ldg day", "day ldgs", "landing day", "day landings", "ldg day", "day ldg", "atterrissages jour", "att jour", "day landings full stop", "landings", "ldg", "atterrissages"],
   landingsNight: ["landings night", "ldgs night", "ldg night", "night ldgs", "landing night", "night landings", "ldg night", "night ldg", "atterrissages nuit", "att nuit", "night landings full stop"],
   takeoffsDay: ["takeoffs day", "takeoff day", "tos day", "tkof day", "day takeoffs", "to day", "t o day", "decollages jour", "dec jour", "takeoffs"],
@@ -75,7 +77,7 @@ const SYNONYMS: Record<ImportField, string[]> = {
   fstdTime: ["fstd time", "duration simulator", "duration sim", "duration fstd", "simulator duration", "time simulator", "sim time", "simulator time", "time sim", "simulated flight", "temps simulateur", "fstd total", "fstd session total time of session", "total time of session"],
 };
 
-const DURATION_FIELDS: ImportField[] = ["total", "night", "ifr", "pic", "picus", "copilot", "dual", "instructor", "multiPilot", "singleEngine", "multiEngine", "xc", "fstdTime", "actualImc"];
+const DURATION_FIELDS: ImportField[] = ["total", "night", "ifr", "pic", "picus", "copilot", "dual", "instructor", "multiPilot", "singleEngine", "multiEngine", "xc", "fstdTime", "actualImc", "lifus"];
 const COUNT_FIELDS: ImportField[] = ["landingsDay", "landingsNight", "takeoffsDay", "takeoffsNight"];
 const CLOCK_FIELDS: ImportField[] = ["out", "off", "on", "in"];
 /** Words that rule a header out for a field ("LDGS_NIGHT" is not night time, "TIME_BLOCK_START" is not the total). */
@@ -184,7 +186,7 @@ function fit(field: ImportField, p: Profile): number {
     case "type": return p.reg > 0.7 ? 0 : Math.max(p.actype, p.text * 0.6);
     case "function": return p.func;
     case "total": case "night": case "ifr": case "pic": case "picus": case "copilot": case "dual": case "instructor": case "multiPilot":
-    case "singleEngine": case "multiEngine": case "xc": case "fstdTime": case "actualImc":
+    case "singleEngine": case "multiEngine": case "xc": case "fstdTime": case "actualImc": case "lifus":
       // a column of small whole numbers only (0, 1, 2…) is a count of landings, not a duration
       if (p.hm === 0 && p.int > 0.9) return 0.2;
       return Math.max(p.duration, p.clock * 0.9);
@@ -735,6 +737,7 @@ export function rowsToFlights(
           nightOverrideMin: explicit.night,
           xcMin: explicit.xc,
           ...(mapping.actualImc >= 0 && mapping.ifr >= 0 ? { actualImcMin: durOf(r, "actualImc") } : {}),
+          ...(mapping.lifus >= 0 ? { lifusMin: durOf(r, "lifus") } : {}),
           ifrOverrideMin: explicit.ifr,
           takeoffsDay: takeoffsOf(r, "takeoffsDay"),
           takeoffsNight: takeoffsOf(r, "takeoffsNight"),

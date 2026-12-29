@@ -26,8 +26,6 @@ const KEY = `gd-retro-${YEAR}-hidden`;
 export function Retrospective() {
   const { t, session, flights, pilot, locale } = useApp();
   const [urls, setUrls] = useState<{ video: string; cover: string } | null>(null);
-  /** true once we know there is no rendered video (or no account to hold one) */
-  const [noVideo, setNoVideo] = useState(false);
   const [hidden, setHidden] = useState(() => {
     try {
       return Storage.getItemSync(KEY) === "1";
@@ -38,20 +36,17 @@ export function Retrospective() {
   const [busy, setBusy] = useState(false);
   const uid = session?.user?.id;
   const live = useMemo(() => {
-    if (!noVideo || hidden || Date.now() > UNTIL) return null;
+    if (hidden || Date.now() > UNTIL) return null;
     const r = yearReview(flights, YEAR, (c) => {
       const a = airports().get(c);
       return a ? [a.lat, a.lon] : undefined;
-    }, { locale, name: pilot.fullName });
+    }, { locale, name: pilot.fullName, country: (c) => airports().get(c)?.country });
     return r ? `${API_URL}/retro/year-${YEAR}.html?play#${yearReviewFragment(r)}` : null;
-  }, [noVideo, hidden, flights, pilot.fullName, locale]);
+  }, [hidden, flights, pilot.fullName, locale]);
 
   useEffect(() => {
     if (hidden || Date.now() > UNTIL) return;
-    if (!supabase || !uid) {
-      setNoVideo(true);
-      return;
-    }
+    if (!supabase || !uid) return;
     let live = true;
     void supabase.storage
       .from("retrospectives")
@@ -60,9 +55,8 @@ export function Retrospective() {
         const [v, c] = data ?? [];
         if (!live) return;
         if (v?.signedUrl && c?.signedUrl) setUrls({ video: v.signedUrl, cover: c.signedUrl });
-        else setNoVideo(true);
       })
-      .catch(() => live && setNoVideo(true));
+      .catch(() => undefined);
     return () => {
       live = false;
     };
@@ -77,7 +71,9 @@ export function Retrospective() {
   const watch = async () => {
     tap();
     try {
-      await WebBrowser.openBrowserAsync(await freshVideo());
+      // the live reel, up to date with the logbook; the rendered video is the file to share
+      if (live) await openLive(live);
+      else await WebBrowser.openBrowserAsync(await freshVideo());
     } catch {
       Alert.alert(t("retro.error"));
     }
@@ -141,12 +137,14 @@ export function Retrospective() {
   );
 }
 
+const openLive = (url: string) => WebBrowser.openBrowserAsync(url, { presentationStyle: WebBrowser.WebBrowserPresentationStyle.FULL_SCREEN, controlsColor: "#22C55E", toolbarColor: "#030812" });
+
 /** The reel played live from the pilot's own numbers, opened in the in-app browser. */
 function LiveCard({ url, onHide }: { url: string; onHide: () => void }) {
   const { t } = useApp();
   const watch = () => {
     tap();
-    void WebBrowser.openBrowserAsync(url, { presentationStyle: WebBrowser.WebBrowserPresentationStyle.FULL_SCREEN, controlsColor: "#22C55E", toolbarColor: "#030812" }).catch(() => Alert.alert(t("retro.error")));
+    void openLive(url).catch(() => Alert.alert(t("retro.error")));
   };
   return (
     <Card style={{ backgroundColor: "#07111F", borderWidth: 1, borderColor: "#22C55E55", gap: 12 }}>

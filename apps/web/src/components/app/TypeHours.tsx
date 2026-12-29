@@ -17,6 +17,7 @@ export function TypeHours({ rows, format }: { rows: Hours[]; format: (m: number)
     { key: "dualMin", label: "Dual", always: true },
     { key: "xcMin", label: "XC", always: true },
     { key: "picusMin", label: "PICUS" },
+    { key: "lifusMin", label: "LIFUS" },
     { key: "instructorMin", label: "FI" },
     { key: "nightMin", label: t("night") },
     { key: "ifrMin", label: "IFR" },

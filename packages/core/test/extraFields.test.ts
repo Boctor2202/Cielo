@@ -11,7 +11,7 @@ describe("extra logbook entries", () => {
   });
   it("are cleaned from the form", () => {
     expect(extraFlightFields({ simInstrumentMin: 200, soloMin: 30, via: [" lfly ", "x"], safetyPilotName: "  J. Doe " }, 90)).toEqual({
-      simInstrumentMin: 90, holdings: undefined, groundTrainingMin: undefined, soloMin: 30, safetyPilotName: "J. Doe", purpose: undefined, via: ["LFLY"],
+      simInstrumentMin: 90, holdings: undefined, groundTrainingMin: undefined, soloMin: 30, lifusMin: undefined, safetyPilotName: "J. Doe", purpose: undefined, via: ["LFLY"],
     });
   });
   it("follow the authority", () => {
