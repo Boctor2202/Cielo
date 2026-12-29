@@ -3,7 +3,7 @@
  * title: the page's own part, 19-49 characters (the layout adds " · Geardown", 11, for 30-60 in results).
  * description: 110-160 characters, what the reader gets on the page. Checked by test/seo-meta.test.ts.
  */
-export type SeoRoute = "/" | "/fonctionnalites" | "/tarifs" | "/compagnies" | "/blog" | "/outils" | "/outils/heures-de-nuit" | "/outils/fdp-maximum" | "/outils/experience-recente" | "/contact" | "/a-propos" | "/vos-donnees" | "/legal/mentions-legales" | "/legal/confidentialite" | "/legal/cgu" | "/legal/cookies";
+export type SeoRoute = "/" | "/fonctionnalites" | "/tarifs" | "/compagnies" | "/blog" | "/outils" | "/outils/convertir-carnet" | "/outils/heures-de-nuit" | "/outils/fdp-maximum" | "/outils/experience-recente" | "/contact" | "/a-propos" | "/vos-donnees" | "/legal/mentions-legales" | "/legal/confidentialite" | "/legal/cgu" | "/legal/cookies";
 type Meta = { title: string; description: string };
 
 export const SEO_META: Record<SeoRoute, Record<"en" | "fr" | "es" | "de", Meta>> = {
@@ -99,20 +99,38 @@ export const SEO_META: Record<SeoRoute, Record<"en" | "fr" | "es" | "de", Meta>>
   },
   "/outils": {
     "en": {
-      "title": "Free pilot calculators: night, FDP, recency",
-      "description": "Three free calculators for pilots, no account: night time for your logbook, EASA maximum FDP (ORO.FTL.205) and FCL.060 recency for carrying passengers."
+      "title": "Free pilot tools: converter, night, FDP",
+      "description": "Free tools for pilots, no account: logbook converter to EASA, night time, maximum FDP (ORO.FTL.205) and FCL.060 recency for carrying passengers."
     },
     "fr": {
-      "title": "Calculateurs pilote : nuit, FDP, expérience",
-      "description": "Trois calculateurs gratuits pour pilotes, sans compte : temps de nuit du carnet, FDP maximal EASA (ORO.FTL.205) et expérience récente FCL.060."
+      "title": "Outils pilote : convertisseur, nuit, FDP",
+      "description": "Outils gratuits pour pilotes, sans compte : convertisseur de carnet EASA, temps de nuit, FDP maximal (ORO.FTL.205) et expérience récente FCL.060."
     },
     "es": {
-      "title": "Calculadoras para pilotos: noche, FDP",
-      "description": "Tres calculadoras gratuitas para pilotos, sin cuenta: tiempo nocturno del libro, FDP máximo EASA (ORO.FTL.205) y experiencia reciente FCL.060 para pasajeros."
+      "title": "Herramientas para pilotos: noche, FDP",
+      "description": "Herramientas gratuitas para pilotos, sin cuenta: convertidor a libro EASA, tiempo nocturno, FDP máximo (ORO.FTL.205) y experiencia reciente FCL.060."
     },
     "de": {
-      "title": "Piloten-Rechner: Nachtzeit, FDP, FCL.060",
-      "description": "Drei kostenlose Rechner für Piloten, ohne Konto: Nachtzeit fürs Flugbuch, maximale EASA-Flugdienstzeit (ORO.FTL.205) und FCL.060-Flugerfahrung für Passagiere."
+      "title": "Piloten-Tools: Konverter, Nachtzeit, FDP",
+      "description": "Kostenlose Tools für Piloten, ohne Konto: EASA-Flugbuch-Konverter, Nachtzeit, maximale Flugdienstzeit (ORO.FTL.205) und Flugerfahrung nach FCL.060."
+    }
+  },
+  "/outils/convertir-carnet": {
+    "en": {
+      "title": "LogTen or CSV to EASA logbook converter",
+      "description": "Convert a LogTen, ForeFlight, CSV or Excel logbook export into an EASA PDF with page totals. Free, no account, and the file stays in your browser."
+    },
+    "fr": {
+      "title": "Convertir un carnet LogTen ou CSV en EASA",
+      "description": "Convertissez un export LogTen, ForeFlight, CSV ou Excel en carnet de vol EASA (PDF) avec totaux par page. Gratuit, sans compte, le fichier reste chez vous."
+    },
+    "es": {
+      "title": "Convertir LogTen o CSV a libro EASA",
+      "description": "Convierta una exportación de LogTen, ForeFlight, CSV o Excel en un libro de vuelo EASA en PDF. Gratis, sin cuenta, y el archivo no sale de su navegador."
+    },
+    "de": {
+      "title": "LogTen oder CSV ins EASA-Flugbuch wandeln",
+      "description": "Wandeln Sie einen Export aus LogTen, ForeFlight, CSV oder Excel in ein EASA-Flugbuch (PDF) um. Kostenlos, ohne Konto, die Datei bleibt in Ihrem Browser."
     }
   },
   "/outils/heures-de-nuit": {

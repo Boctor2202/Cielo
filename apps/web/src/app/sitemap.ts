@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { href: "/compagnies", priority: 0.7, freq: "monthly" },
     { href: "/blog", priority: 0.7, freq: "weekly" },
     { href: "/outils", priority: 0.7, freq: "monthly" },
+    { href: "/outils/convertir-carnet", priority: 0.8, freq: "monthly" },
     { href: "/outils/heures-de-nuit", priority: 0.8, freq: "monthly" },
     { href: "/outils/fdp-maximum", priority: 0.8, freq: "monthly" },
     { href: "/outils/experience-recente", priority: 0.8, freq: "monthly" },

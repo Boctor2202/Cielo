@@ -3,7 +3,7 @@ import type { FlightFormInput } from "./flight";
 import type { PilotFunction } from "./types";
 import { prepareLogbookTable, type LogbookApp } from "./importFormats";
 import { tzOffsetMs } from "./ical";
-import { normalizeRegistration } from "./registration";
+import { isFstdNumber, normalizeRegistration } from "./registration";
 import { inCommand, personKey } from "./crewStats";
 
 /** Canonical import fields. */
@@ -648,7 +648,7 @@ export function rowsToFlights(
     const fstdType = fstdTypeIsTime || /^(true|yes|oui|y|sim|fstd|ffs)$/i.test(rawFstd) ? undefined : rawFstd || undefined;
     // a training device written as an aircraft, without any simulator flag: "SIMAL2501" registration, ALSIM /
     // FNPT / FFS type (the session would otherwise count as flight time)
-    const simDevice = /^(sim|fnpt|ffs|ftd|fstd)/i.test(get(r, "registration")) || /\b(alsim|fnpt|ffs|ftd|fstd|simulat\w*)\b/i.test(get(r, "type"));
+    const simDevice = isFstdNumber(get(r, "registration")) || /^(sim|fnpt|ffs|ftd|fstd)/i.test(get(r, "registration")) || /\b(alsim|fnpt|ffs|ftd|fstd|simulat\w*)\b/i.test(get(r, "type"));
     const isFstd = !!rawFstd || (!!fstdTime && !get(r, "registration")) || simDevice;
     const dep = get(r, "dep").toUpperCase();
     const arr = get(r, "arr").toUpperCase();

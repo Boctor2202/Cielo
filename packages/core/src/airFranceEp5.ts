@@ -1,4 +1,4 @@
-import { normalizeRegistration } from "./registration";
+import { isFstdNumber, normalizeRegistration } from "./registration";
 import type { FlightFormInput } from "./flight";
 import type { ImportedRow } from "./import";
 import type { PdfTextItem } from "./leon";
@@ -313,7 +313,9 @@ const designatorOf = (t?: string) => {
 export function legsToRows(legs: LogbookLeg[], toIcao: (code: string) => string | undefined, base: Pick<FlightFormInput, "function" | "pilotFlying"> & { airline?: boolean }): ImportedRow[] {
   // airports read without doubt in this document: a misread code is matched to one of them first
   const used = new Set(legs.flatMap((l) => [toIcao((l.dep ?? "").trim().toUpperCase()), toIcao((l.arr ?? "").trim().toUpperCase())]).filter((c): c is string => !!c));
-  return legs.map((l, i) => {
+  return legs.map((leg, i) => {
+    // a session logged like a flight on a simulator's number: its time is simulator time
+    const l = isFstdNumber(leg.registration) && !leg.fstdMin ? { ...leg, fstdMin: leg.totalMin, fstdType: leg.fstdType ?? leg.aircraftType } : leg;
     // a simulator session (FNPT II, FFS…) has no airports
     const sim = (l.fstdMin ?? 0) > 0;
     const d = resolveAirport(l.dep ?? "", toIcao, used);
@@ -336,7 +338,7 @@ export function legsToRows(legs: LogbookLeg[], toIcao: (code: string) => string 
       off: l.off,
       on: l.on,
       in: l.in,
-      registration: sim ? undefined : normalizeRegistration(l.registration),
+      registration: sim && !isFstdNumber(l.registration) ? undefined : normalizeRegistration(l.registration),
       remarks: l.remarks,
       // the designator, also when a variant follows it ("C525 M2"), the rest kept as the model
       aircraftTypeIcao: designatorOf(l.aircraftType),
