@@ -12,7 +12,7 @@
 | 90-day recency: "Your 90 days do NOT start from your last landing" (voice-over) | `recency-90.html` | 53.6 s | 13.5 s |
 | January 1st: "your flight hours do NOT go back to zero" (music) | `january-reset.html` | 46 s | 4.25 s |
 | Medical: "One day too early, and your medical loses 6 weeks" (voice-over) | `medical-45.html` | 52.5 s | 4.2 s |
-| Date line: "This flight takes off in 2027 and lands in 2026" (3D globe, sound effects) | `date-line.html` | 43.5 s | 2.7 s |
+| Date line: "This flight takes off in 2027 and lands in 2026" (3D globe, sound effects, voice-over) | `date-line.html` | 43.5 s | 2.7 s |
 
 Shared: `common.css`, `common.js` (wordmark, particles, timing helpers).
 
@@ -52,6 +52,7 @@ Date line (`date-line.html`): Hong Kong 1 Jan 2027 00:20 (UTC+8) to Los Angeles 
 AMC1 FCL.050, column 1 is the date on which the flight commences, and times are in UTC. `globe.js` draws the Earth (WebGL2: NASA Blue
 Marble and night lights from the MIT package three-globe, real position of the sun, clouds made up). Sound effects: `sfx-date-line.py`;
 music as January reset. Render: `node render-fast.cjs date-line 2.7` (about 5 minutes); mixed track `marketing/audio/date-line-mix.m4a`.
+Voice-over: `date-line-voice.md`, placed by `voice-date-line.py`.
 
 ## Quality standard (every new reel)
 
@@ -62,7 +63,8 @@ Reference: `date-line.html`, approved by the owner on 29 December 2026 ("il faut
 - **Hook** readable on the first frame, surprising, resolved visually within 3 seconds; moving object from frame 0.
 - **The technical point is shown, not told**: an animated object carries it (split-flap dates, instrument, logbook line), one idea
   per scene, then a question the viewer can answer in the comments.
-- **Sound effects made for the picture** (start from `sfx-date-line.py`) on each impact, flip and transition, over the music; -14 LUFS.
+- **Sound effects made for the picture** (start from `sfx-date-line.py`) on each impact, flip and transition, over the music, and a voice-over cut to
+  the scenes, music lowered under it; -14 LUFS.
 - **Layout**: no text over the plane or another text, cards inside the 60 px margins, key content between y = 250 and y = 1500.
 - **Facts**: figures computed in the page, rule and source in this file, no airline named.
 - **Checks before sending**: contact sheet of every scene, a close look at the key transition, cover, duration, sound level.

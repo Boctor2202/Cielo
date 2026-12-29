@@ -180,7 +180,7 @@ When does your medical expire? 👇
 
 #pilotlife #pilotmedical #easa #faa #airlinepilot #studentpilot #flightinstructor #avgeek #pilotsofinstagram
 
-## Date line: takes off in 2027, lands in 2026 (43.5 s, music and effects)
+## Date line: takes off in 2027, lands in 2026 (43.5 s, voice-over, music and effects)
 Video: `date-line-reel.mp4` · cover: `date-line-cover.jpg` · best posted on 30 or 31 December
 
 This flight takes off in 2027 and lands in 2026. ✈️
