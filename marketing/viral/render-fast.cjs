@@ -3,7 +3,7 @@ const { chromium } = require("playwright");
 const fs = require("fs");
 const [name, coverAt] = [process.argv[2], +process.argv[3]];
 (async () => {
-  const b = await chromium.launch(), dir = `${__dirname}/frames-${name}`, FPS = 30, N = 4;
+  const b = await chromium.launch({ args: ["--allow-file-access-from-files", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), dir = `${__dirname}/frames-${name}`, FPS = 30, N = 4;
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
   await Promise.all([...Array(N).keys()].map(async (w) => {
     const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
