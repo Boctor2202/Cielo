@@ -41,7 +41,7 @@ on:
         type: string
         default: ""
       widget_ids:
-        description: "Instead of the listing: App IDs of the widgets, show or apply"
+        description: "Instead of the listing: App IDs of the widgets, show or apply; join puts the account holder in the internal test group"
         type: string
         default: ""
 
@@ -64,7 +64,7 @@ jobs:
           node-version: 22
       - run: |
           if [ -n "$WIDGET_IDS" ]; then
-            node scripts/appstore/widget-ids.mjs ${{ inputs.widget_ids == 'apply' && '--apply' || '' }}
+            node scripts/appstore/widget-ids.mjs ${{ inputs.widget_ids == 'apply' && '--apply' || inputs.widget_ids == 'join' && '--join' || '' }}
           elif [ -n "$CREATIVE" ]; then
             node scripts/appstore/creative/upload.mjs --version="$CREATIVE" $CREATIVE_STEPS
           elif [ -n "$BUILD" ]; then

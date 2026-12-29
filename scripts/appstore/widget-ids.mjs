@@ -84,6 +84,15 @@ const show = async (label, f) => {
   }
 };
 const testers = (await api("GET", `/v1/betaTesters?filter[apps]=${app.id}&limit=200`)).data;
+// --join: the account holder (and nobody else) joins the internal test group, which gets every build without beta review
+if (process.argv.includes("--join")) {
+  const holder = (await api("GET", "/v1/users?limit=50")).data.find((u) => u.attributes.roles.includes("ACCOUNT_HOLDER"));
+  const me = testers.filter((t) => t.attributes.email?.toLowerCase() === holder?.attributes.username?.toLowerCase());
+  const group = (await api("GET", `/v1/apps/${app.id}/betaGroups`)).data.find((g) => g.attributes.isInternalGroup && g.attributes.name === "Admin et tests");
+  if (me.length !== 1 || !group) throw new Error(`join: ${me.length} matching testers, group ${group ? "found" : "missing"}`);
+  await api("POST", `/v1/betaGroups/${group.id}/relationships/betaTesters`, [{ type: "betaTesters", id: me[0].id }]);
+  console.log(`→ tester ${testers.indexOf(me[0]) + 1} joined "${group.attributes.name}"`);
+}
 for (const [i, t] of testers.entries())
   await show(`tester ${i + 1} (${t.attributes.state}, ${t.attributes.inviteType})`, async () => {
     const got = (await api("GET", `/v1/betaTesters/${t.id}/builds?limit=20`)).data.map((b) => b.attributes.version);
