@@ -1,3 +1,4 @@
+import { preload } from "react-dom";
 import { PageLd } from "@/components/marketing/PageLd";
 import { seoMeta } from "@/content/seo-meta";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
@@ -19,6 +20,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("seo.home");
+  // the day sky is the largest thing on the first screen, and a CSS background: asked for before the styles are read
+  preload("/immersive/sky/day-1200.webp", { as: "image", imageSrcSet: "/immersive/sky/day-1200.webp 1x, /immersive/sky/day-2400.webp 2x", fetchPriority: "high" });
   const m = (await getMessages()) as unknown as { faq: { items: { q: string; a: string }[] } };
   return (
     <>

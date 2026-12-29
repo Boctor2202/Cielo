@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/marketing/sections";
 import { POSTS } from "@/content/blog";
 import { VS_PAGES } from "@/content/vs";
 import { IMPORT_PAGES } from "@/content/imports";
-import { pageMeta } from "@/lib/seo";
+import { pageMeta, postHref } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -27,7 +27,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: L
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <section className="mx-auto grid max-w-6xl gap-6 px-4 py-14 sm:px-6 md:grid-cols-2">
         {POSTS.map((p) => (
-          <Link key={p.slug} href={{ pathname: "/blog/[slug]", params: { slug: p.slug } }} className="card group p-6 transition-colors hover:border-accent">
+          <Link key={p.slug} href={postHref(p.slug)(locale)} className="card group p-6 transition-colors hover:border-accent">
             <p className="text-xs text-muted">
               {df.format(new Date(p.date))} · {p.readingMin} min
             </p>

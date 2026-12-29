@@ -11,11 +11,108 @@ export interface Post {
 }
 
 /**
- * Blog posts. Paragraphs starting with "## " are rendered as headings, "- " as source lines.
+ * Blog posts. Paragraphs starting with "## " are rendered as headings, "- " as source lines; one starting with "| " is a Markdown table.
  * "[label](https://…)" links to an official text; "[label](/blog/<slug>)" or "[label](/outils/…)" links to another
  * page of the site (locale-neutral path, localised when rendered).
  */
 export const POSTS: Post[] = [
+  {
+    "slug": "meilleurs-carnets-de-vol-electroniques",
+    "date": "2026-12-29",
+    "readingMin": 6,
+    "fr": {
+      "title": "Carnet de vol électronique : 10 applications comparées pour 2027",
+      "excerpt": "Prix, plateformes, import du roster et formats EASA ou FAA de dix carnets de vol électroniques, y compris les cas où un autre que le nôtre convient mieux.",
+      "seoTitle": "Carnet de vol électronique : 10 apps comparées",
+      "description": "Dix carnets de vol électroniques comparés pour 2027 : prix par an, version gratuite, plateformes, import du roster, format EASA et choix selon vos vols.",
+      "body": [
+        "Il n'existe pas de meilleur carnet de vol électronique pour tout le monde. MyFlightbook est le premier à essayer si vous le voulez gratuit, ForeFlight si vous le payez déjà, LogTen ou Logger si vous n'utilisez que des appareils Apple, CrewLounge PILOTLOG ou Flylog s'il vous faut Android et un ordinateur, et Geardown si vous volez sous les règles EASA et voulez vos limites de service à côté du carnet.",
+        "En toute transparence : nous éditons Geardown, l'une des dix applications ci-dessous. Nous n'avons pas testé les neuf autres en profondeur. Ce que nous en disons vient de leurs propres sites et de leurs pages App Store, lus en décembre 2026, et le tableau suit l'ordre alphabétique, pas un classement.",
+        "## Comment se comparent les dix applications ?",
+        "| Application | Prix par an | Version gratuite | Plateformes | À savoir |\n| --- | --- | --- | --- | --- |\n| Capzlog | Premium 149,99 $ | Voir son site | iPhone, iPad, Android, web | Sur la liste des carnets numériques acceptés par l'autorité suisse |\n| CrewLounge PILOTLOG | 39,99 € ou 46,99 € | Jusqu'à 100 vols | Windows, Mac, iPhone, Android | Ex-mccPILOTLOG ; les rosters passent par une app séparée |\n| Flylog | Basic 59 $, Premium 99 $ | 50 premiers vols | iPhone, Android, Mac, Windows, web | Des prix mensuels plus bas sont affichés sur son site |\n| ForeFlight | Dès 130 $, avec l'EFB | Non | iPhone, iPad, web | Le carnet est fourni avec les cartes et la préparation |\n| Geardown | 39,99 € ou 89,99 € | Essai de 30 jours | iPhone, iPad, web | Limites EASA et roster en formule Max ; pas d'app Android |\n| Logger | PRO 39,99 $ | Téléchargement gratuit, PRO payant | iPhone, iPad, Mac | Imports de plus de 150 compagnies, selon sa page |\n| LogTen | Basic 79,99 $, Pro 129,99 $ | Limitée | iPhone, iPad, Mac, Apple Watch | Installé de longue date chez les pilotes de carrière |\n| MyFlightbook | Gratuit | Oui | Web, iPhone, Android | En ligne depuis 2006, financé par les dons |\n| Safelog | 59,99 $ | Essai limité | Windows, Mac, iPhone, Android, web | Vend aussi une licence à vie à 999,99 $ |\n| Wingman | 59 $ | Jusqu'à 250 heures | iPhone, Android, web | Import du roster de plus de 400 compagnies, selon sa page |",
+        "Les prix sont ceux qu'affiche chaque éditeur, dans sa devise. Un même abonnement peut coûter plus ou moins cher dans l'App Store que sur le site de l'éditeur : regardez les deux avant de payer.",
+        "## Quel carnet de vol électronique choisir pour ne rien payer ?",
+        "MyFlightbook. C'est un carnet complet, sans abonnement, sur le web, iPhone et Android, en service depuis 2006. S'il couvre vos besoins, inutile d'en payer un autre, le nôtre compris.",
+        "Wingman est gratuit jusqu'à 250 heures enregistrées selon ses propres pages, CrewLounge PILOTLOG jusqu'à 100 vols et Flylog pour les 50 premiers vols. De quoi convenir à un élève pilote, ou faire un vrai test avant d'importer toute une carrière.",
+        "## Lequel convient à un pilote EASA ?",
+        "Regardez deux choses : une page imprimée qui suit les colonnes de l'AMC1 FCL.050, et un temps de nuit compté à partir du crépuscule civil. Capzlog, CrewLounge PILOTLOG, Flylog, Geardown, Logger, Safelog et Wingman annoncent tous un format EASA. Les colonnes sont expliquées dans notre article sur [le carnet de vol EASA](/blog/easa-logbook-fcl-050).",
+        "Si vous avez une licence suisse, Capzlog a un vrai avantage : en décembre 2026, c'était le seul produit sur la [liste des carnets numériques acceptés par l'autorité suisse](https://www.bazl.admin.ch/en/dlogbook-en). Les autres carnets électroniques y restent utilisables, sous forme de PDF signé conforme à l'AMC1 FCL.050.",
+        "## Lequel convient à un pilote de ligne ?",
+        "La fonction qui fait gagner le plus de temps est l'import du roster : testez-la avec votre propre roster avant de comparer le reste. Safelog annonce plus de 500 compagnies et systèmes de planning, Wingman plus de 400 compagnies et Logger plus de 150. LogTen importe les plannings dans sa formule Pro. CrewLounge le fait par CONNECT, une application séparée.",
+        "Geardown lit les liens de calendrier, les fichiers .ics et les rosters PDF dans sa formule Max, puis compare vos services aux limites EASA ORO.FTL ou EU-OPS Subpart Q. Le résultat est indicatif et ne remplace pas le suivi de votre exploitant.",
+        "## Lequel convient à un pilote FAA ou privé ?",
+        "Si vous êtes déjà abonné à ForeFlight, commencez par son carnet : il est inclus, et vos vols viennent de l'application avec laquelle vous les préparez. MyFlightbook gère gratuitement les endossements, les demandes de signature et les chiffres du formulaire 8710.",
+        "Geardown contient aussi les 96 modèles d'endossements de l'AC 61-65K et les heures du formulaire 8710-1. Mais si vous ne volez que pour le plaisir, un carnet gratuit suffira sans doute.",
+        "## Lesquels fonctionnent sur Android ?",
+        "Capzlog, CrewLounge PILOTLOG, Flylog, MyFlightbook, Safelog et Wingman ont une application Android. Logger et LogTen sont réservés aux appareils Apple. Geardown n'a pas encore d'application Android : sur un téléphone Android, on utilise la version web dans le navigateur.",
+        "## Quand choisir Geardown, et quand l'éviter ?",
+        "Geardown convient à un pilote professionnel en Europe, en compagnie aérienne ou en aviation d'affaires, qui veut au même endroit son carnet, ses échéances de licence et de médical, son roster et ses limites de service. Il vérifie vos totaux avant un import et passe 17 contrôles de cohérence sur le carnet en formule Max.",
+        "Choisissez autre chose s'il vous faut une application Android ou Windows native, un carnet gratuit sans limite de durée, ou une application qui a de longues années derrière elle : Geardown est arrivé sur l'App Store en décembre 2026. Les comparaisons une à une vont plus loin : [LogTen](/vs/logten-pro), [ForeFlight](/vs/foreflight), [CrewLounge PILOTLOG](/vs/crewlounge-pilotlog), [MyFlightbook](/vs/myflightbook), [Safelog](/vs/safelog) et [Logger](/vs/logger).",
+        "## Comment choisir ?",
+        "- Exportez votre carnet actuel en CSV, importez-le dans les deux applications que vous préférez et comparez les totaux ligne à ligne : total, CDB, nuit, IFR, atterrissages.",
+        "- Importez votre roster du mois dernier, pas un fichier d'exemple.",
+        "- Imprimez une page au format de votre autorité et lisez-la comme le ferait un examinateur.",
+        "- Regardez ce qui se passe quand vous arrêtez de payer. Vous devez pouvoir encore lire et exporter vos vols.",
+        "- Vérifiez comment vous partiriez : un export CSV complet compte plus que n'importe quelle fonction.",
+        "Les étapes pour changer sans perdre d'heures sont dans [passer du carnet papier au carnet électronique](/blog/paper-to-electronic-logbook).",
+        "## Un carnet électronique est-il accepté par les autorités ?",
+        "L'EASA, la FAA, CASA et Transports Canada autorisent tous les enregistrements électroniques, sous des conditions différentes. Notre article sur [les règles du carnet par pays](/blog/carnet-de-vol-reglementation-pays) les détaille. Aucune application ne vous met en règle à elle seule : vous restez responsable de ce que dit votre carnet.",
+        "## Sources",
+        "- Capzlog : [page App Store](https://apps.apple.com/us/app/capzlog-aero-pilot-logbook/id1635925038). OFAC suisse : [carnets numériques acceptés](https://www.bazl.admin.ch/en/dlogbook-en).",
+        "- CrewLounge PILOTLOG : [page des prix](https://pilotlog.crewlounge.aero/pricing/). Flylog : [page App Store](https://apps.apple.com/us/app/flylog-io-for-pilots/id1048742145).",
+        "- ForeFlight : [formules](https://foreflight.com/buy). LogTen : [page App Store](https://apps.apple.com/us/app/logten-pilot-logbook/id837274884).",
+        "- MyFlightbook : [site](https://myflightbook.com). Safelog : [FAQ et prix](https://www.safelogweb.com/FAQ/). Wingman : [page App Store](https://apps.apple.com/us/app/wingman-pilot-logbook/id1415293165).",
+        "- Logger : sa page App Store.",
+        "- Pages lues en décembre 2026. Une erreur, ou un prix qui a changé ? Écrivez à contact@geardown.app : nous corrigerons, quelle que soit l'application."
+      ]
+    },
+    "en": {
+      "title": "Best pilot logbook apps in 2027: 10 compared, and who each one suits",
+      "excerpt": "Prices, platforms, roster import and EASA or FAA fit for ten pilot logbook apps, with the cases where another app is a better choice than ours.",
+      "seoTitle": "Best pilot logbook apps 2027: 10 compared",
+      "description": "Ten pilot logbook apps compared for 2027: yearly price, free version, platforms, roster import, EASA and FAA fit, and which one suits your kind of flying.",
+      "body": [
+        "There is no single best pilot logbook app. MyFlightbook is the one to try first if you want a free logbook, ForeFlight if you already pay for it, LogTen or Logger if you live on Apple devices, CrewLounge PILOTLOG or Flylog if you need Android and a computer, and Geardown if you fly under EASA rules and want duty limits next to your logbook.",
+        "Full disclosure: we make Geardown, one of the ten apps below. We have not tested the other nine at length. What we say about them comes from their own websites and App Store pages, read in December 2026, and the table is in alphabetical order, not ranked.",
+        "## How do the ten apps compare?",
+        "| App | Price per year | Free version | Runs on | Worth knowing |\n| --- | --- | --- | --- | --- |\n| Capzlog | Premium $149.99 | See its site | iPhone, iPad, Android, web | On the Swiss authority's list of accepted digital logbooks |\n| CrewLounge PILOTLOG | €39.99 or €46.99 | Up to 100 flights | Windows, Mac, iPhone, Android | Formerly mccPILOTLOG; rosters come through a separate app |\n| Flylog | Basic $59, Premium $99 | First 50 flights | iPhone, Android, Mac, Windows, web | Lower monthly prices are shown on its site |\n| ForeFlight | From $130, with the EFB | No | iPhone, iPad, web | The logbook comes with charts and planning |\n| Geardown | €39.99 or €89.99 | 30-day trial | iPhone, iPad, web | EASA duty limits and roster in the Max plan; no Android app |\n| Logger | PRO $39.99 | Free download, paid PRO | iPhone, iPad, Mac | Imports from 150+ airlines, per its page |\n| LogTen | Basic $79.99, Pro $129.99 | Limited | iPhone, iPad, Mac, Apple Watch | Long-established with career pilots |\n| MyFlightbook | Free | Yes | Web, iPhone, Android | Online since 2006, funded by donations |\n| Safelog | $59.99 | Limited trial | Windows, Mac, iPhone, Android, web | Also sells a lifetime licence at $999.99 |\n| Wingman | $59 | Up to 250 hours | iPhone, Android, web | Roster import from 400+ airlines, per its page |",
+        "Prices are the ones each publisher lists, in its own currency. The same subscription can cost more or less in the App Store than on the publisher's site, so check both before paying.",
+        "## Which pilot logbook app is best if you want it free?",
+        "MyFlightbook. It is a complete logbook with no subscription, on the web, iPhone and Android, and it has been running since 2006. If it covers what you need, you do not need to pay for another one, ours included.",
+        "Wingman is free up to 250 logged hours according to its own pages, CrewLounge PILOTLOG up to 100 flights and Flylog for the first 50 flights. These suit a student pilot, or a serious test before you import a whole career.",
+        "## Which one suits an EASA pilot?",
+        "Look for two things: a printed page that follows the AMC1 FCL.050 columns, and night time counted from civil twilight. Capzlog, CrewLounge PILOTLOG, Flylog, Geardown, Logger, Safelog and Wingman all advertise an EASA layout. The columns themselves are explained in our article on [the EASA pilot logbook](/blog/easa-logbook-fcl-050).",
+        "If you hold a Swiss licence, Capzlog has a real advantage: in December 2026 it was the only product on the [list of digital logbooks accepted by the Swiss authority](https://www.bazl.admin.ch/en/dlogbook-en). Other electronic logbooks can still be used there, as a signed PDF that meets AMC1 FCL.050.",
+        "## Which one suits an airline pilot?",
+        "The feature that saves the most time is roster import, so test it with your own roster before you compare anything else. Safelog lists over 500 airlines and rostering systems, Wingman over 400 airlines and Logger over 150. LogTen imports schedules in its Pro plan. CrewLounge does it through CONNECT, a separate app.",
+        "Geardown reads calendar links, .ics files and roster PDFs in its Max plan, then compares your duties with EASA ORO.FTL or EU-OPS Subpart Q limits. The result is indicative and does not replace your operator's monitoring.",
+        "## Which one suits an FAA or general aviation pilot?",
+        "If you already subscribe to ForeFlight, start with its logbook: it is included, and your flights come from the same app you plan with. MyFlightbook handles endorsements, signature requests and 8710 figures for free.",
+        "Geardown also carries the 96 sample endorsements of AC 61-65K and the Form 8710-1 record of pilot time. But if you only fly for pleasure in the United States, one of the two above will probably do.",
+        "## Which ones work on Android?",
+        "Capzlog, CrewLounge PILOTLOG, Flylog, MyFlightbook, Safelog and Wingman have an Android app. Logger and LogTen are Apple only. Geardown has no Android app yet: on an Android phone you use the web version in the browser.",
+        "## When is Geardown the right choice, and when is it not?",
+        "Geardown fits a professional pilot in Europe, in an airline or in business aviation, who wants the logbook, licence and medical dates, roster and duty limits in one place. It checks your totals before an import and runs 17 consistency checks on the logbook in the Max plan.",
+        "Choose something else if you need a native Android or Windows app, a free logbook with no time limit, or an app with many years behind it: Geardown reached the App Store in December 2026. The one-to-one comparisons go further: [LogTen](/vs/logten-pro), [ForeFlight](/vs/foreflight), [CrewLounge PILOTLOG](/vs/crewlounge-pilotlog), [MyFlightbook](/vs/myflightbook), [Safelog](/vs/safelog) and [Logger](/vs/logger).",
+        "## How should you choose?",
+        "- Export your current logbook as CSV, import it into the two apps you prefer, and compare the totals line by line: total, PIC, night, IFR, landings.",
+        "- Import last month's roster, not a sample file.",
+        "- Print one page in your authority's layout and read it as an examiner would.",
+        "- Check what happens when you stop paying. You should still be able to read and export your flights.",
+        "- Look at how you would leave: a full CSV export matters more than any feature.",
+        "The steps to change without losing hours are in [moving from a paper to an electronic logbook](/blog/paper-to-electronic-logbook).",
+        "## Is an electronic logbook accepted by the authorities?",
+        "EASA, the FAA, CASA and Transport Canada all allow electronic records under conditions that differ. Our article on [logbook rules by country](/blog/carnet-de-vol-reglementation-pays) sets them out. No app makes you compliant by itself: you remain responsible for what your logbook says.",
+        "## Sources",
+        "- Capzlog: [App Store page](https://apps.apple.com/us/app/capzlog-aero-pilot-logbook/id1635925038). Swiss FOCA: [accepted digital logbooks](https://www.bazl.admin.ch/en/dlogbook-en).",
+        "- CrewLounge PILOTLOG: [pricing page](https://pilotlog.crewlounge.aero/pricing/). Flylog: [App Store page](https://apps.apple.com/us/app/flylog-io-for-pilots/id1048742145).",
+        "- ForeFlight: [plans](https://foreflight.com/buy). LogTen: [App Store page](https://apps.apple.com/us/app/logten-pilot-logbook/id837274884).",
+        "- MyFlightbook: [website](https://myflightbook.com). Safelog: [FAQ and prices](https://www.safelogweb.com/FAQ/). Wingman: [App Store page](https://apps.apple.com/us/app/wingman-pilot-logbook/id1415293165).",
+        "- Logger: its App Store page.",
+        "- Read in December 2026. A mistake, or a price that has changed? Write to contact@geardown.app and we will correct it, whichever app it is about."
+      ]
+    }
+  },
   {
     "slug": "cross-country-time-faa-easa",
     "date": "2026-12-28",
@@ -387,7 +484,7 @@ export const POSTS: Post[] = [
   {
     "slug": "endossements-faa-ac-61-65",
     "date": "2026-11-27",
-    "updated": "2026-12-25",
+    "updated": "2026-12-29",
     "readingMin": 7,
     "fr": {
       "title": "Endossements FAA : ce que dit l'AC 61-65K, et comment les tenir à jour",
@@ -449,7 +546,7 @@ export const POSTS: Post[] = [
       "description": "L'AC 61-65K remplace l'AC 61-65J : les 96 modèles d'endossement, leur contenu obligatoire, la durée du solo (90 jours) et du flight review (24 mois civils)."
     },
     "en": {
-      "title": "FAA endorsements: what AC 61-65K says, and how to keep them current",
+      "title": "AC 61-65K endorsements: the 96 FAA samples, and how to keep them current",
       "excerpt": "The 96 sample endorsements of AC 61-65K, what every endorsement must contain, how long a solo endorsement and a flight review last, and the instructor's record.",
       "body": [
         "An FAA endorsement is an entry signed by an authorized instructor in a pilot's logbook, certifying the training or proficiency that a regulation requires.",
@@ -521,7 +618,7 @@ export const POSTS: Post[] = [
   {
     "slug": "temps-de-vol-temps-bloc",
     "date": "2026-11-24",
-    "updated": "2026-12-14",
+    "updated": "2026-12-29",
     "readingMin": 5,
     "fr": {
       "title": "Temps de vol ou temps bloc : ce que disent l'EASA, la FAA et CASA",
@@ -577,7 +674,7 @@ export const POSTS: Post[] = [
       "title": "Flight time or block time: what EASA, the FAA and CASA say",
       "excerpt": "When does the time you log start and stop? The exact definitions of the three authorities, and how it differs from airborne time.",
       "body": [
-        "Flight time is the time a pilot logs for each flight, measured between a start and an end point that each licensing authority defines in its own words.",
+        "Block time runs from off-block (chocks off) to on-block (chocks on). Flight time is what a pilot logs, between a start and an end point that each licensing authority defines in its own words. The two figures often match; a pushback or a tow is where they can differ, depending on the authority.",
         "In the cockpit we talk about \"block time\": chocks off to chocks on. Licensing rules, though, do not use the words block time. They define \"flight time\", and the wording differs between EASA, the FAA and CASA. Here are the texts as they currently stand, with the cases where the difference shows.",
         "## What do off-block, on-block and chock time mean?",
         "Off-block time is the moment the aircraft leaves its parking position at the start of the flight: chocks off, or the start of the pushback. On-block time is the moment it stops at its parking position at the end of the flight: chocks on. Block time, also called chock time or chock-to-chock time, is the interval between the two. These are operations terms, used by airlines and airports. The logbook uses flight time, defined below, and the sections that follow show when the two differ.",

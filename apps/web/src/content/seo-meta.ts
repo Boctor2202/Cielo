@@ -117,7 +117,7 @@ export const SEO_META: Record<SeoRoute, Record<"en" | "fr" | "es" | "de", Meta>>
   },
   "/outils/heures-de-nuit": {
     "en": {
-      "title": "Night time calculator for pilot logbooks",
+      "title": "Night flight time calculator for pilots",
       "description": "Work out a flight's night time for your logbook from the airports and block times, using civil twilight (sun 6° below the horizon). Free, no account."
     },
     "fr": {

@@ -1,7 +1,9 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight, Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { pageMeta } from "@/lib/seo";
+import { absolute, breadcrumbLd, faqLd, organizationLd, pageMeta, softwareLd } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { PILOT_LOGBOOK } from "@/content/pilot-logbook";
 import { IosAppCta } from "@/components/marketing/IosAppCta";
 import { StoreBadges } from "@/components/marketing/sections";
 import { HeroScreens, PhoneCycle } from "@/components/marketing/HomeV2";
@@ -13,8 +15,10 @@ import { TRIAL_DAYS } from "@/i18n/trial";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "lp" });
-  // the landing page of the paid search ads: kept out of search results, so its visits and clicks (first_path) are the ads' own
-  return pageMeta(locale, "/pilot-logbook", { title: t("metaTitle"), description: t("lead"), noindex: true });
+  // in English it is also the page for "pilot logbook app" in search results; in the other languages the home page
+  // already holds those words, so this one stays out of the index and only receives the ads
+  if (locale === "en") return pageMeta(locale, "/pilot-logbook", { title: PILOT_LOGBOOK.title, description: PILOT_LOGBOOK.description, locales: ["en"] });
+  return pageMeta(locale, "/pilot-logbook", { title: t("metaTitle"), description: t("lead"), noindex: true, locales: ["en"] });
 }
 
 /**
@@ -45,6 +49,16 @@ export default async function PilotLogbookLanding({ params }: { params: Promise<
   ];
   return (
     <div data-theme="dark" className="overflow-hidden bg-[#050d1a] text-white">
+      {locale === "en" && (
+        <JsonLd
+          nodes={[
+            organizationLd(),
+            softwareLd(locale, PILOT_LOGBOOK.description),
+            faqLd(PILOT_LOGBOOK.faq),
+            breadcrumbLd([{ name: "Geardown", url: absolute("/", locale) }, { name: "Pilot logbook app", url: absolute("/pilot-logbook", locale) }]),
+          ]}
+        />
+      )}
       <section className="relative bg-[radial-gradient(60%_80%_at_78%_35%,rgba(34,197,94,.16),transparent_70%),radial-gradient(70%_90%_at_10%_0%,rgba(46,94,140,.35),transparent_70%)]">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-6 pt-10 sm:px-6 lg:min-h-[min(680px,calc(100svh-4rem))] lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-10">
           <div>
@@ -94,6 +108,27 @@ export default async function PilotLogbookLanding({ params }: { params: Promise<
       <div className="bg-bg text-text">
         <Pricing />
       </div>
+      {locale === "en" && (
+        <section className="mx-auto max-w-3xl px-5 pt-14 sm:px-6">
+          <h2 className="text-balance text-3xl font-bold sm:text-4xl">Questions pilots ask before choosing a logbook app</h2>
+          <div className="mt-8 space-y-7">
+            {PILOT_LOGBOOK.faq.map((i) => (
+              <div key={i.q}>
+                <h3 className="text-lg font-semibold">{i.q}</h3>
+                <p className="mt-1.5 leading-relaxed text-white/80">{i.a}</p>
+              </div>
+            ))}
+          </div>
+          <h2 className="mt-12 text-2xl font-bold">Compare, import, check</h2>
+          <ul className="mt-4 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
+            {PILOT_LOGBOOK.links.map((l) => (
+              <li key={l.label}>
+                <Link href={l.href} className="text-white/85 underline underline-offset-4 hover:text-white">{l.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="mx-auto flex max-w-3xl flex-col items-center px-5 py-16 text-center sm:px-6">
         <h2 className="text-balance text-3xl font-bold sm:text-4xl">{t("title")}</h2>
         <div className="mt-7 flex justify-center">{cta}</div>

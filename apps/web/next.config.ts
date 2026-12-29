@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { slugRedirects } from "./src/content/blog-slugs";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -32,11 +33,14 @@ const config: NextConfig = {
   transpilePackages: ["@cielo/core", "@cielo/export", "@cielo/reference-data", "@cielo/sync", "@cielo/jobs", "@cielo/cv"],
   // short links for bios and posts: one link that opens the App Store of the visitor's country
   async redirects() {
-    return ["/ios", "/download", "/appstore"].map((source) => ({
-      source,
-      destination: "https://apps.apple.com/app/id6835045024",
-      permanent: false,
-    }));
+    return [
+      ...["/ios", "/download", "/appstore"].map((source) => ({
+        source,
+        destination: "https://apps.apple.com/app/id6835045024",
+        permanent: false,
+      })),
+      ...slugRedirects(),
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

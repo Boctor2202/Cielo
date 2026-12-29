@@ -3,17 +3,24 @@ import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { SITE } from "@/config/site";
 import { FOUNDER } from "@/content/founder";
+import { slugIn } from "@/content/blog-slugs";
 
 /** Public site URL (canonical links, sitemap, Open Graph). Set NEXT_PUBLIC_SITE_URL once the custom domain is live. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://geardown.app").replace(/\/$/, "");
 
 export type Locale = (typeof routing.locales)[number];
 type Href = Parameters<typeof getPathname>[0]["href"];
+/** a page whose address differs from one language to another in more than its folder (blog articles) */
+type HrefIn = Href | ((locale: string) => Href);
+const hrefIn = (href: HrefIn, locale: string): Href => (typeof href === "function" ? href(locale) : href);
 
-export const absolute = (href: Href, locale: string) => SITE_URL + getPathname({ href, locale: locale as Locale });
+export const absolute = (href: HrefIn, locale: string) => SITE_URL + getPathname({ href: hrefIn(href, locale), locale: locale as Locale });
+
+/** A blog article, at its address in each language. */
+export const postHref = (slug: string) => (locale: string) => ({ pathname: "/blog/[slug]" as const, params: { slug: slugIn(slug, locale) } });
 
 /** Canonical URL plus hreflang alternates (the page's languages, every one by default, and x-default) for one page. */
-export function alternatesFor(href: Href, locale: string, locales: readonly string[] = routing.locales): Metadata["alternates"] {
+export function alternatesFor(href: HrefIn, locale: string, locales: readonly string[] = routing.locales): Metadata["alternates"] {
   return {
     canonical: absolute(href, locale),
     languages: {
@@ -30,7 +37,7 @@ export const ogImage = (locale: string) => ({ url: `${SITE_URL}/og/geardown-${lo
 /** Full metadata for a public page: title, description, canonical, hreflang, Open Graph and Twitter card. */
 export function pageMeta(
   locale: string,
-  href: Href,
+  href: HrefIn,
   { title, description, noindex, type = "website", absoluteTitle, locales }: { title: string; description?: string; noindex?: boolean; type?: "website" | "article"; absoluteTitle?: boolean; /** languages the page is really written in, for hreflang (default: all) */ locales?: readonly string[] },
 ): Metadata {
   const url = absolute(href, locale);
