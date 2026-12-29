@@ -41,6 +41,7 @@ export function ImportReview({
   openings = 0,
   pageCheck = null,
   gear,
+  children,
 }: {
   rows: ImportRow[];
   check: ImportCheck | null;
@@ -63,6 +64,8 @@ export function ImportReview({
   pageCheck?: PageTotalsCheck | null;
   /** the import's validation button state */
   gear?: { phase: GearPhase; message?: string };
+  /** what the page has to say about the file (flights to remove, carried totals), shown under the import button */
+  children?: React.ReactNode;
 }) {
   const { t } = useApp();
   const c = useTheme();
@@ -99,6 +102,29 @@ export function ImportReview({
   const sessions = rows.filter((r) => !r.excluded && !r.errors.length && r.input?.isFstd).length;
   const lines = TOTALS.map((f) => check?.lines.find((l) => l.field === f)).filter((l): l is NonNullable<typeof l> => !!l && (ALWAYS.includes(l.field) || l.geardown > 0 || (l.file ?? 0) > 0));
 
+  // the import button comes first, above every warning: with thousands of flights nobody has to scroll to the end
+  const actions = (first: boolean) => {
+    const button = (
+      <GearButton
+        phase={gear?.phase ?? (busy ? "busy" : "idle")}
+        message={gear?.message}
+        label={check && check.kept === 0 && fills ? t("irv.confirmFills", { n: fills }) : check && check.kept === 0 && openings ? t("irv.confirmOpening") : t("irv.confirm", { n: check?.kept ?? 0 })}
+        doneLabel={t("gear.imported")}
+        disabled={busy || !check || (check.kept === 0 && !fills && !openings)}
+        onPress={onConfirm}
+      />
+    );
+    return (
+      <View style={{ gap: 10 }}>
+        {check && check.kept === 0 && !fills && !openings ? <Txt>{t("irv.nothingNew")}</Txt> : null}
+        {check && fills > 0 ? <Txt variant="small">{t("irv.fillsNote", { n: fills })}</Txt> : null}
+        {first ? <Coach id="import.confirm">{button}</Coach> : button}
+        <Button kind="secondary" title={t("irv.cancel")} onPress={onCancel} />
+        {first && toCheck.length ? <Txt variant="small" color={c.caution}>{t("irv.filterCheck", { n: toCheck.length })}</Txt> : null}
+      </View>
+    );
+  };
+
   return (
     <>
       <Card>
@@ -106,9 +132,6 @@ export function ImportReview({
         <Txt variant="small">{t("irv.counts", { f: flights, s: sessions })}</Txt>
         {source ? <Txt variant="small" color={c.accent}>{source}</Txt> : null}
         {check && Object.keys(dupOf).length ? <Txt style={{ fontWeight: "700" }}>{t("irv.dupLine", { dups: Object.keys(dupOf).length, kept: check.kept })}</Txt> : null}
-        {check && check.noType.flights > 0 ? (
-          <Txt variant="small" color={c.warning}>{t("irv.noType", { count: check.noType.flights, regs: check.noType.registrations.slice(0, 6).join(", ") + (check.noType.registrations.length > 6 ? "…" : "") })}</Txt>
-        ) : null}
         {after ? (
           <View style={{ flexDirection: "row", gap: 8 }}>
             {[
@@ -122,6 +145,15 @@ export function ImportReview({
               </View>
             ))}
           </View>
+        ) : null}
+        {actions(true)}
+      </Card>
+
+      {children}
+
+      <Card>
+        {check && check.noType.flights > 0 ? (
+          <Txt variant="small" color={c.warning}>{t("irv.noType", { count: check.noType.flights, regs: check.noType.registrations.slice(0, 6).join(", ") + (check.noType.registrations.length > 6 ? "…" : "") })}</Txt>
         ) : null}
         <Txt variant="small">{t("irv.intro")}</Txt>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -229,19 +261,8 @@ export function ImportReview({
         );
       })}
 
-      {check && check.kept === 0 && !fills && !openings ? <Card><Txt>{t("irv.nothingNew")}</Txt></Card> : null}
-      {check && fills > 0 ? <Card><Txt>{t("irv.fillsNote", { n: fills })}</Txt></Card> : null}
-      <Coach id="import.confirm">
-      <GearButton
-        phase={gear?.phase ?? (busy ? "busy" : "idle")}
-        message={gear?.message}
-        label={check && check.kept === 0 && fills ? t("irv.confirmFills", { n: fills }) : check && check.kept === 0 && openings ? t("irv.confirmOpening") : t("irv.confirm", { n: check?.kept ?? 0 })}
-        doneLabel={t("gear.imported")}
-        disabled={busy || !check || (check.kept === 0 && !fills && !openings)}
-        onPress={onConfirm}
-      />
-      </Coach>
-      <Button kind="secondary" title={t("irv.cancel")} onPress={onCancel} />
+      {/* the same button again for the pilot who went through the flights down to the last one */}
+      {shown.length > 3 ? actions(false) : null}
     </>
   );
 }

@@ -3,7 +3,7 @@
 import { uploadImportPdf } from "@/lib/importUpload";
 
 import { CalendarDays, Camera, FileSpreadsheet, Upload } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   analyseTable, applyImportChoices, landingsFill, newOpenings, openingTakeoffsFill, operationFill, totalsAfterImport, type OpeningBalance, type TotalsAfterImport, checkMapping, detailsFill, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
@@ -496,8 +496,32 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reviewing]);
-  const reviewNode = (
-    <>
+  // once the file is read, the page goes to the check: the import button is there, no need to look for it
+  const reviewTop = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (reviewing) reviewTop.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [reviewing]);
+  // everything there is to read about the file, under the import button
+  const reviewNode = (columns: React.ReactNode) => (
+    <div ref={reviewTop} className="scroll-mt-20">
+    <ImportReview
+      rows={parsed}
+      check={review?.check ?? null}
+      firstRow={pdfRows ? 1 : 2}
+      choices={choices}
+      onChoices={setChoices}
+      edits={edits}
+      onEdit={(i, e) => setEdits((all) => ({ ...all, [i]: e }))}
+      onConfirm={run}
+      onCancel={cancel}
+      busy={busy || !airports}
+      fills={review?.fills.length ?? 0}
+      after={review ? withOpenings(review.after) : null}
+      openings={newOpenings(balances ?? [], openingAll).length + openingTakeoffsFill((balances ?? []) as OpeningBalance[], openingAll).length}
+      pageCheck={pdfRows ? pageCheck : null}
+      gear={gear}
+    >
+    {columns}
     {review?.leftovers.length ? (
       <div className="mb-4 rounded-2xl border border-[var(--warning)]/40 bg-[var(--warning)]/10 px-4 py-3 text-sm">
         <p className="font-semibold">{t("leftovers.title", { count: review.leftovers.length })}</p>
@@ -526,24 +550,8 @@ function FileImport({ photos = false }: { photos?: boolean }) {
         ))}
       </div>
     ) : null}
-    <ImportReview
-      rows={parsed}
-      check={review?.check ?? null}
-      firstRow={pdfRows ? 1 : 2}
-      choices={choices}
-      onChoices={setChoices}
-      edits={edits}
-      onEdit={(i, e) => setEdits((all) => ({ ...all, [i]: e }))}
-      onConfirm={run}
-      onCancel={cancel}
-      busy={busy || !airports}
-      fills={review?.fills.length ?? 0}
-      after={review ? withOpenings(review.after) : null}
-      openings={newOpenings(balances ?? [], openingAll).length + openingTakeoffsFill((balances ?? []) as OpeningBalance[], openingAll).length}
-      pageCheck={pdfRows ? pageCheck : null}
-      gear={gear}
-    />
-    </>
+    </ImportReview>
+    </div>
   );
 
   return (
@@ -563,11 +571,11 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       </label>
       {pdfState && <p className={`mt-2 text-sm ${pdfState === "reading" || pdfState === "mapping" ? "text-accent" : "text-[var(--warning)]"}`}>{t(`pdf.${["reading", "mapping", "plan", "unauthorized", "rate_limited", "none", "busy", "timeout", "link", "too_big", "xls", "unreadable"].includes(pdfState) ? pdfState : "error"}`)}</p>}
       {source && <p className="text-sm font-semibold text-accent">{source === "learned" ? t("readLearned") : source === "report" ? t("readReport") : t("readAi", { source })}</p>}
-      {pdfRows && reviewNode}
+      {pdfRows && reviewNode(null)}
       <p className="mt-2 text-xs text-muted">{t("fromApps")}</p>
       {app && (rows || pdfRows) && <p className="mt-2 text-sm font-semibold text-accent">{t("appRecognised", { app })}</p>}
-      {rows && mapping && (
-        <>
+      {rows && mapping && reviewNode(
+          <div className="mb-4">
           <Card title={t("mapping")}>
             <p className="text-sm">{t("autoDetected", { count: recognised, total: rows[0]!.length })}</p>
             {checks.length > 0 && (
@@ -602,8 +610,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
             </div>
             </details>
           </Card>
-          {reviewNode}
-        </>
+          </div>,
       )}
       <ImportBatches />
       {toastNode}

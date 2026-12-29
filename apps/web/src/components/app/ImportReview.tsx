@@ -36,6 +36,7 @@ export function ImportReview({
   openings = 0,
   pageCheck = null,
   gear,
+  children,
 }: {
   rows: Row[];
   check: ImportCheck | null;
@@ -57,6 +58,8 @@ export function ImportReview({
   pageCheck?: PageTotalsCheck | null;
   /** the import's validation button state */
   gear?: { phase: GearPhase; message?: string };
+  /** what the page has to say about the file (columns, flights to remove…), shown under the import button */
+  children?: React.ReactNode;
 }) {
   const t = useTranslations("app.import.review");
   const tg = useTranslations("gear");
@@ -94,13 +97,32 @@ export function ImportReview({
   const ALWAYS: CheckField[] = ["total", "pic", "dual", "copilot", "picus", "xc", "vfr", "ifr", "night", "landings"];
   const lines = TOTALS.map((f) => check?.lines.find((l) => l.field === f)).filter((l): l is NonNullable<typeof l> => !!l && (ALWAYS.includes(l.field) || l.geardown > 0 || (l.file ?? 0) > 0));
 
+  // the import button comes first, above every warning: with thousands of flights nobody has to scroll to the end
+  const actions = (first: boolean) => (
+    <>
+      {check && check.kept === 0 && !fills && !openings && <p className="mt-3 rounded-lg bg-surface-2/60 px-3 py-2 text-sm">{t("nothingNew")}</p>}
+      {check && fills > 0 && <p className="mt-3 rounded-lg bg-surface-2/60 px-3 py-2 text-sm">{t("fillsNote", { count: fills })}</p>}
+      <div className={`flex flex-wrap items-center justify-end gap-2 ${first ? "mt-3" : "mt-5"}`}>
+        {first && toCheck.length > 0 && <span className="mr-auto text-sm text-[var(--caution)]">{t("filterCheck", { count: toCheck.length })}</span>}
+        <button type="button" className="btn btn-ghost" onClick={onCancel}>{t("cancel")}</button>
+        <div data-coach={first ? "import.confirm" : undefined}>
+          <GearButton
+            phase={gear?.phase ?? (busy ? "busy" : "idle")}
+            message={gear?.message}
+            label={!check ? t("comparing") : check.kept === 0 && fills ? t("confirmFills", { count: fills }) : check.kept === 0 && openings ? t("confirmOpening") : t("confirm", { count: check.kept })}
+            doneLabel={tg("imported")}
+            disabled={busy || !check || (check.kept === 0 && !fills && !openings)}
+            onClick={onConfirm}
+          />
+        </div>
+      </div>
+    </>
+  );
+
   return (
     <Card title={t("title")} action={<span className="text-sm text-muted">{t("counts", { flights, sessions })}</span>}>
       {check && Object.keys(dupOf).length > 0 && (
         <p className="mb-2 text-sm font-semibold">{t("dupLine", { dups: Object.keys(dupOf).length, kept: check.kept })}</p>
-      )}
-      {check && check.noType.flights > 0 && (
-        <p className="mb-2 text-sm text-[var(--warning)]">{t("noType", { count: check.noType.flights, regs: check.noType.registrations.slice(0, 6).join(", ") + (check.noType.registrations.length > 6 ? "…" : "") })}</p>
       )}
       {after && (
         <div className="mb-3 grid gap-2 sm:grid-cols-2">
@@ -116,7 +138,12 @@ export function ImportReview({
           ))}
         </div>
       )}
-      <p className="text-sm text-muted">{t("intro")}</p>
+      {actions(true)}
+      {children && <div className="mt-5">{children}</div>}
+      {check && check.noType.flights > 0 && (
+        <p className="mt-4 text-sm text-[var(--warning)]">{t("noType", { count: check.noType.flights, regs: check.noType.registrations.slice(0, 6).join(", ") + (check.noType.registrations.length > 6 ? "…" : "") })}</p>
+      )}
+      <p className="mt-4 text-sm text-muted">{t("intro")}</p>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
         {lines.map((l) => {
           const off = l.file !== undefined && l.rows.length > 0;
@@ -235,21 +262,8 @@ export function ImportReview({
         })}
       </ul>
 
-      {check && check.kept === 0 && !fills && !openings && <p className="mt-4 rounded-lg bg-surface-2/60 px-3 py-2 text-sm">{t("nothingNew")}</p>}
-      {check && fills > 0 && <p className="mt-4 rounded-lg bg-surface-2/60 px-3 py-2 text-sm">{t("fillsNote", { count: fills })}</p>}
-      <div className="mt-5 flex flex-wrap justify-end gap-2">
-        <button type="button" className="btn btn-ghost" onClick={onCancel}>{t("cancel")}</button>
-        <div data-coach="import.confirm">
-        <GearButton
-          phase={gear?.phase ?? (busy ? "busy" : "idle")}
-          message={gear?.message}
-          label={!check ? t("comparing") : check.kept === 0 && fills ? t("confirmFills", { count: fills }) : check.kept === 0 && openings ? t("confirmOpening") : t("confirm", { count: check.kept })}
-          doneLabel={tg("imported")}
-          disabled={busy || !check || (check.kept === 0 && !fills && !openings)}
-          onClick={onConfirm}
-        />
-        </div>
-      </div>
+      {/* the same button again for the pilot who went through the flights down to the last one */}
+      {shown.length > 5 && actions(false)}
     </Card>
   );
 }
