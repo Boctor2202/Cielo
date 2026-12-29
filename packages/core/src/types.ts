@@ -235,6 +235,8 @@ export interface Flight extends SyncedRecord {
   groundTrainingMin?: number;
   /** solo flight time (FAA, Transport Canada) */
   soloMin?: number;
+  /** line flying under supervision (EASA ORO.FC.220, line training): part of the flight, on top of its function time */
+  lifusMin?: number;
   /** safety pilot or instructor on board (FAA simulated instrument, NZ 61.29) */
   safetyPilotName?: string;
   /** purpose of the flight (NZ 61.29: training, cross-country, check…) */

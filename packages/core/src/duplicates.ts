@@ -193,7 +193,7 @@ export function detailsFill(imported: Flight, logged: Flight, now = new Date().t
     }
     // a night time worked out by Geardown is not something the file says
     if (!logged.nightMin && imported.nightMin && imported.nightCalc === "manual") Object.assign(p, { nightMin: imported.nightMin, nightCalc: "manual" });
-    for (const k of ["ifrMin", "actualImcMin", "xcMin"] as const) if (!logged[k] && imported[k]) p[k] = imported[k];
+    for (const k of ["ifrMin", "actualImcMin", "xcMin", "lifusMin"] as const) if (!logged[k] && imported[k]) p[k] = imported[k];
   }
   const crew = crewFill(imported, p.function ? { ...logged, function: p.function, picName: p.picName ?? logged.picName } : logged, now);
   if (!crew && !Object.keys(p).length) return null;

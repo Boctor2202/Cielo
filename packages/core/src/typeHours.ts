@@ -7,7 +7,7 @@ import type { Flight, OpeningBalance } from "./types";
  *  - Block time of real flights; simulator sessions stand apart (`simMin`) and never add to the total.
  *  - PICUS is shown apart, never inside PIC (same rule as `experience`).
  *  - Cross-country is only what the flights hold as such (`xcMin`): it is never deduced from the route.
- *  - Totals carried forward from paper count on their type when they name one. They keep no PICUS nor cross-country.
+ *  - Totals carried forward from paper count on their type when they name one. They keep no PICUS, cross-country nor LIFUS.
  *    Those without a type are on the line whose `type` is "" (last), as are flights entered without a type.
  */
 export interface TypeHours {
@@ -20,6 +20,7 @@ export interface TypeHours {
   dualMin: number;
   instructorMin: number;
   xcMin: number;
+  lifusMin: number;
   nightMin: number;
   ifrMin: number;
   landings: number;
@@ -29,7 +30,7 @@ export interface TypeHours {
 }
 
 const n = (v: number | null | undefined) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
-const zero = (type: string): TypeHours => ({ type, flights: 0, totalMin: 0, picMin: 0, picusMin: 0, sicMin: 0, dualMin: 0, instructorMin: 0, xcMin: 0, nightMin: 0, ifrMin: 0, landings: 0, simMin: 0, carriedMin: 0 });
+const zero = (type: string): TypeHours => ({ type, flights: 0, totalMin: 0, picMin: 0, picusMin: 0, sicMin: 0, dualMin: 0, instructorMin: 0, xcMin: 0, lifusMin: 0, nightMin: 0, ifrMin: 0, landings: 0, simMin: 0, carriedMin: 0 });
 
 export function typeHours(flights: readonly Flight[], opening: readonly OpeningBalance[] = []): TypeHours[] {
   const rows = new Map<string, TypeHours>();
@@ -54,6 +55,7 @@ export function typeHours(flights: readonly Flight[], opening: readonly OpeningB
     r.dualMin += n(f.dualMin);
     r.instructorMin += n(f.instructorMin);
     r.xcMin += n(f.xcMin);
+    r.lifusMin += n(f.lifusMin);
     r.nightMin += n(f.nightMin);
     r.ifrMin += n(f.ifrMin);
     r.landings += n(f.landingsDay) + n(f.landingsNight);

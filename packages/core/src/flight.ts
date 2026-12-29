@@ -54,6 +54,7 @@ export interface FlightFormInput {
   hudLandings?: number;
   groundTrainingMin?: number;
   soloMin?: number;
+  lifusMin?: number;
   safetyPilotName?: string;
   purpose?: string;
   via?: string[];
@@ -250,7 +251,7 @@ export function canonicalFlightContent(f: Flight): string {
 }
 
 /** Entries some authorities require beyond the EASA columns. */
-export const EXTRA_FLIGHT_FIELDS = ["simInstrumentMin", "holdings", "groundTrainingMin", "soloMin", "safetyPilotName", "purpose", "via", "hudTakeoffs", "hudLandings"] as const;
+export const EXTRA_FLIGHT_FIELDS = ["lifusMin", "simInstrumentMin", "holdings", "groundTrainingMin", "soloMin", "safetyPilotName", "purpose", "via", "hudTakeoffs", "hudLandings"] as const;
 export type ExtraFlightField = (typeof EXTRA_FLIGHT_FIELDS)[number];
 
 /** The extra entries of a flight from the form, cleaned: durations within the flight, names trimmed. */
@@ -264,6 +265,7 @@ export function extraFlightFields(input: Partial<FlightFormInput>, totalMin: num
     hudLandings: input.hudLandings && input.hudLandings > 0 ? Math.min(99, Math.round(input.hudLandings)) : undefined,
     groundTrainingMin: dur(input.groundTrainingMin),
     soloMin: dur(input.soloMin, totalMin),
+    lifusMin: dur(input.lifusMin, totalMin),
     safetyPilotName: input.safetyPilotName?.trim() || undefined,
     purpose: input.purpose?.trim() || undefined,
     via: via.length ? via : undefined,

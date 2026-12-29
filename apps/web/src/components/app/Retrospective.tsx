@@ -25,7 +25,7 @@ export function Retrospective({ className = "" }: { className?: string }) {
   const [playing, setPlaying] = useState(false);
   const [busy, setBusy] = useState(false);
   const locale = useLocale();
-  /** the live reel's address when there is no rendered video */
+  /** the live reel's address: what everyone watches, always up to date; the rendered video is the file to share */
   const [live, setLive] = useState<string | null>(null);
 
   useEffect(() => {
@@ -40,23 +40,22 @@ export function Retrospective({ className = "" }: { className?: string }) {
         const [v, c] = data ?? [];
         if (v?.signedUrl && c?.signedUrl) {
           if (live) setUrls({ video: v.signedUrl, cover: c.signedUrl });
-          return;
         }
       }
-      // no rendered video: the reel played live from the logbook, as soon as there is a flight in the year
+      // the reel played live from the logbook, as soon as there is a flight in the year
       const [flights, pilots, idx] = await Promise.all([localStore.all("flights") as Promise<Flight[]>, localStore.all("pilots") as Promise<Pilot[]>, loadAirports().catch(() => null)]);
       const me = (uid && pilots.find((p) => p.id === uid)) || pilots[0];
       const r = yearReview(flights, YEAR, (c) => {
         const a = idx?.get(c);
         return a ? [a.lat, a.lon] : undefined;
-      }, { locale, name: me?.fullName });
+      }, { locale, name: me?.fullName, country: (c) => idx?.get(c)?.country });
       if (live && r) setLive(`/retro/year-${YEAR}.html?play#${yearReviewFragment(r)}`);
     })().catch(() => undefined);
     return () => {
       live = false;
     };
   }, [locale]);
-  if (live) return <LiveCard src={live} className={className} onHide={() => {
+  if (live && !urls) return <LiveCard src={live} className={className} onHide={() => {
     setLive(null);
     void localStore.setMeta(KEY, new Date().toISOString());
   }} />;
@@ -70,6 +69,7 @@ export function Retrospective({ className = "" }: { className?: string }) {
     return data?.signedUrl ?? urls.video;
   };
   const play = async () => {
+    if (live) return void window.open(live, "_blank", "noopener");
     const video = await freshVideo();
     setUrls((u) => (u ? { ...u, video } : u));
     setPlaying(true);

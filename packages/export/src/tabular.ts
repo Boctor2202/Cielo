@@ -12,7 +12,7 @@ export const TABULAR_HEADERS = [
   "PIC", "PICUS", "Co-pilot", "Dual", "Instructor", "Examiner", "Night", "IFR", "Actual IMC", "Cross-country",
   "Takeoffs day", "Takeoffs night", "Landings day", "Landings night", "Pilot flying", "HUD takeoffs", "HUD landings", "Approaches",
   "FSTD", "FSTD type", "FSTD time", "Remarks", "Signed", "Signed by", "Signer role", "Signer licence", "Signed at (UTC)",
-  "Signature valid", "Crew list",
+  "Signature valid", "LIFUS", "Crew list",
 ] as const;
 
 /** One row per entry, in chronological order, durations as h:mm (or decimal). */
@@ -31,6 +31,7 @@ export function flightsToRows(flights: Flight[], opts: TabularOptions = {}): (st
       (f.approaches ?? []).map((a) => `${a.count}x ${a.type}${a.runway ? " " + a.runway : ""}`).join("; "),
       f.isFstd ? "Y" : "", f.fstdType ?? "", d(f.fstdMin), f.remarks ?? "", f.signatureId ? "Y" : "",
       ...signatureCells(f.signatureId ? opts.signatures?.[f.id] : undefined),
+      d(f.lifusMin ?? 0),
       (f.crew ?? []).map((m) => `${m.name} (${m.role})`).join("; "),
     ]);
 }

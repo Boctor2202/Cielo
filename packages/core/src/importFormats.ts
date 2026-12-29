@@ -88,11 +88,11 @@ export function prepareLogbookTable(raw: string[][]): PreparedTable {
   const at = Math.max(0, rows.findIndex(looksLikeHeader));
   const header = (rows[at] ?? []).map((c) => c.trim());
   const app = detectApp(header, rows);
-  const cleanHeader = app === "LogTen" ? header.map((c) => LOGTEN_SHOWN[lc(c)] ?? c.replace(/^(flight|aircraft|aircraftType|pilot)_/i, "")) : header;
+  if (app === "LogTen") return withRoute(logtenTable(header, rows.slice(at + 1)));
   if (app === "Logger") return loggerTable(header, rows.slice(at + 1));
   if (app === "MyFlightbook" && header.some((c) => /^total flight time$/i.test(c))) return myFlightbookTable(header, rows.slice(at + 1));
-  if (app === "Safelog") return withRoute(sumSplitColumns({ header: cleanHeader, rows: rows.slice(at + 1), app }));
-  return withRoute({ header: cleanHeader, rows: rows.slice(at + 1), app });
+  if (app === "Safelog") return withRoute(sumSplitColumns({ header, rows: rows.slice(at + 1), app }));
+  return withRoute({ header, rows: rows.slice(at + 1), app });
 }
 
 /** LogTen's own words for its columns, as shown on screen and in its "Dynamic Export" */
@@ -104,7 +104,29 @@ const LOGTEN_SHOWN: Record<string, string> = {
   "p1u/s": "PICUS",
   "dual rcvd": "Dual",
   "dual given": "Instructor",
+  // the field names of its full raw export
+  "flight_ifr": "IFR time",
+  "flight_actualinstrument": "Actual IMC",
 };
+
+/** LogTen's raw export: these mark which seat LogTen counts the flight in (1 or empty) or how many seats there are: no function nor time. */
+const LOGTEN_CAPACITY = /^(flight|aircraft|aircraftType)_\w+Capacity$/;
+
+/**
+ * LogTen's raw export keeps the instructor of a training flight in a column of its own: when no PIC is named, the
+ * instructor is the pilot in command.
+ */
+function logtenTable(header: string[], rows: string[][]): PreparedTable {
+  const keep = header.map((_, i) => i).filter((i) => !(LOGTEN_CAPACITY.test(header[i]!) && !/^flight_pilotFlying/i.test(header[i]!)));
+  const names = header.map((c) => LOGTEN_SHOWN[lc(c)] ?? c.replace(/^(flight|aircraft|aircraftType|pilot)_/i, ""));
+  const pic = header.findIndex((c) => lc(c) === "flight_selectedcrewpic");
+  const fi = header.findIndex((c) => lc(c) === "flight_selectedcrewinstructor");
+  return {
+    header: keep.map((i) => names[i]!),
+    rows: rows.map((r) => keep.map((i) => (i === pic && fi >= 0 && !(r[pic] ?? "").trim() ? (r[fi] ?? "") : (r[i] ?? "")))),
+    app: "LogTen",
+  };
+}
 
 const toMin = (v: string) => {
   const m = v.trim().match(/^(\d+):(\d{2})$/) ?? v.trim().match(/^(\d+)[.,](\d+)$/);

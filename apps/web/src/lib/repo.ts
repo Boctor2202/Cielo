@@ -553,6 +553,7 @@ export function flightToInput(f: Flight): FlightFormInput {
     hudLandings: f.hudLandings,
     groundTrainingMin: f.groundTrainingMin,
     soloMin: f.soloMin,
+    lifusMin: f.lifusMin,
     safetyPilotName: f.safetyPilotName,
     purpose: f.purpose,
     via: f.via,

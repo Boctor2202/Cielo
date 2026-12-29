@@ -344,6 +344,20 @@ export const COACH_NEWS: CoachNews[] = [
     ],
   },
   {
+    id: "flight.lifus",
+    since: "2026-12-29T14:18:00Z",
+    open: { app: "/flight/new", web: "/app/carnet/nouveau" },
+    needs: "write",
+    steps: [next("flight.more")],
+    name: ["Your LIFUS time", "Votre temps LIFUS", "Ihre LIFUS-Zeit", "Su tiempo LIFUS"],
+    text: [
+      "Log your line flying under supervision in the flight details, and find it by type in the statistics.",
+      "Notez votre vol en ligne sous supervision dans les détails du vol, et retrouvez-le par type dans les statistiques.",
+      "Erfassen Sie Ihren Linienflug unter Aufsicht in den Flugdetails und finden Sie ihn je Muster in der Statistik.",
+      "Anote su vuelo en línea bajo supervisión en los detalles del vuelo y encuéntrelo por tipo en las estadísticas.",
+    ],
+  },
+  {
     // to be set to the release of version 1.2
     id: "settings.widgets",
     since: "2027-01-10T09:00:00Z",
