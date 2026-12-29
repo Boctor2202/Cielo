@@ -217,6 +217,13 @@ async function main() {
     const v = builds.included?.find((x) => x.id === b.relationships.preReleaseVersion?.data?.id)?.attributes.version;
     log(`Build ${v} (${b.attributes.version}): ${b.attributes.processingState}, uploaded ${b.attributes.uploadedDate}, encryption ${b.attributes.usesNonExemptEncryption}`);
   }
+  const create = process.argv.find((a) => a.startsWith("--create="))?.slice(9);
+  if (create && !versions.some((v) => v.attributes.versionString === create || EDITABLE.has(v.attributes.appStoreState ?? v.attributes.appVersionState))) {
+    // a draft: released by hand once approved
+    const v = (await api("POST", "/v1/appStoreVersions", { data: { type: "appStoreVersions", attributes: { platform: "IOS", versionString: create, releaseType: "MANUAL" }, relationships: { app: { data: { type: "apps", id: app.id } } } } })).data;
+    versions.push(v);
+    log(`Version ${create}: created as a draft`);
+  }
   const version = versions.find((v) => EDITABLE.has(v.attributes.appStoreState ?? v.attributes.appVersionState));
   if (version) {
     // every language of the version, also the ones this file holds no text for

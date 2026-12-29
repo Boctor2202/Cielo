@@ -40,6 +40,10 @@ on:
         description: "One language only (en-US or fr-FR); none: no listing text; empty: all"
         type: string
         default: ""
+      create:
+        description: "With the listing: create this version as a draft when none is open (e.g. 1.2)"
+        type: string
+        default: ""
       widget_ids:
         description: "Instead of the listing: App IDs of the widgets, show or apply; join puts the account holder in the internal test group"
         type: string
@@ -70,9 +74,10 @@ jobs:
           elif [ -n "$BUILD" ]; then
             node scripts/appstore/submit.mjs --version="${BUILD%%/*}" --build="${BUILD##*/}" ${{ inputs.submit && '--submit' || '' }}
           else
-            node scripts/appstore/listing.mjs ${{ inputs.check && '--check' || '' }} ${{ inputs.screenshots && '--screenshots' || '' }} ${{ inputs.setup && '--setup' || '' }} ${{ inputs.notes && '--notes' || '' }} ${{ inputs.locale && format('--locale={0}', inputs.locale) || '' }}
+            node scripts/appstore/listing.mjs ${{ inputs.check && '--check' || '' }} ${{ inputs.screenshots && '--screenshots' || '' }} ${{ inputs.setup && '--setup' || '' }} ${{ inputs.notes && '--notes' || '' }} ${{ inputs.locale && format('--locale={0}', inputs.locale) || '' }} ${CREATE:+--create="$CREATE"}
           fi
         env:
+          CREATE: ${{ inputs.create }}
           WIDGET_IDS: ${{ inputs.widget_ids }}
           BUILD: ${{ inputs.build }}
           CREATIVE: ${{ inputs.creative }}
