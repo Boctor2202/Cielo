@@ -38,7 +38,7 @@ describe("the form", () => {
   it("writes, changes and clears the first officer", () => {
     const a = crewFromFields([], { function: "PIC", second: " Jane  Roe ", others: "Ann, Bob" });
     expect(a).toEqual([{ name: "Jane Roe", role: "SIC" }, { name: "Ann", role: "CREW" }, { name: "Bob", role: "CREW" }]);
-    expect(crewFields(fl({ function: "PIC", crew: a }))).toEqual({ second: "Jane Roe", others: "Ann, Bob" });
+    expect(crewFields(fl({ function: "PIC", crew: a }))).toEqual({ second: "Jane Roe", student: "", others: "Ann, Bob" });
     expect(crewFromFields(a, { function: "PIC", second: "", others: "Ann" })).toEqual([{ name: "Ann", role: "CREW" }]);
   });
   it("keeps the roles of the roster, and its captain until another is written", () => {

@@ -14,7 +14,7 @@ import {
 import { API_URL } from "../src/api";
 import { importStep } from "../src/importSteps";
 import { lookupAirport, toIcao } from "../src/airports";
-import { prepareImportedRows, savePrepared, type PreparedImport } from "../src/importer";
+import { prepareImportedRows, repairTypes, savePrepared, type PreparedImport } from "../src/importer";
 import { ImportReview } from "../src/components/ImportReview";
 import { checkImport, functionForRole, formatDuration, hasOpening, mergePageChecks, newOpenings, openingTakeoffsFill, totalsAfterImport, openingBalanceOf, splitOpeningRows, type ImportCheck, type LogTenOpening, type PageTotalsCheck } from "@cielo/core";
 import { Button, Card, Row, Screen, Segmented, Txt, tap } from "../src/components/ui";
@@ -229,7 +229,7 @@ export default function ImportScreen() {
         } else if (d.error && d.error !== "plan") return fail(d.error);
         else refused = d.error;
       }
-      const read = rowsToFlights(an.rows, mapping, { dateOrder: an.dateOrder, defaultFunction: pilot.defaultFunction, timezoneOf: (c) => lookupAirport(toIcao(c))?.timezone });
+      const read = rowsToFlights(an.rows, mapping, { dateOrder: an.dateOrder, defaultFunction: pilot.defaultFunction, self: pilot.fullName, timezoneOf: (c) => lookupAirport(toIcao(c))?.timezone });
       if (read.some((r) => r.input && !r.errors.length)) importStep("read");
       else importStep("error", { error: refused ?? "columns" });
       setRows(read);
@@ -303,6 +303,8 @@ export default function ImportScreen() {
     gear.busy();
     try {
       const r = await savePrepared(store, review.prepared);
+      // the types the file gives reach the aircraft and the other flights at once
+      await repairTypes(store).catch(() => undefined);
       // to the bin (they can be restored from it)
       for (const f of review.prepared.leftovers) if (!keep.has(f.id)) await app.remove("flights", f.id);
       for (const o of newOpenings(app.balances, opening)) await app.put("opening_balances", openingBalanceOf(o) as never);
@@ -314,7 +316,8 @@ export default function ImportScreen() {
       importStep("done");
       await app.reload();
       await gear.done();
-      Alert.alert(t("uimp.title"), t("more.importDone", { n: r.imported, d: r.duplicates, s: rows!.length - ok.length + r.skipped }));
+      const filled = review.prepared.fills.length;
+      Alert.alert(t("uimp.title"), (filled ? `${t("more.importFilled", { n: filled })}\n` : "") + t("more.importDone", { n: r.imported, d: r.duplicates, s: rows!.length - ok.length + r.skipped }));
       setRows(null);
       setLeaving(true);
       // once the guard is off (next render): nothing left to abandon

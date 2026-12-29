@@ -9,7 +9,7 @@ import { File } from "expo-file-system";
 import {
   findDuplicate,
   landingsFill, rosterLeftovers, selfSignedIds,
-  operationFill, crewFill,
+  operationFill, detailsFill, retypeLogbook,
   typeFromText,
   type DuplicateMatch,
   deriveFlightTimes,
@@ -83,6 +83,19 @@ export async function savePrepared(store: SqliteStore, p: PreparedImport): Promi
     announceGains(out.map((f) => f.id));
   }
   return { imported: out.length, skipped: p.skipped, duplicates: p.duplicates.length, ids: out.map((f) => f.id) };
+}
+
+/** Flights and aircraft whose type is a name instead of a designator, or missing when the logbook gives it: completed. */
+export async function repairTypes(store: SqliteStore): Promise<number> {
+  const types = (await store.all("aircraft_types")).filter((t) => !t.deletedAt);
+  const flights = await store.all("flights");
+  const aircraft = await store.all("aircraft");
+  const r = retypeLogbook(flights, aircraft, types);
+  const byF = new Map(flights.map((f) => [f.id, f]));
+  const byA = new Map(aircraft.map((a) => [a.id, a]));
+  if (r.flights.length) await store.bulkPut("flights", r.flights.map((x) => stamp({ ...byF.get(x.id)!, aircraftTypeIcao: x.icao, aircraftModel: x.model }) as Flight));
+  if (r.aircraft.length) await store.bulkPut("aircraft", r.aircraft.map((x) => stamp({ ...byA.get(x.id)!, aircraftTypeId: x.typeId })) as never);
+  return r.flights.length + r.aircraft.length;
 }
 
 /** Builds the flights of reviewed rows as they would be saved, without storing them. */
@@ -171,7 +184,7 @@ export async function prepareImportedRows(store: SqliteStore, pilot: Pilot, type
       examinerMin: d.examinerMin,
       nightMin: d.nightMin,
       ifrMin: d.ifrMin,
-      actualImcMin: 0,
+      actualImcMin: Math.min(input.actualImcMin ?? 0, d.totalMin),
       xcMin: Math.min(input.xcMin ?? 0, d.totalMin),
       nightCalc: ex.night !== undefined ? "manual" : d.nightCalc,
       takeoffsDay: d.takeoffsDay,
@@ -206,8 +219,8 @@ export async function prepareImportedRows(store: SqliteStore, pilot: Pilot, type
       // a file that writes the single-/multi-engine and multi-pilot split: kept over the one an earlier import worked out
       const hasSplit = (ex.multiPilot ?? 0) > 0 || (ex.singleEngine ?? 0) > 0 || (ex.multiEngine ?? 0) > 0;
       const timed = (prev && hasSplit ? operationFill(f, landed ?? prev, now) : null) ?? landed;
-      // the other pilots the file names, and an earlier import left out
-      const next = (prev ? crewFill(f, timed ?? prev, now) : null) ?? timed;
+      // what the logbook lacks and the file gives: the other pilots, flight number, remarks…
+      const next = (prev ? detailsFill(f, timed ?? prev, now) : null) ?? timed;
       if (prev && next) fills.push({ prev, next });
       continue;
     }

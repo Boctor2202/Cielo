@@ -242,7 +242,7 @@ export type { ExplicitTimes } from "@cielo/core";
 export async function buildFlight(
   input: FlightFormInput,
   airports: AirportIndex,
-  opts: { id?: string; explicit?: ExplicitTimes; source?: Flight["source"]; rosterEventId?: string | null } = {},
+  opts: { id?: string; explicit?: ExplicitTimes; source?: Flight["source"]; rosterEventId?: string | null; /** read once for a whole import */ shared?: { pilot: Pilot; types: AircraftType[] } } = {},
 ): Promise<Flight> {
   // logbooks often use IATA codes (ARN): store the ICAO code (ESSA) when the airport is known
   const icao = (c: string) => {
@@ -250,8 +250,8 @@ export async function buildFlight(
     return (code.length === 3 && airports.iataToIcao(code)) || code;
   };
   input = { ...input, depIcao: icao(input.depIcao), arrIcao: icao(input.arrIcao) };
-  const pilot = await ensurePilot();
-  const types = await allTypes();
+  const pilot = opts.shared?.pilot ?? (await ensurePilot());
+  const types = opts.shared?.types ?? (await allTypes());
   const { aircraft, type } = await resolveAircraft(input, types);
   const d = deriveFlightTimes(input, { airports: (c) => airports.get(c), aircraftType: type, aircraft });
   const existing = opts.id ? await db().t("flights").get(opts.id) : undefined;

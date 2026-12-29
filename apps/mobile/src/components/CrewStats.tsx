@@ -156,12 +156,14 @@ const countOf = (p: CrewStat, t: ReturnType<typeof useApp>["t"]) =>
 function Seats({ p }: { p: CrewStat }) {
   const { t } = useApp();
   const c = useTheme();
-  const tags = [...(p.asPic ? ["PIC"] : []), ...(p.asSic ? ["SIC"] : []), ...(!p.asPic && !p.asSic ? [t("cs.crew")] : [])];
+  const student = t("cs.student");
+  const tone = (x: string) => (x === student ? FN_TONE.DUAL : FN_TONE[x]);
+  const tags = [...(p.asPic ? ["PIC"] : []), ...(p.asSic ? ["SIC"] : []), ...(p.asStudent ? [student] : []), ...(!p.asPic && !p.asSic && !p.asStudent ? [t("cs.crew")] : [])];
   return (
     <>
       {tags.map((x) => (
-        <View key={x} style={{ paddingHorizontal: 7, paddingVertical: 1, borderRadius: 999, backgroundColor: FN_TONE[x] ? FN_TONE[x] + "26" : glass(c).input }}>
-          <Txt mono style={{ fontSize: 11, fontWeight: "700" }} color={c.scheme === "dark" ? (FN_TONE[x] ?? c.muted) : x === "PIC" ? "#047857" : x === "SIC" ? "#0369A1" : c.muted}>{x}</Txt>
+        <View key={x} style={{ paddingHorizontal: 7, paddingVertical: 1, borderRadius: 999, backgroundColor: tone(x) ? tone(x) + "26" : glass(c).input }}>
+          <Txt mono style={{ fontSize: 11, fontWeight: "700" }} color={c.scheme === "dark" ? (tone(x) ?? c.muted) : x === student ? "#B45309" : x === "PIC" ? "#047857" : x === "SIC" ? "#0369A1" : c.muted}>{x}</Txt>
         </View>
       ))}
     </>
@@ -199,6 +201,7 @@ function Person({ p, onClose, onMerge }: { p: CrewStat | null; onClose: () => vo
     ...(p.sims ? [[p.sims === 1 ? t("cs.sims1") : t("cs.sims", { n: p.sims }), fmt(p.simMin)] as [string, string]] : []),
     [t("cs.firstFlight"), formatDate(p.first, locale)],
     [t("cs.lastFlight"), formatDate(p.last, locale)],
+    ...(p.asStudent ? ([...(p.asPic ? [["PIC", String(p.asPic)]] : []), ...(p.asSic ? [["SIC", String(p.asSic)]] : []), [t("cs.student"), String(p.asStudent)]] as [string, string][]) : []),
     ...(p.myPf + p.theirPf ? ([[t("cs.youPf"), String(p.myPf)], [t("cs.theyPf"), String(p.theirPf)]] as [string, string][]) : []),
   ];
   return (

@@ -1318,6 +1318,7 @@
       "cards": "Karten",
       "rows": "Liste",
       "trend": "12 Monate",
+      "student": "Schüler",
       "crewMore": "+{n}",
       "pf": "Pilot Flying",
       "me": "Ich"
@@ -1461,7 +1462,7 @@
       "more": "Weitere Angaben",
       "moreHint": "Nacht, Instrumentenzeit, Anflüge, Bemerkungen…",
       "sic": "Copilot (SIC)",
-      "secondFi": "Schüler oder anderer Pilot",
+      "student": "Schüler",
       "otherCrew": "Weitere Crew",
       "otherCrewHint": "Namen durch Kommas getrennt"
     },
@@ -1516,6 +1517,7 @@
         "title": "{count, plural, one {# Flug aus dem Dienstplan fehlt in der Abrechnung} other {# Flüge aus dem Dienstplan fehlen in der Abrechnung}}",
         "hint": "Geplante Flüge, die die Abrechnung für ihren Zeitraum nicht enthält (gestrichen, getauscht oder umgeleitet). Angehakte Flüge kommen mit diesem Import in den Papierkorb, damit der geplante Flug nicht neben dem geflogenen bleibt."
       },
+      "completed": "{count, plural, one {# Flug ergänzt} other {# Flüge ergänzt}}",
       "done": "{count, plural, one {# Flug importiert} other {# Flüge importiert}}",
       "rosterHelp": "Importieren Sie Ihren Plan als iCal (.ics) oder CSV auf der Seite Dienstplan: Durchgeführte Flüge lassen sich dann mit einem Klick erfassen.",
       "goRoster": "Zum Dienstplan",
@@ -1558,7 +1560,9 @@
         "pilotFlying": "PF / PM",
         "sicName": "Name des Copiloten",
         "crew3Name": "Name des 3. Piloten",
-        "crew4Name": "Name des 4. Piloten"
+        "crew4Name": "Name des 4. Piloten",
+        "studentName": "Name des Schülers",
+        "actualImc": "IMC-Zeit"
       },
       "autoDetected": "{count} von {total} Spalten automatisch erkannt. Prüfen Sie die Vorschau unten und importieren Sie dann.",
       "checkColumns": "Spalten prüfen oder korrigieren",
@@ -1743,6 +1747,8 @@
         "afterFlight": "Danach ohne Simulator",
         "afterNow": "jetzt {v} · {d}",
         "nothingNew": "Alle Flüge dieser Datei sind schon im Flugbuch: nichts Neues zu importieren.",
+        "comparing": "Vergleich mit Ihrem Flugbuch…",
+        "fillsNote": "{count, plural, one {# erfasster Flug wird} other {# erfasste Flüge werden}} um fehlende Angaben ergänzt (Besatzung, Flugnummer, Bemerkungen…). Ihre Eingaben bleiben unverändert.",
         "confirmFills": "{count, plural, one {# bereits erfassten Flug} other {# bereits erfasste Flüge}} mit den Daten der Datei aktualisieren",
         "confirmOpening": "Übertrag des früheren Flugbuchs hinzufügen"
       },
@@ -4310,6 +4316,7 @@
       "noteLive": "Aktuell mit Ihrem Flugbuch. Simulatorsitzungen nicht gezählt. Zum Teilen eine Bildschirmaufnahme machen."
     },
     "crewStats": {
+      "student": "Schüler",
       "people": "Personen, mit denen Sie flogen",
       "named": "Flüge mit Crewnamen",
       "top": "Am häufigsten mit",

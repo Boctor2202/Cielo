@@ -4,6 +4,7 @@
  *  - ForeFlight: one CSV with an "Aircraft Table" then a "Flights Table"; the aircraft type comes from the
  *    aircraft table (AircraftID → TypeCode / Model) and is added to each flight as an "Aircraft Type" column.
  *  - LogTen Pro: tab-separated with columns named "flight_from", "flight_totalTime"…: the prefixes are dropped.
+ *    Its "Dynamic Export Flights (Tab)" uses the names shown on screen instead ("PIC/P1 Crew", "Dual Rcvd").
  *  - MyFlightbook and others with a single "Route" column ("LFPB LFMN", "LFPB-LFMN"): split into From / To.
  *    MyFlightbook's own export goes further: what the pilot noted as "flight properties" (block times, IFR time,
  *    PICUS, flight number, names…) comes as one column per property, given plain names here.
@@ -38,6 +39,7 @@ function detectApp(header: string[], raw: string[][]): LogbookApp | undefined {
   if (has(/^flightid$/) && has(/^entrytype$/) && has(/^aggregatedtime$/)) return "Logger";
   // LogTen names its columns flight_flightDate, flight_from… (Flylog's FLIGHT_NUMBER is not one of them)
   if (has(/^flight_(flightdate|from|to|totaltime)$/) || has(/^aircraft_aircraftid$/)) return "LogTen";
+  if (has(/^(pic\/p1|sic\/p2) crew$/)) return "LogTen";
   if (has(/^duration_block$/) || has(/^time_block_start$/)) return "Flylog";
   if (has(/^pilotlog_date$/) || has(/^is_prevexp$/) || has(/crewlounge/)) return "CrewLounge";
   if (has(/^mcc_|pilotlog/)) return "mccPILOTLOG";
@@ -86,12 +88,23 @@ export function prepareLogbookTable(raw: string[][]): PreparedTable {
   const at = Math.max(0, rows.findIndex(looksLikeHeader));
   const header = (rows[at] ?? []).map((c) => c.trim());
   const app = detectApp(header, rows);
-  const cleanHeader = app === "LogTen" ? header.map((c) => c.replace(/^(flight|aircraft|aircraftType|pilot)_/i, "")) : header;
+  const cleanHeader = app === "LogTen" ? header.map((c) => LOGTEN_SHOWN[lc(c)] ?? c.replace(/^(flight|aircraft|aircraftType|pilot)_/i, "")) : header;
   if (app === "Logger") return loggerTable(header, rows.slice(at + 1));
   if (app === "MyFlightbook" && header.some((c) => /^total flight time$/i.test(c))) return myFlightbookTable(header, rows.slice(at + 1));
   if (app === "Safelog") return withRoute(sumSplitColumns({ header: cleanHeader, rows: rows.slice(at + 1), app }));
   return withRoute({ header: cleanHeader, rows: rows.slice(at + 1), app });
 }
+
+/** LogTen's own words for its columns, as shown on screen and in its "Dynamic Export" */
+const LOGTEN_SHOWN: Record<string, string> = {
+  "pic/p1 crew": "PIC name",
+  "sic/p2 crew": "SIC name",
+  "student": "Student name",
+  "observer": "Observer name",
+  "p1u/s": "PICUS",
+  "dual rcvd": "Dual",
+  "dual given": "Instructor",
+};
 
 const toMin = (v: string) => {
   const m = v.trim().match(/^(\d+):(\d{2})$/) ?? v.trim().match(/^(\d+)[.,](\d+)$/);

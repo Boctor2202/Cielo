@@ -122,7 +122,7 @@ export function CrewStats({ flights, all, self }: { flights: Flight[]; all: Flig
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent/15 text-sm font-bold text-accent" aria-hidden>{initials(p.name)}</span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="flex min-w-0 items-center gap-2"><b className="truncate">{p.name}</b> <Seats p={p} crew={t("crew")} /></span>
+                    <span className="flex min-w-0 items-center gap-2"><b className="truncate">{p.name}</b> <Seats p={p} crew={t("crew")} student={t("student")} /></span>
                     <span className="block truncate text-xs text-muted">{count(p)} · {t("last", { date: fd(p.last) })}</span>
                   </span>
                   <span className="num shrink-0 text-lg font-bold text-accent">{d(p.minutes + p.simMin)}</span>
@@ -152,13 +152,14 @@ export function CrewStats({ flights, all, self }: { flights: Flight[]; all: Flig
 const initials = (name: string) => name.split(/[\s-]+/).filter(Boolean).map((w) => w[0]!.toUpperCase()).filter((_, i, a) => i === 0 || i === a.length - 1).join("");
 
 /** In which seat they flew with the pilot. */
-function Seats({ p, crew }: { p: CrewStat; crew: string }) {
+function Seats({ p, crew, student }: { p: CrewStat; crew: string; student: string }) {
   const tag = "num shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold";
   return (
     <>
       {p.asPic > 0 && <span className={`${tag} ${FUNCTION_TONE.PIC}`}>PIC</span>}
       {p.asSic > 0 && <span className={`${tag} ${FUNCTION_TONE.SIC}`}>SIC</span>}
-      {p.asOther > 0 && !p.asPic && !p.asSic && <span className={`${tag} bg-surface-2 text-muted`}>{crew}</span>}
+      {p.asStudent > 0 && <span className={`${tag} ${FUNCTION_TONE.DUAL}`}>{student}</span>}
+      {p.asOther > 0 && !p.asPic && !p.asSic && !p.asStudent && <span className={`${tag} bg-surface-2 text-muted`}>{crew}</span>}
     </>
   );
 }
@@ -175,6 +176,7 @@ function Person({ p, canMerge, onMerge }: { p: CrewStat; canMerge: boolean; onMe
     ...(p.sims ? [[t("sims", { n: p.sims }), d(p.simMin)]] : []),
     [t("firstFlight"), fd(p.first)],
     [t("lastFlight"), fd(p.last)],
+    ...(p.asStudent ? [...(p.asPic ? [["PIC", String(p.asPic)]] : []), ...(p.asSic ? [["SIC", String(p.asSic)]] : []), [t("student"), String(p.asStudent)]] : []),
     ...(p.myPf + p.theirPf ? [[t("youPf"), String(p.myPf)], [t("theyPf"), String(p.theirPf)]] : []),
   ] as [string, string][];
   return (

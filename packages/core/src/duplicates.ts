@@ -165,6 +165,32 @@ export function crewFill(imported: Flight, logged: Flight, now = new Date().toIS
 }
 
 /**
+ * A flight already in the logbook, met again in an imported file: what the logbook lacks is taken from the file (the
+ * other pilots, flight number, aircraft, block times, remarks, night, IFR, instrument and cross-country time). Whatever
+ * the logbook already says stays; never on a signed or locked flight.
+ */
+export function detailsFill(imported: Flight, logged: Flight, now = new Date().toISOString()): Flight | null {
+  if (logged.deletedAt || logged.signatureId || logged.locked || !!logged.isFstd !== !!imported.isFstd) return null;
+  const p: Partial<Flight> = {};
+  if (!logged.flightNumber && imported.flightNumber) p.flightNumber = imported.flightNumber;
+  if (!logged.registration && imported.registration) p.registration = imported.registration;
+  if (!logged.aircraftTypeIcao && imported.aircraftTypeIcao) Object.assign(p, { aircraftTypeIcao: imported.aircraftTypeIcao, aircraftModel: logged.aircraftModel ?? imported.aircraftModel });
+  if (!logged.remarks && imported.remarks) p.remarks = imported.remarks;
+  if (!logged.picName && imported.picName && logged.function !== "PIC" && imported.function === logged.function) p.picName = imported.picName;
+  if (logged.isFstd && !logged.fstdType && imported.fstdType) p.fstdType = imported.fstdType;
+  // times and durations: only of the very same flight time
+  if (!logged.isFstd && logged.totalMin > 0 && logged.totalMin === imported.totalMin) {
+    if (!logged.outUtc && !logged.inUtc && logged.date === imported.date && imported.outUtc && imported.inUtc) Object.assign(p, { outUtc: imported.outUtc, inUtc: imported.inUtc });
+    // a night time worked out by Geardown is not something the file says
+    if (!logged.nightMin && imported.nightMin && imported.nightCalc === "manual") Object.assign(p, { nightMin: imported.nightMin, nightCalc: "manual" });
+    for (const k of ["ifrMin", "actualImcMin", "xcMin"] as const) if (!logged[k] && imported[k]) p[k] = imported[k];
+  }
+  const crew = crewFill(imported, logged, now);
+  if (!crew && !Object.keys(p).length) return null;
+  return { ...(crew ?? logged), ...p, updatedAt: now };
+}
+
+/**
  * What makes two logbook entries the same entry: every field the pilot logged (ids, timestamps and the source
  * left out). Two circuits sessions the same morning with no times but different totals, landings or remarks are
  * two entries; two rows equal in all of these are one entry written twice (an import run twice, two devices).
