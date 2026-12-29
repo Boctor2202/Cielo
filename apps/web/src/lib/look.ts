@@ -84,6 +84,8 @@ export function useAppLook(pilot: { id?: string; appearance?: unknown } | undefi
   }, []);
 
   const saved = pilot?.appearance ? cleanLook(pilot.appearance) : null;
+  // "system" was saved for accounts that never chose a theme: it does not replace this browser's theme (dark by default)
+  if (saved?.theme === "system") delete saved.theme;
   const savedRef = useRef(saved);
   savedRef.current = saved;
   const saveRef = useRef(save);
