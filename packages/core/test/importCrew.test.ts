@@ -34,6 +34,10 @@ describe("the other pilots of an imported logbook", () => {
     ]);
   });
 
+  it("durations in minutes raise no doubt about the total", () => {
+    expect(read([CSV, "13-01-2026;FTEST;LFMN;LFPB;08:00;09:30;90;90;0;1;SELF;;;;;"].join("\n")).a.checks).toEqual([]);
+  });
+
   it("reads them from the other apps' files, never a time as a name", () => {
     expect(crews(file("flylog-export.csv"))).toEqual([[{ name: "John Roe", role: "SIC" }], []]);
     expect(crews(file("logten-pro-export-flights.txt"))[0]).toEqual([{ name: "John Smith", role: "SIC" }]);

@@ -322,7 +322,12 @@ export interface MappingCheck {
 export function checkMapping(rows: string[][], mapping: Record<ImportField, number>): MappingCheck[] {
   const sample = rows.slice(0, 300);
   const val = (r: string[], f: ImportField) => (mapping[f] >= 0 ? (r[mapping[f]] ?? "").trim() : "");
-  const dur = (v: string) => (v ? parseDuration(v) : null);
+  // a column of whole numbers, one above 24: durations in minutes, as rowsToFlights reads them (CrewLounge, APDL)
+  const minutes = new Set(DURATION_FIELDS.filter((f) => {
+    const vals = rows.map((r) => val(r, f)).filter(Boolean);
+    return vals.every((v) => /^\d+$/.test(v)) && vals.some((v) => Number(v) > 24);
+  }));
+  const dur = (v: string, f: ImportField) => (!v ? null : minutes.has(f) ? Number(v) : parseDuration(v));
   const out: MappingCheck[] = [];
   const add = (field: ImportField, issue: MappingCheck["issue"], bad: number, n: number) => {
     if (n >= 3 && bad / n >= 0.2) out.push({ field, issue, ratio: bad / n, rows: n });
@@ -333,7 +338,7 @@ export function checkMapping(rows: string[][], mapping: Record<ImportField, numb
     for (const r of sample) {
       const a = parseClock(clockPart(val(r, "out")));
       const b = parseClock(clockPart(val(r, "in")));
-      const t = dur(val(r, "total"));
+      const t = dur(val(r, "total"), "total");
       if (!a || !b || t === null || t === 0) continue;
       n++;
       const diff = (b.h * 60 + b.m - (a.h * 60 + a.m) + 1440) % 1440;
@@ -351,7 +356,7 @@ export function checkMapping(rows: string[][], mapping: Record<ImportField, numb
       if (!a || !b) continue;
       n++;
       if ((b.h * 60 + b.m - (a.h * 60 + a.m) + 1440) % 1440 > 16 * 60) bad++;
-      else if (mapping.total >= 0 && dur(val(r, "total")) === b.h * 60 + b.m && b.h * 60 + b.m < a.h * 60 + a.m) bad++;
+      else if (mapping.total >= 0 && dur(val(r, "total"), "total") === b.h * 60 + b.m && b.h * 60 + b.m < a.h * 60 + a.m) bad++;
     }
     add("in", "blockTooLong", bad, n);
   }
@@ -360,8 +365,8 @@ export function checkMapping(rows: string[][], mapping: Record<ImportField, numb
     let n = 0;
     let bad = 0;
     for (const r of sample) {
-      const t = dur(val(r, "total"));
-      const v = dur(val(r, f));
+      const t = dur(val(r, "total"), "total");
+      const v = dur(val(r, f), f);
       if (t === null || v === null || t === 0) continue;
       n++;
       if (v > t + 1) bad++;
@@ -373,9 +378,9 @@ export function checkMapping(rows: string[][], mapping: Record<ImportField, numb
     let n = 0;
     let bad = 0;
     for (const r of sample) {
-      const t = dur(val(r, "total"));
+      const t = dur(val(r, "total"), "total");
       if (t === null || t === 0) continue;
-      const sum = fn.reduce((s, f) => s + (dur(val(r, f)) ?? 0), 0);
+      const sum = fn.reduce((s, f) => s + (dur(val(r, f), f) ?? 0), 0);
       if (sum === 0) continue;
       n++;
       if (Math.abs(sum - t) > 2 && sum < t) bad++;
