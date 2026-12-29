@@ -9,7 +9,7 @@ import { File } from "expo-file-system";
 import {
   findDuplicate,
   landingsFill, rosterLeftovers, selfSignedIds,
-  operationFill,
+  operationFill, crewFill,
   typeFromText,
   type DuplicateMatch,
   deriveFlightTimes,
@@ -183,7 +183,7 @@ export async function prepareImportedRows(store: SqliteStore, pilot: Pilot, type
       isFstd: input.isFstd,
       fstdType: input.isFstd ? input.fstdType : undefined,
       fstdMin: input.isFstd ? (input.fstdMin ?? 0) : 0,
-      crew: [],
+      crew: input.crew ?? [],
       remarks: input.remarks || undefined,
       hudTakeoffs: input.hudTakeoffs || undefined,
       hudLandings: input.hudLandings || undefined,
@@ -205,7 +205,9 @@ export async function prepareImportedRows(store: SqliteStore, pilot: Pilot, type
       const landed = opts.fillLandings && prev ? landingsFill(f, prev, now, !!input.autoLandings, self.has(prev.id), true) : null;
       // a file that writes the single-/multi-engine and multi-pilot split: kept over the one an earlier import worked out
       const hasSplit = (ex.multiPilot ?? 0) > 0 || (ex.singleEngine ?? 0) > 0 || (ex.multiEngine ?? 0) > 0;
-      const next = (prev && hasSplit ? operationFill(f, landed ?? prev, now) : null) ?? landed;
+      const timed = (prev && hasSplit ? operationFill(f, landed ?? prev, now) : null) ?? landed;
+      // the other pilots the file names, and an earlier import left out
+      const next = (prev ? crewFill(f, timed ?? prev, now) : null) ?? timed;
       if (prev && next) fills.push({ prev, next });
       continue;
     }

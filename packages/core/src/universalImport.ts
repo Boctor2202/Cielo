@@ -1,4 +1,4 @@
-import type { ImportField } from "./import";
+import { CREW_FIELDS, detectMapping, type ImportField } from "./import";
 
 /**
  * Universal import: what the apps and the server share.
@@ -39,6 +39,9 @@ export function titlesToMapping(header: string[], stored: StoredMapping, fields:
     const i = header.findIndex((h) => norm(h) === norm(title));
     if (i >= 0) m[f] = i;
   }
+  // a layout kept before the names of the other pilots were read: their columns are found from the titles
+  const crew = detectMapping(header);
+  for (const f of CREW_FIELDS) if (fields.includes(f) && m[f] < 0 && crew[f] >= 0 && !Object.values(m).includes(crew[f])) m[f] = crew[f];
   return m;
 }
 

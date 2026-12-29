@@ -1555,7 +1555,10 @@
         "singleEngine": "Temps monopilote SE",
         "multiEngine": "Temps monopilote ME",
         "xc": "Navigation (XC)",
-        "pilotFlying": "PF / PM"
+        "pilotFlying": "PF / PM",
+        "sicName": "Nom du copilote",
+        "crew3Name": "Nom du 3e pilote",
+        "crew4Name": "Nom du 4e pilote"
       },
       "autoDetected": "{count} colonnes sur {total} reconnues automatiquement. Vérifiez l'aperçu ci-dessous puis importez.",
       "checkColumns": "Vérifier ou corriger les colonnes",

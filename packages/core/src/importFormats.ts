@@ -138,6 +138,7 @@ const LOGGER_COLUMNS: [string, string[]][] = [
   ["Registration", ["aircraftRegistration"]],
   ["Aircraft type", ["aircraftType"]],
   ["PIC name", ["picPilotName"]],
+  ["SIC name", ["sicPilotName"]],
   ["Total time", ["totalTime"]],
   ["Night", ["nightTime"]],
   ["IFR", ["ifrTime"]],
@@ -178,7 +179,7 @@ function loggerTable(header: string[], rows: string[][]): PreparedTable {
   return { header: [...LOGGER_COLUMNS.map(([n]) => n), "FSTD type", "FSTD time"], rows: out, app: "Logger" };
 }
 
-const MFB_COLUMNS = ["Date", "Flight number", "From", "To", "Block out", "Takeoff time", "Landing time", "Block in", "Registration", "Aircraft type", "PIC name", "Total time", "Night", "IFR", "Takeoffs day", "Takeoffs night", "Landings day", "Landings night", "PIC", "PICUS", "SIC", "Dual", "Instructor", "Multi pilot", "Cross country", "Remarks", "Pilot flying", "FSTD type", "FSTD time"];
+const MFB_COLUMNS = ["Date", "Flight number", "From", "To", "Block out", "Takeoff time", "Landing time", "Block in", "Registration", "Aircraft type", "PIC name", "Total time", "Night", "IFR", "Takeoffs day", "Takeoffs night", "Landings day", "Landings night", "PIC", "PICUS", "SIC", "Dual", "Instructor", "Multi pilot", "Cross country", "Remarks", "Pilot flying", "FSTD type", "FSTD time", "SIC name"];
 
 /**
  * MyFlightbook's CSV (column names from its public source, Backup.cs): fixed columns, then one per flight property the
@@ -267,6 +268,7 @@ function myFlightbookTable(header: string[], rows: string[][]): PreparedTable {
       !noted ? "" : cell(r, "Pilot Flying Time") ? "PF" : cell(r, "Pilot Monitoring Time") ? "PM" : "",
       sim ? cell(r, "Simulator/Training Device Identifier") || model || (device ? tail : "") || "FSTD" : "",
       sim ? hhmm(toMin(sim)) : "",
+      cell(r, "Name of SIC"),
     ];
   });
   return { header: MFB_COLUMNS, rows: out, app: "MyFlightbook" };

@@ -1555,7 +1555,10 @@
         "singleEngine": "Single-Pilot-SE-Zeit",
         "multiEngine": "Single-Pilot-ME-Zeit",
         "xc": "Überlandflug",
-        "pilotFlying": "PF / PM"
+        "pilotFlying": "PF / PM",
+        "sicName": "Name des Copiloten",
+        "crew3Name": "Name des 3. Piloten",
+        "crew4Name": "Name des 4. Piloten"
       },
       "autoDetected": "{count} von {total} Spalten automatisch erkannt. Prüfen Sie die Vorschau unten und importieren Sie dann.",
       "checkColumns": "Spalten prüfen oder korrigieren",

@@ -180,7 +180,7 @@ export async function mapTable(header: string[], rows: string[][]): Promise<{ so
     fallbacks: "default",
     output_config: { effort: "low", format: { type: "json_schema", schema: MAP_SCHEMA as unknown as Record<string, unknown> } },
     system:
-      "You map the columns of a pilot logbook or crew-software export to logbook fields. Fields: date, flightNumber, dep, arr, out (off-block), off (take-off), on (landing), in (on-block), registration, type (aircraft type), function, picName, total, night, ifr, takeoffsDay, takeoffsNight, landingsDay, landingsNight, pic, copilot, dual, instructor, multiPilot, remarks, fstdType, fstdTime. Only map a column you are confident about; leave out the others.",
+      "You map the columns of a pilot logbook or crew-software export to logbook fields. Fields: date, flightNumber, dep, arr, out (off-block), off (take-off), on (landing), in (on-block), registration, type (aircraft type), function, picName, total, night, ifr, takeoffsDay, takeoffsNight, landingsDay, landingsNight, pic, copilot, dual, instructor, multiPilot, remarks, fstdType, fstdTime, sicName (name of the co-pilot), crew3Name, crew4Name (names of a third and fourth pilot). Only map a column you are confident about; leave out the others.",
     messages: [{ role: "user", content: `Tab-separated, first line is the header:\n${csv}` }],
   });
   meterAi("importTable", msg.usage);

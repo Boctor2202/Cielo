@@ -4,19 +4,24 @@ import type { PilotFunction } from "./types";
 import { prepareLogbookTable, type LogbookApp } from "./importFormats";
 import { tzOffsetMs } from "./ical";
 import { normalizeRegistration } from "./registration";
+import { inCommand, personKey } from "./crewStats";
 
 /** Canonical import fields. */
 export type ImportField =
   | "date" | "flightNumber" | "dep" | "arr" | "out" | "off" | "on" | "in" | "registration" | "type"
   | "function" | "picName" | "total" | "night" | "ifr" | "landingsDay" | "landingsNight" | "takeoffsDay"
   | "takeoffsNight" | "pic" | "picus" | "copilot" | "dual" | "instructor" | "multiPilot" | "singleEngine" | "multiEngine" | "xc"
-  | "remarks" | "fstdType" | "fstdTime" | "pilotFlying";
+  | "remarks" | "fstdType" | "fstdTime" | "pilotFlying" | "sicName" | "crew3Name" | "crew4Name";
 
 export const IMPORT_FIELDS: ImportField[] = [
   "date", "flightNumber", "dep", "arr", "out", "off", "on", "in", "registration", "type", "function", "picName",
   "total", "night", "ifr", "takeoffsDay", "takeoffsNight", "landingsDay", "landingsNight", "pic", "picus", "copilot", "dual",
   "instructor", "multiPilot", "singleEngine", "multiEngine", "xc", "remarks", "fstdType", "fstdTime", "pilotFlying",
+  "sicName", "crew3Name", "crew4Name",
 ];
+
+/** The other people on board, besides the pilot in command. */
+export const CREW_FIELDS = ["sicName", "crew3Name", "crew4Name"] as const satisfies readonly ImportField[];
 
 /**
  * Header names seen in paper EASA/FAA logbooks (two-row headers are merged: "Departure" + "Place"), and in the
@@ -35,7 +40,11 @@ const SYNONYMS: Record<ImportField, string[]> = {
   registration: ["registration", "reg", "aircraft registration", "ac reg", "a c reg", "aircraft id", "aircraftid", "aircraft ident", "immatriculation", "immat", "tail", "tail number", "tail no", "ident"],
   type: ["type", "aircraft type", "ac type", "a c type", "ac model", "aircraft model", "make model", "make model variant", "aircraft make model variant", "model", "type avion", "type appareil", "modele", "type aeronef", "aircraft"],
   function: ["function", "pilot role", "role on board", "role", "fonction", "capacity", "pilot function", "seat", "position", "crew function"],
-  picName: ["pic name", "name pic", "name of pic", "captain", "captain name", "commandant", "cdb", "nom cdb", "nom du cdb", "nom commandant", "pic", "instructor name"],
+  picName: ["pic name", "name pic", "name of pic", "captain", "captain name", "commandant", "cdb", "nom cdb", "nom du cdb", "nom commandant", "pic", "instructor name", "pilot1 name", "pilot 1 name"],
+  // the other pilots, by name (mccPILOTLOG and CrewLounge number them: 1 is the pilot in command, 2 the co-pilot)
+  sicName: ["sic name", "name sic", "name of sic", "sic", "co pilot", "copilot", "copilot name", "co pilot name", "name copilot", "name of copilot", "name co pilot", "second in command", "second in command name", "pilot2 name", "pilot 2 name", "pilot 2", "p2 name", "selected crew sic", "selected crew sic name", "first officer", "first officer name", "fo name", "copilote", "nom copilote", "nom du copilote", "nom opl", "opl", "name copiloto", "nombre copiloto", "copiloto"],
+  crew3Name: ["pilot3 name", "pilot 3 name", "pilot 3", "selected crew relief", "relief name", "relief pilot", "relief pilot name"],
+  crew4Name: ["pilot4 name", "pilot 4 name", "pilot 4", "selected crew relief2", "relief2 name"],
   total: ["total", "duration total", "duration block", "total duration", "block duration", "time block", "block hours", "flight duration", "duration flight", "total block", "total time", "total flight time", "time total", "total time of flight", "block", "block time", "flight time", "temps total", "temps de vol", "temps bloc", "duree", "duration", "ttl", "totaltime"],
   night: ["night", "duration night", "night duration", "time night duration", "night time", "time night", "nuit", "temps nuit", "operational condition time night"],
   ifr: ["ifr", "duration ifr", "ifr time", "time ifr", "instrument", "actual instrument", "ifr temps", "operational condition time ifr", "temps ifr", "imc", "instrument flying"],
@@ -77,6 +86,7 @@ const NOT: Partial<Record<ImportField, string[]>> = Object.fromEntries([
   ["registration", ["type", "model", "name"]],
   ["type", ["simulator", "fstd", "sim", "registration", "reg"]],
   ["picName", ["duration", "time"]],
+  ...CREW_FIELDS.map((f) => [f, ["duration", "time", "temps", "hours", "id", "email", "phone", "takeoffs", "landings", "night", "day"]]),
   // a night or IFR column split by function or engine ("Night SE PICUS") is not the night time of the flight
   ["night", ["ldg", "ldgs", "landing", "landings", "takeoff", "takeoffs", "tos", "atterrissages", "decollages", "start", "end", "debut", "fin", "name", "nom", "type", "count", "nb", "number", "picus", "command", "dual", "p2", "copilot", "co", "engine", "se", "me"]],
   ["ifr", ["ldg", "ldgs", "landing", "landings", "takeoff", "takeoffs", "tos", "start", "end", "name", "nom", "type", "count", "nb", "number", "simulated", "approach", "approaches"]],
@@ -176,7 +186,7 @@ function fit(field: ImportField, p: Profile): number {
       return Math.max(p.duration, p.clock * 0.9);
     case "landingsDay": case "landingsNight": case "takeoffsDay": case "takeoffsNight": return p.hm > 0.2 ? 0 : p.int;
     // a column of true / false (ForeFlight's "FlightReview") is a flag, not a name, a flight number or a remark
-    case "picName": return p.text * (1 - p.bool);
+    case "picName": case "sicName": case "crew3Name": case "crew4Name": return p.text * (1 - p.bool);
     case "flightNumber": return /* AF1234, 1234, EZY12AB */ (1 - p.date - p.clock * 0.5) * (1 - p.bool);
     case "remarks": return (1 - p.date) * (1 - p.bool);
     case "fstdType": return 1 - p.date;
@@ -587,6 +597,12 @@ export function rowsToFlights(
   const takeoffsKept = tos.some((v) => !!num(v)) || (tos.length > 0 && landed < 5);
   const takeoffsOf = (r: string[], f: ImportField) => (takeoffsKept ? num(get(r, f)) ?? 0 : undefined);
 
+  // a name, not a time or a number left in a column chosen by mistake, nor the pilot's own place ("SELF")
+  const nameOf = (r: string[], f: ImportField) => {
+    const v = get(r, f).replace(/\s+/g, " ");
+    return /\p{L}{2}/u.test(v) && !/^(self|true|false|yes|no|oui|non|n\/?a|none|null)$/i.test(v) ? v : "";
+  };
+
   return rows.map((r, rowIndex) => {
     const errors: string[] = [];
     const date = parseFlexibleDate(get(r, "date"), opts.dateOrder);
@@ -655,6 +671,16 @@ export function rowsToFlights(
     }
     if (!isFstd && !out && !inn && !explicit.total) errors.push("times");
 
+    // the co-pilot of a flight logged as co-pilot, PICUS or under instruction is the pilot of this logbook
+    const func = fn ?? opts.defaultFunction ?? "PIC";
+    const crew: { name: string; role: string }[] = [];
+    const picKey = personKey(get(r, "picName"));
+    for (const f of CREW_FIELDS) {
+      const name = f === "sicName" && !inCommand(func) ? "" : nameOf(r, f);
+      if (!name || personKey(name) === picKey || crew.some((m) => personKey(m.name) === personKey(name))) continue;
+      crew.push({ name, role: f === "sicName" ? "SIC" : "CREW" });
+    }
+
     const input: FlightFormInput | undefined = date
       ? {
           date: utcDate ?? date,
@@ -667,8 +693,9 @@ export function rowsToFlights(
           in: inn,
           registration: normalizeRegistration(get(r, "registration")),
           aircraftTypeIcao: get(r, "type").toUpperCase() || undefined,
-          function: fn ?? opts.defaultFunction ?? "PIC",
+          function: func,
           picName: get(r, "picName") || undefined,
+          ...(crew.length ? { crew } : {}),
           ifr: (explicit.ifr ?? 0) > 0,
           nightOverrideMin: explicit.night,
           xcMin: explicit.xc,

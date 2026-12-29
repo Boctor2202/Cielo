@@ -1555,7 +1555,10 @@
         "singleEngine": "Single-pilot SE time",
         "multiEngine": "Single-pilot ME time",
         "xc": "Cross-country",
-        "pilotFlying": "PF / PM"
+        "pilotFlying": "PF / PM",
+        "sicName": "Co-pilot's name",
+        "crew3Name": "Third pilot's name",
+        "crew4Name": "Fourth pilot's name"
       },
       "autoDetected": "{count} of {total} columns recognised automatically. Check the preview below, then import.",
       "checkColumns": "Check or fix the columns",

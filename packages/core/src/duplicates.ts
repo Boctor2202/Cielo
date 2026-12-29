@@ -1,3 +1,4 @@
+import { crewOf, personKey } from "./crewStats";
 import type { Flight } from "./types";
 
 /** A flight being imported that is already in the logbook: the same one, or very likely the same one. */
@@ -147,6 +148,20 @@ export function operationFill(imported: Flight, logged: Flight, now = new Date()
   if (logged.totalMin !== imported.totalMin) return null;
   if (logged.multiPilotMin === imported.multiPilotMin && logged.singlePilotSeMin === imported.singlePilotSeMin && logged.singlePilotMeMin === imported.singlePilotMeMin) return null;
   return { ...logged, multiPilotMin: imported.multiPilotMin, singlePilotSeMin: imported.singlePilotSeMin, singlePilotMeMin: imported.singlePilotMeMin, updatedAt: now };
+}
+
+/**
+ * A flight already in the logbook, met again in a file that names the other pilots: those the logbook lacks are added
+ * to its crew. Names already there, and everything else, stay as they are; never on a signed or locked flight.
+ */
+export function crewFill(imported: Flight, logged: Flight, now = new Date().toISOString()): Flight | null {
+  if (logged.deletedAt || logged.signatureId || logged.locked || !imported.crew?.length) return null;
+  const known = crewOf(logged);
+  const has = new Set([...known.map((p) => p.name), logged.picName ?? ""].map(personKey));
+  // another first officer is already named (typed by the pilot, or from the roster): theirs stays
+  const sic = known.some((p) => p.seat === "sic");
+  const add = imported.crew.filter((m) => !has.has(personKey(m.name)) && !(sic && m.role === "SIC"));
+  return add.length ? { ...logged, crew: [...(logged.crew ?? []), ...add], updatedAt: now } : null;
 }
 
 /**
