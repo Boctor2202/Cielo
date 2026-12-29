@@ -6,7 +6,7 @@ import { CalendarDays, Camera, FileSpreadsheet, Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
-  analyseTable, applyImportChoices, landingsFill, newOpenings, openingTakeoffsFill, operationFill, totalsAfterImport, type OpeningBalance, type TotalsAfterImport, checkMapping, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
+  analyseTable, applyImportChoices, landingsFill, newOpenings, openingTakeoffsFill, operationFill, totalsAfterImport, type OpeningBalance, type TotalsAfterImport, checkMapping, crewFill, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
   type DateOrder, type DuplicateMatch, type ImportChoices, type ImportField, type ImportRowEdit, type ImportedRow, type LogbookLeg, type StoredMapping, ep5Legs, functionForRole, parseAirFranceEp5, parseLogTenEasa, parseLoggerPdf, hasOpening, openingBalanceOf, splitOpeningRows, type LogTenOpening } from "@cielo/core";
 import { apiFetch } from "@/lib/report";
 import { Link } from "@/i18n/navigation";
@@ -390,7 +390,10 @@ function FileImport({ photos = false }: { photos?: boolean }) {
         // a file that writes the single-/multi-engine and multi-pilot split: kept over the one an earlier import worked out
         const ex = r.explicit;
         const split = logged && ((ex.multiPilot ?? 0) > 0 || (ex.singleEngine ?? 0) > 0 || (ex.multiEngine ?? 0) > 0) ? operationFill(built[i]!, fill ?? logged) : null;
-        if (split ?? fill) fills.push((split ?? fill)!);
+        // the other pilots the file names, and an earlier import left out
+        const timed = split ?? fill;
+        const next = (logged ? crewFill(built[i]!, timed ?? logged) : null) ?? timed;
+        if (next) fills.push(next);
       } else pairs.push({ rowIndex: r.rowIndex, flight: built[i]! });
     });
     const added = pairs.map((p) => p.flight);
