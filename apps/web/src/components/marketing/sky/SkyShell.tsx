@@ -60,6 +60,15 @@ export function SkyShell({
       if (!raf) raf = requestAnimationFrame(frame);
     };
     frame();
+    // dusk and night are below: fetched once the page is loaded (or at the first scroll), so the day sky comes first
+    const skies = () => {
+      for (const [r, name] of [[dusk, "dusk"], [night, "night"]] as const)
+        if (r.current && !r.current.style.backgroundImage)
+          r.current.style.backgroundImage = `image-set(url(/immersive/sky/${name}-1200.webp) 1x, url(/immersive/sky/${name}-2400.webp) 2x)`;
+    };
+    if (document.readyState === "complete") skies();
+    else window.addEventListener("load", skies, { once: true });
+    window.addEventListener("scroll", skies, { once: true, passive: true });
     window.addEventListener("scroll", ask, { passive: true });
     window.addEventListener("resize", ask);
 
@@ -78,6 +87,8 @@ export function SkyShell({
     el.querySelectorAll(".sky-rv").forEach((n) => io.observe(n));
     return () => {
       window.removeEventListener("scroll", ask);
+      window.removeEventListener("scroll", skies);
+      window.removeEventListener("load", skies);
       window.removeEventListener("resize", ask);
       io.disconnect();
       if (raf) cancelAnimationFrame(raf);
@@ -106,8 +117,6 @@ export function SkyShell({
             className={layer}
             style={{
               opacity: 0,
-              backgroundImage:
-                "image-set(url(/immersive/sky/dusk-1200.webp) 1x, url(/immersive/sky/dusk-2400.webp) 2x)",
             }}
           />
           <div
@@ -115,8 +124,6 @@ export function SkyShell({
             className={layer}
             style={{
               opacity: 0,
-              backgroundImage:
-                "image-set(url(/immersive/sky/night-1200.webp) 1x, url(/immersive/sky/night-2400.webp) 2x)",
             }}
           />
           {/* the text side stays readable */}

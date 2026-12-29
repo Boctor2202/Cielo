@@ -1,7 +1,7 @@
 import { POSTS } from "@/content/blog";
 import { VS_PAGES } from "@/content/vs";
 import { SITE } from "@/config/site";
-import { absolute, SITE_URL } from "@/lib/seo";
+import { absolute, postHref, SITE_URL } from "@/lib/seo";
 import en from "../../../messages/en.json";
 
 export const dynamic = "force-static";
@@ -29,7 +29,7 @@ export function GET() {
     out.push("", ...v.en.faq.flatMap((i) => [`### ${i.q}`, "", i.a, ""]), v.en.note, "");
   }
   for (const post of POSTS) {
-    out.push(`## ${post.en.title}`, "", `Source: ${absolute({ pathname: "/blog/[slug]", params: { slug: post.slug } }, "en")} (published ${post.date}${post.updated ? `, updated ${post.updated}` : ""})`, "");
+    out.push(`## ${post.en.title}`, "", `Source: ${absolute(postHref(post.slug), "en")} (published ${post.date}${post.updated ? `, updated ${post.updated}` : ""})`, "");
     for (const para of post.en.body) out.push(para.startsWith("## ") ? `#${para}` : plain(para), "");
   }
   return new Response(out.join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });

@@ -387,7 +387,7 @@ export const POSTS: Post[] = [
   {
     "slug": "endossements-faa-ac-61-65",
     "date": "2026-11-27",
-    "updated": "2026-12-25",
+    "updated": "2026-12-29",
     "readingMin": 7,
     "fr": {
       "title": "Endossements FAA : ce que dit l'AC 61-65K, et comment les tenir à jour",
@@ -449,7 +449,7 @@ export const POSTS: Post[] = [
       "description": "L'AC 61-65K remplace l'AC 61-65J : les 96 modèles d'endossement, leur contenu obligatoire, la durée du solo (90 jours) et du flight review (24 mois civils)."
     },
     "en": {
-      "title": "FAA endorsements: what AC 61-65K says, and how to keep them current",
+      "title": "AC 61-65K endorsements: the 96 FAA samples, and how to keep them current",
       "excerpt": "The 96 sample endorsements of AC 61-65K, what every endorsement must contain, how long a solo endorsement and a flight review last, and the instructor's record.",
       "body": [
         "An FAA endorsement is an entry signed by an authorized instructor in a pilot's logbook, certifying the training or proficiency that a regulation requires.",
@@ -521,7 +521,7 @@ export const POSTS: Post[] = [
   {
     "slug": "temps-de-vol-temps-bloc",
     "date": "2026-11-24",
-    "updated": "2026-12-14",
+    "updated": "2026-12-29",
     "readingMin": 5,
     "fr": {
       "title": "Temps de vol ou temps bloc : ce que disent l'EASA, la FAA et CASA",
@@ -577,7 +577,7 @@ export const POSTS: Post[] = [
       "title": "Flight time or block time: what EASA, the FAA and CASA say",
       "excerpt": "When does the time you log start and stop? The exact definitions of the three authorities, and how it differs from airborne time.",
       "body": [
-        "Flight time is the time a pilot logs for each flight, measured between a start and an end point that each licensing authority defines in its own words.",
+        "Block time runs from off-block (chocks off) to on-block (chocks on). Flight time is what a pilot logs, between a start and an end point that each licensing authority defines in its own words. The two figures often match; a pushback or a tow is where they can differ, depending on the authority.",
         "In the cockpit we talk about \"block time\": chocks off to chocks on. Licensing rules, though, do not use the words block time. They define \"flight time\", and the wording differs between EASA, the FAA and CASA. Here are the texts as they currently stand, with the cases where the difference shows.",
         "## What do off-block, on-block and chock time mean?",
         "Off-block time is the moment the aircraft leaves its parking position at the start of the flight: chocks off, or the start of the pushback. On-block time is the moment it stops at its parking position at the end of the flight: chocks on. Block time, also called chock time or chock-to-chock time, is the interval between the two. These are operations terms, used by airlines and airports. The logbook uses flight time, defined below, and the sections that follow show when the two differ.",

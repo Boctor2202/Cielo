@@ -29,17 +29,19 @@ export const NIGHT: Record<Locale, ToolCopy> = {
       { q: "Quand commence la nuit pour le carnet de vol ?", a: "Pour l'EASA, la nuit va de la fin du crépuscule civil du soir au début du crépuscule civil du matin, c'est-à-dire quand le centre du soleil est à plus de 6° sous l'horizon. Le coucher du soleil est donc trop tôt." },
       { q: "Comment le temps de nuit est-il calculé en vol ?", a: "L'avion est à l'aéroport de départ jusqu'au décollage, puis il suit l'orthodromie à vitesse constante, puis il est à l'aéroport d'arrivée après l'atterrissage. La hauteur du soleil est calculée à chaque minute à sa position." },
       { q: "Et pour la FAA ?", a: "Pour l'inscription au carnet, la FAA définit aussi la nuit à partir du crépuscule civil (14 CFR 1.1). Attention : l'expérience récente de nuit (61.57(b)) compte les décollages et atterrissages entre une heure après le coucher et une heure avant le lever du soleil." },
+      { q: "Un exemple de calcul ?", a: "Genève – Londres Heathrow le 15 janvier 2027, bloc à bloc de 15:40 à 17:25 UTC. La nuit commence à 16:50 à Genève et à 17:01 à Heathrow : l'avion la rencontre en route, vers 16:57. Il faut donc noter 28 minutes de nuit sur 1 h 45 de vol." },
     ],
   },
   en: {
     metaTitle: "Night time calculator for your pilot logbook",
     description: "Work out the night time of a flight for your logbook (civil twilight, sun 6° below the horizon) from the airports and block times. Free, no account.",
-    title: "Night time calculator",
+    title: "Night flight time calculator",
     intro: "Night time is the time flown between the end of evening civil twilight and the beginning of morning civil twilight, when the sun is more than 6° below the horizon. Enter the airports and the times in UTC: the calculator follows the aircraft along the route, minute by minute, and counts the time flown at night.",
     faq: [
       { q: "When does night start for the logbook?", a: "Under EASA, night runs from the end of evening civil twilight to the beginning of morning civil twilight, when the centre of the sun is more than 6° below the horizon. Sunset is too early." },
       { q: "How is night time worked out in flight?", a: "The aircraft is at the departure airport until takeoff, then follows the great circle at a constant speed, then is at the arrival airport after landing. The sun's elevation is computed every minute at its position." },
       { q: "What about the FAA?", a: "For logging, the FAA also defines night from civil twilight (14 CFR 1.1). Note that night recency (61.57(b)) counts takeoffs and landings between one hour after sunset and one hour before sunrise." },
+      { q: "Can you show a worked example?", a: "Geneva to London Heathrow on 15 January 2027, off-block 15:40 and on-block 17:25 UTC. Night starts at 16:50 in Geneva and at 17:01 at Heathrow: the aircraft meets it on the way, at about 16:57. That is 28 minutes of night time out of a 1:45 flight." },
     ],
   },
   es: {
@@ -51,6 +53,7 @@ export const NIGHT: Record<Locale, ToolCopy> = {
       { q: "¿Cuándo empieza la noche a efectos del libro de vuelo?", a: "Para EASA, la noche va desde el final del crepúsculo civil vespertino hasta el comienzo del crepúsculo civil matutino, es decir, mientras el centro del sol está más de 6° por debajo del horizonte. La puesta de sol es, por tanto, demasiado pronto." },
       { q: "¿Cómo se calcula el tiempo nocturno en vuelo?", a: "La aeronave está en el aeropuerto de salida hasta el despegue, después sigue la ortodrómica a velocidad constante y, tras el aterrizaje, está en el aeropuerto de llegada. La altura del sol se calcula cada minuto en su posición." },
       { q: "¿Y para la FAA?", a: "Para la anotación en el libro de vuelo, la FAA también define la noche a partir del crepúsculo civil (14 CFR 1.1). Atención: la experiencia reciente nocturna (61.57(b)) cuenta los despegues y aterrizajes realizados entre una hora después de la puesta de sol y una hora antes de la salida del sol." },
+      { q: "¿Un ejemplo de cálculo?", a: "Ginebra – Londres Heathrow el 15 de enero de 2027, de calzo a calzo de 15:40 a 17:25 UTC. La noche empieza a las 16:50 en Ginebra y a las 17:01 en Heathrow: la aeronave la encuentra en ruta, hacia las 16:57. Son 28 minutos de noche en un vuelo de 1:45." },
     ],
   },
   de: {
@@ -62,6 +65,7 @@ export const NIGHT: Record<Locale, ToolCopy> = {
       { q: "Wann beginnt die Nacht für das Flugbuch?", a: "Nach EASA reicht die Nacht vom Ende der bürgerlichen Abenddämmerung bis zum Beginn der bürgerlichen Morgendämmerung, also solange der Mittelpunkt der Sonne mehr als 6° unter dem Horizont steht. Der Sonnenuntergang ist daher zu früh." },
       { q: "Wie wird die Nachtzeit im Flug berechnet?", a: "Das Luftfahrzeug befindet sich bis zum Start am Abflughafen, folgt dann mit konstanter Geschwindigkeit dem Großkreis und befindet sich nach der Landung am Zielflughafen. Die Sonnenhöhe wird jede Minute an seiner jeweiligen Position berechnet." },
       { q: "Und bei der FAA?", a: "Für die Eintragung im Flugbuch definiert auch die FAA die Nacht anhand der bürgerlichen Dämmerung (14 CFR 1.1). Achtung: Für die fortlaufende Flugerfahrung bei Nacht (61.57(b)) zählen Starts und Landungen zwischen einer Stunde nach Sonnenuntergang und einer Stunde vor Sonnenaufgang." },
+      { q: "Ein Rechenbeispiel?", a: "Genf – London Heathrow am 15. Januar 2027, Off-Block 15:40 und On-Block 17:25 UTC. Die Nacht beginnt in Genf um 16:50 und in Heathrow um 17:01: Das Luftfahrzeug trifft unterwegs auf sie, gegen 16:57. Das sind 28 Minuten Nachtzeit bei 1:45 Flugzeit." },
     ],
   },
 };

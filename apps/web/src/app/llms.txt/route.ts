@@ -3,7 +3,7 @@ import { VS_PAGES } from "@/content/vs";
 import { IMPORT_PAGES } from "@/content/imports";
 import { FEATURE_KEYS, FEATURE_SLUGS } from "@/content/features";
 import en from "../../../messages/en.json";
-import { absolute, SITE_URL } from "@/lib/seo";
+import { absolute, postHref, SITE_URL } from "@/lib/seo";
 
 const SITE_URL_TEXT = SITE_URL;
 import { SITE } from "@/config/site";
@@ -47,6 +47,7 @@ export function GET() {
     `- [Home](${absolute("/", "en")})`,
     `- [Features](${absolute("/fonctionnalites", "en")})`,
     ...FEATURE_KEYS.map((k) => `  - [${en.features.items[k].title}](${absolute({ pathname: "/fonctionnalites/[slug]", params: { slug: FEATURE_SLUGS[k] } }, "en")}): ${en.features.items[k].text}`),
+    `- [Pilot logbook app](${absolute("/pilot-logbook", "en")}): what it does, who it is for and what it costs`,
     `- [Pricing](${absolute("/tarifs", "en")})`,
     `- [For airlines](${absolute("/compagnies", "en")})`,
     `- [Your data](${absolute("/vos-donnees", "en")}): what is stored and how to export or delete it`,
@@ -66,7 +67,7 @@ export function GET() {
     `- [Recency calculator](${absolute("/outils/experience-recente", "en")}): until when you may carry passengers, from your recent takeoffs and landings (EASA FCL.060(b))`,
     "",
     "## Articles",
-    ...POSTS.map((x) => `- [${x.en.title}](${absolute({ pathname: "/blog/[slug]", params: { slug: x.slug } }, "en")}): ${x.en.excerpt}`),
+    ...POSTS.map((x) => `- [${x.en.title}](${absolute(postHref(x.slug), "en")}): ${x.en.excerpt}`),
     "",
     "## Contact",
     `- ${SITE.contactEmail}`,

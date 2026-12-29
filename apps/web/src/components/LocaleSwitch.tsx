@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { slugIn, slugKey } from "@/content/blog-slugs";
 
 /** Each language in its own name. */
 const NAMES: Record<string, string> = { en: "English", fr: "Français", es: "Español", de: "Deutsch" };
@@ -28,6 +29,8 @@ export function LocaleSwitch({ className = "" }: { className?: string }) {
   const t = useTranslations("nav");
   const pathname = template(usePathname());
   const params = useParams();
+  // an article has its own address in each language
+  const paramsIn = (l: string) => (pathname === "/blog/[slug]" ? { ...params, slug: slugIn(slugKey(String(params.slug)), l) } : params);
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const close = (e: MouseEvent) => {
@@ -46,7 +49,7 @@ export function LocaleSwitch({ className = "" }: { className?: string }) {
           <li key={l}>
             <Link
               // @ts-expect-error -- pathname and params come from the current route and are always compatible
-              href={{ pathname, params }}
+              href={{ pathname, params: paramsIn(l) }}
               locale={l}
               hrefLang={l}
               lang={l}
