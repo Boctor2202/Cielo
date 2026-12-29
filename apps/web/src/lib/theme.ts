@@ -3,13 +3,13 @@ export type ThemePref = "light" | "dark" | "system";
 /** The site is dark unless the visitor chose otherwise; "system" follows the device, only when chosen. */
 const DEFAULT_THEME: ThemePref = "dark";
 /** The browser bar, as --bg in globals.css. */
-const BAR = { dark: "#0a1626", light: "#ffffff" };
+const BAR = { dark: "#0a1626", light: "#f5f8fc" };
 
 /**
  * Inline script run before paint, so the page never flashes the wrong theme or, on the app pages, the wrong colours
  * (the look kept by look.ts, written as the same style sheet before React starts).
  */
-export const themeScript = `(function(){try{var p=localStorage.getItem('cielo-theme')||'dark';var d=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);var h=document.documentElement;h.dataset.theme=d?'dark':'light';if(!d)addEventListener('DOMContentLoaded',function(){var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#ffffff';});if(/^\\/[a-z]{2}\\/app(\\/|$)/.test(location.pathname)){var c=localStorage.getItem('cielo-look-css');if(c){var s=document.createElement('style');s.id='cielo-look';s.textContent=c;document.head.appendChild(s);h.dataset.look='1';}}}catch(e){document.documentElement.dataset.theme='dark';}})();`;
+export const themeScript = `(function(){try{var p=localStorage.getItem('cielo-theme')||'dark';var d=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);var h=document.documentElement;h.dataset.theme=d?'dark':'light';if(!d)addEventListener('DOMContentLoaded',function(){var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#f5f8fc';});if(/^\\/[a-z]{2}\\/app(\\/|$)/.test(location.pathname)){var c=localStorage.getItem('cielo-look-css');if(c){var s=document.createElement('style');s.id='cielo-look';s.textContent=c;document.head.appendChild(s);h.dataset.look='1';}}}catch(e){document.documentElement.dataset.theme='dark';}})();`;
 
 export function applyTheme(pref: ThemePref) {
   try {

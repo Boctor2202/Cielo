@@ -8,7 +8,7 @@ import { join } from "node:path";
 const root = "public/screens";
 const sizes = {};
 for (const lang of readdirSync(root)) {
-  for (const theme of readdirSync(join(root, lang))) {
+  for (const theme of ["light", "dark"]) {
     for (const f of readdirSync(join(root, lang, theme)).filter((f) => f.endsWith(".png"))) {
       const src = join(root, lang, theme, f);
       const { width, height } = await sharp(src).metadata();

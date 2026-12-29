@@ -302,7 +302,7 @@ export function Faq() {
   return (
     <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
       <h2 className="text-center text-3xl font-bold tracking-tight">{t("title")}</h2>
-      <div className="mt-10 divide-y divide-border rounded-xl border border-border">
+      <div className="sheet mt-10 divide-y divide-border rounded-xl border border-border">
         {messages.faq.items.map((item) => (
           <details key={item.q} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-semibold">
