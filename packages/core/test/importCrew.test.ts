@@ -129,4 +129,25 @@ describe("the other pilots of an imported logbook", () => {
     // a student already there does not keep the first officer of the file out
     expect(crewFill({ ...base, crew }, { ...base, crew: [crew[0]!] })!.crew).toEqual(crew);
   });
+
+  it("counts the flights flown: a mark, or a blank, in LogTen's Pilot Flying column", () => {
+    const { a, rows } = read(LOGTEN);
+    expect(a.mapping.pilotFlying).toBe(19);
+    expect(rows.map((r) => r.explicit.pilotFlying)).toEqual([true, true, true, true, true, false, false, true]);
+    expect(rows[6]!.input!.pilotFlying).toBe(false);
+    const logged = { ...flight(read(CSV).rows[0]!, false), source: "import", pilotFlying: false } as Flight;
+    const same = { ...logged, id: "x" } as Flight;
+    expect(detailsFill(same, logged, "now", { pilotFlying: true })).toEqual({ ...logged, pilotFlying: true, updatedAt: "now" });
+    expect(detailsFill(same, logged, "now", { pilotFlying: false })).toBeNull();
+    expect(detailsFill(same, { ...logged, pilotFlying: true }, "now", { pilotFlying: false })).toBeNull();
+    expect(detailsFill(same, { ...logged, source: "manual" } as Flight, "now", { pilotFlying: true })).toBeNull();
+  });
+
+  it("gives its function to a flight logged without any function time", () => {
+    const base = { ...flight(read(CSV).rows[0]!, false), picusMin: 0, dualMin: 0, instructorMin: 0, examinerMin: 0 } as Flight;
+    const logged = { ...base, function: "PIC", picName: undefined, picMin: 0, copilotMin: 0, crew: [] } as Flight;
+    const file = { ...base, id: "x", function: "SIC", picName: "LEROY Marc", picMin: 0, copilotMin: base.totalMin, crew: [] } as Flight;
+    expect(detailsFill(file, logged)).toMatchObject({ function: "SIC", picName: "LEROY Marc", copilotMin: base.totalMin, picMin: 0 });
+    expect(detailsFill(file, { ...logged, picMin: base.totalMin })).toBeNull();
+  });
 });

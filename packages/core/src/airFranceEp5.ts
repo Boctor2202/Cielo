@@ -345,7 +345,7 @@ export function legsToRows(legs: LogbookLeg[], toIcao: (code: string) => string 
       function: fn,
       picName: l.picName,
       // the SAB code says the pilot took off or landed: pilot flying
-      pilotFlying: l.pilotFlying ?? (l.takeoffs || l.landings ? true : base.pilotFlying),
+      pilotFlying: l.pilotFlying ?? (l.takeoffs || l.landings || l.takeoffsDay || l.takeoffsNight || l.landingsDay || l.landingsNight ? true : base.pilotFlying),
       ifr: base.airline ? true : (l.ifrMin ?? 0) > 0,
       xcMin: l.xcMin,
       isFstd: sim,

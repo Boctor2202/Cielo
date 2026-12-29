@@ -164,12 +164,16 @@ export function crewFill(imported: Flight, logged: Flight, now = new Date().toIS
   return add.length ? { ...logged, crew: [...(logged.crew ?? []), ...add], updatedAt: now } : null;
 }
 
+const FUNCTION_MIN = ["picMin", "picusMin", "copilotMin", "dualMin", "instructorMin", "examinerMin"] as const;
+
 /**
  * A flight already in the logbook, met again in an imported file: what the logbook lacks is taken from the file (the
- * other pilots, flight number, aircraft, block times, remarks, night, IFR, instrument and cross-country time). Whatever
+ * other pilots, flight number, aircraft, block times, remarks, night, IFR, instrument and cross-country time, the function when the logbook has no
+ * function time at all). `file.pilotFlying`: what the file itself says; an imported flight it marks as flown by the pilot
+ * is counted so. Whatever
  * the logbook already says stays; never on a signed or locked flight.
  */
-export function detailsFill(imported: Flight, logged: Flight, now = new Date().toISOString()): Flight | null {
+export function detailsFill(imported: Flight, logged: Flight, now = new Date().toISOString(), file: { pilotFlying?: boolean } = {}): Flight | null {
   if (logged.deletedAt || logged.signatureId || logged.locked || !!logged.isFstd !== !!imported.isFstd) return null;
   const p: Partial<Flight> = {};
   if (!logged.flightNumber && imported.flightNumber) p.flightNumber = imported.flightNumber;
@@ -178,14 +182,20 @@ export function detailsFill(imported: Flight, logged: Flight, now = new Date().t
   if (!logged.remarks && imported.remarks) p.remarks = imported.remarks;
   if (!logged.picName && imported.picName && logged.function !== "PIC" && imported.function === logged.function) p.picName = imported.picName;
   if (logged.isFstd && !logged.fstdType && imported.fstdType) p.fstdType = imported.fstdType;
+  if (file.pilotFlying && !logged.pilotFlying && logged.source === "import") p.pilotFlying = true;
   // times and durations: only of the very same flight time
   if (!logged.isFstd && logged.totalMin > 0 && logged.totalMin === imported.totalMin) {
     if (!logged.outUtc && !logged.inUtc && logged.date === imported.date && imported.outUtc && imported.inUtc) Object.assign(p, { outUtc: imported.outUtc, inUtc: imported.inUtc });
+    const fn = (f: Flight) => FUNCTION_MIN.reduce((t, k) => t + (f[k] || 0), 0);
+    if (!fn(logged) && fn(imported)) {
+      Object.assign(p, { function: imported.function, ...(imported.picName && !logged.picName ? { picName: imported.picName } : {}) });
+      for (const k of FUNCTION_MIN) p[k] = imported[k];
+    }
     // a night time worked out by Geardown is not something the file says
     if (!logged.nightMin && imported.nightMin && imported.nightCalc === "manual") Object.assign(p, { nightMin: imported.nightMin, nightCalc: "manual" });
     for (const k of ["ifrMin", "actualImcMin", "xcMin"] as const) if (!logged[k] && imported[k]) p[k] = imported[k];
   }
-  const crew = crewFill(imported, logged, now);
+  const crew = crewFill(imported, p.function ? { ...logged, function: p.function, picName: p.picName ?? logged.picName } : logged, now);
   if (!crew && !Object.keys(p).length) return null;
   return { ...(crew ?? logged), ...p, updatedAt: now };
 }

@@ -393,7 +393,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
         const split = logged && ((ex.multiPilot ?? 0) > 0 || (ex.singleEngine ?? 0) > 0 || (ex.multiEngine ?? 0) > 0) ? operationFill(built[i]!, fill ?? logged) : null;
         // what the logbook lacks and the file gives: the other pilots, flight number, remarks…
         const timed = split ?? fill;
-        const next = (logged ? detailsFill(built[i]!, timed ?? logged) : null) ?? timed;
+        const next = (logged ? detailsFill(built[i]!, timed ?? logged, undefined, r.explicit) : null) ?? timed;
         if (next) fills.push(next);
       } else pairs.push({ rowIndex: r.rowIndex, flight: built[i]! });
     });

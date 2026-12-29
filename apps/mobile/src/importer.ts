@@ -220,7 +220,7 @@ export async function prepareImportedRows(store: SqliteStore, pilot: Pilot, type
       const hasSplit = (ex.multiPilot ?? 0) > 0 || (ex.singleEngine ?? 0) > 0 || (ex.multiEngine ?? 0) > 0;
       const timed = (prev && hasSplit ? operationFill(f, landed ?? prev, now) : null) ?? landed;
       // what the logbook lacks and the file gives: the other pilots, flight number, remarks…
-      const next = (prev ? detailsFill(f, timed ?? prev, now) : null) ?? timed;
+      const next = (prev ? detailsFill(f, timed ?? prev, now, ex) : null) ?? timed;
       if (prev && next) fills.push({ prev, next });
       continue;
     }
