@@ -326,7 +326,7 @@ export const COACH_NEWS: CoachNews[] = [
   },
   {
     id: "profile.types",
-    since: "2026-12-29T13:00:00Z",
+    since: "2026-12-29T12:49:00Z",
     open: { app: "/profile", web: "/app/profil" },
     steps: [tap("profile.edit", "web"), next("profile.types")],
     name: ["Find your aircraft by name", "Trouvez votre avion par son nom", "Ihr Muster nach Namen finden", "Encuentre su aeronave por el nombre"],
