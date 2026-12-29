@@ -32,30 +32,27 @@ if (build?.attributes.processingState !== "VALID") throw new Error(`Build ${VERS
 await api("PATCH", `/v1/appStoreVersions/${version.id}/relationships/build`, { type: "builds", id: build.id });
 console.log(`Build ${BUILD} chosen for ${VERSION}`);
 
-/** What's new for the languages listing.mjs holds no text for: only written where it is empty (App Review requires it). */
+/** What's new in 1.2 for the languages listing.mjs holds no text for: a new version starts with the text of the last one. */
+const WHATS_NEW_VERSION = "1.2";
 const WHATS_NEW = {
-  "de-DE": `• Kürzeres Flugformular: das Wichtigste zuerst, Ihre letzte Funktion ist schon gewählt
-• Ihre nächsten Dienste oben in „Aktivität“
-• FTL: die verbleibenden Stunden je Grenze und die Grenze, die Sie zuerst erreichen
-• Verlängerung: der erste Tag, an dem Sie verlängern können, ohne Gültigkeit zu verlieren
-• Ein Tutorial, das zeigt, wo alles ist, und neue Funktionen vorstellt
-• Ihr Jahresrückblick
-• Der Import liest mehr Flugbuchformate
-• Dienstplan korrigiert: leere Tage gelten nicht mehr als freie Tage, und eine bestätigte Option wird zum Flug
-• Größere Texte und Schaltflächen`,
-  "es-ES": `• Formulario de vuelo más corto: lo esencial primero, con su última función ya elegida
-• Sus próximos servicios en la parte superior de Actividad
-• FTL: las horas que le quedan en cada límite y el que alcanzará primero
-• Revalidación: el primer día en que puede renovar sin acortar la validez
-• Un tutorial que muestra dónde está cada cosa y presenta las novedades
-• Su resumen del año
-• La importación lee más formatos de libro de vuelo
-• Programación corregida: un día vacío ya no aparece como día libre y una opción confirmada pasa a ser un vuelo
-• Textos y botones más grandes`,
+  "de-DE": `• Zehn Widgets: Gesamtzeit, letzte 90 Tage, nächster Dienst, nächste 7 Tage, verbleibende FTL-Stunden, Fristen, letzter Flug, Monat für Monat und Kurzbefehle
+• Mehrere davon auch für den Sperrbildschirm
+• Flugtag: Ihr Dienst auf dem Sperrbildschirm und in der Dynamic Island, ab einer Stunde vor der Meldezeit (Max-Abo)
+• Crew: Notieren Sie, mit wem Sie geflogen sind, und sehen Sie Ihre Stunden je Kollege
+• Statistik: PIC, SIC, Dual und Cross-Country je Flugzeugmuster
+• Flugzeuge: Angaben bearbeiten, mit Foto
+• Der Import liest MyFlightbook-Exporte`,
+  "es-ES": `• Diez widgets: tiempo total, últimos 90 días, próximo servicio, próximos 7 días, horas FTL restantes, vencimientos, último vuelo, mes a mes y accesos directos
+• Varios también para la pantalla bloqueada
+• Día de vuelo: su servicio en la pantalla bloqueada y en la Dynamic Island, desde una hora antes de la presentación (plan Max)
+• Tripulación: anote con quién ha volado y vea sus horas con cada compañero
+• Estadísticas: PIC, SIC, doble mando y travesía para cada tipo de avión
+• Aviones: edite la ficha de un avión, con su foto
+• La importación lee las exportaciones de MyFlightbook`,
 };
 for (const l of (await api("GET", `/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations`)).data) {
   const { locale, whatsNew, description } = l.attributes;
-  if (!whatsNew && WHATS_NEW[locale]) {
+  if (WHATS_NEW[locale] && (!whatsNew || VERSION === WHATS_NEW_VERSION) && whatsNew !== WHATS_NEW[locale]) {
     await api("PATCH", `/v1/appStoreVersionLocalizations/${l.id}`, { type: "appStoreVersionLocalizations", id: l.id, attributes: { whatsNew: WHATS_NEW[locale] } });
     console.log(`${locale}: what's new set`);
   }
