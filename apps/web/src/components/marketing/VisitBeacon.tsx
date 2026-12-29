@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { AD_PARAM, adSource } from "@/lib/ad-source";
 
 /** Set on a browser where the admin opened the admin page: its visits are not counted. */
 export const NO_COUNT_KEY = "gd-no-visit-count";
@@ -13,6 +14,9 @@ function counted() {
   const n = navigator as Navigator & { globalPrivacyControl?: boolean; doNotTrack?: string };
   return !(n.globalPrivacyControl || n.doNotTrack === "1" || n.webdriver);
 }
+
+/** The page's path, marked when the visit came from an ad, so the admin's figures tell the two apart. */
+const marked = (path: string) => (adSource() ? `${path}?${AD_PARAM}` : path);
 
 /** Which of the website's main buttons a link is: the App Store, the sign-up or the demo; null for any other. */
 function targetOf(a: HTMLAnchorElement): "appstore" | "signup" | "demo" | null {
@@ -34,7 +38,7 @@ export function VisitBeacon() {
   useEffect(() => {
     if (!counted()) return;
     try {
-      void fetch("/api/visit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ path, ref: document.referrer }), keepalive: true });
+      void fetch("/api/visit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ path: marked(path), ref: document.referrer }), keepalive: true });
     } catch {}
   }, [path]);
   useEffect(() => {
@@ -43,7 +47,7 @@ export function VisitBeacon() {
       if (!a) return;
       const target = targetOf(a as HTMLAnchorElement);
       if (!target || !counted()) return;
-      const body = JSON.stringify({ target, path: location.pathname });
+      const body = JSON.stringify({ target, path: marked(location.pathname) });
       try {
         // sendBeacon survives the page being left for the App Store
         if (!navigator.sendBeacon?.("/api/click", new Blob([body], { type: "text/plain" }))) {

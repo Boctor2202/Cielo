@@ -8,7 +8,7 @@ type Key = "notice" | "privacy" | "terms" | "cookies";
 const c = SITE.company;
 const P = SITE.pricing;
 const eur = (n: number | undefined, locale: Locale) => (n === undefined ? "" : locale === "en" ? `€${n.toFixed(2)}` : `${n.toFixed(2).replace(".", ",")} €`);
-export const LEGAL_UPDATED = "2026-12-27";
+export const LEGAL_UPDATED = "2026-12-29";
 
 export const LEGAL: Record<Locale, Record<Key, Doc>> = {
   fr: {
@@ -86,7 +86,7 @@ export const LEGAL: Record<Locale, Record<Key, Doc>> = {
       title: "Cookies",
       sections: [
         { h: "Cookies utilisés", p: ["Geardown n'utilise aucun cookie publicitaire ni de mesure d'audience tiers.", "Stockage strictement nécessaire : session de connexion, préférence de langue et de thème, base locale du carnet (IndexedDB) pour le fonctionnement hors ligne.", "Ces traceurs étant indispensables au service, ils ne nécessitent pas de consentement (article 82 de la loi Informatique et Libertés)."] },
-        { h: "Mesure d'audience", p: ["Pour connaître le nombre de visiteurs du site par jour, Geardown ne dépose aucun cookie : un identifiant est calculé côté serveur à partir de la date, de l'adresse réseau et du navigateur, haché de façon irréversible avec une clé secrète. Il change chaque jour, ne permet pas de vous suivre d'un jour à l'autre et n'est jamais partagé. Seuls sont conservés, 13 mois au plus, cet identifiant, la page d'arrivée, le site d'où vous venez et le pays. Les navigateurs qui demandent à ne pas être suivis (Global Privacy Control, Do Not Track) ne sont pas comptés."] },
+        { h: "Mesure d'audience", p: ["Pour connaître le nombre de visiteurs du site par jour, Geardown ne dépose aucun cookie : un identifiant est calculé côté serveur à partir de la date, de l'adresse réseau et du navigateur, haché de façon irréversible avec une clé secrète. Il change chaque jour, ne permet pas de vous suivre d'un jour à l'autre et n'est jamais partagé. Seuls sont conservés, 13 mois au plus, cet identifiant, la page d'arrivée, le site d'où vous venez et le pays. Les navigateurs qui demandent à ne pas être suivis (Global Privacy Control, Do Not Track) ne sont pas comptés. Si vous arrivez par l'une de nos annonces Google, la visite et, le cas échéant, l'inscription sont marquées comme venant de l'annonce, pour en mesurer l'efficacité : sans cookie, et sans rien renvoyer à Google."] },
       ],
     },
   },
@@ -165,7 +165,7 @@ export const LEGAL: Record<Locale, Record<Key, Doc>> = {
       title: "Cookies",
       sections: [
         { h: "Cookies in use", p: ["Geardown uses no advertising or third-party analytics cookies.", "Strictly necessary storage only: sign-in session, language and theme preference, the local logbook database (IndexedDB) for offline use.", "As they are essential to the service, they do not require consent."] },
-        { h: "Audience measurement", p: ["To know how many people visit the website each day, Geardown sets no cookie: an identifier is computed on the server from the date, the network address and the browser, hashed irreversibly with a secret key. It changes every day, cannot follow you from one day to the next and is never shared. Only this identifier, the landing page, the site you came from and the country are kept, for 13 months at most. Browsers asking not to be tracked (Global Privacy Control, Do Not Track) are not counted."] },
+        { h: "Audience measurement", p: ["To know how many people visit the website each day, Geardown sets no cookie: an identifier is computed on the server from the date, the network address and the browser, hashed irreversibly with a secret key. It changes every day, cannot follow you from one day to the next and is never shared. Only this identifier, the landing page, the site you came from and the country are kept, for 13 months at most. Browsers asking not to be tracked (Global Privacy Control, Do Not Track) are not counted. If you arrive through one of our Google ads, the visit and, if you sign up, the account are marked as coming from the ad, to measure how well it works: without cookies, and nothing is sent back to Google."] },
       ],
     },
   },
@@ -248,7 +248,7 @@ export const LEGAL: Record<Locale, Record<Key, Doc>> = {
       sections: [
         { h: "Idioma", p: ["Esta traducción se ofrece por comodidad. En caso de discrepancia, prevalece la versión francesa."] },
         { h: "Cookies utilizadas", p: ["Geardown no utiliza cookies publicitarias ni cookies de medición de audiencia de terceros.", "Solo almacenamiento estrictamente necesario: sesión de inicio de sesión, preferencia de idioma y de tema, base de datos local del libro de vuelo (IndexedDB) para el funcionamiento sin conexión.", "Al ser indispensables para el servicio, no requieren consentimiento (artículo 82 de la ley francesa Informatique et Libertés)."] },
-        { h: "Medición de audiencia", p: ["Para conocer el número de visitantes diarios del sitio web, Geardown no instala ninguna cookie: en el servidor se calcula un identificador a partir de la fecha, la dirección de red y el navegador, transformado mediante hash de forma irreversible con una clave secreta. Cambia cada día, no permite seguirle de un día a otro y nunca se comparte. Solo se conservan, durante un máximo de 13 meses, este identificador, la página de llegada, el sitio del que procede y el país. Los navegadores que solicitan no ser rastreados (Global Privacy Control, Do Not Track) no se contabilizan."] },
+        { h: "Medición de audiencia", p: ["Para conocer el número de visitantes diarios del sitio web, Geardown no instala ninguna cookie: en el servidor se calcula un identificador a partir de la fecha, la dirección de red y el navegador, transformado mediante hash de forma irreversible con una clave secreta. Cambia cada día, no permite seguirle de un día a otro y nunca se comparte. Solo se conservan, durante un máximo de 13 meses, este identificador, la página de llegada, el sitio del que procede y el país. Los navegadores que solicitan no ser rastreados (Global Privacy Control, Do Not Track) no se contabilizan. Si llega a través de uno de nuestros anuncios de Google, la visita y, en su caso, el registro se marcan como procedentes del anuncio, para medir su eficacia: sin cookies y sin devolver nada a Google."] },
       ],
     },
   },
@@ -331,7 +331,7 @@ export const LEGAL: Record<Locale, Record<Key, Doc>> = {
       sections: [
         { h: "Sprache", p: ["Diese Übersetzung dient der Information. Im Zweifel gilt die französische Fassung."] },
         { h: "Verwendete Cookies", p: ["Geardown verwendet keine Werbe-Cookies und keine Analyse-Cookies von Drittanbietern.", "Nur unbedingt erforderliche Speicherung: Anmeldesitzung, Sprach- und Designeinstellung, lokale Flugbuch-Datenbank (IndexedDB) für die Offline-Nutzung.", "Da diese für den Dienst unerlässlich sind, ist keine Einwilligung erforderlich (Artikel 82 des französischen Datenschutzgesetzes, Loi Informatique et Libertés)."] },
-        { h: "Reichweitenmessung", p: ["Um zu erfahren, wie viele Personen die Website täglich besuchen, setzt Geardown kein Cookie: Auf dem Server wird aus Datum, Netzwerkadresse und Browser eine Kennung berechnet und mit einem geheimen Schlüssel unumkehrbar gehasht. Sie ändert sich jeden Tag, ermöglicht es nicht, Sie von einem Tag zum nächsten zu verfolgen, und wird nie weitergegeben. Gespeichert werden, höchstens 13 Monate lang, nur diese Kennung, die Einstiegsseite, die Website, von der Sie kommen, und das Land. Browser, die darum bitten, nicht verfolgt zu werden (Global Privacy Control, Do Not Track), werden nicht gezählt."] },
+        { h: "Reichweitenmessung", p: ["Um zu erfahren, wie viele Personen die Website täglich besuchen, setzt Geardown kein Cookie: Auf dem Server wird aus Datum, Netzwerkadresse und Browser eine Kennung berechnet und mit einem geheimen Schlüssel unumkehrbar gehasht. Sie ändert sich jeden Tag, ermöglicht es nicht, Sie von einem Tag zum nächsten zu verfolgen, und wird nie weitergegeben. Gespeichert werden, höchstens 13 Monate lang, nur diese Kennung, die Einstiegsseite, die Website, von der Sie kommen, und das Land. Browser, die darum bitten, nicht verfolgt zu werden (Global Privacy Control, Do Not Track), werden nicht gezählt. Wenn Sie über eine unserer Google-Anzeigen kommen, werden der Besuch und gegebenenfalls die Registrierung als von der Anzeige stammend gekennzeichnet, um deren Wirkung zu messen: ohne Cookies und ohne Rückmeldung an Google."] },
       ],
     },
   },
