@@ -14,6 +14,7 @@ export const routing = defineRouting({
     "/compagnies": { fr: "/compagnies", en: "/airlines", es: "/airlines", de: "/airlines" },
     "/blog": "/blog",
     "/outils": { fr: "/outils", en: "/tools", es: "/tools", de: "/tools" },
+    "/outils/convertir-carnet": { fr: "/outils/convertir-carnet", en: "/tools/logbook-converter", es: "/tools/logbook-converter", de: "/tools/logbook-converter" },
     "/outils/heures-de-nuit": { fr: "/outils/heures-de-nuit", en: "/tools/night-time-calculator", es: "/tools/night-time-calculator", de: "/tools/night-time-calculator" },
     "/outils/fdp-maximum": { fr: "/outils/fdp-maximum", en: "/tools/max-fdp-calculator", es: "/tools/max-fdp-calculator", de: "/tools/max-fdp-calculator" },
     "/outils/experience-recente": { fr: "/outils/experience-recente", en: "/tools/recency-calculator", es: "/tools/recency-calculator", de: "/tools/recency-calculator" },

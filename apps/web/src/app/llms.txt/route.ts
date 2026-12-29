@@ -62,6 +62,7 @@ export function GET() {
     ...IMPORT_PAGES.map((v) => `- [${v.en.title}](${absolute({ pathname: "/importer/[slug]", params: { slug: v.slug } }, "en")}): ${v.en.description}`),
     "",
     "## Free tools (no account)",
+    `- [Logbook converter](${absolute("/outils/convertir-carnet", "en")}): turns a LogTen, ForeFlight, CSV or Excel logbook export into an EASA (AMC1 FCL.050) PDF, free, in the browser, without uploading the file`,
     `- [Night time calculator](${absolute("/outils/heures-de-nuit", "en")}): night time of a flight from the airports and block times, civil twilight along the route`,
     `- [Maximum FDP calculator](${absolute("/outils/fdp-maximum", "en")}): EASA ORO.FTL.205 and Subpart Q maximum flight duty period, with the full table`,
     `- [Recency calculator](${absolute("/outils/experience-recente", "en")}): until when you may carry passengers, from your recent takeoffs and landings (EASA FCL.060(b))`,

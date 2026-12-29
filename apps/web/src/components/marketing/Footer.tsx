@@ -37,6 +37,7 @@ export function Footer() {
           <Link href="/tarifs">{n("pricing")}</Link>
           <Link href="/compagnies">{n("airlines")}</Link>
           <Link href="/blog">{n("blog")}</Link>
+          <Link href="/outils/convertir-carnet">{t("converterTool")}</Link>
           <Link href="/outils/heures-de-nuit">{t("nightTool")}</Link>
           <Link href="/outils/fdp-maximum">{t("fdpTool")}</Link>
           <Link href="/outils/experience-recente">{t("recencyTool")}</Link>
