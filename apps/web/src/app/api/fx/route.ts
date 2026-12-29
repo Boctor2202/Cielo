@@ -9,7 +9,7 @@ const ECB = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml";
 
 export async function GET() {
   try {
-    const r = await fetch(ECB, { headers: { "User-Agent": "Geardown/1.0 (+https://geardown.app)" }, next: { revalidate: 21_600 } });
+    const r = await fetch(ECB, { headers: { "User-Agent": "Geardown/1.0 (+https://geardown.app)" }, cache: "no-store" });
     if (!r.ok) throw new Error(`ecb ${r.status}`);
     const fx = parseEcbRates(await r.text());
     if (!fx) throw new Error("ecb parse");

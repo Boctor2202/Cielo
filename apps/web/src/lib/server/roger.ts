@@ -97,7 +97,7 @@ export async function weatherTool(input: Record<string, unknown>, now = Date.now
   const icao = String(input.icao ?? "").trim().toUpperCase();
   if (!/^[A-Z0-9]{4}$/.test(icao)) return JSON.stringify({ error: "Give a 4-letter ICAO code." });
   const get = async (kind: "metar" | "taf") => {
-    const r = await fetch(`${AWC}/${kind}?ids=${icao}&format=json`, { headers: { "User-Agent": "Geardown/1.0 (+https://geardown.app)", Accept: "application/json" }, next: { revalidate: 300 } });
+    const r = await fetch(`${AWC}/${kind}?ids=${icao}&format=json`, { headers: { "User-Agent": "Geardown/1.0 (+https://geardown.app)", Accept: "application/json" }, cache: "no-store" });
     if (r.status === 204) return [];
     if (!r.ok) throw new Error(`awc ${r.status}`);
     const d = (await r.json()) as unknown;
