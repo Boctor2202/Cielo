@@ -339,7 +339,7 @@ export const COACH_NEWS: CoachNews[] = [
   },
   {
     id: "flight.lifus",
-    since: "2026-12-29T16:30:00Z",
+    since: "2026-12-29T14:18:00Z",
     open: { app: "/flight/new", web: "/app/carnet/nouveau" },
     needs: "write",
     steps: [next("flight.more")],
