@@ -8,15 +8,19 @@ import { Shot } from "../Shot";
 import { StoreBadges } from "../sections";
 import { HeroScreens, PhoneCycle } from "../HomeV2";
 
-const serif = Fraunces({ subsets: ["latin", "latin-ext"], weight: ["500", "600"], display: "swap" });
+const serif = Fraunces({ subsets: ["latin", "latin-ext"], weight: ["500", "600"], display: "swap", variable: "--sky-serif" });
+
+/** Given to SkyShell: every section title under the sky, prices included, wears the serif of the main heading. */
+export const skySerif = serif.variable;
 
 /* The home page, "from day to night": the pilot's day told section by section over a sky that turns from day to
  * dusk to night (SkyShell). Every text comes from the site's translations, every screen is the real app. */
 
-const h2 = `${serif.className} text-balance text-[2.1rem] font-medium leading-[1.08] tracking-[-0.01em] sm:text-5xl`;
+/** the title style of every section, shared with the pages that wear the same sky */
+export const skyH2 = `${serif.className} text-balance text-[2.1rem] font-medium leading-[1.08] tracking-[-0.01em] sm:text-5xl`;
 const lead = "mt-5 max-w-xl text-lg leading-relaxed text-white/85 [text-shadow:0_1px_12px_rgba(0,0,0,.35)]";
 
-function Points({ items }: { items: string[] }) {
+export function Points({ items }: { items: string[] }) {
   return (
     <ul className="sky-rv d2 mt-7 max-w-xl divide-y divide-white/15 border-y border-white/15">
       {items.map((p) => (
@@ -27,11 +31,11 @@ function Points({ items }: { items: string[] }) {
 }
 
 /** A text and a real screen side by side; `flip` puts the screen first on large screens. */
-function Feature({ title, text, points, shot, alt, flip = false, mark }: { title: string; text: string; points?: string[]; shot: React.ReactNode; alt?: string; flip?: boolean; mark?: "dusk" | "night" }) {
+export function Feature({ title, text, points, shot, alt, flip = false, mark }: { title: string; text: string; points?: string[]; shot: React.ReactNode; alt?: string; flip?: boolean; mark?: "dusk" | "night" }) {
   return (
     <section data-sky={mark} className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16 lg:py-16">
       <div className={flip ? "lg:order-2" : ""}>
-        <h2 className={`sky-rv ${h2}`}>{title}</h2>
+        <h2 className={`sky-rv ${skyH2}`}>{title}</h2>
         <p className={`sky-rv d1 ${lead}`}>{text}</p>
         {points && <Points items={points} />}
       </div>
@@ -43,7 +47,7 @@ function Feature({ title, text, points, shot, alt, flip = false, mark }: { title
 }
 
 /** `dark`: the app in its dark mode whatever the page's theme (the dusk and night sections). */
-function Screen({ name, alt, float = 1, dark = false }: { name: string; alt: string; float?: number; dark?: boolean }) {
+export function Screen({ name, alt, float = 1, dark = false }: { name: string; alt: string; float?: number; dark?: boolean }) {
   return (
     <div data-theme={dark ? "dark" : undefined} data-float={float} className="overflow-hidden rounded-2xl border border-white/20 bg-[#0b1626] shadow-[0_40px_90px_-30px_rgba(0,0,0,.75)] will-change-transform">
       <Shot name={name} alt={alt} className="block h-auto w-full" />
@@ -53,7 +57,8 @@ function Screen({ name, alt, float = 1, dark = false }: { name: string; alt: str
 
 const split = (s: string) => s.split("|");
 
-export function SkyHero() {
+/** `copy`: another page under the same sky (the "pilot logbook" landing page) brings its own words. */
+export function SkyHero({ copy }: { copy?: { keyword: string; title: string; subtitle: string; note: string } }) {
   const t = useTranslations("hero");
   const trial = SITE.pricing.trialDays;
   return (
@@ -61,17 +66,17 @@ export function SkyHero() {
       <div>
         {/* the search keywords lead the page's main heading, in every language */}
         <h1>
-          <span className="sky-rv block text-xs font-semibold uppercase tracking-[0.2em] text-white/80 sm:text-sm">{t("keyword")}</span>
-          <span className={`sky-rv d1 mt-4 block max-w-4xl text-balance ${serif.className} text-[2.9rem] font-medium leading-[1.02] tracking-[-0.02em] sm:text-6xl lg:text-[4.2rem]`}>{t("title")}</span>
+          <span className="sky-rv block text-xs font-semibold uppercase tracking-[0.2em] text-white/80 sm:text-sm">{copy?.keyword ?? t("keyword")}</span>
+          <span className={`sky-rv d1 mt-4 block max-w-4xl text-balance ${serif.className} text-[2.9rem] font-medium leading-[1.02] tracking-[-0.02em] sm:text-6xl lg:text-[4.2rem]`}>{copy?.title ?? t("title")}</span>
         </h1>
-        <p className={`sky-rv d2 ${lead}`}>{t("subtitle")}</p>
+        <p className={`sky-rv d2 ${lead}`}>{copy?.subtitle ?? t("subtitle")}</p>
         <div className="sky-rv d2 mt-9 flex flex-wrap items-center gap-4">
           <Link href="/inscription" className="btn min-h-12 !bg-white !px-6 text-base !text-[#0A1626] hover:!bg-white/90">
             {t("ctaTrial").replace("%TRIAL%", String(trial))} <ArrowRight size={18} aria-hidden />
           </Link>
-          <StoreBadges className="[&_.store-soon]:!text-white/75" />
+          <StoreBadges soon={false} />
         </div>
-        <p className="sky-rv d2 mt-5 text-sm text-white/70">{t("note").replace("%TRIAL%", String(trial))}</p>
+        <p className="sky-rv d2 mt-5 text-sm text-white/70">{(copy?.note ?? t("note")).replace("%TRIAL%", String(trial))}</p>
         {/* on a phone the app rises under the text, as on the previous home page */}
         <div className="mx-auto mt-10 h-[316px] w-[250px] overflow-hidden pt-4 sm:h-[396px] sm:w-[300px] lg:hidden">
           <PhoneCycle />
@@ -139,7 +144,7 @@ export function SkyPocket() {
   return (
     <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-6 lg:grid-cols-2">
       <div>
-        <h2 className={`sky-rv ${h2}`}>{t("mobile.title")}</h2>
+        <h2 className={`sky-rv ${skyH2}`}>{t("mobile.title")}</h2>
         <p className={`sky-rv d1 ${lead}`}>{t("mobile.text")}</p>
         <Points items={m.home2.mobile.points} />
         <StoreBadges className="sky-rv d2 mt-8 [&_.store-soon]:!text-white/75" />
@@ -161,7 +166,7 @@ export function SkyMore() {
   const keys = ["faa", "radar", "roger", "cv", "badges", "offline"] as const;
   return (
     <section className="mx-auto max-w-6xl px-5 py-14 sm:px-6">
-      <h2 className={`sky-rv ${h2}`}>{t("more.title")}</h2>
+      <h2 className={`sky-rv ${skyH2}`}>{t("more.title")}</h2>
       <div className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
         {keys.map((k, i) => (
           <div key={k} className={`sky-rv ${i % 3 ? "d" + (i % 3) : ""} border-t border-white/20 pt-5`}>
@@ -183,7 +188,7 @@ export function SkySwitch() {
     <section className="mx-auto max-w-6xl px-5 py-14 sm:px-6">
       <div className="grid gap-12 lg:grid-cols-2">
         <div>
-          <h2 className={`sky-rv ${h2}`}>{o("title")}</h2>
+          <h2 className={`sky-rv ${skyH2}`}>{o("title")}</h2>
           <Points items={m.offer.items.map(fill)} />
           <Link href="/inscription" className="sky-rv d2 btn mt-8 min-h-12 !bg-[#22C55E] !px-6 text-base !text-[#052e16] hover:!bg-[#86EFAC]">
             {o("cta")} <ArrowRight size={18} aria-hidden />
@@ -212,7 +217,7 @@ export function SkyTestimonials() {
   if (SITE.testimonials.length === 0) return null;
   return (
     <section className="mx-auto max-w-6xl px-5 py-14 sm:px-6">
-      <h2 className={`sky-rv ${h2}`}>{t("testimonials")}</h2>
+      <h2 className={`sky-rv ${skyH2}`}>{t("testimonials")}</h2>
       <div className={`mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 ${SITE.testimonials.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}>
         {SITE.testimonials.map((q, i) => (
           <figure key={q.name} className={`sky-rv ${i ? `d${Math.min(i, 2)}` : ""} flex min-w-0 flex-col gap-6 rounded-2xl border border-white/15 bg-[#081226]/85 p-7 backdrop-blur-sm`}>
@@ -269,7 +274,7 @@ export function SkyEnd() {
         <Link href="/inscription" className="btn min-h-12 !bg-[#22C55E] !px-6 text-base !text-[#052e16] hover:!bg-[#86EFAC]">
           {t("button").replace("%TRIAL%", String(SITE.pricing.trialDays))} <ArrowRight size={18} aria-hidden />
         </Link>
-        <StoreBadges className="justify-center [&_.store-soon]:!text-white/75" />
+        <StoreBadges soon={false} className="justify-center" />
       </div>
     </section>
   );

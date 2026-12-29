@@ -12,8 +12,8 @@ import { LocaleSwitch } from "../LocaleSwitch";
 export function Header() {
   const t = useTranslations("nav");
   const f = useTranslations("features");
-  // the home page is a sky that turns to night: its header stays dark in light mode too
-  const sky = usePathname() === "/";
+  // the home page and the "pilot logbook" landing page are a sky that turns to night: their header stays dark in light mode too
+  const sky = ["/", "/pilot-logbook"].includes(usePathname());
   const [open, setOpen] = useState(false);
   // the features menu: opened by hovering or clicking "Features", closed by leaving it, Escape or a click elsewhere
   const [menu, setMenu] = useState(false);

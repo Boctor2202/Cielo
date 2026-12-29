@@ -8,7 +8,7 @@ import { Faq, OwnershipBlock } from "@/components/marketing/sections";
 import { Pricing } from "@/components/marketing/Pricing";
 import { FounderBlock, ThirdPartyProof } from "@/components/marketing/Trust";
 import { SkyShell } from "@/components/marketing/sky/SkyShell";
-import { SkyDay, SkyDusk, SkyEnd, SkyHero, SkyMore, SkyNight, SkyPanel, SkyPocket, SkySwitch, SkyTestimonials } from "@/components/marketing/sky/SkyHome";
+import { SkyDay, SkyDusk, SkyEnd, SkyHero, SkyMore, SkyNight, SkyPanel, skySerif, SkyPocket, SkySwitch, SkyTestimonials } from "@/components/marketing/sky/SkyHome";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -35,7 +35,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         ]}
       />
       {/* the pilot's day, from day to night: the sky changes behind the sections as the page scrolls */}
-      <SkyShell className="-mt-16 pt-16">
+      <SkyShell className={`-mt-16 pt-16 ${skySerif}`}>
         <SkyHero />
         <ThirdPartyProof />
         <SkyDay />

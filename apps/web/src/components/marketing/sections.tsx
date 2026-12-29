@@ -140,7 +140,8 @@ function StoreLink({ href, className, label, children }: { href: string; classNa
  * The official App Store and Google Play badges (black versions, unmodified, at least 40 px high as Apple asks),
  * in the page's language. A store not published yet gets a plain "coming soon" line, never a badge.
  */
-export function StoreBadges({ className = "" }: { className?: string }) {
+/** `soon`: show the Google Play badge marked « coming soon » while the Android app is not published. */
+export function StoreBadges({ className = "", soon = true }: { className?: string; soon?: boolean }) {
   const t = useTranslations("hero");
   const locale = useLocale();
   const lang = locale === "fr" ? "fr" : "en";
@@ -167,7 +168,7 @@ export function StoreBadges({ className = "" }: { className?: string }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/badges/google-play-${lang}.svg`} alt={t("playStore")} width={135} height={40} className="h-full w-auto" />
         </StoreLink>
-      ) : (
+      ) : soon && (
         // the official Google Play badge, not a link until the Android app is published, with « coming soon » next to it
         <span className="flex items-center gap-2" title={t("androidSoon")}>
           <span className={`${badge} cursor-default`}>
