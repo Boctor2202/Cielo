@@ -12,6 +12,7 @@
 | 90-day recency: "Your 90 days do NOT start from your last landing" (voice-over) | `recency-90.html` | 53.6 s | 13.5 s |
 | January 1st: "your flight hours do NOT go back to zero" (music) | `january-reset.html` | 46 s | 4.25 s |
 | Medical: "One day too early, and your medical loses 6 weeks" (voice-over) | `medical-45.html` | 52.5 s | 4.2 s |
+| Date line: "This flight takes off in 2027 and lands in 2026" (3D globe, sound effects, voice-over) | `date-line.html` | 43.5 s | 2.7 s |
 
 Shared: `common.css`, `common.js` (wordmark, particles, timing helpers).
 
@@ -45,3 +46,25 @@ Medical (`medical-45.html`): EASA MED.A.045, revalidation up to 45 days before e
 renewal counts from the examination. 16 May and 15 May 2027 are 45 and 46 days before 30 June 2027 (checked in the page). Type rating:
 FCL.740, 3 months. FAA: 14 CFR 61.23, counted from the month of the examination. Voice-over: `medical-45-voice.md`. The phone shows
 the wording of the app's own notification (`docs.notifReval`), at its default hour (9:00).
+
+Date line (`date-line.html`): Hong Kong 1 Jan 2027 00:20 (UTC+8) to Los Angeles 31 Dec 2026 20:30 (UTC-8), 12 h 10, checked in the page:
+16:20 UTC on 31 Dec to 04:30 UTC on 1 Jan. Illustrative times, close to flights of this kind on 1 January 2025. The date to log: EASA
+AMC1 FCL.050, column 1 is the date on which the flight commences, and times are in UTC. `globe.js` draws the Earth (WebGL2: NASA Blue
+Marble and night lights from the MIT package three-globe, real position of the sun, clouds made up). Sound effects: `sfx-date-line.py`;
+music as January reset. Render: `node render-fast.cjs date-line 2.7` (about 5 minutes); mixed track `marketing/audio/date-line-mix.m4a`.
+Voice-over: `date-line-voice.md`, placed by `voice-date-line.py`.
+
+## Quality standard (every new reel)
+
+Reference: `date-line.html`, approved by the owner on 29 December 2026 ("il faut que tous les reels aient la même qualité").
+
+- **A real scene, not slides**: a 3D or illustrated set that fits the subject (`globe.js` for anything with a route, night, time
+  zones or distance), with a camera that moves all the time. No plain background with text appearing on it.
+- **Hook** readable on the first frame, surprising, resolved visually within 3 seconds; moving object from frame 0.
+- **The technical point is shown, not told**: an animated object carries it (split-flap dates, instrument, logbook line), one idea
+  per scene, then a question the viewer can answer in the comments.
+- **Sound effects made for the picture** (start from `sfx-date-line.py`) on each impact, flip and transition, over the music, and a voice-over cut to
+  the scenes, music lowered under it; -14 LUFS.
+- **Layout**: no text over the plane or another text, cards inside the 60 px margins, key content between y = 250 and y = 1500.
+- **Facts**: figures computed in the page, rule and source in this file, no airline named.
+- **Checks before sending**: contact sheet of every scene, a close look at the key transition, cover, duration, sound level.

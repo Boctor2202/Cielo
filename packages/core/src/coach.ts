@@ -123,6 +123,7 @@ const TEXT: Record<string, [string, string, string, string]> = {
   "start.profile": ["Start here: open your profile.", "Commencez ici : ouvrez votre profil.", "Beginnen Sie hier: Öffnen Sie Ihr Profil.", "Empiece aquí: abra su perfil."],
   "profile.edit": ["Open the form with this button.", "Ouvrez le formulaire avec ce bouton.", "Öffnen Sie das Formular mit dieser Schaltfläche.", "Abra el formulario con este botón."],
   "profile.name": ["Enter your name as it appears on your licence.", "Indiquez votre nom, comme sur votre licence.", "Geben Sie Ihren Namen wie in der Lizenz ein.", "Escriba su nombre tal como figura en su licencia."],
+  "profile.types": ["Type a name, such as Latitude or A320, then pick your aircraft.", "Tapez un nom, par exemple Latitude ou A320, puis choisissez votre avion.", "Geben Sie einen Namen ein, etwa Latitude oder A320, und wählen Sie Ihr Muster.", "Escriba un nombre, por ejemplo Latitude o A320, y elija su aeronave."],
   "profile.base": ["Enter your home base: ICAO code, IATA code or name.", "Indiquez votre base : code OACI, IATA ou nom.", "Geben Sie Ihre Heimatbasis ein: ICAO-Code, IATA-Code oder Name.", "Indique su base: código OACI, IATA o nombre."],
   "profile.authority": ["Choose the authority of your licence: it sets the rules and formats.", "Choisissez l'autorité de votre licence : elle fixe les règles et les formats.", "Wählen Sie die Behörde Ihrer Lizenz: Sie bestimmt Regeln und Formate.", "Elija la autoridad de su licencia: determina las reglas y los formatos."],
   "profile.save": ["Save your profile.", "Enregistrez votre profil.", "Speichern Sie Ihr Profil.", "Guarde su perfil."],
@@ -327,6 +328,19 @@ export const COACH_NEWS: CoachNews[] = [
       "Voyez avec qui vous avez volé, et combien d'heures. En tant que PIC, vous pouvez maintenant indiquer votre copilote dans chaque vol.",
       "Sehen Sie, mit wem Sie geflogen sind und wie viele Stunden. Als PIC können Sie jetzt in jedem Flug Ihren Copiloten eintragen.",
       "Vea con quién ha volado y cuántas horas. Como PIC, ahora puede indicar su copiloto en cada vuelo.",
+    ],
+  },
+  {
+    id: "profile.types",
+    since: "2026-12-29T12:49:00Z",
+    open: { app: "/profile", web: "/app/profil" },
+    steps: [tap("profile.edit", "web"), next("profile.types")],
+    name: ["Find your aircraft by name", "Trouvez votre avion par son nom", "Ihr Muster nach Namen finden", "Encuentre su aeronave por el nombre"],
+    text: [
+      "In your profile, type the name of your aircraft: Geardown finds its ICAO code.",
+      "Dans votre profil, tapez le nom de votre avion : Geardown trouve son code OACI.",
+      "Geben Sie im Profil den Namen Ihres Musters ein: Geardown findet den ICAO-Code.",
+      "En su perfil, escriba el nombre de su aeronave: Geardown encuentra su código OACI.",
     ],
   },
   {

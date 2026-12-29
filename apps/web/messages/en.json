@@ -2771,7 +2771,11 @@
         "birthDate": "Date of birth",
         "authority": "Licensing authority",
         "currentTypes": "Current types",
-        "currentTypesHint": "The aircraft you fly now (ICAO designators). Press Enter after each one.",
+        "currentTypesHint": "The aircraft you fly now. Type a name or a model: the ICAO code is filled in for you.",
+        "searchType": "Latitude, A320, 737-800…",
+        "addType": "Add an aircraft…",
+        "unknownType": "Not on our list: use this code",
+        "noType": "No aircraft found. Try another name, or its ICAO code.",
         "emailChange": "Change in Settings › Account"
       },
       "details": "Pilot details",

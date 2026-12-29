@@ -4,7 +4,7 @@ import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FEATURE_GROUPS, FEATURE_ICONS, FEATURE_SLUGS } from "@/content/features";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { Logo } from "../Logo";
 import { ThemeToggle } from "../ThemeToggle";
 import { LocaleSwitch } from "../LocaleSwitch";
@@ -12,6 +12,8 @@ import { LocaleSwitch } from "../LocaleSwitch";
 export function Header() {
   const t = useTranslations("nav");
   const f = useTranslations("features");
+  // the home page is a sky that turns to night: its header stays dark in light mode too
+  const sky = usePathname() === "/";
   const [open, setOpen] = useState(false);
   // the features menu: opened by hovering or clicking "Features", closed by leaving it, Escape or a click elsewhere
   const [menu, setMenu] = useState(false);
@@ -44,7 +46,7 @@ export function Header() {
     { href: "/blog", label: t("blog") },
   ] as const;
   return (
-    <header className="glass sticky top-0 z-40 border-b border-border/70">
+    <header data-theme={sky ? "dark" : undefined} className="glass sticky top-0 z-40 border-b border-border/70 text-text">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex min-h-11 shrink-0 items-center" aria-label="Geardown">
           <Logo />
@@ -63,7 +65,7 @@ export function Header() {
             </button>
             {menu && (
               <div id="features-menu" className="absolute left-1/2 top-full z-50 w-[min(860px,calc(100vw-2rem))] -translate-x-[38%] pt-3">
-                <div className="rounded-2xl border border-border bg-bg p-6 shadow-[0_30px_80px_-20px_rgba(2,6,23,.45)]">
+                <div className="rounded-2xl border border-border bg-bg p-6 text-text shadow-[0_30px_80px_-20px_rgba(2,6,23,.45)]">
                   <div className="grid grid-cols-3 gap-6">
                     {FEATURE_GROUPS.map((g) => (
                       <div key={g.key}>

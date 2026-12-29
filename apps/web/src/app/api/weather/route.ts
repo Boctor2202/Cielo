@@ -12,8 +12,10 @@ const RUNWAYS = (runwayFile as unknown as { airports: Record<string, [string, nu
 const AWC = "https://aviationweather.gov/api/data";
 const UA = "Geardown/1.0 (+https://geardown.app)";
 
-async function awc(kind: "metar" | "taf", ids: string[], fresh = false): Promise<Record<string, unknown>[]> {
-  const r = await fetch(`${AWC}/${kind}?ids=${ids.join(",")}&format=json`, { headers: { "User-Agent": UA, Accept: "application/json" }, ...(fresh ? { cache: "no-store" as const } : { next: { revalidate: 300 } }) });
+// never Next's fetch cache here: once its delay is over it still answers the first caller with the old report,
+// days old for an aerodrome nobody asked about. The 5 minutes are kept by the CDN, which has a limit (s-maxage).
+async function awc(kind: "metar" | "taf", ids: string[]): Promise<Record<string, unknown>[]> {
+  const r = await fetch(`${AWC}/${kind}?ids=${ids.join(",")}&format=json`, { headers: { "User-Agent": UA, Accept: "application/json" }, cache: "no-store" });
   if (r.status === 204) return [];
   if (!r.ok) throw new Error(`awc ${r.status}`);
   const d = (await r.json()) as unknown;
@@ -30,7 +32,7 @@ export async function GET(req: Request) {
     const withTaf = u.searchParams.get("taf") !== "0";
     // ?fresh=1: the pilot asked for a refresh, the 5-minute cache is skipped
     const fresh = u.searchParams.get("fresh") === "1";
-    const [m, t] = await Promise.all([awc("metar", ids, fresh), withTaf ? awc("taf", ids, fresh) : Promise.resolve([])]);
+    const [m, t] = await Promise.all([awc("metar", ids), withTaf ? awc("taf", ids) : Promise.resolve([])]);
     const metars: Record<string, Metar> = {};
     for (const o of m) {
       const x = parseAwcMetar(o);

@@ -20,6 +20,8 @@ const BASE = process.argv[2] ?? "http://localhost:3000";
 const LOCALES = (process.argv[3] ?? "fr,en").split(",");
 /** optional: only these screenshots, e.g. "signature,cv" */
 const ONLY = process.argv[4]?.split(",");
+/** optional: only these themes, e.g. "light" */
+const THEMES = (process.argv[5] ?? "light,dark").split(",");
 const want = (...names) => !ONLY || names.some((n) => ONLY.includes(n));
 const OUT = path.resolve("public/screens");
 /** the demo notice above each page is for visitors trying the demo, not for marketing screenshots */
@@ -49,8 +51,7 @@ const L = {
     newFlight: "/fr/app/carnet/nouveau",
     jobs: "/fr/app/emplois",
     cv: "/fr/app/cv",
-    importBtn: /Vérifier les totaux \(\d/,
-    confirmBtn: /Valider et importer \(\d/,
+    importBtn: /^Importer \(\d/,
     onTypeOnly: /Sur mes types uniquement/,
     sign: /Faire signer/,
     signer: "Cdt A. Moreau",
@@ -80,8 +81,7 @@ const L = {
     newFlight: "/en/app/logbook/new",
     jobs: "/en/app/jobs",
     cv: "/en/app/cv",
-    importBtn: /Check the totals \(\d/,
-    confirmBtn: /Confirm and import \(\d/,
+    importBtn: /^Import \(\d/,
     onTypeOnly: /My types only/,
     sign: /Get it signed/,
     signer: "Capt. A. Moore",
@@ -121,6 +121,12 @@ async function login(page, l) {
   await subscribe(page);
 }
 
+/** the home page's cockpit ("Overview") at the top of the screen: the cards above it come and go */
+const toOverview = async (page, top) => {
+  await page.locator('[data-slot="glass-dashboard"], .gw-glass, [class*="gw-"]').first().evaluate((e, top) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - top), top);
+  await page.waitForTimeout(1500);
+};
+
 async function shoot(locale, theme) {
   const l = L[locale];
   const dir = path.join(OUT, locale, theme);
@@ -142,6 +148,8 @@ async function shoot(locale, theme) {
   await login(page, l);
   if (want("dashboard", "logbook")) {
     await go(l.app, 2500);
+    await hideDemo(page);
+    await toOverview(page, 12);
     await snap("dashboard");
     await go(l.logbook);
     await snap("logbook");
@@ -157,10 +165,7 @@ async function shoot(locale, theme) {
   await page.mouse.wheel(0, 180);
   await page.waitForTimeout(400);
   await snap("import");
-  // the import goes through the "Check your totals" step before anything is saved
   await page.getByRole("button", { name: l.importBtn }).click();
-  await page.waitForTimeout(1200);
-  await page.getByRole("button", { name: l.confirmBtn }).click();
   await page.waitForTimeout(1500);
   fs.rmSync(tmp);
   await go(l.audit);
@@ -194,11 +199,8 @@ async function shoot(locale, theme) {
 
   if (want("signature")) {
   await go(l.logbook);
-  // first flight of the list (rows link to /app/carnet/<id>, /en/app/logbook/<id>)
-  await page.locator("a[href]").filter({ has: page.locator("text=/\\d:\\d\\d/") }).evaluateAll((as) => {
-    const a = as.find((x) => /\/(carnet|logbook)\/[^/]{12,}$/.test(x.getAttribute("href") ?? ""));
-    a?.click();
-  });
+  // first flight of the list
+  await page.locator(".logbook-row").first().click();
   await page.waitForTimeout(2000);
   // the button sits low in the form and the dialog locks scrolling when it opens: open it from the top of
   // the page, with a DOM click that does not scroll the button into view
@@ -211,7 +213,7 @@ async function shoot(locale, theme) {
   if (box) {
     await page.mouse.move(box.x + 30, box.y + 100);
     await page.mouse.down();
-    for (const [x, y] of [[60, 60], [90, 110], [120, 50], [150, 115], [190, 70], [230, 95], [270, 60], [320, 100], [360, 80]]) await page.mouse.move(box.x + x, box.y + y, { steps: 6 });
+    for (const [x, y] of [[60, 60], [90, 110], [120, 50], [150, 115], [190, 70], [230, 95], [255, 60], [280, 100], [300, 80]]) await page.mouse.move(box.x + x, box.y + y, { steps: 6 });
     await page.mouse.up();
   }
   await page.evaluate(() => window.getSelection()?.removeAllRanges());
@@ -257,6 +259,7 @@ async function shoot(locale, theme) {
   await m.goto(BASE + l.app, { waitUntil: "networkidle" });
   await m.waitForTimeout(2500);
   await hideDemo(m);
+  await toOverview(m, 12);
   await m.screenshot({ path: path.join(dir, "mobile-dashboard.png") });
   }
 
@@ -265,6 +268,5 @@ async function shoot(locale, theme) {
 }
 
 for (const locale of LOCALES) {
-  await shoot(locale, "light");
-  await shoot(locale, "dark");
+  for (const theme of THEMES) await shoot(locale, theme);
 }

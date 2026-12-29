@@ -183,7 +183,7 @@ function Shell({ children }: { children: ReactNode }) {
                       key={href}
                       href={href}
                       className={`flex items-center gap-3 rounded-xl px-3 py-[5px] text-[13.5px] font-medium transition-colors ${
-                        isActive(href) ? "bg-bg/60 text-accent shadow-[inset_0_1px_0_var(--glass-hi)]" : "text-muted hover:bg-bg/40 hover:text-text"
+                        isActive(href) ? "nav-on bg-bg/60 text-accent shadow-[inset_0_1px_0_var(--glass-hi)]" : "text-muted hover:bg-bg/40 hover:text-text"
                       }`}
                     >
                       <Icon size={17} /> <span className="flex-1">{t(key)}</span>

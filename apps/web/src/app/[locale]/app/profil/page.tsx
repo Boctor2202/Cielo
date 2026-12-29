@@ -216,8 +216,8 @@ export default function ProfilePage() {
               </Field>
               <Field label={t("f.licenceNumber")} hint={known.licenceNumber && draft.licenceNumber === known.licenceNumber ? t("f.fromLicence") : undefined}><input id="p-lic" className="input num" value={draft.licenceNumber ?? ""} onChange={(e) => set("licenceNumber", e.target.value || undefined)} /></Field>
               <Field label={t("f.phone")} hint={known.phone && draft.phone === known.phone && !pilot.phone ? t("f.fromCv") : undefined}><input id="p-phone" className="input" type="tel" value={draft.phone ?? ""} onChange={(e) => set("phone", e.target.value || undefined)} onBlur={() => set("phone", formatPhoneIntl(draft.phone, draft.nationality || pilot?.nationality) || undefined)} placeholder="+33 6 12 34 56 78" /></Field>
-              <Field label={t("f.currentTypes")} className="sm:col-span-2" hint={t("f.currentTypesHint")}>
-                <TypesInput value={draft.currentTypes ?? []} suggestions={suggestedTypes} onChange={(v) => set("currentTypes", v)} />
+              <Field coach="profile.types" label={t("f.currentTypes")} className="sm:col-span-2" hint={t("f.currentTypesHint")}>
+                <TypesInput value={draft.currentTypes ?? []} suggestions={suggestedTypes} known={types} onChange={(v) => set("currentTypes", v)} />
               </Field>
               <Field
                 label={t("f.email")}
@@ -244,6 +244,7 @@ export default function ProfilePage() {
           regulator={regulatorById(pilot.authority ?? pilot.regulatoryFramework)}
           creds={creds}
           types={pilot.currentTypes?.length ? pilot.currentTypes : suggestedTypes}
+          known={types}
           typesAuto={!pilot.currentTypes?.length && suggestedTypes.length > 0}
           today={today}
           onEdit={() => setEditing(true)}

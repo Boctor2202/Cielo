@@ -2,10 +2,10 @@
 
 import { Cake, Flag, Globe2, HeartPulse, IdCard, Landmark, Languages, Mail, Plane, Plus, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { useState, type ReactNode } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { licenseStatus, type License, type Pilot, type Regulator } from "@cielo/core";
+import { aircraftTypeName, licenseStatus, searchAircraftTypes, type AircraftType, type License, type Pilot, type Regulator } from "@cielo/core";
 import { Badge, Card, type Level } from "@/components/app/ui";
 import { useFormatDate } from "@/lib/hooks";
 
@@ -48,6 +48,7 @@ export function PilotDetails({
   creds,
   types,
   typesAuto,
+  known,
   today,
   onEdit,
   email,
@@ -60,6 +61,8 @@ export function PilotDetails({
   creds: { licence?: License; medical?: License; medicals?: License[]; language?: License; languages?: License[] };
   types: string[];
   typesAuto: boolean;
+  /** the aircraft list, for the names behind the codes */
+  known: AircraftType[] | undefined;
   today: string;
   onEdit: () => void;
   email?: string;
@@ -122,6 +125,7 @@ export function PilotDetails({
             {types.map((x) => (
               <span key={x} className="num inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-sm font-bold tracking-wide text-accent">
                 <Plane size={13} aria-hidden /> {x}
+                {aircraftTypeName(known, x) && <span className="font-sans text-xs font-medium tracking-normal text-text">{aircraftTypeName(known, x)}</span>}
               </span>
             ))}
             {typesAuto && <span className="text-xs text-muted">{t("typesAuto")}</span>}
@@ -139,49 +143,95 @@ export function PilotDetails({
   );
 }
 
-/** Aircraft types as chips: typed (ICAO designator) or picked from what the app suggests. */
-export function TypesInput({ value, suggestions, onChange }: { value: string[]; suggestions: string[]; onChange: (v: string[]) => void }) {
+/**
+ * The aircraft the pilot flies, as chips: searched by name, maker, model or code ("Latitude", "737-800"), the ICAO
+ * code follows by itself. A code the list does not know can still be entered.
+ */
+export function TypesInput({ value, suggestions, known, onChange }: { value: string[]; suggestions: string[]; known: AircraftType[] | undefined; onChange: (v: string[]) => void }) {
   const t = useTranslations("app.profile");
+  const id = useId();
   const [text, setText] = useState("");
-  const add = (x: string) => {
-    const v = x.trim().toUpperCase();
-    if (v && !value.includes(v) && value.length < 12) onChange([...value, v]);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const hits = useMemo(() => searchAircraftTypes(known ?? [], text).filter((x) => !value.includes(x.icao)), [known, text, value]);
+  const typed = text.trim().toUpperCase();
+  const options = hits.length
+    ? hits.map((x) => ({ code: x.icao, name: `${x.manufacturer} ${x.model}` }))
+    : known && /^[A-Z][A-Z0-9]{1,3}$/.test(typed) && !value.includes(typed)
+      ? [{ code: typed, name: t("f.unknownType") }]
+      : [];
+  const shown = open && !!typed;
+  const add = (code: string) => {
+    if (!value.includes(code) && value.length < 12) onChange([...value, code]);
     setText("");
+    setActive(0);
   };
   const rest = suggestions.filter((s) => !value.includes(s));
   return (
     <div className="space-y-2">
-      <div className="input flex min-h-11 flex-wrap items-center gap-1.5 !py-1.5">
-        {value.map((x) => (
-          <span key={x} className="num inline-flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-0.5 text-sm font-bold text-accent">
-            {x}
-            <button type="button" aria-label={t("remove", { x })} onClick={() => onChange(value.filter((v) => v !== x))} className="opacity-70 hover:opacity-100">
-              <X size={13} />
-            </button>
-          </span>
-        ))}
-        <input
-          id="p-types"
-          className="num min-w-24 flex-1 bg-transparent uppercase outline-none"
-          value={text}
-          maxLength={6}
-          placeholder={value.length ? "" : "A320, C68A…"}
-          onChange={(e) => setText(e.target.value.replace(/[^A-Za-z0-9]/g, ""))}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === "," || e.key === " ") {
-              e.preventDefault();
-              add(text);
-            } else if (e.key === "Backspace" && !text && value.length) onChange(value.slice(0, -1));
-          }}
-          onBlur={() => text && add(text)}
-        />
+      <div className="relative">
+        <div className="input flex min-h-11 flex-wrap focus-within:border-accent items-center gap-1.5 !py-1.5">
+          {value.map((x) => (
+            <span key={x} className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-2.5 py-0.5 text-sm text-accent">
+              <b className="num">{x}</b>
+              {aircraftTypeName(known, x) && <span className="text-xs text-text">{aircraftTypeName(known, x)}</span>}
+              <button type="button" aria-label={t("remove", { x })} onClick={() => onChange(value.filter((v) => v !== x))} className="opacity-70 hover:opacity-100">
+                <X size={13} />
+              </button>
+            </span>
+          ))}
+          <input
+            id="p-types"
+            className="min-w-40 flex-1 bg-transparent !outline-none"
+            value={text}
+            maxLength={40}
+            autoComplete="off"
+            role="combobox"
+            aria-expanded={shown && options.length > 0}
+            aria-controls={`${id}-list`}
+            aria-activedescendant={shown && options[active] ? `${id}-${active}` : undefined}
+            placeholder={value.length ? t("f.addType") : t("f.searchType")}
+            onFocus={() => setOpen(true)}
+            onChange={(e) => {
+              setText(e.target.value);
+              setOpen(true);
+              setActive(0);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") (e.preventDefault(), setActive((i) => Math.max(0, Math.min(i + 1, options.length - 1))));
+              else if (e.key === "ArrowUp") (e.preventDefault(), setActive((i) => Math.max(i - 1, 0)));
+              else if (e.key === "Enter") {
+                e.preventDefault();
+                if (options[active]) add(options[active].code);
+              } else if (e.key === "Escape") setOpen(false);
+              else if (e.key === "Backspace" && !text && value.length) onChange(value.slice(0, -1));
+            }}
+            onBlur={() => {
+              setOpen(false);
+              // a complete code typed without picking it is kept
+              const exact = hits.find((x) => x.icao === typed);
+              if (exact) add(exact.icao);
+            }}
+          />
+        </div>
+        {shown && options.length > 0 && (
+          <ul id={`${id}-list`} role="listbox" className="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-border bg-bg p-1 shadow-xl">
+            {options.map((o, i) => (
+              <li key={o.code} id={`${id}-${i}`} role="option" aria-selected={i === active} onMouseDown={(e) => (e.preventDefault(), add(o.code))} onMouseEnter={() => setActive(i)} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 ${i === active ? "bg-surface-2" : ""}`}>
+                <b className="num w-12 shrink-0 text-sm">{o.code}</b>
+                <span className="min-w-0 truncate text-sm text-muted">{o.name}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {shown && known && !options.length && <p className="mt-1 text-xs text-muted">{t("f.noType")}</p>}
       </div>
       {rest.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs text-muted">{t("suggested")}</span>
           {rest.map((x) => (
-            <button key={x} type="button" onClick={() => add(x)} className="num inline-flex items-center gap-1 rounded-full border border-dashed border-border px-2.5 py-0.5 text-xs font-semibold text-muted transition hover:border-accent hover:text-accent">
-              <Plus size={12} /> {x}
+            <button key={x} type="button" onClick={() => add(x)} className="inline-flex items-center gap-1 rounded-full border border-dashed border-border px-2.5 py-0.5 text-xs font-semibold text-muted transition hover:border-accent hover:text-accent">
+              <Plus size={12} /> <span className="num">{x}</span> {aircraftTypeName(known, x)}
             </button>
           ))}
         </div>

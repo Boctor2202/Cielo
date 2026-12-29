@@ -19,7 +19,7 @@ export function Footer() {
   const n = useTranslations("nav");
   const year = new Date().getFullYear();
   return (
-    <footer className="border-t border-border bg-surface">
+    <footer data-theme="dark" className="border-t border-border bg-bg text-text">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
         <div>
           <Logo />

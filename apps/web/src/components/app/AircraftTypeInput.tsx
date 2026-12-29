@@ -1,34 +1,14 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import type { AircraftType } from "@cielo/core";
-
-const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
-/** Search over aircraft types (ICAO designator, manufacturer, model). */
-export function searchTypes(types: AircraftType[], q: string, limit = 8): AircraftType[] {
-  const s = norm(q.trim());
-  if (!s) return [];
-  const rank = (t: AircraftType) => {
-    const icao = norm(t.icao);
-    const name = norm(`${t.manufacturer} ${t.model}`);
-    return icao === s ? 0 : icao.startsWith(s) ? 1 : norm(t.model).startsWith(s) ? 2 : name.includes(s) ? 3 : 9;
-  };
-  return types
-    .filter((t) => !t.deletedAt)
-    .map((t) => ({ t, r: rank(t) }))
-    .filter((x) => x.r < 9)
-    .sort((a, b) => a.r - b.r || a.t.icao.localeCompare(b.t.icao))
-    .slice(0, limit)
-    .map((x) => x.t);
-}
+import { searchAircraftTypes, type AircraftType } from "@cielo/core";
 
 export function AircraftTypeInput({ types, value, onPick, label, hint }: { types: AircraftType[]; value: string; onPick: (t: AircraftType) => void; label: string; hint?: string }) {
   const [q, setQ] = useState(value);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const id = useId();
-  const results = useMemo(() => (open ? searchTypes(types, q) : []), [types, q, open]);
+  const results = useMemo(() => (open ? searchAircraftTypes(types, q) : []), [types, q, open]);
   const known = types.find((t) => t.icao === value);
   const pick = (t: AircraftType) => {
     setQ(t.icao);

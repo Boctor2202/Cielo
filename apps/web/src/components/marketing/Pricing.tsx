@@ -84,7 +84,7 @@ export function Pricing({ showCompare = true, asPageTitle = false }: { showCompa
           const saving = yearlySaving(monthly, SITE.pricing[p].yearly);
           const popular = p === "premium";
           return (
-            <div key={p} className={`relative flex flex-col rounded-2xl border p-7 ${popular ? "border-accent bg-surface shadow-[0_0_0_1px_var(--accent)]" : "border-border bg-bg"}`}>
+            <div key={p} className={`relative flex flex-col rounded-2xl border p-7 ${popular ? "border-accent bg-surface shadow-[0_0_0_1px_var(--accent)]" : "sheet border-border bg-bg"}`}>
               {popular && <span className="absolute -top-3 left-7 rounded-full bg-accent px-3 py-0.5 text-xs font-bold text-accent-contrast">{t("popular")}</span>}
               <h3 className="text-lg font-bold">{t(`plans.${p}.name`)}</h3>
               <p className="mt-1 min-h-10 text-sm text-muted">{t(`plans.${p}.desc`)}</p>
@@ -145,9 +145,9 @@ export function Pricing({ showCompare = true, asPageTitle = false }: { showCompa
       {showCompare && (
         <div className="mt-20">
           <h3 className="text-center text-2xl font-bold tracking-tight">{t("compareTitle")}</h3>
-          <div className="mt-8 overflow-x-auto rounded-xl border border-border">
+          <div className="sheet mt-8 overflow-x-auto rounded-xl border border-border">
             <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-surface">
+              <thead className="bg-surface-2">
                 <tr>
                   <th className="px-4 py-3 text-left font-semibold">{t("feature")}</th>
                   <th className="px-4 py-3 text-center font-semibold">{t("plans.basic.name")}</th>

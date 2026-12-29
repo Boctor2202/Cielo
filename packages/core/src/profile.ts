@@ -69,15 +69,17 @@ export function pilotCredentials<D extends Doc>(docs: D[], today: string): { lic
 }
 
 /**
- * The type rating an ICAO designator is flown under, where the two differ (the Citation Latitude, C68A in a flight
- * plan, is flown on the Cessna 680 type rating). Only pairs confirmed are listed; any other designator is its own.
+ * Aircraft flown under a type rating that bears another name: the Citation Latitude (C68A in a flight plan) is flown
+ * on the Cessna 680 rating, and C680 is also the code of another aircraft, the Citation Sovereign. A pilot who flies
+ * the Latitude must not be shown as flying the Sovereign. Only pairs confirmed are listed.
  */
-export const TYPE_RATING_OF: Record<string, string> = { C68A: "C680" };
-export const typeRatingOf = (icao: string) => TYPE_RATING_OF[icao.trim().toUpperCase()] ?? icao.trim().toUpperCase();
+const FLOWN_ON_RATING: Record<string, string[]> = { C68A: ["C680", "C680A"] };
+/** Names of ratings that can only mean one aircraft. */
+const AIRCRAFT_OF_RATING: Record<string, string> = { C680A: "C68A" };
 
 /**
- * Current types the app can suggest: valid type ratings (their designator, "TR A320" → "A320") and the types
- * flown in the last 90 days, most recent first.
+ * Current types the app can suggest, as aircraft codes: the types flown in the last 90 days, most recent first, then
+ * the valid type ratings ("TR A320" → "A320") that none of them already covers.
  */
 export function suggestedCurrentTypes(
   docs: Doc[],
@@ -94,7 +96,13 @@ export function suggestedCurrentTypes(
   [...flights]
     .filter((f) => !f.deletedAt && !f.isFstd && f.date >= since && f.date <= today)
     .sort((a, b) => b.date.localeCompare(a.date))
-    .forEach((f) => add(f.aircraftTypeIcao ? typeRatingOf(f.aircraftTypeIcao) : undefined));
-  for (const d of docs) if ((d.kind === "type_rating" || d.kind === "rating") && valid(d, today)) add(typeRatingOf(d.code.replace(/^(TR|TYPE RATING)\s*/i, "").split(/[\s/(]/)[0] ?? ""));
+    .forEach((f) => add(f.aircraftTypeIcao));
+  const flown = [...out];
+  for (const d of docs) {
+    if ((d.kind !== "type_rating" && d.kind !== "rating") || !valid(d, today)) continue;
+    const rating = (d.code.replace(/^(TR|TYPE RATING)\s*/i, "").split(/[\s/(]/)[0] ?? "").toUpperCase();
+    if (flown.some((x) => FLOWN_ON_RATING[x]?.includes(rating))) continue;
+    add(AIRCRAFT_OF_RATING[rating] ?? rating);
+  }
   return out;
 }

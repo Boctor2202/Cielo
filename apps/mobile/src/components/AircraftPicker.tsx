@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Modal, Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { normRegistration, type Aircraft, type AircraftType, type OperationMode } from "@cielo/core";
+import { normRegistration, searchAircraftTypes, type Aircraft, type AircraftType, type OperationMode } from "@cielo/core";
 import { useApp } from "../state";
 import { space, useTheme } from "../theme";
 import { CustomTypeForm, customTypeSeed } from "./CustomTypeForm";
@@ -41,13 +41,7 @@ export function AircraftPicker({
     setOp(x.multiPilot ? "multi_pilot" : "single_pilot");
   };
 
-  const typeMatches = useMemo(() => {
-    const q = typeQuery.trim().toUpperCase();
-    if (!q) return [];
-    return aircraftTypes
-      .filter((x) => x.icao.startsWith(q) || `${x.manufacturer} ${x.model}`.toUpperCase().includes(q))
-      .slice(0, 8);
-  }, [typeQuery, aircraftTypes]);
+  const typeMatches = useMemo(() => searchAircraftTypes(aircraftTypes, typeQuery), [typeQuery, aircraftTypes]);
 
   const add = async () => {
     if (!reg.trim() || !type) return setErr(true);

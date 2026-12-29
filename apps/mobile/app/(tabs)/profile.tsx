@@ -2,12 +2,13 @@ import { Coach } from "../../src/coach";
 import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, View } from "react-native";
 import { pickImages } from "../../src/pickImage";
-import { formatPhoneIntl, AUTHORITIES, RANKS, REGULATORS, ageOn, countryName, flagEmoji, licenseStatus, pilotCredentials, regulatorById, suggestedCurrentTypes, type License, type Pilot } from "@cielo/core";
+import { aircraftTypeName, formatPhoneIntl, AUTHORITIES, RANKS, REGULATORS, ageOn, countryName, flagEmoji, licenseStatus, pilotCredentials, regulatorById, suggestedCurrentTypes, type License, type Pilot } from "@cielo/core";
 import { DateField, isValidDate } from "../../src/components/DateField";
 import { CountryField } from "../../src/components/CountryField";
 import { Badge, Button, Card, Chip, Field, Row, Screen, Txt } from "../../src/components/ui";
 import { MySignature } from "../../src/components/MySignature";
 import { SuggestField } from "../../src/components/SuggestField";
+import { TypesField } from "../../src/components/TypesField";
 import { AirportField } from "../../src/components/AirportField";
 import { useApp } from "../../src/state";
 import { router } from "expo-router";
@@ -150,7 +151,7 @@ export default function Profile() {
             <Row style={{ flexWrap: "wrap" }} gap={6}>
               {(pilot.currentTypes?.length ? pilot.currentTypes : suggested).map((x) => (
                 <View key={x} style={{ borderRadius: 999, borderWidth: 1, borderColor: c.accent, backgroundColor: `${c.accent}22`, paddingHorizontal: 12, paddingVertical: 4 }}>
-                  <Txt mono color={c.accent} style={{ fontWeight: "700" }}>✈ {x}</Txt>
+                  <Txt variant="small"><Txt mono color={c.accent} style={{ fontWeight: "700" }}>✈ {x}</Txt>{aircraftTypeName(app.aircraftTypes, x) ? `  ${aircraftTypeName(app.aircraftTypes, x)}` : ""}</Txt>
                 </View>
               ))}
             </Row>
@@ -192,16 +193,9 @@ export default function Profile() {
           <Button kind="ghost" small title={t("profile.suggestCountry", { country: countryName(known.country, locale) })} onPress={() => set("nationality", known.country)} />
         ) : null}
         <DateField label={t("profile.birthDate")} value={d.birthDate} onChange={(v) => set("birthDate", v)} />
-        <Field label={t("profile.currentTypes")} value={d.types} onChangeText={(v) => set("types", v.toUpperCase())} autoCapitalize="characters" monoValue placeholder="A320 C68A" hint={t("profile.currentTypesHint")} />
-        {suggested.filter((x) => !typesOf(d.types).includes(x)).length ? (
-          <Row style={{ flexWrap: "wrap" }} gap={6}>
-            {suggested
-              .filter((x) => !typesOf(d.types).includes(x))
-              .map((x) => (
-                <Chip key={x} label={`+ ${x}`} onPress={() => set("types", [...typesOf(d.types), x].join(" "))} />
-              ))}
-          </Row>
-        ) : null}
+        <Coach id="profile.types">
+          <TypesField value={typesOf(d.types)} suggestions={suggested} onChange={(v) => set("types", v.join(" "))} />
+        </Coach>
         <Field label={t("profile.phone")} value={d.phone ?? ""} onChangeText={(v) => set("phone", v)} onBlur={() => set("phone", formatPhoneIntl(d.phone, d.nationality || pilot.nationality) || undefined)} placeholder="+33 6 12 34 56 78" keyboardType="phone-pad" />
         <Field label={t("profile.bio")} value={d.bio ?? ""} onChangeText={(v) => set("bio", v)} multiline maxLength={600} />
         <Coach id="profile.save">

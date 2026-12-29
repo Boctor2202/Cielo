@@ -42,9 +42,10 @@ function Feature({ title, text, points, shot, alt, flip = false, mark }: { title
   );
 }
 
-function Screen({ name, alt, float = 1 }: { name: string; alt: string; float?: number }) {
+/** `dark`: the app in its dark mode whatever the page's theme (the dusk and night sections). */
+function Screen({ name, alt, float = 1, dark = false }: { name: string; alt: string; float?: number; dark?: boolean }) {
   return (
-    <div data-float={float} className="overflow-hidden rounded-2xl border border-white/20 bg-[#0b1626] shadow-[0_40px_90px_-30px_rgba(0,0,0,.75)] will-change-transform">
+    <div data-theme={dark ? "dark" : undefined} data-float={float} className="overflow-hidden rounded-2xl border border-white/20 bg-[#0b1626] shadow-[0_40px_90px_-30px_rgba(0,0,0,.75)] will-change-transform">
       <Shot name={name} alt={alt} className="block h-auto w-full" />
     </div>
   );
@@ -102,7 +103,7 @@ export function SkyDusk() {
         <h2 className={`sky-rv ${serif.className} text-balance text-[2.4rem] font-medium leading-[1.05] sm:text-6xl`}>{s("dusk.title")}</h2>
         <p className={`sky-rv d1 mx-auto ${lead}`}>{s("dusk.text")}</p>
       </section>
-      <Feature flip title={t("steps.ftl.title")} text={t("steps.ftl.text")} points={split(t("steps.ftl.tags"))} shot={<Screen name="ftl" alt={t("steps.ftl.label")} float={-1} />} />
+      <Feature flip title={t("steps.ftl.title")} text={t("steps.ftl.text")} points={split(t("steps.ftl.tags"))} shot={<Screen dark name="ftl" alt={t("steps.ftl.label")} float={-1} />} />
       <Feature
         title={t("more.layovers.t")}
         text={t("more.layovers.d")}
@@ -121,11 +122,11 @@ export function SkyNight() {
   const t = useTranslations("home2");
   return (
     <>
-      <Feature mark="night" flip title={t("steps.licences.title")} text={t("steps.licences.text")} points={split(t("steps.licences.tags"))} shot={<Screen name="licenses" alt={t("steps.licences.label")} float={-1} />} />
-      <Feature title={t("more.audit.t")} text={t("more.audit.d")} points={[t("more.lead")]} shot={<Screen name="audit" alt={t("more.audit.t")} />} />
-      <Feature flip title={t("steps.signature.title")} text={t("steps.signature.text")} points={split(t("steps.signature.tags"))} shot={<Screen name="signature" alt={t("steps.signature.label")} float={-1} />} />
-      <Feature title={t("steps.jobs.title")} text={t("steps.jobs.text")} points={[...split(t("steps.jobs.tags")), t("more.cv.d")]} shot={<Screen name="jobs" alt={t("steps.jobs.label")} />} />
-      <Feature flip title={t("steps.map.title")} text={t("steps.map.text")} points={split(t("steps.map.tags"))} shot={<Screen name="map" alt={t("steps.map.label")} float={-1} />} />
+      <Feature mark="night" flip title={t("steps.licences.title")} text={t("steps.licences.text")} points={split(t("steps.licences.tags"))} shot={<Screen dark name="licenses" alt={t("steps.licences.label")} float={-1} />} />
+      <Feature title={t("more.audit.t")} text={t("more.audit.d")} points={[t("more.lead")]} shot={<Screen dark name="audit" alt={t("more.audit.t")} />} />
+      <Feature flip title={t("steps.signature.title")} text={t("steps.signature.text")} points={split(t("steps.signature.tags"))} shot={<Screen dark name="signature" alt={t("steps.signature.label")} float={-1} />} />
+      <Feature title={t("steps.jobs.title")} text={t("steps.jobs.text")} points={[...split(t("steps.jobs.tags")), t("more.cv.d")]} shot={<Screen dark name="jobs" alt={t("steps.jobs.label")} />} />
+      <Feature flip title={t("steps.map.title")} text={t("steps.map.text")} points={split(t("steps.map.tags"))} shot={<Screen dark name="map" alt={t("steps.map.label")} float={-1} />} />
     </>
   );
 }
@@ -147,7 +148,7 @@ export function SkyPocket() {
         <div data-float="-1" className="absolute right-0 top-0 w-[62%] overflow-hidden rounded-[26px] border-[9px] border-[#0b0b0e] bg-[#0b0b0e] shadow-[0_40px_80px_-25px_rgba(0,0,0,.75)] will-change-transform">
           <img src={`/immersive/tablet-logbook-${lang}.webp`} alt={h("tabletAlt")} width={800} height={1184} loading="lazy" className="block h-auto w-full rounded-[17px]" />
         </div>
-        <div data-float="1" className="absolute bottom-0 left-[6%] w-[34%] overflow-hidden rounded-[30px] border-[7px] border-[#0b0b0e] bg-[#0b0b0e] shadow-[0_40px_80px_-20px_rgba(0,0,0,.8)] will-change-transform">
+        <div data-theme="dark" data-float="1" className="absolute bottom-0 left-[6%] w-[34%] overflow-hidden rounded-[30px] border-[7px] border-[#0b0b0e] bg-[#0b0b0e] shadow-[0_40px_80px_-20px_rgba(0,0,0,.8)] will-change-transform">
           <Shot name="mobile-dashboard" alt={t("phones.dashboard")} className="block h-auto w-full rounded-[23px]" />
         </div>
       </div>

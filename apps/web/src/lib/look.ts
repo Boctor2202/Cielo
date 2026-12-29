@@ -23,7 +23,9 @@ export function storedLook(): Look {
 /** The style sheet of a look: the colour tokens of each theme. */
 export function lookCss(look: Look): string {
   const rule = (mode: "dark" | "light") => {
-    const k = lookColors(look, mode);
+    // the site's own light colours (globals.css) stand in for "pearl", the default light background
+    const pearl = mode === "light" && (!look.light || look.light === "pearl");
+    const k = { ...lookColors(look, mode), ...(pearl ? { bg: "#f5f8fc", surface: "#ffffff", surface2: "#e9f0f8", border: "#d3dfec" } : {}) };
     const defaultAccent = !look.accent || look.accent === "emerald";
     const strong = defaultAccent ? (mode === "dark" ? "#4ade80" : "#166534") : k.accent;
     return `html[data-look][data-theme="${mode}"]{--bg:${k.bg};--surface:${k.surface};--surface-2:${k.surface2};--border:${k.border};--text:${k.text};--muted:${k.muted};--accent:${k.accent};--accent-strong:${strong};--accent-contrast:${k.onAccent}}`;
@@ -84,6 +86,8 @@ export function useAppLook(pilot: { id?: string; appearance?: unknown } | undefi
   }, []);
 
   const saved = pilot?.appearance ? cleanLook(pilot.appearance) : null;
+  // "system" was saved for accounts that never chose a theme: it does not replace this browser's theme (dark by default)
+  if (saved?.theme === "system") delete saved.theme;
   const savedRef = useRef(saved);
   savedRef.current = saved;
   const saveRef = useRef(save);
