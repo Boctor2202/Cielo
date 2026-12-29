@@ -6,14 +6,14 @@ import { CalendarDays, Camera, FileSpreadsheet, Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
-  analyseTable, applyImportChoices, landingsFill, newOpenings, openingTakeoffsFill, operationFill, totalsAfterImport, type OpeningBalance, type TotalsAfterImport, checkMapping, crewFill, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
+  analyseTable, applyImportChoices, landingsFill, newOpenings, openingTakeoffsFill, operationFill, totalsAfterImport, type OpeningBalance, type TotalsAfterImport, checkMapping, detailsFill, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
   type DateOrder, type DuplicateMatch, type ImportChoices, type ImportField, type ImportRowEdit, type ImportedRow, type LogbookLeg, type StoredMapping, ep5Legs, functionForRole, parseAirFranceEp5, parseLogTenEasa, parseLoggerPdf, hasOpening, openingBalanceOf, splitOpeningRows, type LogTenOpening } from "@cielo/core";
 import { apiFetch } from "@/lib/report";
 import { Link } from "@/i18n/navigation";
 import { Card, Field, PageTitle, Segmented, useToast } from "@/components/app/ui";
 import { useAirports } from "@/lib/airports";
 import { useGear } from "@/components/app/GearButton";
-import { logImported, buildFlight, saveOpening, softDelete } from "@/lib/repo";
+import { ensurePilot, allTypes, fillAircraftFromFlights, repairTypes, logImported, buildFlight, saveOpening, softDelete } from "@/lib/repo";
 import { db, localStore } from "@/lib/db";
 import { announceGains } from "@/lib/gains";
 import { useAirlineDirectory } from "@/lib/airlines";
@@ -142,7 +142,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
   const [learned, setLearned] = useState(false);
   const [share, setShare] = useState(false);
   const [paste, setPaste] = useState("");
-  const tableRows = useMemo<ImportedRow[]>(() => (rows && mapping ? rowsToFlights(rows.slice(1), mapping, { dateOrder: order, timezoneOf: (c) => airports?.get(c.length === 3 ? airports.iataToIcao(c) ?? c : c)?.timezone }) : []), [rows, mapping, order, airports]);
+  const tableRows = useMemo<ImportedRow[]>(() => (rows && mapping ? rowsToFlights(rows.slice(1), mapping, { dateOrder: order, self: pilot?.fullName, timezoneOf: (c) => airports?.get(c.length === 3 ? airports.iataToIcao(c) ?? c : c)?.timezone }) : []), [rows, mapping, order, airports, pilot?.fullName]);
   // VFR / IFR and PIC / SIC / dual for every flight of the import, when the document does not say it (a student's page)
   const [choices, setChoices] = useState<ImportChoices>({ rules: "doc", function: "doc", xc: "doc" });
   // the pilot's corrections, row by row (typed in the check before importing)
@@ -366,8 +366,9 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     const dups: number[] = [];
     const dupOf: Record<number, DuplicateMatch> = {};
     const built: Flight[] = [];
+    const shared = { pilot: await ensurePilot(), types: await allTypes() };
     for (const r of ok) {
-      const f = await buildFlight(r.input!, airports, { source: "import", explicit: r.explicit });
+      const f = await buildFlight(r.input!, airports, { source: "import", explicit: r.explicit, shared });
       if (!f.operator && !f.isFstd) f.operator = ops.of(f);
       built.push(f);
     }
@@ -390,9 +391,9 @@ function FileImport({ photos = false }: { photos?: boolean }) {
         // a file that writes the single-/multi-engine and multi-pilot split: kept over the one an earlier import worked out
         const ex = r.explicit;
         const split = logged && ((ex.multiPilot ?? 0) > 0 || (ex.singleEngine ?? 0) > 0 || (ex.multiEngine ?? 0) > 0) ? operationFill(built[i]!, fill ?? logged) : null;
-        // the other pilots the file names, and an earlier import left out
+        // what the logbook lacks and the file gives: the other pilots, flight number, remarks…
         const timed = split ?? fill;
-        const next = (logged ? crewFill(built[i]!, timed ?? logged) : null) ?? timed;
+        const next = (logged ? detailsFill(built[i]!, timed ?? logged) : null) ?? timed;
         if (next) fills.push(next);
       } else pairs.push({ rowIndex: r.rowIndex, flight: built[i]! });
     });
@@ -418,6 +419,8 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     const built = review.built;
     await db().t("flights").bulkPut(built);
     if (review.fills.length) await db().t("flights").bulkPut(review.fills);
+    // the aircraft list and the types follow at once: new registrations, and those whose type the file gives
+    await fillAircraftFromFlights().then(repairTypes).catch(() => undefined);
     // to the bin (they can be restored from it)
     const dropped = review.leftovers.filter((f) => !keep.has(f.id)).map((f) => f.id);
     for (const id of dropped) await softDelete("flights", id);
@@ -439,8 +442,9 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     gear.reset();
     setBusy(false);
     const skipped = review.check.rejected.filter((x) => x.reasons.includes("duplicate")).length;
-    toast(t("done", { count: built.length }) + (skipped ? ` · ${t("skipped", { count: skipped })}` : ""));
-    track(built.length ? "import_success" : "import_fail");
+    const filled = review.fills.length;
+    toast((built.length || !filled ? t("done", { count: built.length }) : t("completed", { count: filled })) + (built.length && filled ? ` · ${t("completed", { count: filled })}` : "") + (skipped ? ` · ${t("skipped", { count: skipped })}` : ""));
+    track(built.length || filled ? "import_success" : "import_fail");
     importStep("done");
     fresh();
     setRows(null);

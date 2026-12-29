@@ -77,6 +77,8 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
   const [signOpen, setSignOpen] = useState(false);
   const access = useAccess();
   // the other pilot when in command, and the rest of the crew
+  // the student has its own field when instructing, or when the flight names one
+  const hasStudent = !!crewFields({ function: "PIC", crew: v.crew ?? [] }).student;
   const [crew, setCrew] = useState(() => crewFields({ function: flight?.function ?? v.function, crew: v.crew ?? [] }));
   const people = useMemo(() => crewStats(allFlights ?? [], pilot?.fullName), [allFlights, pilot?.fullName]);
   const set = <K extends keyof FlightFormInput>(k: K, val: FlightFormInput[K]) => setV((s) => ({ ...s, [k]: val }));
@@ -439,8 +441,13 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
                 <CrewInput value={v.picName ?? ""} onChange={(x) => set("picName", x)} people={people} />
               </Field>
             )}
+            {inCommand(v.function) && (v.function !== "PIC" || hasStudent) && (
+              <Field label={t("student")}>
+                <CrewInput value={crew.student} onChange={(student) => setCrew((s) => ({ ...s, student }))} people={people} />
+              </Field>
+            )}
             {inCommand(v.function) && (
-              <Field label={t(v.function === "PIC" ? "sic" : "secondFi")} coach="flight.sic">
+              <Field label={t("sic")} coach="flight.sic">
                 <CrewInput value={crew.second} onChange={(second) => setCrew((s) => ({ ...s, second }))} people={people} />
               </Field>
             )}

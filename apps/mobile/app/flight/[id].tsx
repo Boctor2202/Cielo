@@ -85,6 +85,7 @@ interface FormState {
   picName: string;
   /** the other pilot when in command, and the rest of the crew (names separated by commas) */
   second: string;
+  student: string;
   others: string;
   ifr: boolean;
   pilotFlying: boolean;
@@ -290,6 +291,7 @@ function FlightForm() {
       function: usualFunction(flights, pilot.defaultFunction),
       picName: "",
       second: "",
+      student: "",
       others: "",
       ifr: defaultIfrFor(pilot.defaultIfr, type),
       pilotFlying: pf,
@@ -487,7 +489,7 @@ function FlightForm() {
         fstdType: input.isFstd ? input.fstdType : undefined,
         fstdQualification: input.isFstd ? input.fstdQualification : undefined,
         fstdMin: input.isFstd ? (input.fstdMin ?? 0) : 0,
-        crew: crewFromFields(existing?.crew, { function: form.function, second: form.second, others: form.others, picChanged: form.picName.trim() !== (existing?.picName ?? "") }),
+        crew: crewFromFields(existing?.crew, { function: form.function, second: form.second, student: form.student, others: form.others, picChanged: form.picName.trim() !== (existing?.picName ?? "") }),
         remarks: input.remarks,
         ...extraFlightFields(input, times.totalMin),
         loggedShare: input.loggedShare,
@@ -717,9 +719,12 @@ function FlightForm() {
             ))}
           </Row>
           {form.function !== "PIC" ? <CrewField label={t("flight.picName")} value={form.picName === "SELF" ? "" : form.picName} onChange={(s) => set("picName", s)} people={people} /> : null}
+          {inCommand(form.function) && (form.function !== "PIC" || !!crewFields({ function: "PIC", crew: existing?.crew ?? [] }).student) ? (
+            <CrewField label={t("flight.student")} value={form.student} onChange={(s) => set("student", s)} people={people} />
+          ) : null}
           {inCommand(form.function) ? (
             <Coach id="flight.sic">
-              <CrewField label={t(form.function === "PIC" ? "flight.sic" : "flight.secondFi")} value={form.second} onChange={(s) => set("second", s)} people={people} />
+              <CrewField label={t("flight.sic")} value={form.second} onChange={(s) => set("second", s)} people={people} />
             </Coach>
           ) : null}
           <CrewField list label={t("flight.otherCrew")} placeholder={t("flight.otherCrewHint")} value={form.others} onChange={(s) => set("others", s)} people={people} />

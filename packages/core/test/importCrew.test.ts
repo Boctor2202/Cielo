@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { analyseTable, crewFill, crewStats, IMPORT_FIELDS, mappingToTitles, matchImported, parseCsv, rowsToFlights, titlesToMapping, type Flight, type ImportedRow } from "../src";
+import { analyseTable, cockpit, crewFields, crewFill, crewFromFields, crewStats, detailsFill, IMPORT_FIELDS, mappingToTitles, matchImported, parseCsv, rowsToFlights, titlesToMapping, type Flight, type ImportedRow } from "../src";
 
 const read = (csv: string) => {
   const a = analyseTable(parseCsv(csv));
@@ -81,5 +81,52 @@ describe("the other pilots of an imported logbook", () => {
     const m = titlesToMapping(a.header, stored, IMPORT_FIELDS);
     expect([m.sicName, m.crew3Name]).toEqual([a.mapping.sicName, a.mapping.crew3Name]);
     expect(m.copilot).toBe(a.mapping.copilot);
+  });
+
+  // LogTen's "Dynamic Export Flights (Tab)": the names shown on screen, no SIC time column (invented flights)
+  const LOGTEN = [
+    "Date\tFlight #\tAircraft ID\tAircraft Type\tFrom\tTo\tOut\tIn\tLIFUS\tDual Given\tDual Rcvd\tTotal Time\tNight\tPIC\tP1u/s\tXC\tActual Inst\tIFR\tSimulator\tPilot Flying\tPIC/P1 Crew\tSIC/P2 Crew\tObserver\tStudent\tDay T/O\tDay Ldg\tNight T/O\tNight Ldg\tRemarks\t",
+    ...[1, 2, 3, 4, 5].map((d) => `2026-05-0${d}\tXX10${d}\tF-TSTA\tC510\tLFPB\tLFLY\t0800\t0900\t\t\t\t1:00\t\t1:00\t\t1:00\t0:30\t1:00\t\t1\tMERCIER Thomas\tDUPONT Anne\t\t\t1\t1\t\t\t\t`),
+    "2026-05-06\t\tF-TSTA\tC510\tLFLY\tLFPB\t1000\t1100\t\t\t\t1:00\t\t\t\t1:00\t\t1:00\t\t\tLEROY Marc\tMERCIER Thomas\t\t\t\t\t\t\t\t",
+    "2026-05-07\t\tF-TSTA\tC510\tLFLY\tLFPB\t1000\t1100\t\t1:00\t\t1:00\t\t1:00\t\t1:00\t\t1:00\t\t\tMERCIER Thomas\t\t\tPETIT Luc\t\t\t\t\t\"Test\nsecond line\"\t",
+    "2026-05-08\t\tFS451\tC510\tEGLF\tEGLF\t1000\t1130\t\t\t1:30\t1:30\t\t\t\t1:30\t\t\t1:30\t1\t\t\t\t\t1\t1\t\t\t\t",
+  ].join("\n");
+
+  it("LogTen's dynamic export: names, not times; the pilot as co-pilot; students", () => {
+    const { a, rows } = read(LOGTEN);
+    expect(a.app).toBe("LogTen");
+    expect(rows).toHaveLength(8);
+    expect(rows[0]!.input).toMatchObject({ function: "PIC", flightNumber: "XX101", crew: [{ name: "DUPONT Anne", role: "SIC" }], actualImcMin: 30, ifrOverrideMin: 60 });
+    expect(rows[5]!.input).toMatchObject({ function: "SIC", picName: "LEROY Marc" });
+    expect(rows[5]!.input!.crew).toBeUndefined();
+    expect(rows[5]!.explicit).toMatchObject({ copilot: 60, total: 60 });
+    expect(rows[6]!.input).toMatchObject({ crew: [{ name: "PETIT Luc", role: "STUDENT" }] });
+    expect(rows[7]!.input).toMatchObject({ isFstd: true, fstdMin: 90 });
+  });
+
+  it("completes a flight already there with what it lacks, and replaces nothing", () => {
+    const base = { ...flight(read(CSV).rows[0]!, false), remarks: undefined, ifrMin: 0, nightMin: 0, xcMin: 0, actualImcMin: 0 } as Flight;
+    const file = { ...base, id: "x", flightNumber: "XX1", registration: "F-TEST", remarks: "from file", ifrMin: 70, xcMin: 70, nightMin: 20, nightCalc: "manual", crew: [{ name: "MARTIN Paul", role: "SIC" }] } as Flight;
+    expect(detailsFill(file, base, "now")).toEqual({ ...base, flightNumber: "XX1", registration: "F-TEST", remarks: "from file", ifrMin: 70, xcMin: 70, nightMin: 20, nightCalc: "manual", crew: file.crew, updatedAt: "now" });
+    const full = { ...base, flightNumber: "MINE", registration: "F-MINE", remarks: "mine", ifrMin: 10, xcMin: 10, nightMin: 5, crew: [{ name: "Other", role: "SIC" }] } as Flight;
+    expect(detailsFill(file, full)).toBeNull();
+    // a night time Geardown worked out, or a flight time that differs: nothing taken
+    expect(detailsFill({ ...base, nightMin: 20, nightCalc: "auto" } as Flight, base)).toBeNull();
+    expect(detailsFill({ ...base, totalMin: 99, ifrMin: 99 } as Flight, base)).toBeNull();
+    expect(detailsFill(file, { ...base, signatureId: "s" } as Flight)).toBeNull();
+  });
+
+  it("keeps the student and the first officer apart", () => {
+    const base = { ...flight(read(CSV).rows[0]!, false), function: "PIC", isFstd: false } as Flight;
+    const crew = [{ name: "PETIT Luc", role: "STUDENT" }, { name: "MARTIN Paul", role: "SIC" }];
+    expect(crewFields({ function: "PIC", crew })).toEqual({ second: "MARTIN Paul", student: "PETIT Luc", others: "" });
+    expect(crewFromFields(crew, { function: "FI", second: "MARTIN Paul", student: "PETIT Luc", others: "" }).map((m) => m.role)).toEqual(["SIC", "STUDENT"]);
+    expect(crewFromFields([], { function: "FI", student: "PETIT Luc" })).toEqual([{ name: "PETIT Luc", role: "STUDENT" }]);
+    const people = crewStats([{ ...base, crew }, { ...base, id: "2", crew: [{ name: "Luc PETIT", role: "SIC" }] }]);
+    expect(people.find((x) => x.key === "luc petit")).toMatchObject({ flights: 2, asSic: 1, asStudent: 1 });
+    expect(people.find((x) => x.key === "martin paul")).toMatchObject({ asSic: 1, asStudent: 0 });
+    expect(cockpit({ ...base, crew: [crew[0]!] })!.pilots[1]).toMatchObject({ name: "PETIT Luc", student: true });
+    // a student already there does not keep the first officer of the file out
+    expect(crewFill({ ...base, crew }, { ...base, crew: [crew[0]!] })!.crew).toEqual(crew);
   });
 });

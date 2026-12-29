@@ -1318,6 +1318,7 @@
       "cards": "Tarjetas",
       "rows": "Lista",
       "trend": "12 meses",
+      "student": "alumno",
       "crewMore": "+{n}",
       "pf": "Pilot flying (PF)",
       "me": "Yo"
@@ -1461,7 +1462,7 @@
       "more": "Más detalles",
       "moreHint": "Noche, tiempo de instrumentos, aproximaciones, observaciones…",
       "sic": "Copiloto (SIC)",
-      "secondFi": "Alumno u otro piloto",
+      "student": "Alumno",
       "otherCrew": "Resto de la tripulación",
       "otherCrewHint": "Nombres separados por comas"
     },
@@ -1516,6 +1517,7 @@
         "title": "{count, plural, one {# vuelo de la programación no está en el extracto} other {# vuelos de la programación no están en el extracto}}",
         "hint": "Vuelos previstos que el extracto no contiene en su periodo (cancelados, cambiados o desviados). Los marcados van a la papelera con esta importación, para que el vuelo previsto no quede junto al realizado."
       },
+      "completed": "{count, plural, one {# vuelo completado} other {# vuelos completados}}",
       "done": "{count, plural, one {# vuelo importado} other {# vuelos importados}}",
       "rosterHelp": "Importe su programación en iCal (.ics) o CSV desde la página Programación: los vuelos realizados podrán registrarse con un clic.",
       "goRoster": "Ir a la programación",
@@ -1558,7 +1560,9 @@
         "pilotFlying": "PF / PM",
         "sicName": "Nombre del copiloto",
         "crew3Name": "Nombre del 3.er piloto",
-        "crew4Name": "Nombre del 4.º piloto"
+        "crew4Name": "Nombre del 4.º piloto",
+        "studentName": "Nombre del alumno",
+        "actualImc": "Tiempo IMC real"
       },
       "autoDetected": "{count} de {total} columnas reconocidas automáticamente. Compruebe la vista previa de abajo y después importe.",
       "checkColumns": "Comprobar o corregir las columnas",
@@ -1743,6 +1747,8 @@
         "afterFlight": "Total después, sin simulador",
         "afterNow": "hoy {v} · {d}",
         "nothingNew": "Todos los vuelos de este archivo ya están en su libro: nada nuevo que importar.",
+        "comparing": "Comparando con su libro…",
+        "fillsNote": "{count, plural, one {# vuelo registrado se completará} other {# vuelos registrados se completarán}} con los datos que faltan en el libro (tripulación, número de vuelo, observaciones…). No se sustituye nada de lo que usted anotó.",
         "confirmFills": "Actualizar {count, plural, one {# vuelo ya registrado} other {# vuelos ya registrados}} con los datos del archivo",
         "confirmOpening": "Añadir los totales del libro anterior"
       },
@@ -4310,6 +4316,7 @@
       "noteLive": "Al día con tu libro de vuelo. Sesiones de simulador no incluidas. Para compartirlo, graba la pantalla."
     },
     "crewStats": {
+      "student": "Alumno",
       "people": "Personas con las que ha volado",
       "named": "Vuelos con nombre de tripulante",
       "top": "Con quien más ha volado",

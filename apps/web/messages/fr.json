@@ -1318,6 +1318,7 @@
       "cards": "Cartes",
       "rows": "Liste",
       "trend": "12 mois",
+      "student": "stagiaire",
       "crewMore": "+{n}",
       "pf": "Pilot flying (PF)",
       "me": "Moi"
@@ -1461,7 +1462,7 @@
       "more": "Plus de détails",
       "moreHint": "Nuit, temps aux instruments, approches, remarques…",
       "sic": "Copilote (SIC)",
-      "secondFi": "Élève ou autre pilote",
+      "student": "Stagiaire",
       "otherCrew": "Autres membres d'équipage",
       "otherCrewHint": "Noms séparés par des virgules"
     },
@@ -1516,6 +1517,7 @@
         "title": "{count, plural, one {# vol du planning absent du relevé} other {# vols du planning absents du relevé}}",
         "hint": "Des vols prévus que le relevé ne contient pas sur sa période (annulés, échangés ou déroutés). Les vols cochés partent à la corbeille avec cet import : le vol prévu ne reste pas à côté du vol réalisé."
       },
+      "completed": "{count, plural, one {# vol complété} other {# vols complétés}}",
       "done": "{count, plural, one {# vol importé} other {# vols importés}}",
       "rosterHelp": "Importez votre planning au format iCal (.ics) ou CSV depuis la page Roster : les vols effectués peuvent ensuite être créés en un clic.",
       "goRoster": "Aller au roster",
@@ -1558,7 +1560,9 @@
         "pilotFlying": "PF / PM",
         "sicName": "Nom du copilote",
         "crew3Name": "Nom du 3e pilote",
-        "crew4Name": "Nom du 4e pilote"
+        "crew4Name": "Nom du 4e pilote",
+        "studentName": "Nom du stagiaire",
+        "actualImc": "Temps IMC réel"
       },
       "autoDetected": "{count} colonnes sur {total} reconnues automatiquement. Vérifiez l'aperçu ci-dessous puis importez.",
       "checkColumns": "Vérifier ou corriger les colonnes",
@@ -1743,6 +1747,8 @@
         "afterFlight": "Total après, hors simulateur",
         "afterNow": "aujourd'hui {v} · {d}",
         "nothingNew": "Tous les vols de ce fichier sont déjà dans votre carnet : rien de nouveau à importer.",
+        "comparing": "Comparaison avec votre carnet…",
+        "fillsNote": "{count, plural, one {# vol déjà enregistré sera complété} other {# vols déjà enregistrés seront complétés}} avec les informations qui manquent au carnet (équipage, n° de vol, remarques…). Rien de ce que vous avez saisi n''est remplacé.",
         "confirmFills": "Mettre à jour {count, plural, one {# vol déjà enregistré} other {# vols déjà enregistrés}} avec les données du fichier",
         "confirmOpening": "Ajouter le report de l'ancien carnet"
       },
@@ -4310,6 +4316,7 @@
       "noteLive": "Chiffres à jour de votre carnet. Séances simulateur non comptées. Pour la partager, faites un enregistrement de l'écran."
     },
     "crewStats": {
+      "student": "Stagiaire",
       "people": "Personnes avec qui vous avez volé",
       "named": "Vols avec un nom d'équipage",
       "top": "Le plus souvent avec",

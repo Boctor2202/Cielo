@@ -236,13 +236,14 @@ export function ImportReview({
       </ul>
 
       {check && check.kept === 0 && !fills && !openings && <p className="mt-4 rounded-lg bg-surface-2/60 px-3 py-2 text-sm">{t("nothingNew")}</p>}
+      {check && fills > 0 && <p className="mt-4 rounded-lg bg-surface-2/60 px-3 py-2 text-sm">{t("fillsNote", { count: fills })}</p>}
       <div className="mt-5 flex flex-wrap justify-end gap-2">
         <button type="button" className="btn btn-ghost" onClick={onCancel}>{t("cancel")}</button>
         <div data-coach="import.confirm">
         <GearButton
           phase={gear?.phase ?? (busy ? "busy" : "idle")}
           message={gear?.message}
-          label={check && check.kept === 0 && fills ? t("confirmFills", { count: fills }) : check && check.kept === 0 && openings ? t("confirmOpening") : t("confirm", { count: check?.kept ?? 0 })}
+          label={!check ? t("comparing") : check.kept === 0 && fills ? t("confirmFills", { count: fills }) : check.kept === 0 && openings ? t("confirmOpening") : t("confirm", { count: check.kept })}
           doneLabel={tg("imported")}
           disabled={busy || !check || (check.kept === 0 && !fills && !openings)}
           onClick={onConfirm}

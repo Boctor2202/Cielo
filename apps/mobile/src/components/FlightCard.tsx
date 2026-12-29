@@ -94,6 +94,7 @@ export function CockpitLine({ flight }: { flight: Flight }) {
           <React.Fragment key={i}>
             {i ? " · " : ""}
             {p.pf ? <Txt style={{ fontSize: 13, fontWeight: "800" }}>{p.name ?? t("log.me")}</Txt> : (p.name ?? t("log.me"))}
+            {p.student ? ` (${t("cs.student")})` : ""}
           </React.Fragment>
         ))}
         {k.more.length ? ` ${t("log.crewMore", { n: k.more.length })}` : ""}

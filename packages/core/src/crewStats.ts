@@ -9,7 +9,8 @@ import type { CrewMember, Flight, PilotFunction } from "./types";
  * name is then written in the crew list, under the role "PIC", which the signature does not cover.
  */
 
-export type Seat = "pic" | "sic" | "other";
+/** "student": the trainee of an instructor, never counted as a first officer. */
+export type Seat = "pic" | "sic" | "student" | "other";
 export interface CrewPerson {
   name: string;
   role: string;
@@ -18,10 +19,11 @@ export interface CrewPerson {
 
 const SELF_WORDS = new Set(["self", "moi", "selbst", "yo", "me", "myself"]);
 const PIC_ROLE = /^(pic|cpt|capt\.?|captain|cdb|cdt|cmd|commander|commandant|kapit(ä|ae)n)$/i;
-const SIC_ROLE = /^(sic|fo|f\/o|opl|co-?pi|co-?pilote?|first officer|second in command|copiloto|student|stagiaire|élève)$/i;
+const SIC_ROLE = /^(sic|fo|f\/o|opl|co-?pi|co-?pilote?|first officer|second in command|copiloto)$/i;
+const STUDENT_ROLE = /^(student|student pilot|trainee|stagiaire|élève|eleve|schüler|flugschüler|alumno|alumna)$/i;
 const TITLE = /^(capt|captain|cpt|cdt|cdb|cmdt|mr|mrs|mme|fo|opl)$/;
 
-/** The pilot is in command (or instructing, examining): the other pilot is then the first officer or the student. */
+/** The pilot is in command (or instructing, examining): the others are then the first officer and the student. */
 export const inCommand = (fn: PilotFunction): boolean => fn === "PIC" || fn === "FI" || fn === "FE";
 
 /** The words of a name, without accents, case, punctuation or a leading title ("Cdt DUFOUR, Maxime": dufour, maxime). */
@@ -35,7 +37,7 @@ export const personKey = (name: string): string => words(name).sort().join(" ");
 const clean = (name: string | undefined) => (name ?? "").trim().replace(/\s+/g, " ");
 const isSelf = (name: string, self?: string) => SELF_WORDS.has(name.toLowerCase()) || (!!self && !!personKey(self) && personKey(name) === personKey(self));
 
-/** Everyone else on the flight: the captain first, then the first officer, then the others. The pilot is left out. */
+/** Everyone else on the flight: the captain first, then the first officer, the student, the others. The pilot is left out. */
 export function crewOf(f: Pick<Flight, "function" | "picName" | "crew">, self?: string): CrewPerson[] {
   const crew = (f.crew ?? []).filter((m) => clean(m?.name));
   const cmd = inCommand(f.function);
@@ -54,7 +56,8 @@ export function crewOf(f: Pick<Flight, "function" | "picName" | "crew">, self?: 
   if (pic && f.function !== "PIC") add({ name: pic, role: "PIC", seat: "pic" });
   const rest = crew.filter((m) => !(f.function !== "PIC" && pic && PIC_ROLE.test(m.role)));
   for (const m of rest) if (SIC_ROLE.test(m.role)) add({ name: clean(m.name), role: m.role, seat: "sic" });
-  for (const m of rest) if (!SIC_ROLE.test(m.role)) add({ name: clean(m.name), role: m.role, seat: PIC_ROLE.test(m.role) ? "pic" : "other" });
+  for (const m of rest) if (STUDENT_ROLE.test(m.role)) add({ name: clean(m.name), role: m.role, seat: "student" });
+  for (const m of rest) if (!SIC_ROLE.test(m.role) && !STUDENT_ROLE.test(m.role)) add({ name: clean(m.name), role: m.role, seat: PIC_ROLE.test(m.role) ? "pic" : "other" });
   return out;
 }
 
@@ -64,16 +67,19 @@ export interface CockpitPilot {
   self: boolean;
   /** pilot flying (nobody on a simulator session) */
   pf: boolean;
+  /** the trainee of the flight, not a first officer */
+  student?: boolean;
 }
 
 /** The two pilots of a flight, the one in command first; null when the other one is not named. `more`: the rest of the crew. */
 export function cockpit(f: Flight, self?: string): { pilots: [CockpitPilot, CockpitPilot]; more: CrewPerson[] } | null {
   const crew = crewOf(f, self);
   const cmd = inCommand(f.function);
-  const other = cmd ? (crew.find((p) => p.seat === "sic") ?? crew.find((p) => p.seat === "pic")) : (crew.find((p) => p.seat === "pic") ?? crew.find((p) => p.seat === "sic"));
+  const seat = (...order: Seat[]) => order.map((s) => crew.find((p) => p.seat === s)).find(Boolean);
+  const other = cmd ? seat("sic", "student", "pic") : seat("pic", "sic", "student");
   if (!other) return null;
   const me: CockpitPilot = { name: clean(self) || null, self: true, pf: !f.isFstd && f.pilotFlying };
-  const them: CockpitPilot = { name: other.name, self: false, pf: !f.isFstd && !f.pilotFlying };
+  const them: CockpitPilot = { name: other.name, self: false, pf: !f.isFstd && !f.pilotFlying, ...(other.seat === "student" ? { student: true } : {}) };
   return { pilots: cmd ? [me, them] : [them, me], more: crew.filter((p) => p !== other) };
 }
 
@@ -82,17 +88,18 @@ export const crewNames = (f: Pick<Flight, "function" | "picName" | "crew">): str
 
 /* ---------- The flight form ---------- */
 
-/** What the form shows of the crew: the other pilot when in command, and the others. */
-export function crewFields(f: Pick<Flight, "function" | "crew">): { second: string; others: string } {
+/** What the form shows of the crew: the first officer and the student when in command, and the others. */
+export function crewFields(f: Pick<Flight, "function" | "crew">): { second: string; student: string; others: string } {
   const crew = (f.crew ?? []).filter((m) => clean(m?.name));
   const second = inCommand(f.function) ? crew.find((m) => SIC_ROLE.test(m.role)) : undefined;
-  return { second: clean(second?.name), others: crew.filter((m) => m !== second && !PIC_ROLE.test(m.role)).map((m) => clean(m.name)).join(", ") };
+  const student = inCommand(f.function) ? crew.find((m) => STUDENT_ROLE.test(m.role)) : undefined;
+  return { second: clean(second?.name), student: clean(student?.name), others: crew.filter((m) => m !== second && m !== student && !PIC_ROLE.test(m.role)).map((m) => clean(m.name)).join(", ") };
 }
 
-/** The crew list to save from the form. Members already there keep their role; new ones are "SIC", or "CREW" for the others. */
+/** The crew list to save from the form. Members already there keep their role; new ones are "SIC", "STUDENT", or "CREW" for the others. */
 export function crewFromFields(
   before: readonly CrewMember[] | undefined,
-  v: { function: PilotFunction; second?: string; others?: string; picChanged?: boolean },
+  v: { function: PilotFunction; second?: string; student?: string; others?: string; picChanged?: boolean },
 ): CrewMember[] {
   const old = (before ?? []).filter((m) => clean(m?.name));
   const roleOf = (name: string) => old.find((m) => personKey(m.name) === personKey(name) && !PIC_ROLE.test(m.role))?.role;
@@ -106,6 +113,11 @@ export function crewFromFields(
   if (inCommand(v.function) && second) {
     const r = roleOf(second);
     add(second, r && SIC_ROLE.test(r) ? r : "SIC");
+  }
+  const student = clean(v.student);
+  if (inCommand(v.function) && student) {
+    const r = roleOf(student);
+    add(student, r && STUDENT_ROLE.test(r) ? r : "STUDENT");
   }
   for (const n of (v.others ?? "").split(/[,;\n]+/)) {
     const name = clean(n);
@@ -128,9 +140,10 @@ export interface CrewStat {
   simMin: number;
   first: string;
   last: string;
-  /** flights where they were in command, first officer, or another crew member */
+  /** flights where they were in command, first officer, student, or another crew member */
   asPic: number;
   asSic: number;
+  asStudent: number;
   asOther: number;
   /** who was flying, on the flights with two pilots or more where they were one of the pilots */
   myPf: number;
@@ -147,7 +160,7 @@ export function crewStats(flights: readonly Flight[], self?: string): CrewStat[]
     for (const p of crewOf(f, self)) {
       const key = personKey(p.name);
       let s = by.get(key);
-      if (!s) by.set(key, (s = { key, name: p.name, names: [], flights: 0, minutes: 0, sims: 0, simMin: 0, first: f.date, last: f.date, asPic: 0, asSic: 0, asOther: 0, myPf: 0, theirPf: 0, list: [], count: new Map() }));
+      if (!s) by.set(key, (s = { key, name: p.name, names: [], flights: 0, minutes: 0, sims: 0, simMin: 0, first: f.date, last: f.date, asPic: 0, asSic: 0, asStudent: 0, asOther: 0, myPf: 0, theirPf: 0, list: [], count: new Map() }));
       s.count.set(p.name, (s.count.get(p.name) ?? 0) + 1);
       if (f.isFstd) (s.sims++, (s.simMin += f.fstdMin || 0));
       else (s.flights++, (s.minutes += f.totalMin || 0));
@@ -155,6 +168,7 @@ export function crewStats(flights: readonly Flight[], self?: string): CrewStat[]
       if (f.date > s.last) s.last = f.date;
       if (p.seat === "pic") s.asPic++;
       else if (p.seat === "sic") s.asSic++;
+      else if (p.seat === "student") s.asStudent++;
       else s.asOther++;
       const role = p.seat === "other" ? null : pfOrPm(f);
       if (role === "PF") s.myPf++;

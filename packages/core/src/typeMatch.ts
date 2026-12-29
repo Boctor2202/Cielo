@@ -34,6 +34,17 @@ const ALIASES: Record<string, string[]> = {
 /** Other codes for a type of the list: the official designator where the list has its everyday name, a common slip. */
 const SAME: Record<string, string> = { TRIN: "TB20", TOBA: "TB10", CP10: "CAP2", F900: "FA900", DA7X: "FA7X", DA8X: "FA8X", DA50X: "FA50", AS21: "ASK21", P06T: "TECN2", A210: "AAT3", K100: "KODI" };
 
+/** The 525 family written with its everyday name ("C525 M2", "CE-525B CJ3"): each has a designator of its own. */
+function citation525(text: string): string | undefined {
+  const up = text.toUpperCase();
+  if (!/(^|[^A-Z0-9])(C|CE|CE-)?525[ABC]?(?![A-Z0-9])/.test(up)) return undefined;
+  const codes = new Set<string>();
+  if (/\bM2\b/.test(up)) codes.add("C25M");
+  for (const [n, c] of [["2", "C25A"], ["3", "C25B"], ["4", "C25C"]] as const) if (new RegExp(`\\bCJ-?${n}\\+?(?![A-Z0-9])`).test(up)) codes.add(c);
+  for (const l of ["A", "B", "C"]) if (new RegExp(`525${l}(?![A-Z0-9])`).test(up)) codes.add(`C25${l}`);
+  return codes.size === 1 && !/\bCJ-?1/.test(up) ? [...codes][0] : undefined;
+}
+
 /**
  * Words of a name: each word, its hyphen-free and space-free forms, its parts, and (for the logbook's text) a
  * number without its suffix letter ("340A" is a 340).
@@ -70,6 +81,8 @@ export function typeFromText(text: string | null | undefined, types: TypeRef[], 
   if (exact) return exact;
   const same = byIcao.get(SAME[text.trim().toUpperCase()] ?? "");
   if (same) return same;
+  const cj = byIcao.get(citation525(text) ?? "");
+  if (cj) return cj;
   const w = words(text, true);
   // a designator written among the names ("TB20, Socata Trinidad", "DA-42 TwinStar", "SR-22")
   for (const x of w) if (byIcao.has(x) && /\d/.test(x)) return byIcao.get(x);

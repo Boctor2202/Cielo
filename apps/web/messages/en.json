@@ -1318,6 +1318,7 @@
       "cards": "Cards",
       "rows": "List",
       "trend": "12 months",
+      "student": "student",
       "crewMore": "+{n}",
       "pf": "Pilot flying",
       "me": "Me"
@@ -1461,7 +1462,7 @@
       "more": "More details",
       "moreHint": "Night, instrument time, approaches, remarks…",
       "sic": "First officer (SIC)",
-      "secondFi": "Student or other pilot",
+      "student": "Student",
       "otherCrew": "Other crew",
       "otherCrewHint": "Names separated by commas"
     },
@@ -1516,6 +1517,7 @@
         "title": "{count, plural, one {# roster flight is not on the statement} other {# roster flights are not on the statement}}",
         "hint": "Planned legs the statement does not hold for its period (cancelled, swapped or diverted). Ticked ones go to the bin with this import, so the planned leg does not stay next to the flown one."
       },
+      "completed": "{count, plural, one {# flight completed} other {# flights completed}}",
       "done": "{count, plural, one {# flight imported} other {# flights imported}}",
       "rosterHelp": "Import your schedule as iCal (.ics) or CSV from the Roster page: completed flights can then be logged in one click.",
       "goRoster": "Go to roster",
@@ -1558,7 +1560,9 @@
         "pilotFlying": "PF / PM",
         "sicName": "Co-pilot's name",
         "crew3Name": "Third pilot's name",
-        "crew4Name": "Fourth pilot's name"
+        "crew4Name": "Fourth pilot's name",
+        "studentName": "Student's name",
+        "actualImc": "Actual instrument time"
       },
       "autoDetected": "{count} of {total} columns recognised automatically. Check the preview below, then import.",
       "checkColumns": "Check or fix the columns",
@@ -1743,6 +1747,8 @@
         "afterFlight": "Flight time after (without simulator)",
         "afterNow": "now {v} · {d}",
         "nothingNew": "Every flight of this file is already in your logbook: nothing new to import.",
+        "comparing": "Comparing with your logbook…",
+        "fillsNote": "{count, plural, one {# flight already logged will be completed} other {# flights already logged will be completed}} with what the logbook lacks (crew, flight number, remarks…). Nothing you entered is replaced.",
         "confirmFills": "Update {count, plural, one {# flight} other {# flights}} already logged with the file's data",
         "confirmOpening": "Add the previous logbook's totals"
       },
@@ -4310,6 +4316,7 @@
       "noteLive": "Up to date with your logbook. Simulator sessions not counted. To share it, record your screen."
     },
     "crewStats": {
+      "student": "Student",
       "people": "People flown with",
       "named": "Flights with a crew name",
       "top": "Flown with most",

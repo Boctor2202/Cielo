@@ -230,6 +230,7 @@ export function ImportReview({
       })}
 
       {check && check.kept === 0 && !fills && !openings ? <Card><Txt>{t("irv.nothingNew")}</Txt></Card> : null}
+      {check && fills > 0 ? <Card><Txt>{t("irv.fillsNote", { n: fills })}</Txt></Card> : null}
       <Coach id="import.confirm">
       <GearButton
         phase={gear?.phase ?? (busy ? "busy" : "idle")}

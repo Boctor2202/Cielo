@@ -76,6 +76,7 @@ export function CockpitLine({ flight, self, className = "" }: { flight: Flight; 
           <span key={i}>
             {i > 0 && " · "}
             {p.pf ? <b className="font-bold text-text" title={t("pf")}>{p.name ?? t("me")}</b> : (p.name ?? t("me"))}
+            {p.student && ` (${t("student")})`}
           </span>
         ))}
         {c.more.length > 0 && <span title={c.more.map((m) => m.name).join(", ")}> {t("crewMore", { n: c.more.length })}</span>}
