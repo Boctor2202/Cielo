@@ -179,3 +179,22 @@ New in Geardown: a reminder on the first day you can revalidate without losing a
 When does your medical expire? 👇
 
 #pilotlife #pilotmedical #easa #faa #airlinepilot #studentpilot #flightinstructor #avgeek #pilotsofinstagram
+
+## Date line: takes off in 2027, lands in 2026 (43.5 s, voice-over, music and effects)
+Video: `date-line-reel.mp4` · cover: `date-line-cover.jpg` · best posted on 30 or 31 December
+
+This flight takes off in 2027 and lands in 2026. ✈️
+
+Example: Hong Kong to Los Angeles, 12 h 10.
+🧳 On your ticket: 1 Jan 2027, 00:20 → 31 Dec 2026, 20:30. The date line gives you a day back.
+📒 In a logbook kept in UTC: 31 Dec 2026, 16:20 → 1 Jan 2027, 04:30. The exact opposite.
+
+So which date do you log? 31 December 2026. The EASA logbook instructions ask for the date the flight starts, with times in UTC (AMC1 FCL.050). Write 1 January next to 16:20 UTC and you've logged a flight that leaves 24 hours later.
+
+Not under EASA? Check what your authority and your operator ask for. The one mistake to avoid everywhere: a local date next to UTC times.
+
+Geardown keeps your logbook dates and times in UTC. On the App Store, link in bio.
+
+Which date did you pick? 👇
+
+#pilotlife #airlinepilot #avgeek #newyearseve #dateline #longhaul #pilotlogbook #easa #pilotsofinstagram
