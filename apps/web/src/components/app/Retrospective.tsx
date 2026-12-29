@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Download, Play, Share2, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { localStore } from "@/lib/db";
+import { usePilot, useTable } from "@/lib/hooks";
 import { loadAirports } from "@/lib/airports";
-import { yearReview, yearReviewFragment, type Flight, type Pilot } from "@cielo/core";
+import { yearReview, yearReviewFragment } from "@cielo/core";
 
 const YEAR = 2026;
 /** shown until the end of January, then the card goes away */
@@ -25,38 +26,49 @@ export function Retrospective({ className = "" }: { className?: string }) {
   const [playing, setPlaying] = useState(false);
   const [busy, setBusy] = useState(false);
   const locale = useLocale();
-  /** the live reel's address: what everyone watches, always up to date; the rendered video is the file to share */
-  const [live, setLive] = useState<string | null>(null);
+  const pilot = usePilot();
+  const flights = useTable("flights");
+  const [hidden, setHidden] = useState(true);
+  const [idx, setIdx] = useState<Awaited<ReturnType<typeof loadAirports>> | null>(null);
+  const pilotId = pilot?.id;
 
   useEffect(() => {
     if (Date.now() > UNTIL) return;
-    let live = true;
+    void localStore.getMeta(KEY).then((v) => setHidden(!!v)).catch(() => undefined);
+    void loadAirports().then(setIdx).catch(() => undefined);
+  }, []);
+  // the rendered video of the account signed in, read again when the account changes on this page
+  useEffect(() => {
+    setUrls(null);
+    if (hidden || !pilotId) return;
+    let current = true;
     void (async () => {
-      if (await localStore.getMeta(KEY)) return;
       const db = supabase();
       const uid = db && (await db.auth.getSession()).data.session?.user.id;
-      if (db && uid) {
-        const { data } = await db.storage.from("retrospectives").createSignedUrls([`${uid}/${YEAR}.mp4`, `${uid}/${YEAR}.jpg`], 7 * 24 * 3600).catch(() => ({ data: null }));
-        const [v, c] = data ?? [];
-        if (v?.signedUrl && c?.signedUrl) {
-          if (live) setUrls({ video: v.signedUrl, cover: c.signedUrl });
-        }
-      }
-      // the reel played live from the logbook, as soon as there is a flight in the year
-      const [flights, pilots, idx] = await Promise.all([localStore.all("flights") as Promise<Flight[]>, localStore.all("pilots") as Promise<Pilot[]>, loadAirports().catch(() => null)]);
-      const me = (uid && pilots.find((p) => p.id === uid)) || pilots[0];
-      const r = yearReview(flights, YEAR, (c) => {
-        const a = idx?.get(c);
-        return a ? [a.lat, a.lon] : undefined;
-      }, { locale, name: me?.fullName, country: (c) => idx?.get(c)?.country });
-      if (live && r) setLive(`/retro/year-${YEAR}.html?play#${yearReviewFragment(r)}`);
+      if (!db || uid !== pilotId) return;
+      const { data } = await db.storage.from("retrospectives").createSignedUrls([`${uid}/${YEAR}.mp4`, `${uid}/${YEAR}.jpg`], 7 * 24 * 3600);
+      const [v, c] = data ?? [];
+      if (current && v?.signedUrl && c?.signedUrl) setUrls({ video: v.signedUrl, cover: c.signedUrl });
     })().catch(() => undefined);
     return () => {
-      live = false;
+      current = false;
     };
-  }, [locale]);
+  }, [hidden, pilotId]);
+  /**
+   * The live reel's address: what everyone watches, the rendered video is the file to share. It follows the logbook:
+   * a pilot who signs in after trying the demo must never keep the demo pilot's name and flights.
+   */
+  const live = useMemo(() => {
+    if (hidden || !pilot || !flights || !idx) return null;
+    const r = yearReview(flights.filter((f) => f.pilotId === pilot.id), YEAR, (c) => {
+      const a = idx.get(c);
+      return a ? [a.lat, a.lon] : undefined;
+    }, { locale, name: pilot.fullName, country: (c) => idx.get(c)?.country });
+    return r ? `/retro/year-${YEAR}.html?play#${yearReviewFragment(r)}` : null;
+  }, [hidden, pilot, flights, idx, locale]);
+  if (hidden) return null;
   if (live && !urls) return <LiveCard src={live} className={className} onHide={() => {
-    setLive(null);
+    setHidden(true);
     void localStore.setMeta(KEY, new Date().toISOString());
   }} />;
   if (!urls) return null;
@@ -99,7 +111,7 @@ export function Retrospective({ className = "" }: { className?: string }) {
     }
   };
   const hide = () => {
-    setUrls(null);
+    setHidden(true);
     void localStore.setMeta(KEY, new Date().toISOString());
   };
 
