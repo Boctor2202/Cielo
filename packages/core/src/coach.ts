@@ -372,9 +372,9 @@ export const COACH_NEWS: CoachNews[] = [
     ],
   },
   {
-    // to be set to the release of version 1.2
+    // version 1.2 on the App Store
     id: "settings.widgets",
-    since: "2027-01-10T09:00:00Z",
+    since: "2026-12-29T19:16:43Z",
     open: { app: "/settings?s=display" },
     steps: [next("settings.widgets")],
     name: ["Home screen widgets", "Des widgets sur l'écran d'accueil", "Widgets auf dem Home-Bildschirm", "Widgets en la pantalla de inicio"],
