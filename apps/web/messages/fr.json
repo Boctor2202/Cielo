@@ -1751,6 +1751,9 @@
         "afterNow": "aujourd'hui {v} · {d}",
         "nothingNew": "Tous les vols de ce fichier sont déjà dans votre carnet : rien de nouveau à importer.",
         "comparing": "Comparaison avec votre carnet…",
+        "confirmBoth": "Importer {count}, compléter {fills}",
+        "newNote": "{count, plural, one {# nouveau vol sera ajouté} other {# nouveaux vols seront ajoutés}}, avec :",
+        "onFlights": "{count, plural, one {# vol} other {# vols}}",
         "fillsNote": "{count, plural, one {# vol déjà enregistré sera complété} other {# vols déjà enregistrés seront complétés}} avec les informations qui manquent au carnet (équipage, n° de vol, remarques…). Rien de ce que vous avez saisi n''est remplacé.",
         "confirmFills": "Mettre à jour {count, plural, one {# vol déjà enregistré} other {# vols déjà enregistrés}} avec les données du fichier",
         "confirmOpening": "Ajouter le report de l'ancien carnet"

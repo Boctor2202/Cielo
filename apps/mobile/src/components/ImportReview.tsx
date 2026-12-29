@@ -2,7 +2,7 @@ import { Coach } from "../coach";
 import React, { useState } from "react";
 import { Pressable, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { formatDuration, parseFlexibleDate, localAirportSuggestion, missingAirport, parseDuration, rowMinutes, sameAircraftMissing, type CheckField, type ImportCheck, type TotalsAfterImport, type ImportChoices, type ImportedRow, type ImportRowEdit, type PageTotalsCheck } from "@cielo/core";
+import { formatDuration, parseFlexibleDate, localAirportSuggestion, missingAirport, parseDuration, rowMinutes, sameAircraftMissing, type CheckField, type ImportChange, type ImportCheck, type TotalsAfterImport, type ImportChoices, type ImportedRow, type ImportRowEdit, type PageTotalsCheck } from "@cielo/core";
 import { useApp } from "../state";
 import { useTheme } from "../theme";
 import type { I18nKey } from "../i18n";
@@ -41,6 +41,7 @@ export function ImportReview({
   openings = 0,
   pageCheck = null,
   gear,
+  changes = null,
   children,
 }: {
   rows: ImportRow[];
@@ -64,6 +65,8 @@ export function ImportReview({
   pageCheck?: PageTotalsCheck | null;
   /** the import's validation button state */
   gear?: { phase: GearPhase; message?: string };
+  /** what the import writes, on the new flights and on those already logged */
+  changes?: { added: ImportChange[]; filled: ImportChange[] } | null;
   /** what the page has to say about the file (flights to remove, carried totals), shown under the import button */
   children?: React.ReactNode;
 }) {
@@ -108,7 +111,7 @@ export function ImportReview({
       <GearButton
         phase={gear?.phase ?? (busy ? "busy" : "idle")}
         message={gear?.message}
-        label={check && check.kept === 0 && fills ? t("irv.confirmFills", { n: fills }) : check && check.kept === 0 && openings ? t("irv.confirmOpening") : t("irv.confirm", { n: check?.kept ?? 0 })}
+        label={check && check.kept === 0 && fills ? t("irv.confirmFills", { n: fills }) : check && check.kept === 0 && openings ? t("irv.confirmOpening") : fills ? t("irv.confirmBoth", { n: check?.kept ?? 0, f: fills }) : t("irv.confirm", { n: check?.kept ?? 0 })}
         doneLabel={t("gear.imported")}
         disabled={busy || !check || (check.kept === 0 && !fills && !openings)}
         onPress={onConfirm}
@@ -117,7 +120,6 @@ export function ImportReview({
     return (
       <View style={{ gap: 10 }}>
         {check && check.kept === 0 && !fills && !openings ? <Txt>{t("irv.nothingNew")}</Txt> : null}
-        {check && fills > 0 ? <Txt variant="small">{t("irv.fillsNote", { n: fills })}</Txt> : null}
         {first ? <Coach id="import.confirm">{button}</Coach> : button}
         <Button kind="secondary" title={t("irv.cancel")} onPress={onCancel} />
         {first && toCheck.length ? <Txt variant="small" color={c.caution}>{t("irv.filterCheck", { n: toCheck.length })}</Txt> : null}
@@ -148,6 +150,9 @@ export function ImportReview({
         ) : null}
         {actions(true)}
       </Card>
+
+      {check && check.kept > 0 && changes?.added.length ? <Changes title={t("irv.newNote", { n: check.kept })} list={changes.added} /> : null}
+      {check && fills > 0 ? <Changes title={t("irv.fillsNote", { n: fills })} list={changes?.filled ?? []} /> : null}
 
       {children}
 
@@ -264,6 +269,24 @@ export function ImportReview({
       {/* the same button again for the pilot who went through the flights down to the last one */}
       {shown.length > 3 ? actions(false) : null}
     </>
+  );
+}
+
+/** What the import writes: « PF · 1304 flights », « LIFUS · +939:50 · 614 flights »… */
+function Changes({ title, list }: { title: string; list: ImportChange[] }) {
+  const { t } = useApp();
+  const c = useTheme();
+  return (
+    <Card style={{ gap: 6 }}>
+      <Txt style={{ fontWeight: "700" }}>{title}</Txt>
+      {list.map((x) => (
+        <Row key={x.key} style={{ justifyContent: "space-between", gap: 10 }}>
+          <Txt variant="small" color={c.text} style={{ flex: 1 }}>{x.label}</Txt>
+          {x.amount ? <Txt variant="small" mono color={c.accent}>{x.amount}</Txt> : null}
+          <Txt variant="small" mono>{t("irv.onFlights", { n: x.flights })}</Txt>
+        </Row>
+      ))}
+    </Card>
   );
 }
 

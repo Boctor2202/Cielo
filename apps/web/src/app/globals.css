@@ -604,6 +604,8 @@ select.input {
   }
 }
 
+/* A block that stays dark on a light page (data-theme="dark" inside it) keeps its own cards: the rules below that
+ * paint white leave it out. */
 /* ---------- Light mode, "clear morning": pale blue sky, white cards with a soft shadow, no photo behind the figures ---------- */
 html:not([data-theme="dark"]) {
   --lift: 0 1px 2px rgb(14 42 71 / 0.05), 0 10px 28px -14px rgb(14 42 71 / 0.2);
@@ -612,7 +614,7 @@ html:not([data-theme="dark"]) {
 html:not([data-theme="dark"]) .site {
   background: linear-gradient(180deg, #dcebfb 0, #ecf4fd 260px, var(--bg) 640px) no-repeat;
 }
-html:not([data-theme="dark"]) .site .card {
+html:not([data-theme="dark"]) .site .card:not(:where([data-theme="dark"] *)) {
   box-shadow: var(--lift);
 }
 /* the app */
@@ -656,15 +658,15 @@ html:not([data-theme="dark"]) .nav-on {
   background: color-mix(in srgb, var(--accent) 11%, #fff);
 }
 /* tinted panels: a light tint on white, whatever the sky behind them */
-html:not([data-theme="dark"]) :is(.bg-accent\/5, .bg-accent\/8, .bg-accent\/10, .bg-accent\/\[0\.06\], .bg-accent\/\[0\.08\]) {
+html:not([data-theme="dark"]) :is(.bg-accent\/5, .bg-accent\/8, .bg-accent\/10, .bg-accent\/\[0\.06\], .bg-accent\/\[0\.08\]):not(:where([data-theme="dark"] *)) {
   background-color: color-mix(in srgb, var(--accent) 7%, #fff);
 }
 /* readouts: no grey halo on a white card */
-html:not([data-theme="dark"]) .readout::after {
+html:not([data-theme="dark"]) .readout:not(:where([data-theme="dark"] *))::after {
   content: none;
 }
 /* white sheets on the pale page (price cards, tables, questions) */
-html:not([data-theme="dark"]) .sheet {
+html:not([data-theme="dark"]) .sheet:not(:where([data-theme="dark"] *)) {
   background: #fff;
   box-shadow: var(--lift);
 }

@@ -16,7 +16,7 @@ import { importStep } from "../src/importSteps";
 import { lookupAirport, toIcao } from "../src/airports";
 import { prepareImportedRows, repairTypes, savePrepared, type PreparedImport } from "../src/importer";
 import { ImportReview } from "../src/components/ImportReview";
-import { checkImport, functionForRole, formatDuration, hasOpening, mergePageChecks, newOpenings, openingTakeoffsFill, totalsAfterImport, openingBalanceOf, splitOpeningRows, type ImportCheck, type LogTenOpening, type PageTotalsCheck } from "@cielo/core";
+import { checkImport, importChanges, functionForRole, formatDuration, hasOpening, mergePageChecks, newOpenings, openingTakeoffsFill, totalsAfterImport, openingBalanceOf, splitOpeningRows, type ImportCheck, type LogTenOpening, type PageTotalsCheck } from "@cielo/core";
 import { Button, Card, Row, Screen, Segmented, Txt, tap } from "../src/components/ui";
 import { pickImages } from "../src/pickImage";
 import { useApp } from "../src/state";
@@ -297,6 +297,11 @@ export default function ImportScreen() {
       },
     ]);
   });
+  // said before confirming: what is written on the new flights and on those already logged
+  const changes = useMemo(
+    () => (review ? { added: importChanges(review.prepared.pairs.map((p) => ({ next: p.flight })), app.locale), filled: importChanges(review.prepared.fills, app.locale) } : null),
+    [review, app.locale],
+  );
   const save = async () => {
     if (!review) return;
     setBusy("save");
@@ -386,6 +391,7 @@ export default function ImportScreen() {
               : null
           }
           gear={gear}
+          changes={changes}
           pageCheck={table ? null : pageCheck}
           source={source ? (source === "learned" ? t("uimp.learned") : source === "report" ? t("uimp.report") : source === "LogTen" || source === "Air France · EP4 / EP5" ? t("uimp.reader", { source }) : t("uimp.ai", { source })) : null}
         >
