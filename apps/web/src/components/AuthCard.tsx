@@ -11,6 +11,7 @@ import { ensurePilot } from "@/lib/repo";
 import { loadAirports } from "@/lib/airports";
 import { loadDemo } from "@/lib/demo";
 import { track } from "@/lib/metrics";
+import { AD_PARAM, adSource } from "@/lib/ad-source";
 import { db } from "@/lib/db";
 import { LogoMark } from "./Logo";
 import { GearButton, useGear } from "./app/GearButton";
@@ -43,7 +44,7 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
       .then((d: { external?: Record<string, boolean> }) => setProviders({ apple: !!d.external?.apple, google: !!d.external?.google }))
       .catch(() => undefined);
   }, [cloud]);
-  const redirectTo = typeof window !== "undefined" ? `${window.location.origin}/${locale}/app` : undefined;
+  const redirectTo = typeof window !== "undefined" ? `${window.location.origin}/${locale}/app${adSource() ? `?${AD_PARAM}` : ""}` : undefined;
   const resetTo = typeof window !== "undefined" ? `${window.location.origin}/${locale}/${locale === "en" ? "login" : "connexion"}?reset=1` : undefined;
   // plan picked on the pricing page: the 7-day trial checkout opens right after the first sign-in
   useEffect(() => {
@@ -121,7 +122,7 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
     if (password !== password2) return (setError(t("errMismatch")), setState("error"), gear.fail(t("errMismatch")));
     busy();
     gear.busy();
-    const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo, data: { locale } } });
+    const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo, data: { locale, ...(adSource() ? { source: adSource() } : {}) } } });
     if (error) return fail(error);
     if (data.session) return void gear.done().then(enter);
     gear.reset();
