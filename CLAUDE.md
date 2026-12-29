@@ -22,6 +22,8 @@ Electronic logbook for professional pilots. Website and web app at https://geard
 - **Never publish on Instagram without an explicit request.** Media must be served from
   `geardown.app/social/...` (add them under `apps/web/public/social/`, publish the site, then post).
   If a post call times out, check whether it was posted before retrying.
+- **Every new reel has the quality of the date line reel** (`marketing/viral/date-line.html`, chosen by the owner as the
+  reference): follow "Quality standard" in `marketing/viral/README.md`.
 - No real attacks, no tests against production data without the owner's go-ahead.
 - Never print, ask for or commit secrets. Never send the owner's personal details to outside services.
 - Texts for pilots: do not use only Air France examples; do not claim features the app does not have.

@@ -52,3 +52,17 @@ Date line (`date-line.html`): Hong Kong 1 Jan 2027 00:20 (UTC+8) to Los Angeles 
 AMC1 FCL.050, column 1 is the date on which the flight commences, and times are in UTC. `globe.js` draws the Earth (WebGL2: NASA Blue
 Marble and night lights from the MIT package three-globe, real position of the sun, clouds made up). Sound effects: `sfx-date-line.py`;
 music as January reset. Render: `node render-fast.cjs date-line 2.7` (about 5 minutes); mixed track `marketing/audio/date-line-mix.m4a`.
+
+## Quality standard (every new reel)
+
+Reference: `date-line.html`, approved by the owner on 29 December 2026 ("il faut que tous les reels aient la même qualité").
+
+- **A real scene, not slides**: a 3D or illustrated set that fits the subject (`globe.js` for anything with a route, night, time
+  zones or distance), with a camera that moves all the time. No plain background with text appearing on it.
+- **Hook** readable on the first frame, surprising, resolved visually within 3 seconds; moving object from frame 0.
+- **The technical point is shown, not told**: an animated object carries it (split-flap dates, instrument, logbook line), one idea
+  per scene, then a question the viewer can answer in the comments.
+- **Sound effects made for the picture** (start from `sfx-date-line.py`) on each impact, flip and transition, over the music; -14 LUFS.
+- **Layout**: no text over the plane or another text, cards inside the 60 px margins, key content between y = 250 and y = 1500.
+- **Facts**: figures computed in the page, rule and source in this file, no airline named.
+- **Checks before sending**: contact sheet of every scene, a close look at the key transition, cover, duration, sound level.
