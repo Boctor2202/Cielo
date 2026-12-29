@@ -70,7 +70,7 @@ export function checkImport(rows: ImportedRow[], built: { rowIndex: number; flig
       if (!f || f.isFstd) continue;
       const g = (f[FLIGHT_KEY[field]] as number) || 0;
       geardown += g;
-      const v = r.explicit[field as keyof ImportedRow["explicit"]];
+      const v = r.explicit[field as Exclude<keyof ImportedRow["explicit"], "pilotFlying">];
       if (v !== undefined) {
         file = (file ?? 0) + v;
         if (!same(v, g)) diff.push(fileRow(r.rowIndex));

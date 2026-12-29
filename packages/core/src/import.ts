@@ -110,7 +110,7 @@ const norm = (s: string) =>
 
 /* ---------- what a column's values look like ---------- */
 
-type Kind = "date" | "icao" | "clock" | "duration" | "reg" | "regLoose" | "actype" | "func" | "int" | "text" | "hm" | "bool" | "pfpm" | "typeName";
+type Kind = "date" | "icao" | "clock" | "duration" | "reg" | "regLoose" | "actype" | "func" | "int" | "text" | "hm" | "bool" | "pfpm" | "flag" | "typeName";
 
 const DATE_RE = /^(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})([ t]\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?\s*(z|utc)?)?$/i;
 /** 15-Mar-2024, 15 Mar 2024, 15 mars 2024, Mar 15, 2024, March 15 2024 */
@@ -144,7 +144,7 @@ const FUNC_RE = /^(pic|sic|picus|p1|p2|p1s|p1us|fo|f\/o|cdb|opl|cpt|capt|captain
 type Profile = Record<Kind, number> & { filled: number };
 
 function profile(values: string[]): Profile {
-  const p: Profile = { date: 0, icao: 0, clock: 0, duration: 0, reg: 0, regLoose: 0, actype: 0, func: 0, int: 0, text: 0, hm: 0, bool: 0, pfpm: 0, typeName: 0, filled: 0 };
+  const p: Profile = { date: 0, icao: 0, clock: 0, duration: 0, reg: 0, regLoose: 0, actype: 0, func: 0, int: 0, text: 0, hm: 0, bool: 0, pfpm: 0, flag: 0, typeName: 0, filled: 0 };
   const vals = values.map((v) => v.trim()).filter(Boolean);
   if (!vals.length) return p;
   for (const v of vals) {
@@ -164,6 +164,7 @@ function profile(values: string[]): Profile {
     if (/[a-z]{3,}/i.test(v) && v.length > 3) p.text++;
     if (/^(true|false|yes|no|oui|non)$/i.test(v)) p.bool++;
     if (/^(pf|pm|pnf)$/i.test(v)) p.pfpm++;
+    if (/^[01x✓]$/i.test(v)) p.flag++;
   }
   for (const k of Object.keys(p) as (keyof Profile)[]) if (k !== "filled") p[k] /= vals.length;
   p.filled = vals.length / values.length;
@@ -193,7 +194,7 @@ function fit(field: ImportField, p: Profile): number {
     case "flightNumber": return /* AF1234, 1234, EZY12AB */ (1 - p.date - p.clock * 0.5) * (1 - p.bool);
     case "remarks": return (1 - p.date) * (1 - p.bool);
     case "fstdType": return 1 - p.date;
-    case "pilotFlying": return Math.max(p.bool, p.pfpm);
+    case "pilotFlying": return Math.max(p.bool, p.pfpm, p.flag);
   }
 }
 
@@ -215,7 +216,7 @@ function headerScore(field: ImportField, header: string): number {
 
 /** a pilot flying flag: true / yes / PF → true, false / no / PM → false, anything else → not said */
 function flagOf(v: string): boolean | undefined {
-  if (/^(true|yes|oui|y|1|pf)$/i.test(v.trim())) return true;
+  if (/^(true|yes|oui|y|1|x|✓|pf)$/i.test(v.trim())) return true;
   if (/^(false|no|non|n|0|pm|pnf)$/i.test(v.trim())) return false;
   return undefined;
 }
@@ -607,6 +608,12 @@ export function rowsToFlights(
   const takeoffsKept = tos.some((v) => !!num(v)) || (tos.length > 0 && landed < 5);
   const takeoffsOf = (r: string[], f: ImportField) => (takeoffsKept ? num(get(r, f)) ?? 0 : undefined);
 
+  // Who was flying, when the file has a column for it. LogTen and others only mark the flights as pilot flying: a
+  // blank is then "not flying"; in a column that writes both answers, a blank says nothing.
+  const pfFlags = mapping.pilotFlying >= 0 ? rows.map((r) => flagOf(get(r, "pilotFlying"))) : [];
+  const pfMarksOnly = pfFlags.includes(true) && !pfFlags.includes(false);
+  const pfOf = (r: string[]) => flagOf(get(r, "pilotFlying")) ?? (pfMarksOnly && get(r, "pilotFlying") === "" ? false : undefined);
+
   // a name, not a time or a number left in a column chosen by mistake, nor the pilot's own place ("SELF")
   const nameOf = (r: string[], f: ImportField) => {
     const v = get(r, f).replace(/\s+/g, " ");
@@ -661,6 +668,7 @@ export function rowsToFlights(
       multiEngine: durOf(r, "multiEngine"),
       xc: durOf(r, "xc"),
     };
+    if (pfOf(r) !== undefined) explicit.pilotFlying = pfOf(r);
     let fn = parseFunction(get(r, "function"));
     if (!fn) {
       if (explicit.pic) fn = "PIC";
@@ -733,7 +741,7 @@ export function rowsToFlights(
           landingsDay: num(get(r, "landingsDay")),
           landingsNight: num(get(r, "landingsNight")),
           autoLandings: false,
-          pilotFlying: flagOf(get(r, "pilotFlying")) ?? opts.pilotFlying ?? (num(get(r, "landingsDay")) ?? 0) + (num(get(r, "landingsNight")) ?? 0) > 0,
+          pilotFlying: explicit.pilotFlying ?? opts.pilotFlying ?? (num(get(r, "landingsDay")) ?? 0) + (num(get(r, "landingsNight")) ?? 0) > 0,
           isFstd,
           fstdType: fstdType ?? (simDevice ? get(r, "type") || get(r, "registration") || undefined : undefined),
           // a session flagged as simulator with only a total (mccPILOTLOG "sim"): the total is the session time
@@ -778,6 +786,8 @@ export interface ExplicitTimes {
   singleEngine?: number;
   multiEngine?: number;
   xc?: number;
+  /** the file has a column for who was flying, and answers for this flight */
+  pilotFlying?: boolean;
 }
 
 /**
