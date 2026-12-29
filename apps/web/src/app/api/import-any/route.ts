@@ -107,6 +107,8 @@ export async function POST(req: Request) {
   let text = "";
   if (kind === "text") {
     text = typeof body.text === "string" ? body.text.slice(0, 60_000) : "";
+    // a link alone (MyFlightbook's shared logbook…): nothing to read in it, the pilot is told how to get the file
+    if (/^(https?:\/\/|www\.)\S+$/i.test(text.trim())) return Response.json({ error: "link" }, { status: 422 });
     const r = parseFlightReport(text);
     if (r?.from && r.to) {
       const leg: LogbookLeg = { date: r.date ?? today, dep: r.from, arr: r.to, out: r.out, off: r.off, on: r.on, in: r.in, registration: r.registration, flightNumber: r.flightNumber };

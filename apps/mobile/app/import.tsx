@@ -99,7 +99,7 @@ export default function ImportScreen() {
   };
   const fail = (code?: string) => {
     importStep("error", { error: importErrorCode(code) });
-    Alert.alert(t("uimp.title"), t(`uimp.err.${["plan", "unauthorized", "rate_limited", "unsupported", "too_big", "busy", "timeout", "xls", "unreadable"].includes(code ?? "") ? code : "error"}` as never));
+    Alert.alert(t("uimp.title"), t(`uimp.err.${["plan", "unauthorized", "rate_limited", "unsupported", "too_big", "busy", "timeout", "link", "xls", "unreadable"].includes(code ?? "") ? code : "error"}` as never));
   };
   const show = (legs: LogbookLeg[], role?: string | null, src?: string | null, check: PageTotalsCheck | null = null, isStatement = false) => {
     setPageCheck(check);

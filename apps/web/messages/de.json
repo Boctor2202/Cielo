@@ -1578,6 +1578,7 @@
         "mapping": "Spalten werden erkannt…",
         "none": "Kein Flug in diesem Dokument gefunden.",
         "timeout": "Das Lesen dieses Dokuments hat zu lange gedauert. Senden Sie weniger Seiten auf einmal oder einen CSV- oder Excel-Export Ihres Flugbuchs: Er wird sofort gelesen.",
+        "link": "Das ist ein Link, und Geardown kann das Flugbuch dahinter nicht öffnen. Laden Sie Ihr Flugbuch auf dieser Website oder in dieser App als CSV-Datei herunter (in MyFlightbook: Logbook › Download) und importieren Sie die Datei dann hier.",
         "busy": "Der Leser ist ausgelastet, versuchen Sie es in einer Minute erneut.",
         "too_big": "Dieses PDF ist zu groß zum Senden (über 3 MB, meist ein Scan). Senden Sie weniger Seiten auf einmal oder Fotos der Seiten.",
         "xls": "Altes Excel-Format (.xls): Öffnen Sie es in Excel oder Numbers, speichern Sie es als .xlsx oder CSV und legen Sie es dann hier ab.",

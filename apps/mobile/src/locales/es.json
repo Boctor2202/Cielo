@@ -299,6 +299,7 @@
   "uimp.err.unsupported": "La lectura por IA aún no está activada en el servidor.",
   "uimp.err.too_big": "Este archivo es demasiado grande: envíe menos páginas cada vez.",
   "uimp.err.timeout": "La lectura de este documento ha tardado demasiado. Envíe menos páginas a la vez, o una exportación CSV o Excel de su libro: se lee al momento.",
+  "uimp.err.link": "Es un enlace, y Geardown no puede abrir el libro que hay detrás. Descargue su libro como archivo CSV desde ese sitio o esa aplicación (en MyFlightbook: Logbook › Download) e importe el archivo aquí.",
   "uimp.err.busy": "El lector está ocupado, inténtelo de nuevo dentro de un minuto.",
   "uimp.err.error": "No se ha podido leer este documento.",
   "uimp.err.xls": "Formato Excel antiguo (.xls): ábralo en Excel o Numbers, guárdelo como .xlsx o CSV e importe ese archivo.",

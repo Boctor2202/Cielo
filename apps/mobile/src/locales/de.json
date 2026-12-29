@@ -299,6 +299,7 @@
   "uimp.err.unsupported": "Das Lesen per KI ist auf dem Server noch nicht aktiviert.",
   "uimp.err.too_big": "Diese Datei ist zu groß: Senden Sie weniger Seiten auf einmal.",
   "uimp.err.timeout": "Das Lesen dieses Dokuments hat zu lange gedauert. Senden Sie weniger Seiten auf einmal oder einen CSV- oder Excel-Export Ihres Flugbuchs: Er wird sofort gelesen.",
+  "uimp.err.link": "Das ist ein Link, und Geardown kann das Flugbuch dahinter nicht öffnen. Laden Sie Ihr Flugbuch auf dieser Website oder in dieser App als CSV-Datei herunter (in MyFlightbook: Logbook › Download) und importieren Sie die Datei dann hier.",
   "uimp.err.busy": "Das Leseprogramm ist ausgelastet, versuchen Sie es in einer Minute erneut.",
   "uimp.err.error": "Dieses Dokument konnte nicht gelesen werden.",
   "uimp.err.xls": "Altes Excel-Format (.xls): Öffnen Sie die Datei in Excel oder Numbers, speichern Sie sie als .xlsx oder CSV und importieren Sie dann diese Datei.",

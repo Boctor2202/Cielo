@@ -1578,6 +1578,7 @@
         "mapping": "Reconociendo las columnas…",
         "none": "No se ha encontrado ningún vuelo en este documento.",
         "timeout": "La lectura de este documento ha tardado demasiado. Envíe menos páginas a la vez, o una exportación CSV o Excel de su libro: se lee al momento.",
+        "link": "Es un enlace, y Geardown no puede abrir el libro que hay detrás. Descargue su libro como archivo CSV desde ese sitio o esa aplicación (en MyFlightbook: Logbook › Download) e importe el archivo aquí.",
         "busy": "El lector está ocupado, inténtelo de nuevo dentro de un minuto.",
         "too_big": "Este PDF pesa demasiado para enviarlo (más de 3 MB, normalmente un escaneo). Envíe menos páginas cada vez, o fotos de las páginas.",
         "xls": "Formato Excel antiguo (.xls): ábralo en Excel o Numbers, guárdelo como .xlsx o CSV y suéltelo aquí.",

@@ -1578,6 +1578,7 @@
         "mapping": "Recognising the columns…",
         "none": "No flight found in this document.",
         "timeout": "This document took too long to read. Send fewer pages at a time, or a CSV or Excel export of your logbook: it is read at once.",
+        "link": "This is a link, and Geardown cannot open the logbook behind it. Download your logbook as a CSV file from that site or app (in MyFlightbook: Logbook › Download), then import the file here.",
         "busy": "The reader is busy, try again in a minute.",
         "too_big": "This PDF is too heavy to send (over 3 MB, usually a scan). Send fewer pages at a time, or photos of the pages.",
         "xls": "Old Excel format (.xls): open it in Excel or Numbers, save it as .xlsx or CSV, then drop it here.",
