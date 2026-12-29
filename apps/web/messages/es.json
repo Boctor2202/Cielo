@@ -1751,6 +1751,9 @@
         "afterNow": "hoy {v} · {d}",
         "nothingNew": "Todos los vuelos de este archivo ya están en su libro: nada nuevo que importar.",
         "comparing": "Comparando con su libro…",
+        "confirmBoth": "Importar {count}, completar {fills}",
+        "newNote": "{count, plural, one {# vuelo nuevo se añadirá} other {# vuelos nuevos se añadirán}}, con:",
+        "onFlights": "{count, plural, one {# vuelo} other {# vuelos}}",
         "fillsNote": "{count, plural, one {# vuelo registrado se completará} other {# vuelos registrados se completarán}} con los datos que faltan en el libro (tripulación, número de vuelo, observaciones…). No se sustituye nada de lo que usted anotó.",
         "confirmFills": "Actualizar {count, plural, one {# vuelo ya registrado} other {# vuelos ya registrados}} con los datos del archivo",
         "confirmOpening": "Añadir los totales del libro anterior"

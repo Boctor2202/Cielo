@@ -1751,6 +1751,9 @@
         "afterNow": "jetzt {v} · {d}",
         "nothingNew": "Alle Flüge dieser Datei sind schon im Flugbuch: nichts Neues zu importieren.",
         "comparing": "Vergleich mit Ihrem Flugbuch…",
+        "confirmBoth": "{count} importieren, {fills} ergänzen",
+        "newNote": "{count, plural, one {# neuer Flug wird hinzugefügt} other {# neue Flüge werden hinzugefügt}}, mit:",
+        "onFlights": "{count, plural, one {# Flug} other {# Flüge}}",
         "fillsNote": "{count, plural, one {# erfasster Flug wird} other {# erfasste Flüge werden}} um fehlende Angaben ergänzt (Besatzung, Flugnummer, Bemerkungen…). Ihre Eingaben bleiben unverändert.",
         "confirmFills": "{count, plural, one {# bereits erfassten Flug} other {# bereits erfasste Flüge}} mit den Daten der Datei aktualisieren",
         "confirmOpening": "Übertrag des früheren Flugbuchs hinzufügen"

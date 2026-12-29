@@ -3,7 +3,7 @@
 import { AlertTriangle, Check, Pencil, Undo2, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { formatDuration, localAirportSuggestion, missingAirport, rowMinutes, sameAircraftMissing, type CheckField, type ImportCheck, type TotalsAfterImport, type ImportChoices, type ImportedRow, type ImportRowEdit, type PageTotalsCheck } from "@cielo/core";
+import { formatDuration, localAirportSuggestion, missingAirport, rowMinutes, sameAircraftMissing, type CheckField, type ImportChange, type ImportCheck, type TotalsAfterImport, type ImportChoices, type ImportedRow, type ImportRowEdit, type PageTotalsCheck } from "@cielo/core";
 import { Card, ClockInput, DurationInput, Field, Segmented } from "./ui";
 import { GearButton, type GearPhase } from "./GearButton";
 
@@ -36,6 +36,8 @@ export function ImportReview({
   openings = 0,
   pageCheck = null,
   gear,
+  changes = null,
+  children,
 }: {
   rows: Row[];
   check: ImportCheck | null;
@@ -57,6 +59,10 @@ export function ImportReview({
   pageCheck?: PageTotalsCheck | null;
   /** the import's validation button state */
   gear?: { phase: GearPhase; message?: string };
+  /** what the import writes, on the new flights and on those already logged */
+  changes?: { added: ImportChange[]; filled: ImportChange[] } | null;
+  /** what the page has to say about the file (columns, flights to remove…), shown under the import button */
+  children?: React.ReactNode;
 }) {
   const t = useTranslations("app.import.review");
   const tg = useTranslations("gear");
@@ -94,13 +100,31 @@ export function ImportReview({
   const ALWAYS: CheckField[] = ["total", "pic", "dual", "copilot", "picus", "xc", "vfr", "ifr", "night", "landings"];
   const lines = TOTALS.map((f) => check?.lines.find((l) => l.field === f)).filter((l): l is NonNullable<typeof l> => !!l && (ALWAYS.includes(l.field) || l.geardown > 0 || (l.file ?? 0) > 0));
 
+  // the import button comes first, above every warning: with thousands of flights nobody has to scroll to the end
+  const actions = (first: boolean) => (
+    <>
+      {check && check.kept === 0 && !fills && !openings && <p className="mt-3 rounded-lg bg-surface-2/60 px-3 py-2 text-sm">{t("nothingNew")}</p>}
+      <div className={`flex flex-wrap items-center justify-end gap-2 ${first ? "mt-3" : "mt-5"}`}>
+        {first && toCheck.length > 0 && <span className="mr-auto text-sm text-[var(--caution)]">{t("filterCheck", { count: toCheck.length })}</span>}
+        <button type="button" className="btn btn-ghost" onClick={onCancel}>{t("cancel")}</button>
+        <div data-coach={first ? "import.confirm" : undefined}>
+          <GearButton
+            phase={gear?.phase ?? (busy ? "busy" : "idle")}
+            message={gear?.message}
+            label={!check ? t("comparing") : check.kept === 0 && fills ? t("confirmFills", { count: fills }) : check.kept === 0 && openings ? t("confirmOpening") : fills ? t("confirmBoth", { count: check.kept, fills }) : t("confirm", { count: check.kept })}
+            doneLabel={tg("imported")}
+            disabled={busy || !check || (check.kept === 0 && !fills && !openings)}
+            onClick={onConfirm}
+          />
+        </div>
+      </div>
+    </>
+  );
+
   return (
     <Card title={t("title")} action={<span className="text-sm text-muted">{t("counts", { flights, sessions })}</span>}>
-      {check && Object.keys(dupOf).length > 0 && (
+      {check && !fills && Object.keys(dupOf).length > 0 && (
         <p className="mb-2 text-sm font-semibold">{t("dupLine", { dups: Object.keys(dupOf).length, kept: check.kept })}</p>
-      )}
-      {check && check.noType.flights > 0 && (
-        <p className="mb-2 text-sm text-[var(--warning)]">{t("noType", { count: check.noType.flights, regs: check.noType.registrations.slice(0, 6).join(", ") + (check.noType.registrations.length > 6 ? "…" : "") })}</p>
       )}
       {after && (
         <div className="mb-3 grid gap-2 sm:grid-cols-2">
@@ -116,7 +140,14 @@ export function ImportReview({
           ))}
         </div>
       )}
-      <p className="text-sm text-muted">{t("intro")}</p>
+      {actions(true)}
+      {check && check.kept > 0 && changes && changes.added.length > 0 && <Changes title={t("newNote", { count: check.kept })} list={changes.added} />}
+      {check && fills > 0 && <Changes title={t("fillsNote", { count: fills })} list={changes?.filled ?? []} />}
+      {children && <div className="mt-5">{children}</div>}
+      {check && check.noType.flights > 0 && (
+        <p className="mt-4 text-sm text-[var(--warning)]">{t("noType", { count: check.noType.flights, regs: check.noType.registrations.slice(0, 6).join(", ") + (check.noType.registrations.length > 6 ? "…" : "") })}</p>
+      )}
+      <p className="mt-4 text-sm text-muted">{t("intro")}</p>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
         {lines.map((l) => {
           const off = l.file !== undefined && l.rows.length > 0;
@@ -235,22 +266,32 @@ export function ImportReview({
         })}
       </ul>
 
-      {check && check.kept === 0 && !fills && !openings && <p className="mt-4 rounded-lg bg-surface-2/60 px-3 py-2 text-sm">{t("nothingNew")}</p>}
-      {check && fills > 0 && <p className="mt-4 rounded-lg bg-surface-2/60 px-3 py-2 text-sm">{t("fillsNote", { count: fills })}</p>}
-      <div className="mt-5 flex flex-wrap justify-end gap-2">
-        <button type="button" className="btn btn-ghost" onClick={onCancel}>{t("cancel")}</button>
-        <div data-coach="import.confirm">
-        <GearButton
-          phase={gear?.phase ?? (busy ? "busy" : "idle")}
-          message={gear?.message}
-          label={!check ? t("comparing") : check.kept === 0 && fills ? t("confirmFills", { count: fills }) : check.kept === 0 && openings ? t("confirmOpening") : t("confirm", { count: check.kept })}
-          doneLabel={tg("imported")}
-          disabled={busy || !check || (check.kept === 0 && !fills && !openings)}
-          onClick={onConfirm}
-        />
-        </div>
-      </div>
+      {/* the same button again for the pilot who went through the flights down to the last one */}
+      {shown.length > 5 && actions(false)}
     </Card>
+  );
+}
+
+/** What the import writes: « PF · 1,304 flights », « LIFUS · 614 flights · +939:50 »… */
+function Changes({ title, list }: { title: string; list: ImportChange[] }) {
+  const t = useTranslations("app.import.review");
+  return (
+    <div className="mt-3 rounded-xl border border-accent/40 bg-accent/5 px-3 py-2.5">
+      <p className="text-sm font-semibold">{title}</p>
+      {list.length > 0 && (
+        <ul className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+          {list.map((c) => (
+            <li key={c.key} className="flex items-baseline justify-between gap-3">
+              <span>{c.label}</span>
+              <span className="num text-right text-muted">
+                {c.amount && <b className="mr-2 font-semibold text-accent">{c.amount}</b>}
+                {t("onFlights", { count: c.flights })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 

@@ -3,8 +3,8 @@
 import { uploadImportPdf } from "@/lib/importUpload";
 
 import { CalendarDays, Camera, FileSpreadsheet, Upload } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import {
   analyseTable, applyImportChoices, landingsFill, newOpenings, openingTakeoffsFill, operationFill, totalsAfterImport, type OpeningBalance, type TotalsAfterImport, checkMapping, detailsFill, editImportedRow, IMPORT_FIELDS, matchImported, legsToRows, mappingToTitles, mappingUsable, parseCsv, rowsToFlights, sheetCellText, titlesToMapping,
   type DateOrder, type DuplicateMatch, type ImportChoices, type ImportField, type ImportRowEdit, type ImportedRow, type LogbookLeg, type StoredMapping, ep5Legs, functionForRole, parseAirFranceEp5, parseLogTenEasa, parseLoggerPdf, hasOpening, openingBalanceOf, splitOpeningRows, type LogTenOpening } from "@cielo/core";
@@ -17,7 +17,7 @@ import { ensurePilot, allTypes, fillAircraftFromFlights, repairTypes, logImporte
 import { db, localStore } from "@/lib/db";
 import { announceGains } from "@/lib/gains";
 import { useAirlineDirectory } from "@/lib/airlines";
-import { importErrorCode, importFileType, checkImport, rosterLeftovers, selfSignedIds, formatDuration, mergePageChecks, type PageTotalsCheck, operatorIndex, type Flight, type ImportCheck } from "@cielo/core";
+import { importChanges, importErrorCode, importFileType, checkImport, rosterLeftovers, selfSignedIds, formatDuration, mergePageChecks, type PageTotalsCheck, operatorIndex, type Flight, type ImportCheck } from "@cielo/core";
 import { DropZone } from "@/components/app/DropZone";
 import { ImportReview } from "@/components/app/ImportReview";
 import { Paywall, useAccess } from "@/lib/access";
@@ -344,7 +344,8 @@ function FileImport({ photos = false }: { photos?: boolean }) {
   // the flights as they would be saved, compared with what was read: worked out again after every change
   // roster legs an Air France statement leaves without a match go to the bin with the import, unless unticked here
   const [keep, setKeep] = useState<Set<string>>(new Set());
-  const [review, setReview] = useState<{ built: Flight[]; fills: Flight[]; leftovers: Flight[]; check: ImportCheck; after: TotalsAfterImport } | null>(null);
+  const locale = useLocale();
+  const [review, setReview] = useState<{ built: Flight[]; fills: Flight[]; before: Flight[]; leftovers: Flight[]; check: ImportCheck; after: TotalsAfterImport } | null>(null);
   const reading = !!pdfRows || !!(rows && mapping);
   useEffect(() => {
     if (!reading || !airports) return;
@@ -356,7 +357,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ok, airports, reading, statement, pilot?.signatureDataUrl]);
-  async function prepare(): Promise<{ built: Flight[]; fills: Flight[]; leftovers: Flight[]; check: ImportCheck; after: TotalsAfterImport } | null> {
+  async function prepare(): Promise<{ built: Flight[]; fills: Flight[]; before: Flight[]; leftovers: Flight[]; check: ImportCheck; after: TotalsAfterImport } | null> {
     if (!airports) return null;
     // flights already in the logbook (or twice in the file) are skipped: importing the same file again adds nothing
     const existing = (await db().t("flights").toArray()).filter((f) => !f.deletedAt);
@@ -380,6 +381,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     const self = ep5 && pilot ? selfSignedIds(existing, await db().t("signatures").toArray(), pilot) : new Set<string>();
     // a flight already logged without its takeoffs and landings gets them from the document read again
     const fills: Flight[] = [];
+    const before: Flight[] = [];
     ok.forEach((r, i) => {
       const m = matches[i];
       if (m && !("keepDuplicate" in r && r.keepDuplicate)) {
@@ -394,7 +396,10 @@ function FileImport({ photos = false }: { photos?: boolean }) {
         // what the logbook lacks and the file gives: the other pilots, flight number, remarks…
         const timed = split ?? fill;
         const next = (logged ? detailsFill(built[i]!, timed ?? logged, undefined, r.explicit) : null) ?? timed;
-        if (next) fills.push(next);
+        if (next && logged) {
+          fills.push(next);
+          before.push(logged);
+        }
       } else pairs.push({ rowIndex: r.rowIndex, flight: built[i]! });
     });
     const added = pairs.map((p) => p.flight);
@@ -402,7 +407,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     const after = totalsAfterImport(existing, (await db().t("opening_balances").toArray()) as never, added, [], fills);
     // an airline statement holds every leg of its period: the roster legs it does not hold did not fly as planned
     const leftovers = ep5 ? rosterLeftovers(built.filter((f) => !f.isFstd).map((f) => f.date), matches.flatMap((m) => (m ? [m.flight.id] : [])), existing, self) : [];
-    return { built: added, fills, leftovers, check: checkImport(parsed, pairs, dups, pdfRows ? 1 : 2, dupOf), after };
+    return { built: added, fills, before, leftovers, check: checkImport(parsed, pairs, dups, pdfRows ? 1 : 2, dupOf), after };
   }
 
   // the carried totals the file brings (those not in the logbook yet), added to the totals after the import
@@ -496,8 +501,38 @@ function FileImport({ photos = false }: { photos?: boolean }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reviewing]);
-  const reviewNode = (
-    <>
+  // once the file is read, the page goes to the check: the import button is there, no need to look for it
+  const reviewTop = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (reviewing) reviewTop.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [reviewing]);
+  // said before confirming: what is written on the new flights and on those already logged
+  const changes = useMemo(
+    () => (review ? { added: importChanges(review.built.map((next) => ({ next })), locale), filled: importChanges(review.fills.map((next, i) => ({ prev: review.before[i], next })), locale) } : null),
+    [review, locale],
+  );
+  // everything there is to read about the file, under the import button
+  const reviewNode = (columns: React.ReactNode) => (
+    <div ref={reviewTop} className="scroll-mt-20">
+    <ImportReview
+      rows={parsed}
+      check={review?.check ?? null}
+      firstRow={pdfRows ? 1 : 2}
+      choices={choices}
+      onChoices={setChoices}
+      edits={edits}
+      onEdit={(i, e) => setEdits((all) => ({ ...all, [i]: e }))}
+      onConfirm={run}
+      onCancel={cancel}
+      busy={busy || !airports}
+      fills={review?.fills.length ?? 0}
+      after={review ? withOpenings(review.after) : null}
+      openings={newOpenings(balances ?? [], openingAll).length + openingTakeoffsFill((balances ?? []) as OpeningBalance[], openingAll).length}
+      pageCheck={pdfRows ? pageCheck : null}
+      gear={gear}
+      changes={changes}
+    >
+    {columns}
     {review?.leftovers.length ? (
       <div className="mb-4 rounded-2xl border border-[var(--warning)]/40 bg-[var(--warning)]/10 px-4 py-3 text-sm">
         <p className="font-semibold">{t("leftovers.title", { count: review.leftovers.length })}</p>
@@ -526,24 +561,8 @@ function FileImport({ photos = false }: { photos?: boolean }) {
         ))}
       </div>
     ) : null}
-    <ImportReview
-      rows={parsed}
-      check={review?.check ?? null}
-      firstRow={pdfRows ? 1 : 2}
-      choices={choices}
-      onChoices={setChoices}
-      edits={edits}
-      onEdit={(i, e) => setEdits((all) => ({ ...all, [i]: e }))}
-      onConfirm={run}
-      onCancel={cancel}
-      busy={busy || !airports}
-      fills={review?.fills.length ?? 0}
-      after={review ? withOpenings(review.after) : null}
-      openings={newOpenings(balances ?? [], openingAll).length + openingTakeoffsFill((balances ?? []) as OpeningBalance[], openingAll).length}
-      pageCheck={pdfRows ? pageCheck : null}
-      gear={gear}
-    />
-    </>
+    </ImportReview>
+    </div>
   );
 
   return (
@@ -563,11 +582,11 @@ function FileImport({ photos = false }: { photos?: boolean }) {
       </label>
       {pdfState && <p className={`mt-2 text-sm ${pdfState === "reading" || pdfState === "mapping" ? "text-accent" : "text-[var(--warning)]"}`}>{t(`pdf.${["reading", "mapping", "plan", "unauthorized", "rate_limited", "none", "busy", "timeout", "link", "too_big", "xls", "unreadable"].includes(pdfState) ? pdfState : "error"}`)}</p>}
       {source && <p className="text-sm font-semibold text-accent">{source === "learned" ? t("readLearned") : source === "report" ? t("readReport") : t("readAi", { source })}</p>}
-      {pdfRows && reviewNode}
+      {pdfRows && reviewNode(null)}
       <p className="mt-2 text-xs text-muted">{t("fromApps")}</p>
       {app && (rows || pdfRows) && <p className="mt-2 text-sm font-semibold text-accent">{t("appRecognised", { app })}</p>}
-      {rows && mapping && (
-        <>
+      {rows && mapping && reviewNode(
+          <div className="mb-4">
           <Card title={t("mapping")}>
             <p className="text-sm">{t("autoDetected", { count: recognised, total: rows[0]!.length })}</p>
             {checks.length > 0 && (
@@ -602,8 +621,7 @@ function FileImport({ photos = false }: { photos?: boolean }) {
             </div>
             </details>
           </Card>
-          {reviewNode}
-        </>
+          </div>,
       )}
       <ImportBatches />
       {toastNode}

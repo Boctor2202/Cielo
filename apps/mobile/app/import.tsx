@@ -16,7 +16,7 @@ import { importStep } from "../src/importSteps";
 import { lookupAirport, toIcao } from "../src/airports";
 import { prepareImportedRows, repairTypes, savePrepared, type PreparedImport } from "../src/importer";
 import { ImportReview } from "../src/components/ImportReview";
-import { checkImport, functionForRole, formatDuration, hasOpening, mergePageChecks, newOpenings, openingTakeoffsFill, totalsAfterImport, openingBalanceOf, splitOpeningRows, type ImportCheck, type LogTenOpening, type PageTotalsCheck } from "@cielo/core";
+import { checkImport, importChanges, functionForRole, formatDuration, hasOpening, mergePageChecks, newOpenings, openingTakeoffsFill, totalsAfterImport, openingBalanceOf, splitOpeningRows, type ImportCheck, type LogTenOpening, type PageTotalsCheck } from "@cielo/core";
 import { Button, Card, Row, Screen, Segmented, Txt, tap } from "../src/components/ui";
 import { pickImages } from "../src/pickImage";
 import { useApp } from "../src/state";
@@ -297,6 +297,11 @@ export default function ImportScreen() {
       },
     ]);
   });
+  // said before confirming: what is written on the new flights and on those already logged
+  const changes = useMemo(
+    () => (review ? { added: importChanges(review.prepared.pairs.map((p) => ({ next: p.flight })), app.locale), filled: importChanges(review.prepared.fills, app.locale) } : null),
+    [review, app.locale],
+  );
   const save = async () => {
     if (!review) return;
     setBusy("save");
@@ -361,30 +366,6 @@ export default function ImportScreen() {
     return (
       <View style={{ flex: 1 }}>
       <Screen>
-        {opening.map((o, i) => (
-          <Card key={i}>
-            <Txt variant="small">
-              {t("uimp.openingFound", {
-                total: hm(o.totalMin),
-                split: [o.picMin && `PIC ${hm(o.picMin)}`, o.copilotMin && `${t("uimp.openingCop")} ${hm(o.copilotMin)}`, o.dualMin && `${t("uimp.openingDual")} ${hm(o.dualMin)}`, o.instructorMin && `${t("uimp.openingInstr")} ${hm(o.instructorMin)}`].filter(Boolean).join(" · ").replace(/^(.)/, " — $1"),
-              })}
-            </Txt>
-          </Card>
-        ))}
-        {review?.prepared.leftovers.length ? (
-          <Card>
-            <Txt style={{ fontWeight: "600" }} color={c.warning}>{t("uimp.leftovers", { n: review.prepared.leftovers.length })}</Txt>
-            <Txt variant="small">{t("uimp.leftoversHint")}</Txt>
-            {review.prepared.leftovers.map((f) => (
-              <Row key={f.id} style={{ justifyContent: "space-between" }}>
-                <Txt variant="small" mono style={{ flex: 1 }}>
-                  {formatDate(f.date, app.locale)} · {f.flightNumber ? `${f.flightNumber} · ` : ""}{f.depIcao} → {f.arrIcao}
-                </Txt>
-                <Switch value={!keep.has(f.id)} onValueChange={(v) => setKeep((s) => { const n = new Set(s); if (v) n.delete(f.id); else n.add(f.id); return n; })} />
-              </Row>
-            ))}
-          </Card>
-        ) : null}
         <ImportReview
           rows={rows}
           check={review?.check ?? null}
@@ -410,9 +391,35 @@ export default function ImportScreen() {
               : null
           }
           gear={gear}
+          changes={changes}
           pageCheck={table ? null : pageCheck}
           source={source ? (source === "learned" ? t("uimp.learned") : source === "report" ? t("uimp.report") : source === "LogTen" || source === "Air France · EP4 / EP5" ? t("uimp.reader", { source }) : t("uimp.ai", { source })) : null}
-        />
+        >
+        {opening.map((o, i) => (
+          <Card key={i}>
+            <Txt variant="small">
+              {t("uimp.openingFound", {
+                total: hm(o.totalMin),
+                split: [o.picMin && `PIC ${hm(o.picMin)}`, o.copilotMin && `${t("uimp.openingCop")} ${hm(o.copilotMin)}`, o.dualMin && `${t("uimp.openingDual")} ${hm(o.dualMin)}`, o.instructorMin && `${t("uimp.openingInstr")} ${hm(o.instructorMin)}`].filter(Boolean).join(" · ").replace(/^(.)/, " — $1"),
+              })}
+            </Txt>
+          </Card>
+        ))}
+        {review?.prepared.leftovers.length ? (
+          <Card>
+            <Txt style={{ fontWeight: "600" }} color={c.warning}>{t("uimp.leftovers", { n: review.prepared.leftovers.length })}</Txt>
+            <Txt variant="small">{t("uimp.leftoversHint")}</Txt>
+            {review.prepared.leftovers.map((f) => (
+              <Row key={f.id} style={{ justifyContent: "space-between" }}>
+                <Txt variant="small" mono style={{ flex: 1 }}>
+                  {formatDate(f.date, app.locale)} · {f.flightNumber ? `${f.flightNumber} · ` : ""}{f.depIcao} → {f.arrIcao}
+                </Txt>
+                <Switch value={!keep.has(f.id)} onValueChange={(v) => setKeep((s) => { const n = new Set(s); if (v) n.delete(f.id); else n.add(f.id); return n; })} />
+              </Row>
+            ))}
+          </Card>
+        ) : null}
+        </ImportReview>
       </Screen>
       <CoachLayer />
       </View>

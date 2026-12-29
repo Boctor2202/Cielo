@@ -1751,6 +1751,9 @@
         "afterNow": "now {v} · {d}",
         "nothingNew": "Every flight of this file is already in your logbook: nothing new to import.",
         "comparing": "Comparing with your logbook…",
+        "confirmBoth": "Import {count}, complete {fills}",
+        "newNote": "{count, plural, one {# new flight will be added} other {# new flights will be added}}, with:",
+        "onFlights": "{count, plural, one {# flight} other {# flights}}",
         "fillsNote": "{count, plural, one {# flight already logged will be completed} other {# flights already logged will be completed}} with what the logbook lacks (crew, flight number, remarks…). Nothing you entered is replaced.",
         "confirmFills": "Update {count, plural, one {# flight} other {# flights}} already logged with the file's data",
         "confirmOpening": "Add the previous logbook's totals"

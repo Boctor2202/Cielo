@@ -358,6 +358,20 @@ export const COACH_NEWS: CoachNews[] = [
     ],
   },
   {
+    id: "import.changes",
+    since: "2026-12-29T15:52:00Z",
+    open: { app: "/import", web: "/app/carnet/import" },
+    needs: "write",
+    steps: [next("import.file")],
+    name: ["Imports that say what they add", "L'import dit ce qu'il ajoute", "Der Import sagt, was er ergänzt", "La importación dice lo que añade"],
+    text: [
+      "Before you confirm, an import now lists what it adds and completes: PF, PIC and SIC names, LIFUS, night…",
+      "Avant de confirmer, l'import liste maintenant ce qu'il ajoute et complète : PF, noms de PIC et de SIC, LIFUS, nuit…",
+      "Vor dem Bestätigen listet der Import jetzt auf, was er hinzufügt und ergänzt: PF, PIC- und SIC-Namen, LIFUS, Nacht…",
+      "Antes de confirmar, la importación indica ahora lo que añade y completa: PF, nombres de PIC y SIC, LIFUS, noche…",
+    ],
+  },
+  {
     // to be set to the release of version 1.2
     id: "settings.widgets",
     since: "2027-01-10T09:00:00Z",
