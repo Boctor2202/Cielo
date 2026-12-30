@@ -951,11 +951,9 @@
     "hasAccount": "Bereits ein Konto?",
     "terms": "Mit dem Fortfahren akzeptieren Sie die Nutzungsbedingungen und die Datenschutzerklärung.",
     "password": "Passwort",
-    "password2": "Passwort bestätigen",
     "newPassword": "Neues Passwort",
     "passwordRule": "Mindestens 8 Zeichen.",
     "signIn": "Anmelden",
-    "register": "Mein Konto erstellen",
     "forgot": "Passwort vergessen?",
     "firstPasswordHint": "Bisher per E-Mail-Link angemeldet? Wählen Sie „Passwort vergessen?“, um Ihr Passwort festzulegen.",
     "forgotIntro": "Geben Sie Ihre E-Mail-Adresse ein: Sie erhalten einen Code, um ein neues Passwort festzulegen.",
@@ -973,12 +971,21 @@
     "errCode": "Falscher oder abgelaufener Code. Fordern Sie einen neuen an.",
     "errRate": "Zu viele Versuche. Versuchen Sie es in einigen Minuten erneut.",
     "errPassword": "Das Passwort muss mindestens 8 Zeichen lang sein.",
-    "errMismatch": "Die beiden Passwörter stimmen nicht überein.",
     "errGeneric": "Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es gleich noch einmal.",
     "newPasswordIntro": "Wählen Sie Ihr neues Passwort.",
     "errPwned": "Dieses Passwort taucht in einem bekannten Datenleck auf: Wählen Sie ein anderes.",
-    "agree": "Ich akzeptiere die <terms>Nutzungsbedingungen</terms> und die <privacy>Datenschutzerklärung</privacy>.",
-    "mustAgree": "Um Ihr Konto zu erstellen, akzeptieren Sie die Nutzungsbedingungen und die Datenschutzerklärung."
+    "signupLead": "%TRIAL% Tage kostenlos, alle Funktionen inklusive. Ohne Karte.",
+    "start": "Kostenlos testen",
+    "showPassword": "Anzeigen",
+    "hidePassword": "Verbergen",
+    "agreeNote": "Mit der Erstellung Ihres Kontos akzeptieren Sie die <terms>Nutzungsbedingungen</terms>. Wie wir Ihre Daten verarbeiten, steht in der <privacy>Datenschutzerklärung</privacy>.",
+    "pitch": "Ihr nächster Flug, schon in Ihrem Flugbuch.",
+    "points": [
+      "%TRIAL% Tage kostenlos mit allen Funktionen, ohne Karte",
+      "Übernehmen Sie Ihr altes Flugbuch: LogTen, ForeFlight, mccPILOTLOG, CSV oder Excel",
+      "Auf iPhone, iPad und im Web, immer synchron",
+      "Ihr Flugbuch bleibt lesbar und exportierbar, auch ohne Abo"
+    ]
   },
   "legal": {
     "updated": "Zuletzt aktualisiert",

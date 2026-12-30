@@ -951,11 +951,9 @@
     "hasAccount": "Already have an account?",
     "terms": "By continuing you accept the terms of use and privacy policy.",
     "password": "Password",
-    "password2": "Confirm the password",
     "newPassword": "New password",
     "passwordRule": "At least 8 characters.",
     "signIn": "Sign in",
-    "register": "Create my account",
     "forgot": "Forgot your password?",
     "firstPasswordHint": "Used to sign in with a link sent by e-mail? Choose “Forgot your password?” to create your password.",
     "forgotIntro": "Enter your e-mail: you will receive a code to choose a new password.",
@@ -973,12 +971,21 @@
     "errCode": "Wrong or expired code. Ask for a new one.",
     "errRate": "Too many attempts. Try again in a few minutes.",
     "errPassword": "The password must be at least 8 characters.",
-    "errMismatch": "The two passwords do not match.",
     "errGeneric": "Sign-in did not go through. Please try again in a moment.",
     "newPasswordIntro": "Choose your new password.",
     "errPwned": "This password appears in a known data breach: choose another one.",
-    "agree": "I accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>.",
-    "mustAgree": "To create your account, accept the terms of use and the privacy policy."
+    "signupLead": "%TRIAL% days free, every feature included. No card.",
+    "start": "Start my free trial",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
+    "agreeNote": "By creating your account, you accept the <terms>terms of use</terms>. Your data is handled as described in the <privacy>privacy policy</privacy>.",
+    "pitch": "Your next flight, already in your logbook.",
+    "points": [
+      "%TRIAL% days free with every feature, no card asked",
+      "Bring your old logbook: LogTen, ForeFlight, mccPILOTLOG, CSV or Excel",
+      "On iPhone, iPad and the web, always in sync",
+      "Your logbook stays readable and exportable, even without a subscription"
+    ]
   },
   "legal": {
     "updated": "Last updated",

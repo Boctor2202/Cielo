@@ -951,11 +951,9 @@
     "hasAccount": "¿Ya tiene una cuenta?",
     "terms": "Al continuar, acepta las condiciones de uso y la política de privacidad.",
     "password": "Contraseña",
-    "password2": "Confirme la contraseña",
     "newPassword": "Nueva contraseña",
     "passwordRule": "Al menos 8 caracteres.",
     "signIn": "Iniciar sesión",
-    "register": "Crear mi cuenta",
     "forgot": "¿Ha olvidado su contraseña?",
     "firstPasswordHint": "¿Accedía con un enlace enviado por correo electrónico? Elija «¿Ha olvidado su contraseña?» para crear su contraseña.",
     "forgotIntro": "Introduzca su correo electrónico: recibirá un código para elegir una nueva contraseña.",
@@ -973,12 +971,21 @@
     "errCode": "Código incorrecto o caducado. Solicite uno nuevo.",
     "errRate": "Demasiados intentos. Inténtelo de nuevo dentro de unos minutos.",
     "errPassword": "La contraseña debe tener al menos 8 caracteres.",
-    "errMismatch": "Las dos contraseñas no coinciden.",
     "errGeneric": "No se ha podido iniciar sesión. Inténtelo de nuevo en un momento.",
     "newPasswordIntro": "Elija su nueva contraseña.",
     "errPwned": "Esta contraseña aparece en una filtración de datos conocida: elija otra.",
-    "agree": "Acepto las <terms>condiciones de uso</terms> y la <privacy>política de privacidad</privacy>.",
-    "mustAgree": "Para crear su cuenta, acepte las condiciones de uso y la política de privacidad."
+    "signupLead": "%TRIAL% días gratis, con todas las funciones. Sin tarjeta.",
+    "start": "Empezar la prueba gratuita",
+    "showPassword": "Mostrar",
+    "hidePassword": "Ocultar",
+    "agreeNote": "Al crear su cuenta, acepta las <terms>condiciones de uso</terms>. Sus datos se tratan como explica la <privacy>política de privacidad</privacy>.",
+    "pitch": "Su próximo vuelo, ya en su libro de vuelo.",
+    "points": [
+      "%TRIAL% días gratis con todas las funciones, sin tarjeta",
+      "Traiga su libro anterior: LogTen, ForeFlight, mccPILOTLOG, CSV o Excel",
+      "En iPhone, iPad y la web, siempre sincronizados",
+      "Su libro sigue siendo legible y exportable, incluso sin suscripción"
+    ]
   },
   "legal": {
     "updated": "Última actualización",

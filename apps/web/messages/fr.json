@@ -951,11 +951,9 @@
     "hasAccount": "Déjà un compte ?",
     "terms": "En continuant, vous acceptez les CGU et la politique de confidentialité.",
     "password": "Mot de passe",
-    "password2": "Confirmez le mot de passe",
     "newPassword": "Nouveau mot de passe",
     "passwordRule": "8 caractères au minimum.",
     "signIn": "Se connecter",
-    "register": "Créer mon compte",
     "forgot": "Mot de passe oublié ?",
     "firstPasswordHint": "Vous vous connectiez jusqu'ici avec un lien reçu par e-mail ? Choisissez « Mot de passe oublié » pour créer votre mot de passe.",
     "forgotIntro": "Indiquez votre e-mail : vous recevrez un code pour choisir un nouveau mot de passe.",
@@ -973,12 +971,21 @@
     "errCode": "Code incorrect ou expiré. Demandez-en un nouveau.",
     "errRate": "Trop de tentatives. Réessayez dans quelques minutes.",
     "errPassword": "Le mot de passe doit faire au moins 8 caractères.",
-    "errMismatch": "Les deux mots de passe ne sont pas identiques.",
     "errGeneric": "La connexion n'a pas abouti. Réessayez dans un instant.",
     "newPasswordIntro": "Choisissez votre nouveau mot de passe.",
     "errPwned": "Ce mot de passe figure dans une fuite de données connue : choisissez-en un autre.",
-    "agree": "J'accepte les <terms>conditions d'utilisation</terms> et la <privacy>politique de confidentialité</privacy>.",
-    "mustAgree": "Pour créer votre compte, acceptez les conditions d'utilisation et la politique de confidentialité."
+    "signupLead": "%TRIAL% jours gratuits, toutes les fonctions comprises. Sans carte.",
+    "start": "Commencer l'essai gratuit",
+    "showPassword": "Afficher",
+    "hidePassword": "Masquer",
+    "agreeNote": "En créant votre compte, vous acceptez les <terms>conditions d'utilisation</terms>. Vos données sont traitées comme l'explique la <privacy>politique de confidentialité</privacy>.",
+    "pitch": "Votre prochain vol, déjà dans votre carnet.",
+    "points": [
+      "%TRIAL% jours gratuits avec toutes les fonctions, sans carte bancaire",
+      "Reprenez votre ancien carnet : LogTen, ForeFlight, mccPILOTLOG, CSV ou Excel",
+      "Sur iPhone, iPad et le web, toujours synchronisés",
+      "Votre carnet reste lisible et exportable, même sans abonnement"
+    ]
   },
   "legal": {
     "updated": "Dernière mise à jour",
