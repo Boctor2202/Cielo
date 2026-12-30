@@ -11,16 +11,23 @@ export function generateStaticParams() {
   return IMPORT_PAGES.map((p) => ({ slug: p.slug }));
 }
 
+const UI = {
+  en: { title: (app: string) => `${app} logbook import`, faq: "Questions", vs: (app: string) => `Geardown vs ${app}` },
+  fr: { title: (app: string) => `Importer un carnet ${app}`, faq: "Questions fréquentes", vs: (app: string) => `Geardown ou ${app}` },
+  es: { title: (app: string) => `Importar un libro de ${app}`, faq: "Preguntas frecuentes", vs: (app: string) => `Geardown o ${app}` },
+  de: { title: (app: string) => `${app}-Flugbuch importieren`, faq: "Häufige Fragen", vs: (app: string) => `Geardown oder ${app}` },
+};
+
 const body = (slug: string, locale: string) => {
   const p = IMPORT_PAGES.find((x) => x.slug === slug);
-  return p ? { p, c: locale === "fr" ? p.fr : p.en } : null;
+  return p ? { p, c: p[locale as Locale] } : null;
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale; slug: string }> }) {
   const { locale, slug } = await params;
   const b = body(slug, locale);
   if (!b) return {};
-  return pageMeta(locale, { pathname: "/importer/[slug]", params: { slug } }, { title: locale === "fr" ? `Importer un carnet ${b.p.app}` : `${b.p.app} logbook import`, description: b.c.description, noindex: locale !== "en" && locale !== "fr", locales: ["en", "fr"] });
+  return pageMeta(locale, { pathname: "/importer/[slug]", params: { slug } }, { title: UI[locale].title(b.p.app), description: b.c.description });
 }
 
 export default async function ImportPage({ params }: { params: Promise<{ locale: Locale; slug: string }> }) {
@@ -29,9 +36,9 @@ export default async function ImportPage({ params }: { params: Promise<{ locale:
   const b = body(slug, locale);
   if (!b) notFound();
   const { p, c } = b;
-  const fr = locale === "fr";
-  const s = fr ? IMPORT_STEPS.fr : IMPORT_STEPS.en;
-  const index = fr ? IMPORT_INDEX.fr : IMPORT_INDEX.en;
+  const ui = UI[locale];
+  const s = IMPORT_STEPS[locale];
+  const index = IMPORT_INDEX[locale];
   const href = { pathname: "/importer/[slug]" as const, params: { slug } };
   return (
     <>
@@ -71,12 +78,12 @@ export default async function ImportPage({ params }: { params: Promise<{ locale:
           <Link href="/inscription" className="btn btn-primary">{s.cta}</Link>
           {p.vs && (
             <Link href={{ pathname: "/vs/[slug]", params: { slug: p.vs } }} className="btn btn-secondary">
-              {fr ? `${s.vs} : Geardown ou ${p.app}` : `${s.vs}: Geardown vs ${p.app}`}
+              {`${s.vs}${locale === "fr" ? " " : ""}: ${ui.vs(p.app)}`}
             </Link>
           )}
         </div>
 
-        <h2 className="mt-14 text-2xl font-bold tracking-tight">{fr ? "Questions fréquentes" : "Questions"}</h2>
+        <h2 className="mt-14 text-2xl font-bold tracking-tight">{ui.faq}</h2>
         <div className="mt-6 divide-y divide-border rounded-xl border border-border">
           {c.faq.map((i) => (
             <div key={i.q} className="px-5 py-4">

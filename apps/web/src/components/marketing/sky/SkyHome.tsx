@@ -57,28 +57,38 @@ export function Screen({ name, alt, float = 1, dark = false }: { name: string; a
 
 const split = (s: string) => s.split("|");
 
-/** `copy`: another page under the same sky (the "pilot logbook" landing page) brings its own words. */
-export function SkyHero({ copy }: { copy?: { keyword: string; title: string; subtitle: string; note: string } }) {
+type HeroCopy = { keyword: string; title: string; subtitle: string; note: string; cta: string; quote?: { text: string; name: string; rating?: number } };
+
+/** `copy`: another page under the same sky (the "pilot logbook" landing page) brings its own words. That page is
+ *  where the ads land, so on a phone it is tighter: the app is in sight without scrolling. */
+export function SkyHero({ copy }: { copy?: HeroCopy }) {
   const t = useTranslations("hero");
   const trial = SITE.pricing.trialDays;
   return (
-    <section className="mx-auto grid min-h-[calc(100svh-4rem)] max-w-6xl items-center gap-10 px-5 py-16 sm:px-6 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
+    <section className={`mx-auto grid min-h-[calc(100svh-4rem)] max-w-6xl items-center gap-10 px-5 sm:px-6 lg:grid-cols-[1.25fr_1fr] lg:gap-12 ${copy ? "py-7 sm:py-16" : "py-16"}`}>
       <div>
         {/* the search keywords lead the page's main heading, in every language */}
         <h1>
           <span className="sky-rv block text-xs font-semibold uppercase tracking-[0.2em] text-white/80 sm:text-sm">{copy?.keyword ?? t("keyword")}</span>
-          <span className={`sky-rv d1 mt-4 block max-w-4xl text-balance ${serif.className} text-[2.9rem] font-medium leading-[1.02] tracking-[-0.02em] sm:text-6xl lg:text-[4.2rem]`}>{copy?.title ?? t("title")}</span>
+          <span className={`sky-rv d1 block max-w-4xl text-balance ${serif.className} ${copy ? "mt-3 text-[2.1rem]" : "mt-4 text-[2.9rem]"} font-medium leading-[1.02] tracking-[-0.02em] sm:text-6xl lg:text-[4.2rem]`}>{copy?.title ?? t("title")}</span>
         </h1>
-        <p className={`sky-rv d2 ${lead}`}>{copy?.subtitle ?? t("subtitle")}</p>
-        <div className="sky-rv d2 mt-9 flex flex-wrap items-center gap-4">
+        <p className={`sky-rv d2 ${lead} ${copy ? "max-sm:mt-3 max-sm:text-base max-sm:leading-snug" : ""}`}>{copy?.subtitle ?? t("subtitle")}</p>
+        <div className={`sky-rv d2 flex flex-wrap items-center gap-4 ${copy ? "mt-5 sm:mt-9" : "mt-9"}`}>
           <Link href="/inscription" className="btn min-h-12 !bg-white !px-6 text-base !text-[#0A1626] hover:!bg-white/90">
-            {t("ctaTrial").replace("%TRIAL%", String(trial))} <ArrowRight size={18} aria-hidden />
+            {(copy?.cta ?? t("ctaTrial")).replace("%TRIAL%", String(trial))} <ArrowRight size={18} aria-hidden />
           </Link>
           <StoreBadges soon={false} />
         </div>
-        <p className="sky-rv d2 mt-5 text-sm text-white/70">{(copy?.note ?? t("note")).replace("%TRIAL%", String(trial))}</p>
+        <p className={`sky-rv d2 text-sm ${copy ? "mt-3 text-white/85 sm:mt-5" : "mt-5 text-white/70"}`}>{(copy?.note ?? t("note")).replace("%TRIAL%", String(trial))}</p>
+        {copy?.quote && (
+          <figure className="sky-rv d2 mt-4 max-w-xl border-l-2 border-[#22C55E] pl-3 text-sm leading-snug sm:mt-6">
+            {copy.quote.rating && <div className="text-[#FBBF24]" role="img" aria-label={`${copy.quote.rating}/5`}>{"★".repeat(copy.quote.rating)}</div>}
+            <blockquote className="mt-0.5 text-white/90">“{copy.quote.text}”</blockquote>
+            <figcaption className="mt-0.5 text-white/65">{copy.quote.name}</figcaption>
+          </figure>
+        )}
         {/* on a phone the app rises under the text, as on the previous home page */}
-        <div className="mx-auto mt-10 h-[316px] w-[250px] overflow-hidden pt-4 sm:h-[396px] sm:w-[300px] lg:hidden">
+        <div className={`mx-auto h-[316px] w-[250px] overflow-hidden pt-4 sm:h-[396px] sm:w-[300px] lg:hidden ${copy ? "mt-3 sm:mt-10" : "mt-10"}`}>
           <PhoneCycle />
         </div>
       </div>

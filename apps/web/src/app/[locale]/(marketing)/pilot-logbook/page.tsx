@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { absolute, breadcrumbLd, faqLd, organizationLd, pageMeta, softwareLd } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { PILOT_LOGBOOK } from "@/content/pilot-logbook";
+import { SITE } from "@/config/site";
 import { Pricing } from "@/components/marketing/Pricing";
 import { SkyShell } from "@/components/marketing/sky/SkyShell";
 import { Feature, Screen, SkyEnd, SkyHero, SkyPanel, skySerif, skyH2, SkyTestimonials } from "@/components/marketing/sky/SkyHome";
@@ -19,8 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 /**
  * The landing page of the "pilot logbook" ads (Google Ads, Apple-side links): the home page's look (the same sky,
- * titles and buttons), with the words of the search and a shorter path: the promise, four screens, the reviews, the
- * prices.
+ * titles and buttons), with the words of the search and a shorter path: the promise, the import of the old logbook,
+ * the reviews, the prices, then the other screens.
  */
 export default async function PilotLogbookLanding({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -29,6 +30,11 @@ export default async function PilotLogbookLanding({ params }: { params: Promise<
   preload("/immersive/sky/day-1200.webp", { as: "image", imageSrcSet: "/immersive/sky/day-1200.webp 1x, /immersive/sky/day-2400.webp 2x", fetchPriority: "high" });
   const t = await getTranslations("lp");
   const h = await getTranslations("home2");
+  const price = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(SITE.pricing.basic.yearly);
+  // one sentence of a published review, word for word
+  const review = SITE.testimonials.find((q) => q.name.startsWith("Alexandra"));
+  const excerpt = "A real time-saver and an excellent tool for tracking your aviation experience!";
+  const quote = review?.quote.includes(excerpt) ? { text: excerpt, name: `${review.name} · ${review.role.split(" · ")[0]}`, rating: review.rating } : undefined;
   return (
     <>
       {locale === "en" && (
@@ -42,15 +48,15 @@ export default async function PilotLogbookLanding({ params }: { params: Promise<
         />
       )}
       <SkyShell className={`-mt-16 pt-16 ${skySerif}`}>
-        <SkyHero copy={{ keyword: t("eyebrow"), title: t("title"), subtitle: t("lead"), note: t("note") }} />
+        <SkyHero copy={{ keyword: t("eyebrow"), title: t("title"), subtitle: t("lead"), note: t("note").replace("%PRICE%", price), cta: t("cta"), quote }} />
         <Feature title={h("steps.import.title")} text={h("steps.import.text")} points={(t.raw("points") as string[]).slice(0, 2)} shot={<Screen name="import" alt={h("steps.import.label")} />} />
-        <Feature flip title={h("demo.title")} text={h("demo.text")} points={(t.raw("points") as string[]).slice(2)} shot={<Screen name="logbook" alt={h("showcase.logbook.tab")} float={-1} />} />
-        <Feature mark="dusk" title={h("steps.licences.title")} text={h("steps.licences.text")} shot={<Screen dark name="licenses" alt={h("steps.licences.label")} />} />
-        <Feature mark="night" flip title={h("steps.map.title")} text={h("steps.map.text")} shot={<Screen dark name="map" alt={h("steps.map.label")} float={-1} />} />
         <SkyTestimonials />
         <SkyPanel id="pricing">
           <Pricing />
         </SkyPanel>
+        <Feature flip title={h("demo.title")} text={h("demo.text")} points={(t.raw("points") as string[]).slice(2)} shot={<Screen name="logbook" alt={h("showcase.logbook.tab")} float={-1} />} />
+        <Feature mark="dusk" title={h("steps.licences.title")} text={h("steps.licences.text")} shot={<Screen dark name="licenses" alt={h("steps.licences.label")} />} />
+        <Feature mark="night" flip title={h("steps.map.title")} text={h("steps.map.text")} shot={<Screen dark name="map" alt={h("steps.map.label")} float={-1} />} />
         {locale === "en" && (
           <section className="mx-auto max-w-3xl px-5 py-14 sm:px-6">
             <h2 className={skyH2}>Questions pilots ask before choosing a logbook app</h2>

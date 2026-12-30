@@ -12,9 +12,11 @@ import { LocaleSwitch } from "../LocaleSwitch";
 export function Header() {
   const t = useTranslations("nav");
   const f = useTranslations("features");
-  // the home page and the "pilot logbook" landing page are a sky that turns to night: the sign-up wears it too: their header stays dark in light mode too
+  // the "pilot logbook" landing page is a sky that turns to night, the sign-up wears it too: their header stays dark in
+  // light mode. The home page is white: its header stays light, and the theme switch has nothing to do there.
   const path = usePathname();
-  const sky = ["/", "/pilot-logbook", "/inscription"].includes(path);
+  const sky = ["/pilot-logbook", "/inscription"].includes(path);
+  const home = path === "/";
   // on a phone the trial button stays in sight at the top of every page, except where the pilot signs up or in
   const trial = path !== "/inscription" && path !== "/connexion";
   const [open, setOpen] = useState(false);
@@ -49,7 +51,7 @@ export function Header() {
     { href: "/blog", label: t("blog") },
   ] as const;
   return (
-    <header data-theme={sky ? "dark" : undefined} className="glass sticky top-0 z-40 border-b border-border/70 text-text">
+    <header data-theme={sky ? "dark" : home ? "light" : undefined} className={`sticky top-0 z-40 border-b border-border/70 text-text ${home ? "bg-white" : "glass"}`}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex min-h-11 shrink-0 items-center" aria-label="Geardown">
           <Logo />
@@ -104,7 +106,7 @@ export function Header() {
         </nav>
         <div className="hidden items-center gap-1 md:flex">
           <LocaleSwitch />
-          <ThemeToggle />
+          {!home && <ThemeToggle />}
           <Link href="/connexion" className="btn btn-ghost">
             {t("login")}
           </Link>
@@ -169,7 +171,7 @@ export function Header() {
               {t("trial")}
             </Link>
             <LocaleSwitch />
-            <ThemeToggle />
+            {!home && <ThemeToggle />}
           </div>
         </div>
       )}

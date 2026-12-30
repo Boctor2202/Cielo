@@ -1,13 +1,15 @@
 /**
- * Comparison pages (/vs/<slug>), in English and French (Spanish and German show the English text, like the blog).
+ * Comparison pages (/vs/<slug>), in English and French (Spanish and German texts in vs-intl.ts).
  * Competitor facts come from their public pages as read in December 2026 (`checked`): TO VERIFY before each
  * update, and never state anything about a competitor that is not on its own public pages.
  */
-type Row = { topic: string; geardown: string; them: string };
-type Body = { title: string; description: string; intro: string; rows: Row[]; switchTitle: string; switchText: string[]; faq: { q: string; a: string }[]; note: string };
-export type VsPage = { slug: string; competitor: string; checked: string; en: Body; fr: Body };
+import { VS_INTL } from "./vs-intl";
 
-export const VS_PAGES: VsPage[] = [
+type Row = { topic: string; geardown: string; them: string };
+export type VsBody = { title: string; description: string; intro: string; rows: Row[]; switchTitle: string; switchText: string[]; faq: { q: string; a: string }[]; note: string };
+export type VsPage = { slug: string; competitor: string; checked: string; en: VsBody; fr: VsBody };
+
+const PAGES: VsPage[] = [
   {
     slug: "logten-pro",
     competitor: "LogTen Pro",
@@ -380,3 +382,6 @@ export const VS_PAGES: VsPage[] = [
     },
   },
 ];
+
+/** every page in the four languages of the site */
+export const VS_PAGES = PAGES.map((p) => ({ ...p, ...VS_INTL[p.slug]! }));
