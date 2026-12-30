@@ -224,7 +224,7 @@ Video: `new-year-reel.mp4` · cover: `new-year-cover.jpg`
 
 3, 2, 1… Happy New Year from the flight deck! 🎆
 
-Midnight takes 26 hours to go around the world: from Kiritimati (UTC+14) at 10:00 UTC on 31 December, to the last time zone (UTC-12) at 12:00 UTC on 1 January. And somewhere up there, a crew is flying through every one of them.
+Midnight takes 26 hours to go around the world: from Kiritimati (UTC+14) at 10:00 UTC on 31 December, to the last time zone (UTC-12) at 12:00 UTC on 1 January. And somewhere up there, crews are flying right through it.
 
 To everyone on duty tonight, on standby, in a hotel far from home or on the way back: happy landings in 2027. ✈️
 
