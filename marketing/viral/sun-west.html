@@ -1,0 +1,182 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+<style>
+@font-face{font-family:Manrope;src:url(img/globe/manrope-latin-wght-normal.woff2) format("woff2");font-weight:200 800}
+*{box-sizing:border-box}
+body{background:#040912}
+#gl,#ov,#cf{position:absolute;inset:0}
+.shade{position:absolute;inset:0}
+.a{color:#F5B942}.b{color:#4ADE80}.no{color:#FF6B6B}
+.t{position:absolute;left:0;right:0;text-align:center;font-weight:800;letter-spacing:-.02em;line-height:1.05;text-shadow:0 6px 40px rgba(0,0,0,.75)}
+.flaps{display:inline-flex;gap:.06em;perspective:900px}
+.fl{position:relative;display:inline-block;width:.74em;height:1.16em;line-height:1.16em;border-radius:.12em;background:linear-gradient(180deg,#1b2a40 0 49.2%,#0a1424 49.2% 50.8%,#14213a 50.8%);box-shadow:0 .06em .3em rgba(0,0,0,.55),0 0 0 2px rgba(255,255,255,.07) inset;text-align:center;font-weight:800;letter-spacing:0;text-shadow:none;overflow:hidden}
+.fl.sp{width:.26em;background:none;box-shadow:none}
+.fl:after{content:"";position:absolute;left:0;right:0;top:49.4%;height:3px;background:rgba(0,0,0,.65)}
+.fl.sp:after{display:none}
+.glass{position:absolute;border-radius:44px;background:linear-gradient(160deg,rgba(18,34,58,.86),rgba(7,15,28,.86));box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 0 2px rgba(255,255,255,.1) inset}
+.lb{font-size:32px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#A9BACB}
+.num{font-variant-numeric:tabular-nums}
+.tk{left:60px;right:60px;top:1340px;height:160px;padding:30px 44px}
+.tk .c{position:absolute;top:26px;font-weight:800}.tk .c b{display:block;font-size:72px;line-height:1.05;letter-spacing:-.01em}.tk .c i{font-style:normal;font-size:33px;color:#A9BACB;white-space:nowrap}
+.bar{position:absolute;left:290px;right:290px;top:84px;height:8px;border-radius:4px;background:rgba(255,255,255,.16)}
+.bar u{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#4ADE80;box-shadow:0 0 24px #4ADE80}
+.flash{position:absolute;inset:0;background:#fff;opacity:0}
+#sky{position:absolute;inset:0;width:1080px;height:1920px}
+.v{font-variant-numeric:tabular-nums;font-weight:800}
+.spd{left:60px;right:60px;top:1215px;height:285px}.spd .l{position:absolute;left:46px;font-size:34px;font-weight:800;color:#C4D2E0}.spd .v{position:absolute;right:46px;font-size:52px}
+.spd .tr{position:absolute;left:46px;right:46px;height:18px;border-radius:9px;background:rgba(255,255,255,.12)}.spd .tr u{position:absolute;left:0;top:0;bottom:0;border-radius:9px}
+.lbk{left:60px;right:60px;top:560px;height:520px}.cell{position:absolute;border-radius:26px;background:rgba(4,9,18,.7);box-shadow:0 0 0 3px rgba(255,255,255,.12) inset;padding:20px 28px}.cell b{display:block;margin-top:6px;font-size:58px;font-weight:800;line-height:1.1;white-space:nowrap}
+.ch{position:absolute;width:300px;height:130px;line-height:130px;text-align:center;border-radius:30px;font-size:62px;font-weight:800;background:#E8EEF5;color:#07111F;box-shadow:0 24px 70px rgba(0,0,0,.6);top:1190px}
+</style></head><body>
+<canvas id="gl" width="1080" height="1920"></canvas><canvas id="sky" width="720" height="1280"></canvas>
+<canvas id="ov" width="1080" height="1920"></canvas>
+<div class="shade" id="sh"></div>
+<div class="scene" id="s0">
+  <div class="t" id="k1" style="top:300px;font-size:84px">This pilot sees<br>the sun <span class="a">rise</span></div>
+  <div class="t a" id="k2" style="top:500px;font-size:170px">in the west.</div>
+</div>
+<div class="scene" id="s1">
+  <div class="glass" id="hud" style="left:60px;right:60px;top:265px;height:190px"><div style="position:absolute;left:46px;top:32px"><div class="lb" id="h1"></div><div class="v" id="h2" style="font-size:72px;line-height:1.15"></div></div><div style="position:absolute;right:46px;top:32px;text-align:right"><div class="lb">Outside</div><div class="v" id="h3" style="font-size:72px;line-height:1.15"></div></div></div>
+  <div class="t" id="ev" style="top:500px;font-size:74px"></div>
+  <div class="glass spd" id="sp"><div class="l" style="top:32px">The aircraft</div><div class="v b" id="v1" style="top:18px"></div><div class="tr" style="top:94px"><u id="b1" style="background:#4ADE80"></u></div>
+   <div class="l" id="l2" style="top:158px">The Earth, turning below</div><div class="v a" id="v2" style="top:144px"></div><div class="tr" style="top:220px"><u id="b2" style="background:#F5B942"></u></div></div>
+</div>
+<div class="scene" id="s2"><div class="t" id="m1" style="top:300px;font-size:96px"></div></div>
+<div class="scene" id="s3">
+  <div class="t" id="c0" style="top:290px;font-size:78px">Take-off, local time</div><div class="t" id="c1" style="top:385px;font-size:190px"></div>
+  <div class="t" id="c2" style="top:690px;font-size:78px">Landing, local time</div><div class="t" id="c3" style="top:785px;font-size:190px"></div>
+</div>
+<div class="scene" id="s4">
+  <div class="t" id="q0" style="top:290px;font-size:92px">How much <span class="b">night</span><br>do you log?</div>
+  <div class="glass lbk" id="lb"><div class="lb" style="position:absolute;left:46px;top:34px">Your logbook</div>
+   <div class="cell" style="left:46px;width:408px;top:94px;height:150px"><span class="lb" style="font-size:27px">Flight time</span><b class="v" id="ft"></b></div>
+   <div class="cell" id="cn" style="right:46px;width:408px;top:94px;height:150px"><span class="lb" style="font-size:27px">Night</span><b class="v b" id="nt"></b></div>
+   <canvas id="tl" width="868" height="210" style="position:absolute;left:46px;top:276px"></canvas></div>
+  <div class="ch" id="a0" style="left:60px">0:00</div><div class="ch" id="a1" style="left:390px">2:03</div><div class="ch" id="a2" style="left:720px">9:17</div>
+  <div class="t b" id="w2" style="top:1190px;font-size:62px">Night take-off ✓ &nbsp; Day landing ✓</div>
+  <div class="t" id="w1" style="top:1285px;font-size:46px;font-weight:700;color:#D5DFEA">It only counts while the sun is<br>more than 6° below the horizon.</div>
+  <div class="t" id="w3" style="top:1440px;font-size:33px;letter-spacing:.02em;color:#B9C8D8;font-weight:700">End of civil twilight · EASA FCL.010</div>
+</div>
+<div class="scene" id="s5"><div class="center" style="padding-bottom:120px">
+  <span class="wm" style="font-size:88px" id="e0"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span>
+  <div class="ask" style="font-size:68px" id="e1">Your night time, worked out<br><span class="b">along the route.</span></div>
+  <div class="ask" style="font-size:88px;margin-top:90px" id="e2">0:00, 2:03 or 9:17?<br>What did you say? 👇</div>
+  <div class="soon" style="letter-spacing:.14em" id="e3">Now on the App Store</div>
+</div></div>
+<canvas id="cf" width="1080" height="1920"></canvas><div class="flash" id="fh"></div><canvas id="fx" width="1080" height="1920" style="display:none"></canvas>
+<script src="globe.js"></script><script src="sky.js"></script><script src="common.js"></script>
+<script>
+const $=(i)=>document.getElementById(i), mix=(a,b,x)=>a+(b-a)*x, sm=(x)=>{x=cl(x);return x*x*(3-2*x);}, sm5=(x)=>{x=cl(x);return x*x*x*(x*(6*x-15)+10);};
+const T=[0,4.2,18,24.6,30.4,40.2];window.DURATION=45.5;
+// Illustrative flight on the great circle, constant ground speed: Helsinki 22 Mar 2027 17:25 UTC → Seattle 02:42 UTC
+const DEP=Date.UTC(2027,2,22,17,25),ARR=Date.UTC(2027,2,23,2,42),MIN=(ARR-DEP)/6e4,P=[24.9633,60.3172],Q=[-122.309,47.449],D=180/Math.PI;
+const globe=Globe($('gl')),sky=Sky($('sky'));window.ready=Promise.all([window.ready,globe.ready]);
+const V=globe.vec,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],A=V(...P),B=V(...Q),W=Math.acos(dot(A,B)),KMH=Math.round(W*6371/(MIN/60));
+const at=(f)=>{const p=[0,1,2].map(i=>(Math.sin((1-f)*W)*A[i]+Math.sin(f*W)*B[i])/Math.sin(W));return [Math.atan2(p[1],p[0])*D,Math.asin(p[2])*D];};
+// the sun from the aircraft: height above the geometric horizon and azimuth
+const sun=(m)=>{const [lo,la]=at(m/MIN),s=globe.sunAt(DEP+m*6e4),o=lo/D,a=la/D,e=dot(s,[-Math.sin(o),Math.cos(o),0]),n=dot(s,[-Math.sin(a)*Math.cos(o),-Math.sin(a)*Math.sin(o),Math.cos(a)]);return {el:Math.asin(dot(s,V(lo,la)))*D,az:(Math.atan2(e,n)*D+360)%360};};
+// from cruise altitude (11,000 m) the horizon is 3.4° lower; refraction adds 0.57°
+const dip=(m)=>Math.acos(6371/6382)*D*cl(m/25)*cl((MIN-m)/25),app=(m)=>sun(m).el+dip(m)+.57;
+let NIGHT=0;for(let i=0;i<MIN;i++)if(sun(i+.5).el<-6)NIGHT++;
+const first=(g)=>{for(let m=1;m<MIN;m+=.05)if(g(m))return m;},EN=first(m=>sun(m).el>=-6),SR=first(m=>app(m)+.27>=0),SS=(()=>{for(let m=300;m<MIN;m+=.05)if(app(m)+.27<0)return m;})();
+const hm=(m)=>Math.floor(Math.round(m)/60)+':'+String(Math.round(m)%60).padStart(2,'0'),hh=(m)=>Math.floor(Math.round(m)/60)+' h '+String(Math.round(m)%60).padStart(2,'0');
+const earth=(m)=>1669.8*Math.cos(at(m/MIN)[1]/D);
+window.CUES={EN,SR,SS,NIGHT,KMH,sr:sun(SR),land:sun(MIN),minEarth:Math.min(...[...Array(557).keys()].map(earth))};
+if(NIGHT!==123||hm(MIN)!=='9:17'||sun(MIN).el<-6)throw new Error('night '+NIGHT);
+// split-flap: from string a to b, at time x since the change
+const CH='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function flap(id,a,b,x,col){const n=Math.max(a.length,b.length);a=a.padStart(n);b=b.padStart(n);let h='<span class="flaps">';
+  for(let i=0;i<n;i++){const s=x-i*.045,done=s>.42,ch=a[i]===b[i]?b[i]:s<0?a[i]:done?b[i]:CH[Math.floor(s*24+i*7)%36],k=(!done&&s>0&&a[i]!==b[i])?1-.55*Math.abs(Math.sin(s*24*Math.PI)):1;
+    h+=`<span class="fl${ch===' '&&b[i]===' '?' sp':''}" style="color:${(x>=0&&(done||a[i]===b[i])?col[1]:col[0])}"><span style="display:block;transform:scaleY(${k})">${ch}</span></span>`;}
+  $(id).innerHTML=h+'</span>';}
+const show=(id,x,d=.3)=>{$(id).style.opacity=cl(x/d);};
+const rise=(id,x,d=.5,y=60)=>{$(id).style.opacity=cl(x/.2);$(id).style.transform=`translateY(${y*(1-ease(x/d))}px)`;};
+const slam=(id,x)=>{$(id).style.opacity=cl(x/.08);$(id).style.transform=`scale(${1+1.1*Math.pow(1-cl(x/.26),2)})`;};
+const popIn=(id,x)=>{$(id).style.opacity=cl(x/.12);$(id).style.transform=`scale(${x<0?.6:.6+.4*pop(x/.45)})`;};
+const plane=new Image();plane.src='img/plane-top.png';
+function confetti(t,a,x0,y0){const cx=$('cf').getContext('2d');const u=t-a;if(u<0||u>2.4)return;const col=['#22C55E','#F5B942','#E8EEF5','#4ADE80','#5BA8F5','#FF6B6B'];
+  for(let k=0;k<130;k++){const an=(k*137.5)%360*Math.PI/180,sp=450+(k*53)%900,dr=1-Math.exp(-2.4*u),x=x0+Math.cos(an)*sp*dr*.8,y=y0+Math.sin(an)*sp*dr*.7-180*dr+520*u*u;
+    cx.save();cx.globalAlpha=cl(1-(u-1.5)/.9);cx.translate(x,y);cx.rotate(u*7+k);cx.scale(1,Math.cos(u*9+k));cx.fillStyle=col[k%6];cx.fillRect(-10,-6,20,12);cx.restore();}}
+// minutes into the flight at time t of the reel
+const G0=5.6,G1=18;
+const minute=(t)=>t<T[1]?mix(SR-2,SR+16,t/T[1]):t<T[2]?mix(0,SR-3,(x=>mix(x,sm(x),.4))(cl((t-G0)/(G1-G0-.2)))):t<T[3]?mix(SR-3,335,Math.pow(cl((t-T[2])/(T[3]-T[2])),2)):t<T[4]?mix(335,MIN,sm((t-T[3])/4.3)):MIN;
+const when=(m,a,b)=>{let l=a,h=b;for(let i=0;i<40;i++){const c=(l+h)/2;minute(c)<m?l=c:h=c;}return l;};
+const TE=when(EN,G0,G1),TS=when(SR,T[2],T[3]);Object.assign(window.CUES,{TE,TS});
+function compass(c,az,y,a){c.save();c.globalAlpha=a;const X=(d)=>540+(((d-az+540)%360)-180)*21;
+  const g=c.createLinearGradient(0,0,1080,0);g.addColorStop(0,'rgba(4,9,18,0)');g.addColorStop(.2,'rgba(4,9,18,.72)');g.addColorStop(.8,'rgba(4,9,18,.72)');g.addColorStop(1,'rgba(4,9,18,0)');c.fillStyle=g;c.fillRect(0,y,1080,150);
+  c.textAlign='center';for(let d=Math.ceil((az-28)/5)*5;d<az+28;d+=5){const x=X(d),k=1-Math.pow(Math.abs(x-540)/560,3),w=d===270;c.globalAlpha=a*cl(k);c.strokeStyle=w?'#F5B942':'#E8EEF5';c.lineWidth=w?8:4;c.beginPath();c.moveTo(x,y+6);c.lineTo(x,y+(d%10?26:44));c.stroke();
+    if(d%10===0){const n={270:'W',240:'WSW',250:'WSW',290:'WNW',300:'NW'}[d];c.font=`800 ${w?92:38}px Manrope`;c.fillStyle=w?'#F5B942':'#E8EEF5';c.fillText(w?'W':d+'°',x,y+(w?132:100));}}
+  c.globalAlpha=a;c.fillStyle='#F5B942';c.beginPath();c.moveTo(540,y+2);c.lineTo(518,y-34);c.lineTo(562,y-34);c.fill();c.restore();}
+// the flight deck around the view: glareshield and windshield posts, lit from outside
+function deck(c,a,x,lit,t){c.save();c.globalAlpha=a;const b=6*Math.sin(t*1.1)+3*Math.sin(t*2.3);c.translate(x,b);
+  const post=(p)=>{c.beginPath();p.forEach(([X,Y],i)=>i?c.lineTo(X,Y):c.moveTo(X,Y));c.closePath();c.fill();};
+  c.fillStyle='#05080f';post([[-420,-60],[-60,-60],[52,1600],[-420,1600]]);post([[1500,-60],[1150,-60],[1038,1600],[1500,1600]]);post([[-420,-80],[1500,-80],[1500,120],[540,86],[-420,120]]);
+  const g=c.createLinearGradient(0,1570,0,1990);g.addColorStop(0,'#141a26');g.addColorStop(.18,'#090d16');g.addColorStop(1,'#03050a');c.fillStyle=g;c.beginPath();c.moveTo(-420,1690);c.quadraticCurveTo(540,1510,1500,1690);c.lineTo(1500,2100);c.lineTo(-420,2100);c.fill();
+  c.strokeStyle=`rgba(255,176,92,${.12+.75*lit})`;c.lineWidth=5;c.beginPath();c.moveTo(-420,1690);c.quadraticCurveTo(540,1510,1500,1690);c.stroke();
+  c.strokeStyle=`rgba(255,176,92,${.06+.4*lit})`;c.lineWidth=4;c.beginPath();c.moveTo(-60,-60);c.lineTo(52,1600);c.moveTo(1150,-60);c.lineTo(1038,1600);c.stroke();
+  // the screens' glow under the glareshield
+  for(const [X,col] of [[250,'74,222,128'],[540,'91,168,245'],[830,'74,222,128']]){const r=c.createRadialGradient(X,1900,0,X,1900,190);r.addColorStop(0,`rgba(${col},.3)`);r.addColorStop(1,`rgba(${col},0)`);c.fillStyle=r;c.fillRect(X-200,1690,400,300);}
+  c.restore();}
+function route(c,m,o){const f=m/MIN,alt=(g)=>1+.012*Math.sin(Math.PI*g);c.save();c.globalAlpha=o.on;c.lineCap='round';c.lineJoin='round';
+  // the edge of the night: every place where the sun is 6° below the horizon
+  if(o.edge){const s=globe.sunAt(DEP+m*6e4),n=Math.hypot(s[0],s[1]),u=[-s[1]/n,s[0]/n,0],v=[s[1]*u[2]-s[2]*u[1],s[2]*u[0]-s[0]*u[2],s[0]*u[1]-s[1]*u[0]],cs=Math.sin(-6/D),sn=Math.cos(6/D);
+    for(const [w,a] of [[30,.1],[14,.25],[5,1]]){c.strokeStyle=`rgba(120,160,255,${a*o.edge})`;c.lineWidth=w;c.setLineDash(w===5?[24,16]:[]);c.beginPath();let up=1;for(let k=0;k<=240;k++){const q=k/240*2*Math.PI,p=[0,1,2].map(i=>s[i]*cs+(u[i]*Math.cos(q)+v[i]*Math.sin(q))*sn),[x,y,z]=globe.project(Math.atan2(p[1],p[0])*D,Math.asin(p[2])*D,1.002);if(!z){up=1;continue;}up?c.moveTo(x,y):c.lineTo(x,y);up=0;}c.stroke();}c.setLineDash([]);}
+  const line=(a,b,w,s,dash)=>{c.strokeStyle=s;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();let up=1;for(let i=0;i<=90;i++){const g=mix(a,b,i/90),[x,y,z]=globe.project(...at(g),alt(g));if(!z){up=1;continue;}up?c.moveTo(x,y):c.lineTo(x,y);up=0;}c.stroke();c.setLineDash([]);};
+  line(0,1,4,'rgba(255,255,255,.4)',[4,18]);const N=EN/MIN;
+  const leg=(a,b,col)=>{if(b<=a)return;line(a,b,28,col+'22');line(a,b,15,col+'44');line(a,b,6,col);};leg(0,Math.min(f,N),'#7FA6FF');leg(N,f,'#F5B942');
+  for(const [q,n] of [[P,'HELSINKI'],[Q,'SEATTLE']]){const [x,y,z]=globe.project(...q);if(!z||(o.card&&y>1130))continue;c.fillStyle='#fff';c.beginPath();c.arc(x,y,10,0,7);c.fill();c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=4;c.beginPath();c.arc(x,y,20,0,7);c.stroke();c.font='800 34px Manrope';c.textAlign='center';c.shadowColor='#000';c.shadowBlur=16;c.fillText(n,x,y+66);c.shadowBlur=0;}
+  const x5=o.ring;if(x5>=0&&x5<1){const [x,y]=globe.project(...at(N));for(let k=0;k<3;k++){const q=cl(x5-k*.12);if(!q)continue;c.strokeStyle=`rgba(245,185,66,${(1-q)*.9})`;c.lineWidth=10*(1-q)+1;c.beginPath();c.arc(x,y,q*420,0,7);c.stroke();}}
+  const [x,y]=globe.project(...at(f),alt(f)),g0=Math.max(0,f-.004),g1=Math.min(1,f+.004),p=globe.project(...at(g0),alt(g0)),q=globe.project(...at(g1),alt(g1)),s=165;
+  c.translate(x,y);c.rotate(Math.atan2(q[1]-p[1],q[0]-p[0]));c.shadowColor='rgba(0,0,0,.75)';c.shadowBlur=30;c.shadowOffsetY=22;c.drawImage(plane,-s/2,-s/2,s,s);c.restore();}
+const cam=(m)=>{const f=m/MIN,[lo,la]=at(mix(.05,.95,f)),k=Math.sin(Math.PI*f);return {lon:lo,lat:Math.min(la,80),R:mix(1750,1560,k),cy:mix(970,1260,sm((m-335)/90))};};
+const blend=(a,b,x)=>{let d=b.lon-a.lon;d-=360*Math.round(d/360);return {lon:a.lon+d*x,lat:mix(a.lat,b.lat,x),R:mix(a.R,b.R,x),cy:mix(a.cy,b.cy,x)};};
+// the flight on one line: colour of the sky from take-off to landing, height of the sun above it
+function timeline(x,cur){const c=$('tl').getContext('2d');c.clearRect(0,0,868,210);const n=Math.round(868*x),Y=(e)=>104-e*7.2;
+  for(let i=0;i<n;i+=2){const e=sun(i/867*MIN).el;c.fillStyle=e<-6?'#24407f':e<-.83?'#a8567a':'#F5B942';c.fillRect(i,166,2,40);}
+  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.setLineDash([8,8]);c.beginPath();c.moveTo(0,Y(-6));c.lineTo(868,Y(-6));c.stroke();c.setLineDash([]);
+  c.font='700 24px Manrope';c.fillStyle='#A9BACB';c.textAlign='center';c.fillText('6° below the horizon',470,Y(-6)-12);
+  c.lineWidth=6;c.lineCap='round';for(let i=2;i<n;i+=4){const e=sun(i/867*MIN).el;c.strokeStyle=e<-6?'#7FA6FF':'#F5B942';c.beginPath();c.moveTo(i-4,Y(sun((i-4)/867*MIN<0?0:(i-4)/867*MIN).el));c.lineTo(i,Y(e));c.stroke();}
+  if(n>2){const e=sun(Math.min(MIN,n/867*MIN)).el;c.fillStyle='#fff';c.shadowColor='#F5B942';c.shadowBlur=24;c.beginPath();c.arc(Math.min(n,856),Y(e),11,0,7);c.fill();c.shadowBlur=0;}
+  if(cur>0){const w=EN/MIN*868;c.globalAlpha=cur;c.strokeStyle='#4ADE80';c.lineWidth=6;c.strokeRect(3,163,w-3,44);c.fillStyle='#fff';c.font='800 27px Manrope';c.textAlign='center';c.fillText('NIGHT',w/2,196);c.globalAlpha=1;}}
+window.setT=(t)=>{
+  const cf=$('cf').getContext('2d'),ov=$('ov').getContext('2d');cf.clearRect(0,0,1080,1920);ov.clearRect(0,0,1080,1920);
+  T.forEach((a,i)=>$('s'+i).style.opacity=win(t,a,T[i+1]??999,.3));
+  const m=minute(t),S0=sun(m);
+  // --- which picture: the view from the flight deck, or the globe
+  const inSky=t<T[1]+.35||(t>=T[2]-.35&&t<T[3]+.35)||t>=T[5]-.3;
+  const so=t<T[1]+.35?1-cl((t-T[1]+.05)/.35):t<T[5]-1?Math.min(cl((t-T[2]+.35)/.4),1-cl((t-T[3]+.05)/.35)):cl((t-T[5]+.3)/.6);
+  $('sky').style.opacity=inSky?so:0;
+  const sk=(a,p)=>{const u=t-a;return u<0||u>.5?0:p*Math.exp(-u*9)*Math.sin(u*70);},shake=sk(.75,16)+sk(TE,18)+sk(TS,10)+sk(35.4,14);
+  if(inSky&&so>0){const mm=t<T[1]+.35?mix(SR-2,SR+16,t/T[1]):t>T[5]-1?mix(505,543,(t-T[5])/5.3):t<T[2]?SR-3:minute(Math.min(t,T[3]-.001)),e=app(mm),z=sun(mm);
+    const push=t<T[1]+1?t*.5:t>T[5]-1?0:(t-T[2])*.45;sky.draw({t:(t+3)*1.15,el:e,rel:0,fov:46-push,pitch:t>T[5]-1?5:-2.2+Math.max(0,e-3.5)*.75,roll:1.6*Math.sin(t*.7)});
+    if(t<T[5]-1){deck(ov,so,shake+10*Math.sin(t*.5),cl((e+2)/4),t);compass(ov,z.az,1335,so);}}
+  if(so<1||!inSky){let c=cam(t<T[1]+.35?0:m);if(t<G0+.6)c=blend({lon:40,lat:42,R:900,cy:1000},cam(0),sm5((t-T[1]+.3)/2));
+    let on=t<T[4]?1:1-cl((t-T[4])/.4);if(t>T[4]-.2)c=blend(cam(MIN),{lon:-150-(t-T[4])*3,lat:40,R:1000,cy:1150},sm5((t-T[4]+.2)/2.2));
+    globe.draw({...c,cx:540+shake,utc:DEP+(t<T[1]+.35?0:m)*6e4});
+    route(ov,t<T[1]+.35?0:m,{on:on*(1-(inSky?so:0)),edge:t<T[2]?sm((t-6.6)/1):0,ring:(t-TE)/1.1,card:t>7.6&&t<T[2]});}
+  const dim=t>T[4]?cl((t-T[4])/.5):t>T[3]&&t<T[4]?.55:0,end=cl((t-T[5])/.6);
+  $('sh').style.background=`linear-gradient(180deg,rgba(4,9,18,${.55+.1*dim}) 0,rgba(4,9,18,${.12+.42*dim}) 36%,rgba(4,9,18,${.5*dim+.0}) 64%,rgba(4,9,18,${.35+.25*dim}) 100%)`;
+  $('fh').style.opacity=Math.max(...[TE,TS].map(a=>t<a?0:.28*Math.exp(-(t-a)*7)));$('fh').style.background='#FFE2B0';
+  // --- hook
+  $('k1').style.transform=`scale(${1+.012*t})`;$('k2').style.opacity=cl((t-.55)/.1);$('k2').style.transform=`translateX(${shake}px) scale(${1+1.0*Math.pow(1-cl((t-.5)/.28),2)})`;
+  // --- the chase
+  if(t>=T[1]&&t<T[2]){$('hud').style.transform=`translateY(${-420*(1-ease((t-T[1]-.2)/.6))}px)`;$('h1').textContent=t<G0?'22 March 2027':'Flight time';$('h2').textContent=t<G0?'19:25':hh(m);
+    const n=S0.el<-6;$('h3').textContent=n?'Night':'Twilight';$('h3').style.color=n?'#8FB2FF':'#F5B942';
+    let e='',x=0;const L=[[4.6,'Helsinki. The sun is gone.'],[6.9,'Heading for Seattle,<br>over the <span class="a">Arctic</span>'],[9.9,'Up here, the Earth<br>turns <span class="a">slower</span>'],[TE,'It <span class="a">outruns</span> the night'],[TE+2.7,'And ahead…']];
+    for(const [a,s] of L)if(t>=a){e=s;x=t-a;}$('ev').innerHTML=e;popIn('ev',x);
+    const k=ease((t-7.6)/.7);$('sp').style.opacity=cl((t-7.6)/.3);$('sp').style.transform=`translateY(${260*(1-k)}px)`;const v=earth(m);
+    $('v1').textContent=KMH+' km/h';$('v2').textContent=Math.round(v)+' km/h';$('b1').style.width=KMH/900*100*k+'%';$('b2').style.width=v/900*100*k+'%';$('b2').style.boxShadow='0 0 24px #F5B942';}
+  // --- sunrise in the west
+  if(t>=T[2]-.1&&t<T[3]){let e='',x=0;for(const [a,s] of [[TS,'<span class="a">Sunrise.</span><br>In the west.'],[21.3,'And it moves<br><span class="a">backwards.</span>']])if(t>=a){e=s;x=t-a;}$('m1').innerHTML=e;popIn('m1',x);}
+  // --- the clocks
+  if(t>=T[3]&&t<T[4]+.3){const z=t-T[3];rise('c0',z-.3);flap('c1','     ','19:25',z-.5,['#8FB2FF','#8FB2FF']);$('c1').style.opacity=cl((z-.4)/.2);rise('c2',z-2.3);flap('c3','19:25','19:42',z-3.2,['#8FB2FF','#F5B942']);$('c3').style.opacity=cl((z-2.4)/.2);$('c3').style.transform=`scale(${1+.12*Math.exp(-Math.max(0,z-3.7)*6)*(z>3.7?1:0)})`;}
+  // --- the logbook
+  const z=t-T[4];if(z>0){rise('q0',z-.05);const k=ease((z-.4)/.7);$('lb').style.opacity=cl((z-.4)/.2);$('lb').style.transform=`perspective(1500px) translateY(${260*(1-k)}px) rotateX(${32*(1-k)}deg)`;
+    $('ft').textContent=hm(MIN);const R=5,ok=z>R;$('nt').textContent=ok?hm(NIGHT*sm((z-R)/.5)):'–:––';$('cn').style.boxShadow=`0 0 0 4px ${ok?'#4ADE80':`rgba(74,222,128,${.3+.5*Math.abs(Math.sin(t*4))})`} inset`;
+    timeline(sm((z-1)/3.4),cl((z-R)/.3));
+    ['a0','a1','a2'].forEach((i,j)=>{const a=1.3+j*.18,g=j===1,out=cl((z-R-(g?.75:.05))/.25);$(i).style.opacity=cl((z-a)/.15)*(1-out);$(i).style.background=ok?(g?'#22C55E':'#FF6B6B'):'#E8EEF5';$(i).style.transform=`scale(${(z<a?.6:.6+.4*pop((z-a)/.45))*(ok&&g?1+.14*Math.exp(-(z-R)*5):1)})`;});
+    rise('w2',z-6.1);rise('w1',z-6.5);show('w3',z-7);confetti(t,T[4]+R,800,740);}
+  // --- end
+  const n=t-T[5];$('e0').style.transform=`scale(${n<.1?0:pop((n-.1)/.5)})`;rise('e1',n-.5);popIn('e2',n-1.7);show('e3',n-2.6);
+};
+</script></body></html>

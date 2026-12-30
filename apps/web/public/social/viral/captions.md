@@ -198,3 +198,23 @@ Geardown keeps your logbook dates and times in UTC. On the App Store, link in bi
 Which date did you pick? 👇
 
 #pilotlife #airlinepilot #avgeek #newyearseve #dateline #longhaul #pilotlogbook #easa #pilotsofinstagram
+
+## Sunrise in the west (45.5 s, music and effects)
+Video: `sun-west-reel.mp4` · cover: `sun-west-cover.jpg`
+
+This pilot sees the sun rise in the west. 🌅
+
+Example: Helsinki to Seattle in March, 9 h 17.
+🌍 The Earth's surface turns at 1,670 km/h at the equator, but at only 324 km/h near 79° north.
+✈️ The jet flies west at 827 km/h. It catches up with the sun, which comes up at 291° and then moves from right to left.
+🕢 Take-off 19:25, landing 19:42, local times.
+
+So how much night do you log? Not 0:00, not 9:17: 2:03. Night runs from the end of evening civil twilight, when the sun is 6° below the horizon, wherever the aircraft is at that moment. One night take-off, one day landing: the sun has set again in Seattle, but it's still twilight.
+
+Night as defined in EASA FCL.010. Your authority may set another period.
+
+Geardown works out your night time along the route. On the App Store, link in bio.
+
+0:00, 2:03 or 9:17: what did you say? 👇
+
+#pilotlife #airlinepilot #avgeek #sunrise #arctic #longhaul #pilotlogbook #easa #pilotsofinstagram
