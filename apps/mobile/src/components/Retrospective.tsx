@@ -30,7 +30,7 @@ function useReel(on: boolean) {
       const a = airports().get(c);
       return a ? [a.lat, a.lon] : undefined;
     }, { locale, name: pilot.fullName, country: (c) => airports().get(c)?.country });
-    return r ? `${API_URL}/retro/year-${YEAR}.html?play#${yearReviewFragment(r)}` : null;
+    return r ? `${API_URL}/retro/${YEAR}.html?play#${yearReviewFragment(r)}` : null;
   }, [on, flights, pilot.fullName, locale]);
 
   useEffect(() => {

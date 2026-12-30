@@ -50,7 +50,7 @@ export function Retrospective({ className = "", row = false }: { className?: str
         const a = idx?.get(c);
         return a ? [a.lat, a.lon] : undefined;
       }, { locale, name: me?.fullName, country: (c) => idx?.get(c)?.country });
-      if (live && r) setLive(`/retro/year-${YEAR}.html?play#${yearReviewFragment(r)}`);
+      if (live && r) setLive(`/retro/${YEAR}.html?play#${yearReviewFragment(r)}`);
     })().catch(() => undefined);
     return () => {
       live = false;
