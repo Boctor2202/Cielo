@@ -1924,8 +1924,8 @@
     "roster": {
       "title": "Programación",
       "subtitle": "Su programación, sus escalas y el registro rápido de los vuelos realizados.",
-      "import": "Importar una programación",
-      "importHelp": "Programación en PDF (Leon, AIMS, Netline…), archivo iCal (.ics) exportado de su herramienta de planificación de tripulaciones, o CSV (fecha, salida, llegada, horas).",
+      "import": "Añadir mi programación",
+      "importHelp": "Programación en PDF (Leon, AIMS, Netline…), archivo iCal (.ics) exportado de su herramienta de planificación de tripulaciones, o CSV (fecha, salida, llegada, horas). Hay que repetirlo con cada nueva programación.",
       "pdf": {
         "reading": "Leyendo el PDF…",
         "nothingNew": "Nada nuevo en esta programación: todas las actividades ya están en su calendario.",
@@ -1942,7 +1942,6 @@
       },
       "addEvent": "Añadir evento",
       "sync": "Sincronizar",
-      "syncNone": "Ninguna programación vinculada: suscríbase al enlace de su calendario en Importar.",
       "syncFailed": "La sincronización ha fallado: inténtelo de nuevo en un momento.",
       "today": "Hoy",
       "month": "Mes",
@@ -1974,15 +1973,15 @@
       "optionHint": "Opción: prevista pero aún no confirmada. Queda fuera de sus límites de tiempo de actividad y de sus escalas hasta que se confirme (una nueva edición de la programación, o el botón de abajo).",
       "confirmOption": "Marcar como confirmada",
       "feed": {
-        "title": "Suscribirse a un calendario",
+        "title": "Conectar mi programación",
         "help": "Pegue el enlace de un calendario que contenga su programación: Geardown lo lee ahora y después cada hora, en la app y en la web. Las entradas personales (sin ruta ni término de actividad) se descartan.",
         "placeholder": "webcal://… o https://….ics",
-        "subscribe": "Suscribirse",
+        "subscribe": "Conectar",
         "syncing": "Leyendo el calendario…",
         "syncNow": "Sincronizar ahora",
-        "remove": "Cancelar la suscripción",
+        "remove": "Desconectar",
         "removeConfirm": "¿Dejar de sincronizar este calendario? Sus actividades aún no voladas saldrán de la programación.",
-        "last": "Sincronizado {when}",
+        "last": "Se actualiza solo · leído {when}",
         "never": "Aún no sincronizado",
         "done": "{added} añadidas · {updated} actualizadas · {removed} eliminadas",
         "how": "Dónde encontrar el enlace",
@@ -2006,7 +2005,9 @@
       "sumStandby": "{n, plural, one {imaginaria} other {imaginarias}}",
       "sumSim": "{n, plural, one {simulador} other {simuladores}}",
       "sumLeave": "{n, plural, one {día de vacaciones} other {días de vacaciones}}",
-      "sumTitle": "Este mes"
+      "sumTitle": "Este mes",
+      "importTitle": "Importar un archivo",
+      "importDrop": "Suelte un archivo PDF, iCal o CSV, o haga clic para elegirlo"
     },
     "layover": {
       "title": "Escala {icao}",

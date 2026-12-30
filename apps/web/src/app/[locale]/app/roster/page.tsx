@@ -31,7 +31,6 @@ const KIND_STYLE: Record<RosterEventKind, string> = {
 export default function RosterPage() {
   const t = useTranslations("app.roster");
   const tc = useTranslations("common");
-  const ti = useTranslations("app.import");
   const router = useRouter();
   const locale = useLocale();
   const events = useTable("roster_events");
@@ -194,9 +193,11 @@ export default function RosterPage() {
         subtitle={t("subtitle")}
         actions={
           <>
-            <button type="button" className="btn btn-secondary btn-sm" disabled={!feeds.length || syncing} title={feeds.length ? undefined : t("syncNone")} onClick={() => void syncAll()}>
-              {syncing ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} {t("sync")}
-            </button>
+            {feeds.length ? (
+              <button type="button" className="btn btn-secondary btn-sm" disabled={syncing} onClick={() => void syncAll()}>
+                {syncing ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} {t("sync")}
+              </button>
+            ) : null}
             <button type="button" className="btn btn-secondary btn-sm" data-coach="roster.open" onClick={() => setImportOpen(true)}><Upload size={15} /> {t("import")}</button>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setEdit({ kind: "FLIGHT", startUtc: `${today}T08:00:00.000Z`, endUtc: `${today}T10:00:00.000Z` })}><Plus size={15} /> {t("addEvent")}</button>
           </>
@@ -301,11 +302,12 @@ export default function RosterPage() {
       </Modal>
 
       <Modal open={importOpen} onClose={() => setImportOpen(false)} title={t("import")}>
-        <p className="mb-4 text-sm text-muted">{t("importHelp")}</p>
-        <DropZone accept=".ics,.csv,.txt,.pdf" onFile={(f) => void onFile(f)} label={ti("drop")} />
-        {reading ? <p className="mt-3 text-sm text-muted">{t("pdf.reading")}</p> : null}
+        <CalendarFeeds onSynced={(msg) => toast(msg)} />
         <div className="mt-6 border-t border-border pt-5">
-          <CalendarFeeds onSynced={(msg) => toast(msg)} />
+          <h3 className="flex items-center gap-2 font-semibold"><Upload size={17} className="text-accent" aria-hidden /> {t("importTitle")}</h3>
+          <p className="mb-4 mt-3 text-sm text-muted">{t("importHelp")}</p>
+          <DropZone accept=".ics,.csv,.txt,.pdf" onFile={(f) => void onFile(f)} label={t("importDrop")} />
+          {reading ? <p className="mt-3 text-sm text-muted">{t("pdf.reading")}</p> : null}
         </div>
       </Modal>
 

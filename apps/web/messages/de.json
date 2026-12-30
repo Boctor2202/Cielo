@@ -1924,8 +1924,8 @@
     "roster": {
       "title": "Dienstplan",
       "subtitle": "Ihr Plan, Ihre Layovers und die schnelle Erfassung durchgeführter Flüge.",
-      "import": "Plan importieren",
-      "importHelp": "PDF-Dienstplan (Leon, AIMS, Netline…), aus Ihrem Crew-Planungssystem exportierte iCal-Datei (.ics) oder CSV (Datum, Abflug, Ankunft, Zeiten).",
+      "import": "Dienstplan hinzufügen",
+      "importHelp": "PDF-Dienstplan (Leon, AIMS, Netline…), aus Ihrem Crew-Planungssystem exportierte iCal-Datei (.ics) oder CSV (Datum, Abflug, Ankunft, Zeiten). Bei jedem neuen Dienstplan zu wiederholen.",
       "pdf": {
         "reading": "PDF wird gelesen…",
         "nothingNew": "Nichts Neues in diesem Dienstplan: Jeder Dienst ist bereits in Ihrem Kalender.",
@@ -1942,7 +1942,6 @@
       },
       "addEvent": "Ereignis hinzufügen",
       "sync": "Synchronisieren",
-      "syncNone": "Kein Dienstplan verknüpft: Abonnieren Sie Ihren Kalenderlink unter Import.",
       "syncFailed": "Die Synchronisierung ist fehlgeschlagen: Versuchen Sie es gleich erneut.",
       "today": "Heute",
       "month": "Monat",
@@ -1974,15 +1973,15 @@
       "optionHint": "Option: geplant, aber noch nicht bestätigt. Sie bleibt bei Ihren Dienstzeitgrenzen und Layovers unberücksichtigt, bis sie bestätigt ist (ein neuer Ausdruck des Dienstplans oder die Schaltfläche unten).",
       "confirmOption": "Als bestätigt markieren",
       "feed": {
-        "title": "Kalender abonnieren",
+        "title": "Dienstplan verbinden",
         "help": "Fügen Sie den Link eines Kalenders ein, der Ihren Dienstplan enthält: Geardown liest ihn sofort und danach stündlich, in der App und auf der Website. Private Einträge (ohne Strecke, ohne Dienstbegriff) werden ausgelassen.",
         "placeholder": "webcal://… oder https://….ics",
-        "subscribe": "Abonnieren",
+        "subscribe": "Verbinden",
         "syncing": "Kalender wird gelesen…",
         "syncNow": "Jetzt synchronisieren",
-        "remove": "Abo beenden",
+        "remove": "Trennen",
         "removeConfirm": "Synchronisierung dieses Kalenders beenden? Seine noch nicht geflogenen Dienste verlassen den Dienstplan.",
-        "last": "Synchronisiert {when}",
+        "last": "Aktualisiert sich selbst · gelesen {when}",
         "never": "Noch nicht synchronisiert",
         "done": "{added} hinzugefügt · {updated} aktualisiert · {removed} entfernt",
         "how": "Wo Sie den Link finden",
@@ -2006,7 +2005,9 @@
       "sumStandby": "{n, plural, one {Bereitschaft} other {Bereitschaften}}",
       "sumSim": "{n, plural, one {Simulator} other {Simulatoren}}",
       "sumLeave": "{n, plural, one {Urlaubstag} other {Urlaubstage}}",
-      "sumTitle": "Dieser Monat"
+      "sumTitle": "Dieser Monat",
+      "importTitle": "Datei importieren",
+      "importDrop": "PDF-, iCal- oder CSV-Datei ablegen oder zum Auswählen klicken"
     },
     "layover": {
       "title": "Layover {icao}",
