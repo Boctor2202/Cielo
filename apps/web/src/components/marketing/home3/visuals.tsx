@@ -74,20 +74,26 @@ export function Flights() {
   );
 }
 
-const at = (lon: number, lat: number) => [Math.round((lon + 12) * 13.5 + 14), Math.round((55 - lat) * 14 + 10)] as const;
-const HUB = at(2.4, 48.7);
-const DESTINATIONS = [at(6.1, 46.2), at(-9.1, 38.8), at(23.9, 37.9), at(-0.45, 51.5), at(-3.6, 40.5), at(12.25, 41.8), at(11.8, 48.35), at(14.3, 50.1)];
-const DOTS = Array.from({ length: 29 }, (_, x) => 12 + x * 18).flatMap((x) => Array.from({ length: 15 }, (_, y) => [x, 12 + y * 18] as const));
+/* The background is a Google map (public/home/map-<locale>.webp), 520×276 around this centre at this zoom: airports are
+ * placed with the same Web Mercator projection so they fall on their cities. */
+const CENTER = { lat: 45.3, lon: 7.4 };
+const WORLD = 256 * 2 ** 4.05;
+const mercator = (lat: number) => 0.5 - Math.log(Math.tan(((45 + lat / 2) * Math.PI) / 180)) / (2 * Math.PI);
+const at = (lon: number, lat: number) =>
+  [Math.round(260 + ((lon - CENTER.lon) / 360) * WORLD), Math.round(138 + (mercator(lat) - mercator(CENTER.lat)) * WORLD)] as const;
+const HUB = at(2.55, 49.0);
+const DESTINATIONS = [at(6.1, 46.24), at(-9.13, 38.78), at(23.94, 37.94), at(-0.46, 51.47), at(-3.57, 40.47), at(12.25, 41.8), at(11.79, 48.35), at(14.26, 50.1)];
 
 export function Career() {
   const t = useTranslations("home3");
-  const number = new Intl.NumberFormat(useLocale());
+  const locale = useLocale();
+  const number = new Intl.NumberFormat(locale);
   return (
     <>
-      <svg viewBox="0 0 520 276" role="img" aria-label={t("routesAlt")} className="h3-map">
-        {DOTS.map(([x, y]) => (
-          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.3" fill="rgba(255,255,255,.13)" />
-        ))}
+      <div className="h3-map">
+        {/* a static capture of Google Maps, with Google's logo and attribution as its terms require */}
+        <img src={`/home/map-${locale}.webp`} width={1560} height={828} alt="" loading="lazy" />
+        <svg viewBox="0 0 520 276" role="img" aria-label={t("routesAlt")}>
         {DESTINATIONS.map(([x, y], i) => (
           <g key={`${x}-${y}`}>
             <path className="h3-route" style={{ animationDelay: `${i * 0.15}s` }} d={`M${HUB[0]} ${HUB[1]} Q${(HUB[0] + x) / 2} ${(HUB[1] + y) / 2 - 34} ${x} ${y}`} fill="none" stroke="#3ee08f" strokeWidth="2" strokeLinecap="round" pathLength={1} />
@@ -95,7 +101,8 @@ export function Career() {
           </g>
         ))}
         <circle className="h3-ping" cx={HUB[0]} cy={HUB[1]} r="7" fill="#3ee08f" />
-      </svg>
+        </svg>
+      </div>
       <div className="h3-figures">
         {[[140675, "NM"], [21, t("airports")], [11, t("countries")]].map(([n, label]) => (
           <div key={label}><b>{number.format(n as number)}</b> <span>{label}</span></div>
