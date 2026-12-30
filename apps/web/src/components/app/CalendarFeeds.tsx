@@ -55,6 +55,8 @@ export function CalendarFeeds({ onSynced }: { onSynced: (msg: string) => void })
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm"
+                  aria-label={t("syncNow")}
+                  title={t("syncNow")}
                   disabled={busy !== null}
                   onClick={async () => {
                     setBusy(f.id);
@@ -65,7 +67,7 @@ export function CalendarFeeds({ onSynced }: { onSynced: (msg: string) => void })
                     else report(r);
                   }}
                 >
-                  {busy === f.id ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} {t("syncNow")}
+                  {busy === f.id ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
                 </button>
                 <button type="button" className="btn btn-ghost btn-sm text-[var(--warning)]" aria-label={t("remove")} title={t("remove")} onClick={async () => window.confirm(t("removeConfirm")) && (await unsubscribeFeed(f), setFeeds((x) => x.filter((y) => y.id !== f.id)))}>
                   <Trash2 size={14} />

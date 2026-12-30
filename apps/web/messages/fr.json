@@ -1924,8 +1924,8 @@
     "roster": {
       "title": "Roster",
       "subtitle": "Votre planning, vos escales et la création rapide des vols effectués.",
-      "import": "Importer un planning",
-      "importHelp": "Roster PDF (Leon, AIMS, Netline…), fichier iCal (.ics) exporté de votre outil de planning, ou CSV (date, départ, arrivée, heures).",
+      "import": "Ajouter mon planning",
+      "importHelp": "Roster PDF (Leon, AIMS, Netline…), fichier iCal (.ics) exporté de votre outil de planning, ou CSV (date, départ, arrivée, heures). À refaire à chaque nouveau planning.",
       "pdf": {
         "reading": "Lecture du PDF…",
         "nothingNew": "Rien de nouveau dans ce roster : tous les services sont déjà dans votre calendrier.",
@@ -1942,7 +1942,6 @@
       },
       "addEvent": "Ajouter un événement",
       "sync": "Synchroniser",
-      "syncNone": "Aucun roster rattaché : abonnez-vous au lien de votre calendrier dans Importer.",
       "syncFailed": "La synchronisation a échoué : réessayez dans un instant.",
       "today": "Aujourd'hui",
       "month": "Mois",
@@ -1974,15 +1973,15 @@
       "optionHint": "Option : prévue mais pas encore confirmée. Elle n'entre ni dans vos limites FTL ni dans vos escales tant qu'elle n'est pas confirmée (nouvel import du roster ou bouton ci-dessous).",
       "confirmOption": "Marquer confirmée",
       "feed": {
-        "title": "S'abonner à un calendrier",
+        "title": "Connecter mon roster",
         "help": "Collez le lien d'un calendrier qui contient votre roster : Geardown le lit maintenant puis toutes les heures, dans l'app et sur le site. Les entrées personnelles (sans trajet ni mot de service) sont ignorées.",
         "placeholder": "webcal://… ou https://….ics",
-        "subscribe": "S'abonner",
+        "subscribe": "Connecter",
         "syncing": "Lecture du calendrier…",
         "syncNow": "Synchroniser",
-        "remove": "Se désabonner",
+        "remove": "Déconnecter",
         "removeConfirm": "Arrêter de synchroniser ce calendrier ? Ses services pas encore volés quittent le roster.",
-        "last": "Synchronisé {when}",
+        "last": "Se met à jour tout seul · lu {when}",
         "never": "Pas encore synchronisé",
         "done": "{added} ajoutés · {updated} modifiés · {removed} retirés",
         "how": "Où trouver le lien",
@@ -2006,7 +2005,9 @@
       "sumStandby": "{n, plural, one {réserve} other {réserves}}",
       "sumSim": "{n, plural, one {simulateur} other {simulateurs}}",
       "sumLeave": "{n, plural, one {jour de congé} other {jours de congé}}",
-      "sumTitle": "Ce mois-ci"
+      "sumTitle": "Ce mois-ci",
+      "importTitle": "Importer un fichier",
+      "importDrop": "Déposez un fichier PDF, iCal ou CSV, ou cliquez pour choisir"
     },
     "layover": {
       "title": "Escale {icao}",

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Alert, Pressable, SectionList, View } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -10,8 +10,7 @@ import { useApp } from "../../src/state";
 import { KIND_ICON, dutyColor } from "../../src/components/NextDuties";
 import { RosterPdfError, pickAndImportRoster } from "../../src/rosterImport";
 import { Requires } from "../../src/components/Access";
-import { CalendarFeedsCard } from "../../src/components/CalendarFeedsCard";
-import { feedRosters, syncFeed } from "../../src/calendarFeeds";
+import { RosterSources } from "../../src/components/RosterSources";
 import { space, useTheme } from "../../src/theme";
 
 export default function Roster() {
@@ -34,29 +33,6 @@ function RosterScreen() {
   // Month: the calendar of one month, and the duties of the day touched in it
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const [selDay, setSelDay] = useState(() => new Date().toISOString().slice(0, 10));
-  // the calendar links subscribed to: read again from the top of the screen (greyed out without one)
-  const [feedCount, setFeedCount] = useState(0);
-  const [syncing, setSyncing] = useState(false);
-  useEffect(() => {
-    void feedRosters(store).then((r) => setFeedCount(r.length));
-  }, [store, rosterEvents]);
-  const syncAll = async () => {
-    setSyncing(true);
-    const sum = { added: 0, updated: 0, removed: 0 };
-    let failed = false;
-    try {
-      for (const f of await feedRosters(store)) {
-        const r = await syncFeed(store, pilot, f, session?.access_token).catch(() => ({ error: "upstream" as const }));
-        if ("error" in r) failed = true;
-        else (sum.added += r.added, sum.updated += r.updated, sum.removed += r.removed);
-      }
-      await reload();
-    } finally {
-      setSyncing(false);
-    }
-    Alert.alert(t("roster.feed.title"), failed ? t("roster.syncFailed") : t("roster.feed.done", sum));
-  };
-
   // read-only without a live subscription: the roster stays visible, adding / importing opens the plans
   const addEvent = () => (access.canWrite ? router.push({ pathname: "/roster/[id]", params: { id: "new" } }) : router.push("/subscription"));
   const importRoster = async () => {
@@ -135,16 +111,7 @@ function RosterScreen() {
             {when === "month" ? (
               <RosterMonth events={rosterEvents} month={month} onMonth={setMonth} selected={selDay} onSelect={setSelDay} kindColor={kindColor} />
             ) : null}
-            {when !== "month" ? (
-              <>
-            <Row style={{ gap: space.sm }}>
-              <Button style={{ flex: 1 }} kind="secondary" small title={feedCount ? t("roster.sync") : t("roster.syncNone")} loading={syncing} disabled={!feedCount || syncing} onPress={() => void syncAll()} />
-              <Button style={{ flex: 1 }} kind="secondary" small title={t("roster.import")} loading={importing} onPress={() => void importRoster()} />
-            </Row>
-            <Txt variant="small" style={{ textAlign: "center" }}>{t("roster.importHint")}</Txt>
-            <CalendarFeedsCard />
-              </>
-            ) : null}
+            {when !== "month" ? <RosterSources onImport={() => void importRoster()} importing={importing} /> : null}
           </View>
         }
         ListEmptyComponent={when === "month" ? <Txt variant="small" style={{ textAlign: "center", marginTop: space.md }}>{t("roster.noDuty")}</Txt> : when === "next" ? <EmptyState title={t("roster.empty")} hint={t("roster.emptyHintMobile")} /> : <EmptyState title={t("roster.pastEmpty")} />}

@@ -1924,8 +1924,8 @@
     "roster": {
       "title": "Roster",
       "subtitle": "Your schedule, your layovers and quick logging of completed flights.",
-      "import": "Import a schedule",
-      "importHelp": "PDF roster (Leon, AIMS, Netline…), iCal (.ics) file exported from your crew planning tool, or CSV (date, departure, arrival, times).",
+      "import": "Add my roster",
+      "importHelp": "PDF roster (Leon, AIMS, Netline…), iCal (.ics) file exported from your crew planning tool, or CSV (date, departure, arrival, times). To do again for each new roster.",
       "pdf": {
         "reading": "Reading the PDF…",
         "nothingNew": "Nothing new in this roster: every duty is already in your calendar.",
@@ -1942,7 +1942,6 @@
       },
       "addEvent": "Add event",
       "sync": "Sync",
-      "syncNone": "No roster linked: subscribe to your calendar link in Import.",
       "syncFailed": "The sync failed: try again in a moment.",
       "today": "Today",
       "month": "Month",
@@ -1974,15 +1973,15 @@
       "optionHint": "Option: planned but not confirmed yet. It is left out of your duty-time limits and layovers until it is confirmed (a new print of the roster, or the button below).",
       "confirmOption": "Mark as confirmed",
       "feed": {
-        "title": "Subscribe to a calendar",
+        "title": "Connect my roster",
         "help": "Paste the link of a calendar that holds your roster: Geardown reads it now, then again every hour, in the app and on the website. Personal entries (no route, no duty word) are left out.",
         "placeholder": "webcal://… or https://….ics",
-        "subscribe": "Subscribe",
+        "subscribe": "Connect",
         "syncing": "Reading the calendar…",
         "syncNow": "Sync now",
-        "remove": "Unsubscribe",
+        "remove": "Disconnect",
         "removeConfirm": "Stop syncing this calendar? Its duties not yet flown leave the roster.",
-        "last": "Synced {when}",
+        "last": "Updates by itself · read {when}",
         "never": "Not synced yet",
         "done": "{added} added · {updated} updated · {removed} removed",
         "how": "Where to find the link",
@@ -2006,7 +2005,9 @@
       "sumStandby": "{n, plural, one {standby} other {standbys}}",
       "sumSim": "{n, plural, one {simulator} other {simulators}}",
       "sumLeave": "{n, plural, one {day of leave} other {days of leave}}",
-      "sumTitle": "This month"
+      "sumTitle": "This month",
+      "importTitle": "Import a file",
+      "importDrop": "Drop a PDF, iCal or CSV file, or click to choose one"
     },
     "layover": {
       "title": "Layover {icao}",
