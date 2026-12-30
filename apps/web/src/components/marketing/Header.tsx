@@ -51,7 +51,7 @@ export function Header() {
     { href: "/blog", label: t("blog") },
   ] as const;
   return (
-    <header data-theme={sky ? "dark" : home ? "light" : undefined} className={`sticky top-0 z-40 border-b border-border/70 text-text ${home ? "bg-white" : "glass"}`}>
+    <header data-theme={sky || home ? "dark" : undefined} className={`sticky top-0 z-40 border-b border-border/70 text-text ${home ? "bg-black" : "glass"}`}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex min-h-11 shrink-0 items-center" aria-label="Geardown">
           <Logo className="max-[380px]:text-[17px]! text-[21px]! md:text-[17px]! lg:text-[25px]!" />
@@ -116,7 +116,7 @@ export function Header() {
         </div>
         <div className="flex items-center gap-1 md:hidden">
           {trial && (
-            <Link href="/inscription" className="btn btn-primary !px-3 text-sm max-[350px]:!hidden">
+            <Link href="/inscription" className="btn btn-primary !px-3 text-sm max-[400px]:!px-2.5 max-[350px]:!hidden">
               {t("trial")}
             </Link>
           )}
