@@ -4874,7 +4874,8 @@
     ],
     "ctaWeb": "Kostenlos im Web starten",
     "ctaDemo": "Demo ansehen",
-    "note": "%TRIAL% Tage kostenlos · Ohne Karte · Ihr Flugbuch bleibt Ihres",
+    "note": "Von einem Piloten entwickelt · Ab %PRICE% pro Jahr · %TRIAL% Tage gratis, ohne Karte",
+    "cta": "%TRIAL% Tage gratis testen",
     "more": "Alles, was Geardown kann →"
   }
 }

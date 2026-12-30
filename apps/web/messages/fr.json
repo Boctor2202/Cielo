@@ -4874,7 +4874,8 @@
     ],
     "ctaWeb": "Commencer gratuitement sur le web",
     "ctaDemo": "Voir la démo",
-    "note": "%TRIAL% jours gratuits · Sans carte · Votre carnet reste à vous",
+    "note": "Créé par un pilote · Dès %PRICE% par an · %TRIAL% jours gratuits, sans carte",
+    "cta": "Essayer %TRIAL% jours gratuits",
     "more": "Tout ce que fait Geardown →"
   }
 }

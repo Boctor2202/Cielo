@@ -4874,7 +4874,8 @@
     ],
     "ctaWeb": "Start free on the web",
     "ctaDemo": "See the demo",
-    "note": "%TRIAL% days free · No card · Your logbook stays yours",
+    "note": "Built by a pilot · From %PRICE% a year · %TRIAL% days free, no card",
+    "cta": "Try free for %TRIAL% days",
     "more": "Everything Geardown does →"
   }
 }
