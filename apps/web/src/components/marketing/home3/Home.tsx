@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { ArrowRight } from "lucide-react";
+import { SkyDecor } from "./SkyDecor";
 import { Inter_Tight } from "next/font/google";
 import { useLocale, useMessages, useTranslations } from "next-intl";
 import { moneyTag } from "@cielo/core";
@@ -57,6 +58,7 @@ export function Home() {
   return (
     <div className={`h3 ${font.className}`}>
       <section className="h3-hero">
+        <SkyDecor />
         <div aria-hidden className="h3-halo" />
         <div className="h3-wrap">
           {/* the search words lead the page's main heading */}

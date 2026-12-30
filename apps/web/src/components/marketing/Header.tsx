@@ -54,7 +54,7 @@ export function Header() {
     <header data-theme={sky ? "dark" : home ? "light" : undefined} className={`sticky top-0 z-40 border-b border-border/70 text-text ${home ? "bg-white" : "glass"}`}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex min-h-11 shrink-0 items-center" aria-label="Geardown">
-          <Logo />
+          <Logo className="max-[380px]:text-[17px]! text-[21px]! md:text-[17px]! lg:text-[25px]!" />
         </Link>
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
           <div ref={box} className="relative" onMouseEnter={show} onMouseLeave={hide}>

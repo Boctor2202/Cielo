@@ -2,7 +2,32 @@
 .h3 { container-type: inline-size; overflow-x: clip; background: #fff; color: #07142b; color-scheme: light; }
 /* the site sets #main h1/h2 wide in Archivo: the home page keeps its own type */
 #main .h3 :is(h1, h2):where(:not(.h3-panel *)) { font-family: inherit; font-stretch: normal; font-weight: 800; letter-spacing: -.035em; }
-.h3 h1 > span.h3-h1 { letter-spacing: -.045em; }
+.h3 h1 > span.h3-decor { position: absolute; left: 0; right: 0; top: 0; height: 760px; overflow: hidden; pointer-events: none; }
+.h3-cloud { position: absolute; display: block; border-radius: 999px; background: #fff; filter: blur(26px); opacity: .9; animation: h3-drift 24s ease-in-out infinite alternate; }
+.h3-cloud-1 { width: 320px; height: 90px; left: -60px; top: 70px; }
+.h3-cloud-2 { width: 260px; height: 80px; right: 4%; top: 36px; animation-delay: -9s; }
+.h3-cloud-3 { width: 380px; height: 100px; right: -90px; top: 440px; animation-delay: -15s; }
+.h3-cloud-4 { width: 240px; height: 70px; left: 8%; top: 520px; animation-delay: -4s; }
+.h3-rose { position: absolute; width: 430px; height: 430px; right: -150px; top: -130px; stroke: #2f6fb5; stroke-width: .7; opacity: .2; }
+.h3-rose path { fill: #2f6fb5; stroke: none; opacity: .5; }
+.h3-way { position: absolute; top: 120px; width: 300px; height: 380px; }
+.h3-way-left { left: max(-90px, calc(50% - 720px)); }
+.h3-way-right { right: max(-90px, calc(50% - 720px)); }
+.h3-way svg { width: 100%; height: 100%; overflow: visible; }
+.h3-dash { stroke: #4b86c9; stroke-width: 1.6; stroke-dasharray: 2 8; stroke-linecap: round; }
+.h3-plane { fill: #16803c; offset-rotate: auto; offset-distance: 62%; animation: h3-fly 16s linear infinite; }
+.h3-code { position: absolute; background: #fff; border: 1px solid #dbe7f5; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; letter-spacing: .06em; color: #1d3a5f; box-shadow: 0 6px 18px rgba(29,58,95,.1); }
+.h3-way-left .h3-code-a { left: 16px; top: 336px; }
+.h3-way-left .h3-code-b { left: 196px; top: 14px; }
+.h3-way-right .h3-code-a { left: 46px; top: 14px; }
+.h3-way-right .h3-code-b { left: 226px; top: 326px; }
+@keyframes h3-drift { from { transform: translateX(-24px); } to { transform: translateX(24px); } }
+@keyframes h3-fly { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+/* the sides only have room for the routes on a wide screen */
+@media (max-width: 1179px) { .h3-way { display: none; } }
+@media (max-width: 700px) { .h3-rose { width: 260px; height: 260px; right: -130px; top: -90px; } .h3-cloud-4 { display: none; } }
+@media (prefers-reduced-motion: reduce) { .h3-cloud, .h3-plane { animation: none; } }
+.h3-h1 { letter-spacing: -.045em; }
 .h3-wrap { max-width: 1140px; margin: 0 auto; padding-inline: 20px; }
 .h3-section { padding-top: 100px; }
 .h3-last { padding-bottom: 60px; }
@@ -13,10 +38,10 @@
 .h3-soft { color: #7e8ba6; }
 
 /* first screen */
-.h3-hero { position: relative; padding-top: 56px; text-align: center; }
+.h3-hero { position: relative; padding-top: 56px; text-align: center; background: linear-gradient(180deg, #dcecff 0, #eef6ff 320px, #fff 720px); }
 .h3-hero > .h3-wrap { position: relative; }
 .h3-halo { position: absolute; left: 50%; top: 420px; width: 900px; height: 620px; margin-left: -450px; pointer-events: none; background: radial-gradient(closest-side, rgba(34,197,94,.32), rgba(59,130,246,.18) 55%, transparent); animation: h3-breathe 8s ease-in-out infinite; }
-.h3-kicker { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 10px; align-items: center; background: #eefaf2; border: 1px solid #cdeed8; border-radius: 999px; padding: 6px 16px 6px 6px; font-size: 14px; font-weight: 600; }
+.h3-kicker { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 10px; align-items: center; font-size: 14px; font-weight: 600; }
 .h3-kicker svg { flex: none; }
 .h3-h1 { display: block; margin: 24px auto 0; max-width: 940px; font-size: clamp(40px, 6.6cqw, 80px); line-height: 1.02; letter-spacing: -.045em; font-weight: 800; text-wrap: balance; }
 .h3-lead { margin: 22px auto 30px; max-width: 640px; font-size: clamp(17px, 1.8cqw, 21px); line-height: 1.55; color: #52607a; }
