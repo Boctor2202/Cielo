@@ -14,6 +14,7 @@
 | Medical: "One day too early, and your medical loses 6 weeks" (voice-over) | `medical-45.html` | 52.5 s | 4.2 s |
 | Date line: "This flight takes off in 2027 and lands in 2026" (3D globe, sound effects, voice-over) | `date-line.html` | 43.5 s | 2.7 s |
 | Sunrise in the west: "This pilot sees the sun rise in the west" (view from the flight deck, 3D globe, sound effects) | `sun-west.html` | 45.5 s | 3 s |
+| New Year: midnight from the flight deck, city by city, and 2027 written in the sky (own music) | `new-year.html` | 31 s | 29.8 s |
 
 Shared: `common.css`, `common.js` (wordmark, particles, timing helpers).
 
@@ -61,6 +62,11 @@ Sunrise in the west (`sun-west.html`): illustrative flight Helsinki to Seattle, 
 9 h 06, landing with the sun 3.7° below the horizon (day). 2:03 of night is also what `packages/core` `computeNight` gives (123 min). The Earth's
 surface turns at 1,670 km/h × cos(latitude), 324 km/h at the northernmost point. `sky.js` draws the view above the clouds (WebGL2, real height
 and direction of the sun, disc enlarged). Sound effects: `sfx-sun-west.py`; same music. Mixed track: `marketing/audio/sun-west-mix.m4a`.
+
+New Year (`new-year.html`): every cut and firework is on the beat of `music-new-year.py` (120 beats a minute from t = 3 s: "Auld Lang Syne",
+traditional, public domain, our own arrangement, with the fireworks' sounds). 26 hours: first midnight at UTC+14 (Kiritimati, 10:00 UTC on
+31 Dec), last one at UTC-12 (uninhabited islands, 12:00 UTC on 1 Jan). The UTC clock and the midnight meridian follow the 12 cities.
+Mixed track: `marketing/audio/new-year-mix.m4a`.
 
 ## Quality standard (every new reel)
 

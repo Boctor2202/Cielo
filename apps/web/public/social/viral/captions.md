@@ -218,3 +218,16 @@ Geardown works out your night time along the route. On the App Store, link in bi
 0:00, 2:03 or 9:17: what did you say? 👇
 
 #pilotlife #airlinepilot #avgeek #sunrise #arctic #longhaul #pilotlogbook #easa #pilotsofinstagram
+
+## New Year 2027 (31 s, music) · best posted on 31 December
+Video: `new-year-reel.mp4` · cover: `new-year-cover.jpg`
+
+3, 2, 1… Happy New Year from the flight deck! 🎆
+
+Midnight takes 26 hours to go around the world: from Kiritimati (UTC+14) at 10:00 UTC on 31 December, to the last time zone (UTC-12) at 12:00 UTC on 1 January. And somewhere up there, a crew is flying through every one of them.
+
+To everyone on duty tonight, on standby, in a hotel far from home or on the way back: happy landings in 2027. ✈️
+
+Flying tonight? Tell us your route 👇
+
+#happynewyear #newyear2027 #pilotlife #crewlife #cabincrew #avgeek #flightdeck #pilotsofinstagram
