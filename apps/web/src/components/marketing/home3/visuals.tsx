@@ -96,11 +96,11 @@ export function Career() {
         <svg viewBox="0 0 520 276" role="img" aria-label={t("routesAlt")}>
         {DESTINATIONS.map(([x, y], i) => (
           <g key={`${x}-${y}`}>
-            <path className="h3-route" style={{ animationDelay: `${i * 0.15}s` }} d={`M${HUB[0]} ${HUB[1]} Q${(HUB[0] + x) / 2} ${(HUB[1] + y) / 2 - 34} ${x} ${y}`} fill="none" stroke="#3ee08f" strokeWidth="2" strokeLinecap="round" pathLength={1} />
-            <circle cx={x} cy={y} r="4" fill="#fff" />
+            <path className="h3-route" style={{ animationDelay: `${i * 0.15}s` }} d={`M${HUB[0]} ${HUB[1]} Q${(HUB[0] + x) / 2} ${(HUB[1] + y) / 2 - 34} ${x} ${y}`} fill="none" stroke="#15803d" strokeWidth="2.4" strokeLinecap="round" pathLength={1} />
+            <circle cx={x} cy={y} r="4" fill="#15803d" stroke="#fff" strokeWidth="1.5" />
           </g>
         ))}
-        <circle className="h3-ping" cx={HUB[0]} cy={HUB[1]} r="7" fill="#3ee08f" />
+        <circle className="h3-ping" cx={HUB[0]} cy={HUB[1]} r="7" fill="#15803d" />
         </svg>
       </div>
       <div className="h3-figures">
