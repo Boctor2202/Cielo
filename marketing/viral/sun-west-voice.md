@@ -1,7 +1,8 @@
-# Voice-over of the sunrise in the west reel (not generated yet)
+# Voice-over of the sunrise in the west reel
 
 Same voice as the date line reel: Buzzy, MiniMax speech-2.8-hd, voice English_Trustworthy_Man, one clip per line.
 "Gheer Down" gives the right pronunciation. Start times on the picture in brackets.
+Placed by `voice-sun-west.py` (1.05×); music and effects are lowered under the voice.
 
 1. [0.1] This pilot sees the sun rise, in the west.
 2. [4.6] Helsinki, March twenty-second. The sun is already gone. We head for Seattle, over the Arctic.

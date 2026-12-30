@@ -199,7 +199,7 @@ Which date did you pick? 👇
 
 #pilotlife #airlinepilot #avgeek #newyearseve #dateline #longhaul #pilotlogbook #easa #pilotsofinstagram
 
-## Sunrise in the west (45.5 s, music and effects)
+## Sunrise in the west (45.5 s, voice-over, music and effects)
 Video: `sun-west-reel.mp4` · cover: `sun-west-cover.jpg`
 
 This pilot sees the sun rise in the west. 🌅
