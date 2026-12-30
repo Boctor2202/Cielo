@@ -230,4 +230,6 @@ To everyone on duty tonight, on standby, in a hotel far from home or on the way 
 
 Flying tonight? Tell us your route 👇
 
+Geardown, the pilot logbook: on the App Store, link in bio.
+
 #happynewyear #newyear2027 #pilotlife #crewlife #cabincrew #avgeek #flightdeck #pilotsofinstagram

@@ -35,8 +35,9 @@ body{background:#040912}
   <div class="glass" id="g2" style="left:250px;right:250px;top:1385px;height:112px"><div class="lb" style="position:absolute;left:40px;top:36px">UTC</div><div class="v" id="g3" style="position:absolute;right:40px;top:18px;font-size:60px"></div></div></div>
 <div class="scene" id="s2"><div class="t" id="b0" style="top:310px;font-size:82px">Best seat in the house?</div><div class="t a" id="b1" style="top:420px;font-size:190px">Up here.</div></div>
 <div class="scene" id="s3"><div class="t" id="e0" style="top:310px;font-size:92px">Happy New Year<br>to <span class="a">everyone who flies</span></div>
-  <div class="t" id="e1" style="top:1130px;font-size:72px">Flying tonight?<br>Tell us your route 👇</div>
-  <div class="t" id="e2" style="top:1370px;text-shadow:none"><span class="wm" style="font-size:66px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span></div></div>
+  <div class="t" id="e1" style="top:1075px;font-size:66px">Flying tonight?<br>Tell us your route 👇</div>
+  <div class="t" id="e2" style="top:1262px;text-shadow:none"><span class="wm" style="font-size:66px"><b>GEAR</b><i>D</i><span class="logo"></span><i>WN</i></span></div>
+  <div class="t" id="e3" style="top:1385px;display:flex;align-items:center;justify-content:center;gap:34px"><img src="img/appstore-en.svg" style="height:112px;display:block"><span style="font-size:46px;font-weight:800;letter-spacing:0;text-transform:none;color:#E8EEF5">Link in bio</span></div></div>
 <div class="flash" id="fh"></div><canvas id="fx" width="1080" height="1920" style="display:none"></canvas>
 <script src="globe.js"></script><script src="sky.js"></script><script src="common.js"></script>
 <script>
@@ -112,6 +113,6 @@ window.setT=(t)=>{
   const n=3-Math.floor(t);$('k0').style.opacity=t<2.95?1:0;$('n0').style.opacity=t<3?1:0;$('n0').textContent=Math.max(1,n);$('n0').style.transform=`scale(${t<1?1.12-.12*t:1+.6*Math.pow(1-cl((t%1)/.22),2)-.06*(t%1)})`;
   if(t>=3)slam('k1',t-3.02);else $('k1').style.opacity=0;if(t>3.3)$('k1').style.transform=`scale(${1+.02*beat})`;
   rise('b0',t-19.1);slam('b1',t-20);
-  popIn('e0',t-27);rise('e1',t-28);rise('e2',t-28.6);
+  popIn('e0',t-27);rise('e1',t-27.6);rise('e2',t-28);popIn('e3',t-28.5);
 };
 </script></body></html>
