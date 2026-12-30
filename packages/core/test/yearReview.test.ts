@@ -40,6 +40,22 @@ describe("yearReview", () => {
     expect(r.busiest).toEqual(["2 mai", 2, 115]);
     expect(r.tails).toBe(0);
   });
+  it("the network: each route once, in the order flown, with its airports and the month", () => {
+    expect(r.legs).toEqual([["LFPB", "EGLF", 4], ["LFPB", "LFMN", 10]]);
+    expect(Object.keys(r.pts).sort()).toEqual(["EGLF", "LFMN", "LFPB"]);
+    expect(r.pts.LFPB).toEqual([48.96, 2.44]);
+    expect(r.countriesIn).toEqual([4, 4]);
+    expect(r.busiestLegs).toEqual([["LFPB", "EGLF"], ["EGLF", "LFPB"]]);
+    expect(r.hoursBy[4]).toBe(1.9);
+    expect(Math.abs(r.nmBy.reduce((x, y) => x + y, 0) - r.nm)).toBeLessThanOrEqual(2);
+  });
+  it("a very large network keeps its most flown routes, so the link stays short", () => {
+    const many = Array.from({ length: 200 }, (_, i) => f("2026-03-01", "HUB", `A${i}`, 60)).concat(f("2026-04-01", "HUB", "A199", 60));
+    const y = yearReview(many, 2026, (c) => [c === "HUB" ? 0 : Number(c.slice(1)) / 5, 10])!;
+    expect(y.legs).toHaveLength(60);
+    expect(y.legs.some((l) => l[1] === "A199")).toBe(true);
+    expect(yearReviewFragment(y).length).toBeLessThan(8000);
+  });
   it("the crew is a number of people, never their names", () => {
     const withCrew = [
       f("2026-05-02", "LFPB", "EGLF", 60, { function: "PIC", registration: "F-ABCD", crew: [{ name: "Jane Sample", role: "SIC" }] }),

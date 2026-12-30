@@ -1,7 +1,8 @@
-// A 3D Earth for the reels (WebGL2): NASA day and night images, the real position of the sun, stars, haze.
-// const g = Globe(canvas); await g.ready; g.draw({ lon, lat, R, cx, cy, utc }); g.project(lon, lat) → [x, y, front]
+// The Earth at night for the 2026 retrospective (WebGL2): NASA day and night images, a dawn on the horizon, stars.
+// const g = Globe(canvas); await g.ready; g.draw({ lon, lat, R, cx, cy, sun }); g.project(g.vec(lon, lat)) → [x, y, in front]
 function Globe(cv) {
-  const gl = cv.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false });
+  const gl = cv.getContext("webgl2", { preserveDrawingBuffer: !/[?&]play\b/.test(location.search), antialias: false, powerPreference: "high-performance" });
+  if (!gl) throw new Error("no WebGL2");
   const VS = `#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
   const FS = `#version 300 es
@@ -37,22 +38,23 @@ void main(){vec2 f=vec2(gl_FragCoord.x,S.y-gl_FragCoord.y);vec2 p=vec2(f.x-c.x,c
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(gl.getAttribLocation(pr, "a"), 2, gl.FLOAT, false, 0, 0);
   const U = (n) => gl.getUniformLocation(pr, n), rad = Math.PI / 180;
   const ready = Promise.all(["day", "night", "sky", "topo", "water"].map(async (n, i) => {
-    const im = new Image(); im.src = `../viral/img/globe/${n}.jpg`; await im.decode();
+    const im = new Image(); im.src = `premium/${n}.webp`; await im.decode();
     gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.uniform1i(U(n), i);
   }));
   const vec = (lon, lat) => [Math.cos(lat * rad) * Math.cos(lon * rad), Math.cos(lat * rad) * Math.sin(lon * rad), Math.sin(lat * rad)];
   let K = null;
-  /** the sun at that instant (ms): declination and equation of time, good to a fraction of a degree */
-  const sunAt = (ms) => { const n = ms / 864e5 - 10957.5, g = (357.528 + .9856003 * n) * rad, q = 280.46 + .9856474 * n, l = (q + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * rad, ob = 23.439 * rad; const dec = Math.asin(Math.sin(ob) * Math.sin(l)), ra = Math.atan2(Math.cos(ob) * Math.sin(l), Math.cos(l)); const gmst = (18.697374558 + 24.06570982441908 * n) * 15 * rad; return vec((ra - gmst) / rad, dec / rad); };
+  const names = {}; const loc = (n) => (names[n] ??= U(n));
   return {
-    ready, vec, sunAt,
-    draw({ lon, lat, R, cx = cv.width / 2, cy = cv.height / 2, sun }) {
-      const f = vec(lon, lat), r = [-Math.sin(lon * rad), Math.cos(lon * rad), 0], u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]];
-      K = { f, r, u, R, cx, cy }; gl.viewport(0, 0, cv.width, cv.height);
-      gl.uniform2f(U("c"), cx, cy); gl.uniform2f(U("S"), cv.width, cv.height); gl.uniform1f(U("R"), R); gl.uniformMatrix3fv(U("M"), false, [...r, ...u, ...f]); gl.uniform3fv(U("sun"), [0,1,2].map((i)=>sun[0]*r[i]+sun[1]*u[i]+sun[2]*f[i])); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    ready, vec,
+    /** coordinates in the 1080 × 1920 frame; the canvas may be smaller (q = its width / 1080) */
+    draw({ lon, lat, R, cx, cy, sun }) {
+      const q = cv.width / 1080, f = vec(lon, lat), r = [-Math.sin(lon * rad), Math.cos(lon * rad), 0], u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]];
+      K = { f, r, u, R, cx, cy }; this.K = K; gl.viewport(0, 0, cv.width, cv.height);
+      gl.uniform2f(loc("c"), cx * q, cy * q); gl.uniform2f(loc("S"), cv.width, cv.height); gl.uniform1f(loc("R"), R * q); gl.uniformMatrix3fv(loc("M"), false, [...r, ...u, ...f]);
+      gl.uniform3fv(loc("sun"), [0, 1, 2].map((i) => sun[0] * r[i] + sun[1] * u[i] + sun[2] * f[i])); gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
-    project(lon, lat, h = 1) { const p = vec(lon, lat), d = (a) => (a[0] * p[0] + a[1] * p[1] + a[2] * p[2]) * h; const x = d(K.r), y = d(K.u), z = d(K.f); return [K.cx + x * K.R, K.cy - y * K.R, z > 0 || x * x + y * y > 1]; },
+    project(p, h = 1) { const x = (K.r[0] * p[0] + K.r[1] * p[1] + K.r[2] * p[2]) * h, y = (K.u[0] * p[0] + K.u[1] * p[1] + K.u[2] * p[2]) * h, z = (K.f[0] * p[0] + K.f[1] * p[1] + K.f[2] * p[2]) * h; return [K.cx + x * K.R, K.cy - y * K.R, z > 0 || x * x + y * y > 1]; },
   };
 }

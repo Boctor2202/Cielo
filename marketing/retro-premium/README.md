@@ -1,1 +1,0 @@
-Prototype of the premium 2026 retrospective (fictional pilot, sample figures). film.html: window.setT(t), 31 s; render.cjs writes the frames to fr/. Borders: world-atlas (Natural Earth, public domain).
