@@ -13,6 +13,8 @@
 | January 1st: "your flight hours do NOT go back to zero" (music) | `january-reset.html` | 46 s | 4.25 s |
 | Medical: "One day too early, and your medical loses 6 weeks" (voice-over) | `medical-45.html` | 52.5 s | 4.2 s |
 | Date line: "This flight takes off in 2027 and lands in 2026" (3D globe, sound effects, voice-over) | `date-line.html` | 43.5 s | 2.7 s |
+| Sunrise in the west: "This pilot sees the sun rise in the west" (view from the flight deck, 3D globe, sound effects, voice-over) | `sun-west.html` | 45.5 s | 3 s |
+| New Year: midnight from the flight deck, city by city, and 2027 written in the sky (epic orchestra) | `new-year.html` | 31 s | 29.8 s |
 
 Shared: `common.css`, `common.js` (wordmark, particles, timing helpers).
 
@@ -53,6 +55,19 @@ AMC1 FCL.050, column 1 is the date on which the flight commences, and times are 
 Marble and night lights from the MIT package three-globe, real position of the sun, clouds made up). Sound effects: `sfx-date-line.py`;
 music as January reset. Render: `node render-fast.cjs date-line 2.7` (about 5 minutes); mixed track `marketing/audio/date-line-mix.m4a`.
 Voice-over: `date-line-voice.md`, placed by `voice-date-line.py`.
+
+Sunrise in the west (`sun-west.html`): illustrative flight Helsinki to Seattle, take-off 22 Mar 2027 17:25 UTC (19:25 local), landing 02:42 UTC
+(19:42 local), 9 h 17 on the great circle at a constant 827 km/h. Everything is computed in the page from the position of the sun: end of night
+(sun 6° below the horizon, EASA FCL.010 and civil twilight) at 2 h 03, first sun seen from 11,000 m at 2 h 35, azimuth 291°, second sunset at
+9 h 06, landing with the sun 3.7° below the horizon (day). 2:03 of night is also what `packages/core` `computeNight` gives (123 min). The Earth's
+surface turns at 1,670 km/h × cos(latitude), 324 km/h at the northernmost point. `sky.js` draws the view above the clouds (WebGL2, real height
+and direction of the sun, disc enlarged). Sound effects: `sfx-sun-west.py`; same music; voice-over
+`sun-west-voice.md`, placed by `voice-sun-west.py`. Mixed track: `marketing/audio/sun-west-mix.m4a`.
+
+New Year (`new-year.html`): every cut and firework is on the beat (120 beats a minute from t = 3 s). Music: epic orchestra, Buzzy
+(ElevenLabs Music, `music_v2`), placed by `mix-new-year.py`; fireworks' sounds: `sfx-new-year.py`. 26 hours: first midnight at UTC+14 (Kiritimati, 10:00 UTC on
+31 Dec), last one at UTC-12 (uninhabited islands, 12:00 UTC on 1 Jan). The UTC clock and the midnight meridian follow the 12 cities.
+Mixed track: `marketing/audio/new-year-mix.m4a`.
 
 ## Quality standard (every new reel)
 

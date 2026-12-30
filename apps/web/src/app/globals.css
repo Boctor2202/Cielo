@@ -311,6 +311,13 @@ select.input {
   font-weight: 700;
   letter-spacing: -0.02em;
 }
+/* under the home page's sky, one serif for every title */
+#main .sky-home h2 {
+  font-family: var(--sky-serif);
+  font-weight: 500;
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+}
 
 /* ---------- App skin: the glass workspace of the dashboard, applied to every app page ---------- */
 .app-room {

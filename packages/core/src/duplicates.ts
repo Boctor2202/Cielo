@@ -173,7 +173,7 @@ const FUNCTION_MIN = ["picMin", "picusMin", "copilotMin", "dualMin", "instructor
  * A flight already in the logbook, met again in an imported file: what the logbook lacks is taken from the file (the
  * other pilots, flight number, aircraft, block times, remarks, night, IFR, instrument and cross-country time, the function when the logbook has no
  * function time at all). `file.pilotFlying`: what the file itself says; an imported flight it marks as flown by the pilot
- * is counted so. Whatever
+ * is counted so, and one without a landing on either side is counted as pilot monitoring. Whatever
  * the logbook already says stays; never on a signed or locked flight.
  */
 export function detailsFill(imported: Flight, logged: Flight, now = new Date().toISOString(), file: { pilotFlying?: boolean } = {}): Flight | null {
@@ -185,7 +185,11 @@ export function detailsFill(imported: Flight, logged: Flight, now = new Date().t
   if (!logged.remarks && imported.remarks) p.remarks = imported.remarks;
   if (!logged.picName && imported.picName && logged.function !== "PIC" && imported.function === logged.function) p.picName = imported.picName;
   if (logged.isFstd && !logged.fstdType && imported.fstdType) p.fstdType = imported.fstdType;
-  if (file.pilotFlying && !logged.pilotFlying && logged.source === "import") p.pilotFlying = true;
+  if (logged.source === "import" && !logged.isFstd && file.pilotFlying !== undefined && file.pilotFlying !== !!logged.pilotFlying) {
+    // never against the landings already logged
+    const landed = (logged.landingsDay ?? 0) + (logged.landingsNight ?? 0) > 0;
+    if (file.pilotFlying || !landed) p.pilotFlying = file.pilotFlying;
+  }
   // times and durations: only of the very same flight time
   if (!logged.isFstd && logged.totalMin > 0 && logged.totalMin === imported.totalMin) {
     if (!logged.outUtc && !logged.inUtc && logged.date === imported.date && imported.outUtc && imported.inUtc) Object.assign(p, { outUtc: imported.outUtc, inUtc: imported.inUtc });

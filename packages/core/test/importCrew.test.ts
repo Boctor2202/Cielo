@@ -139,7 +139,9 @@ describe("the other pilots of an imported logbook", () => {
     const same = { ...logged, id: "x" } as Flight;
     expect(detailsFill(same, logged, "now", { pilotFlying: true })).toEqual({ ...logged, pilotFlying: true, updatedAt: "now" });
     expect(detailsFill(same, logged, "now", { pilotFlying: false })).toBeNull();
-    expect(detailsFill(same, { ...logged, pilotFlying: true }, "now", { pilotFlying: false })).toBeNull();
+    // the landings of the file say otherwise: corrected, but never against a landing already logged
+    expect(detailsFill(same, { ...logged, pilotFlying: true }, "now", { pilotFlying: false })).toMatchObject({ pilotFlying: false });
+    expect(detailsFill(same, { ...logged, pilotFlying: true, landingsDay: 1 }, "now", { pilotFlying: false })).toBeNull();
     expect(detailsFill(same, { ...logged, source: "manual" } as Flight, "now", { pilotFlying: true })).toBeNull();
   });
 

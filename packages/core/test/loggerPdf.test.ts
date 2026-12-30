@@ -45,8 +45,8 @@ describe("Logger CSV backup", () => {
     expect(rows[0]!.explicit).toMatchObject({ total: 69, night: 69, ifr: 69, copilot: 69, multiPilot: 69 });
     expect(rows[0]!.input).toMatchObject({ date: "2026-11-24", flightNumber: "XY214", depIcao: "EHAM", arrIcao: "LFPB", out: "18:13", off: "18:23", in: "19:22", takeoffsNight: 1, landingsNight: 1, picName: "Jane Pilot", function: "SIC" });
   });
-  it("reads pilot flying / pilot monitoring from the file", () => {
-    expect(rows[0]!.input!.pilotFlying).toBe(false);
+  it("the landings marked say who was flying, whatever the file's own column says", () => {
+    expect(rows[0]!.input!.pilotFlying).toBe(true);
     expect(rows[2]!.input!.pilotFlying).toBe(true);
   });
   it("makes a simulator session with its device and session time", () => {

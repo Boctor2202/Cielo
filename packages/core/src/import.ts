@@ -614,7 +614,12 @@ export function rowsToFlights(
   // blank is then "not flying"; in a column that writes both answers, a blank says nothing.
   const pfFlags = mapping.pilotFlying >= 0 ? rows.map((r) => flagOf(get(r, "pilotFlying"))) : [];
   const pfMarksOnly = pfFlags.includes(true) && !pfFlags.includes(false);
-  const pfOf = (r: string[]) => flagOf(get(r, "pilotFlying")) ?? (pfMarksOnly && get(r, "pilotFlying") === "" ? false : undefined);
+  // The landings marked come first: a file that records them says so who landed, flight by flight (PF = landed). The
+  // column is only read when the file records no landing at all.
+  const pfOf = (r: string[]) =>
+    landed > 0
+      ? !!(num(get(r, "landingsDay")) || num(get(r, "landingsNight")))
+      : flagOf(get(r, "pilotFlying")) ?? (pfMarksOnly && get(r, "pilotFlying") === "" ? false : undefined);
 
   // a name, not a time or a number left in a column chosen by mistake, nor the pilot's own place ("SELF")
   const nameOf = (r: string[], f: ImportField) => {
@@ -744,7 +749,7 @@ export function rowsToFlights(
           landingsDay: num(get(r, "landingsDay")),
           landingsNight: num(get(r, "landingsNight")),
           autoLandings: false,
-          pilotFlying: explicit.pilotFlying ?? opts.pilotFlying ?? (num(get(r, "landingsDay")) ?? 0) + (num(get(r, "landingsNight")) ?? 0) > 0,
+          pilotFlying: explicit.pilotFlying ?? opts.pilotFlying ?? false,
           isFstd,
           fstdType: fstdType ?? (simDevice ? get(r, "type") || get(r, "registration") || undefined : undefined),
           // a session flagged as simulator with only a total (mccPILOTLOG "sim"): the total is the session time

@@ -7,6 +7,16 @@ export const loggedMin = (f: Pick<Flight, "isFstd" | "fstdMin" | "totalMin">) =>
 /** Pilot flying or monitoring: only told on flights with a crew of two pilots or more (null elsewhere). */
 export const pfOrPm = (f: Pick<Flight, "isFstd" | "multiPilotMin" | "pilotFlying">): "PF" | "PM" | null => (f.isFstd || !(f.multiPilotMin > 0) ? null : f.pilotFlying ? "PF" : "PM");
 
+type Counts = { pilotFlying: boolean; autoLandings?: boolean; takeoffsDay?: number; takeoffsNight?: number; landingsDay?: number; landingsNight?: number };
+/**
+ * The flight form when pilot flying is switched: the takeoffs and landings follow (none for the pilot monitoring, one
+ * each for the pilot flying, by day or night as computed), unless landings are already entered for the pilot flying.
+ */
+export function withPilotFlying<T extends Counts>(form: T, pilotFlying: boolean): T {
+  if (pilotFlying && (form.landingsDay ?? 0) + (form.landingsNight ?? 0) > 0) return { ...form, pilotFlying };
+  return { ...form, pilotFlying, autoLandings: true, takeoffsDay: 0, takeoffsNight: 0, landingsDay: 0, landingsNight: 0 };
+}
+
 export interface LogbookMonth {
   /** "2026-12" */
   key: string;

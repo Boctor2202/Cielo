@@ -12,8 +12,11 @@ import { LocaleSwitch } from "../LocaleSwitch";
 export function Header() {
   const t = useTranslations("nav");
   const f = useTranslations("features");
-  // the home page is a sky that turns to night: its header stays dark in light mode too
-  const sky = usePathname() === "/";
+  // the home page and the "pilot logbook" landing page are a sky that turns to night: the sign-up wears it too: their header stays dark in light mode too
+  const path = usePathname();
+  const sky = ["/", "/pilot-logbook", "/inscription"].includes(path);
+  // on a phone the trial button stays in sight at the top of every page, except where the pilot signs up or in
+  const trial = path !== "/inscription" && path !== "/connexion";
   const [open, setOpen] = useState(false);
   // the features menu: opened by hovering or clicking "Features", closed by leaving it, Escape or a click elsewhere
   const [menu, setMenu] = useState(false);
@@ -110,7 +113,11 @@ export function Header() {
           </Link>
         </div>
         <div className="flex items-center gap-1 md:hidden">
-          <ThemeToggle />
+          {trial && (
+            <Link href="/inscription" className="btn btn-primary !px-3 text-sm max-[350px]:!hidden">
+              {t("trial")}
+            </Link>
+          )}
           <button type="button" className="btn btn-ghost !px-2" aria-label={t("menu")} aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -162,6 +169,7 @@ export function Header() {
               {t("trial")}
             </Link>
             <LocaleSwitch />
+            <ThemeToggle />
           </div>
         </div>
       )}
