@@ -1,5 +1,6 @@
 import { ArrowDown, Check, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { LogoMark } from "@/components/Logo";
 
 /* The roster sync, drawn: the calendar link, the duties dropping into the week, the flown leg becoming a flight.
  * The duties are the demo pilot's. */
@@ -29,7 +30,7 @@ export function RosterSync() {
         <div aria-hidden className="h3-wire"><i /><i /><i /></div>
         <div className="h3-week">
           <div className="h3-week-head">
-            <b>{t("rsFeed")}</b>
+            <b className="h3-week-brand"><LogoMark size={26} />{t("rsFeed")}</b>
             <span><RefreshCw size={14} aria-hidden className="h3-spin" /> {t("rsSync")}</span>
           </div>
           <div className="h3-days">

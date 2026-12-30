@@ -5,6 +5,7 @@ import { useLocale, useMessages, useTranslations } from "next-intl";
 import { moneyTag } from "@cielo/core";
 import { SITE } from "@/config/site";
 import { FOUNDER } from "@/content/founder";
+import { Logo, LogoMark } from "@/components/Logo";
 import { Link } from "@/i18n/navigation";
 import { Pricing } from "../Pricing";
 import { Faq, StoreBadges } from "../sections";
@@ -60,7 +61,7 @@ export function Home() {
         <div className="h3-wrap">
           {/* the search words lead the page's main heading */}
           <h1>
-            <span className="h3-in h3-kicker"><i aria-hidden>● ● ●</i>{t("keyword")}</span>
+            <span className="h3-in h3-kicker"><LogoMark size={28} />{t("keyword")}</span>
             <span className="h3-in h3-d2 h3-h1">{t("title")}</span>
           </h1>
           <p className="h3-in h3-d3 h3-lead">{t("subtitle")}</p>
@@ -203,6 +204,7 @@ export function Home() {
 
       <section className="h3-section h3-wrap h3-last">
         <div className="h3-rv h3-final">
+          <div className="h3-brand"><LogoMark size={64} /><Logo /></div>
           <h2>{t("finalTitle")}</h2>
           <p>{t("finalText", { days })}</p>
           {cta("h3-light")}

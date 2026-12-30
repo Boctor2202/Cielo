@@ -17,7 +17,7 @@
 .h3-hero > .h3-wrap { position: relative; }
 .h3-halo { position: absolute; left: 50%; top: 420px; width: 900px; height: 620px; margin-left: -450px; pointer-events: none; background: radial-gradient(closest-side, rgba(34,197,94,.32), rgba(59,130,246,.18) 55%, transparent); animation: h3-breathe 8s ease-in-out infinite; }
 .h3-kicker { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 10px; align-items: center; background: #eefaf2; border: 1px solid #cdeed8; border-radius: 999px; padding: 6px 16px 6px 6px; font-size: 14px; font-weight: 600; }
-.h3-kicker i { background: #15803d; color: #fff; border-radius: 999px; padding: 4px 12px; font-style: normal; }
+.h3-kicker svg { flex: none; }
 .h3-h1 { display: block; margin: 24px auto 0; max-width: 940px; font-size: clamp(40px, 6.6cqw, 80px); line-height: 1.02; letter-spacing: -.045em; font-weight: 800; text-wrap: balance; }
 .h3-lead { margin: 22px auto 30px; max-width: 640px; font-size: clamp(17px, 1.8cqw, 21px); line-height: 1.55; color: #52607a; }
 .h3-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; }
@@ -243,6 +243,12 @@
   .h3-days > div { min-height: 96px; }
   .h3-duty { font-size: 12px; }
 }
+
+/* the brand: the wordmark and its mark, the three greens */
+.h3-brand { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-bottom: 30px; }
+.h3-brand svg:first-child { filter: drop-shadow(0 0 18px rgba(34,197,94,.45)); }
+.h3-brand > span { font-size: 26px; }
+.h3-week-brand { display: inline-flex; align-items: center; gap: 8px; }
 
 /* movement */
 .h3-in { animation: h3-up .8s cubic-bezier(.2,.7,.2,1) backwards; }
