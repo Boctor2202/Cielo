@@ -311,6 +311,8 @@ const designatorOf = (t?: string) => {
 };
 
 export function legsToRows(legs: LogbookLeg[], toIcao: (code: string) => string | undefined, base: Pick<FlightFormInput, "function" | "pilotFlying"> & { airline?: boolean }): ImportedRow[] {
+  const landedOn = (l: LogbookLeg) => !!(l.landings || l.landingsDay || l.landingsNight);
+  const marksLandings = legs.some(landedOn);
   // airports read without doubt in this document: a misread code is matched to one of them first
   const used = new Set(legs.flatMap((l) => [toIcao((l.dep ?? "").trim().toUpperCase()), toIcao((l.arr ?? "").trim().toUpperCase())]).filter((c): c is string => !!c));
   return legs.map((leg, i) => {
@@ -346,8 +348,8 @@ export function legsToRows(legs: LogbookLeg[], toIcao: (code: string) => string 
       flightNumber: l.flightNumber,
       function: fn,
       picName: l.picName,
-      // the SAB code says the pilot took off or landed: pilot flying
-      pilotFlying: l.pilotFlying ?? (l.takeoffs || l.landings || l.takeoffsDay || l.takeoffsNight || l.landingsDay || l.landingsNight ? true : base.pilotFlying),
+      // the landings marked say who was flying; the document's PF / PM only when it records no landing
+      pilotFlying: marksLandings ? landedOn(l) : l.pilotFlying ?? base.pilotFlying,
       ifr: base.airline ? true : (l.ifrMin ?? 0) > 0,
       xcMin: l.xcMin,
       isFstd: sim,

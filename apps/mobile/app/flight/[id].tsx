@@ -33,6 +33,7 @@ import {
   crewFromFields,
   crewStats,
   inCommand,
+  withPilotFlying,
 } from "@cielo/core";
 import Storage from "expo-sqlite/kv-store";
 import { announceGains } from "../../src/gains";
@@ -733,7 +734,7 @@ function FlightForm() {
           ) : null}
           <CrewField list label={t("flight.otherCrew")} placeholder={t("flight.otherCrewHint")} value={form.others} onChange={(s) => set("others", s)} people={people} />
           <ToggleRow label={t("flight.ifr")} value={form.ifr} onChange={(v) => set("ifr", v)} />
-          <ToggleRow label={t("flight.pilotFlying")} value={form.pilotFlying} onChange={(v) => set("pilotFlying", v)} />
+          <ToggleRow label={t("flight.pilotFlying")} value={form.pilotFlying} onChange={(v) => setForm((s) => withPilotFlying(s, v))} />
           <ToggleRow label={t("flight.autoLandings")} value={form.autoLandings} onChange={(v) => set("autoLandings", v)} />
           {!form.autoLandings ? (
             <View style={{ gap: space.md }}>

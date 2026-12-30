@@ -8,7 +8,7 @@ import { useEffect, useRef, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   defaultIfrFor, deriveFlightTimes, isoDate, PILOT_FUNCTIONS, type Aircraft, type Approach, type Flight, type FlightFormInput, type Pilot,
-  APPROACH_TYPES, EXTRA_FLIGHT_FIELDS, distanceNm, operatorIndex, isPilot, extraFieldsFor, frameworkOf, LOGGED_SHARES, shareLabel, usualFunction, crewFields, crewFromFields, crewStats, inCommand } from "@cielo/core";
+  APPROACH_TYPES, EXTRA_FLIGHT_FIELDS, distanceNm, operatorIndex, isPilot, extraFieldsFor, frameworkOf, LOGGED_SHARES, shareLabel, usualFunction, crewFields, crewFromFields, crewStats, inCommand, withPilotFlying } from "@cielo/core";
 import { useRouter } from "@/i18n/navigation";
 import { useAirports } from "@/lib/airports";
 import { useDuration, useFlights, useTable, useTypes } from "@/lib/hooks";
@@ -456,7 +456,7 @@ export function FlightForm({ flight, prefill, pilot, source, rosterEventId }: { 
             </Field>
           </div>
           <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
-            <Toggle checked={v.pilotFlying} onChange={(x) => set("pilotFlying", x)} label={t("pilotFlying")} />
+            <Toggle checked={v.pilotFlying} onChange={(x) => setV((s) => withPilotFlying(s, x))} label={t("pilotFlying")} />
             {!v.isFstd && <Toggle checked={v.ifr} onChange={(x) => set("ifr", x)} label={t("ifr")} />}
           </div>
         </Card>
