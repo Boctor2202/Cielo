@@ -471,6 +471,19 @@ export default function Dashboard() {
           {/* the flight in progress belongs to a signed-in pilot's logbook */}
           {session ? <LiveFlightCard /> : null}
         </View>
+        <Row style={{ alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: -4 }}>
+          <Clocks />
+          <Pressable
+            onPress={() => (editing ? void save() : setDraft(saved))}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t(editing ? "dash.customDone" : "dash.customize")}
+            style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minWidth: 34, height: 34, paddingHorizontal: editing ? 12 : 0, borderRadius: 999, backgroundColor: editing ? c.accent : withAlpha(c.accent, 0.15), borderWidth: 1, borderColor: withAlpha(c.accent, 0.4) }}
+          >
+            <Ionicons name={editing ? "checkmark" : "options-outline"} size={16} color={editing ? c.onAccent : c.accent} />
+            {editing ? <Txt style={{ fontWeight: "700", fontSize: 13 }} color={c.onAccent}>{t("dash.customDone")}</Txt> : null}
+          </Pressable>
+        </Row>
 
         <AccessBanner />
         {session ? <Retrospective /> : null}
@@ -500,14 +513,6 @@ export default function Dashboard() {
             <Button title={t("dash.signIn")} onPress={() => router.push("/auth")} />
           </Card>
         ) : null}
-
-        <Clocks />
-        <Row style={{ justifyContent: "flex-end", marginTop: -6 }}>
-          <Pressable onPress={() => (editing ? void save() : setDraft(saved))} hitSlop={8} style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: editing ? c.accent : withAlpha(c.accent, 0.15), borderWidth: 1, borderColor: withAlpha(c.accent, 0.4) }}>
-            <Ionicons name={editing ? "checkmark" : "options-outline"} size={15} color={editing ? c.onAccent : c.accent} />
-            <Txt style={{ fontWeight: "700", fontSize: 13 }} color={editing ? c.onAccent : c.accent}>{t(editing ? "dash.customDone" : "dash.customize")}</Txt>
-          </Pressable>
-        </Row>
 
         {editing
           ? widgets.map((w, i) => (
@@ -550,9 +555,8 @@ export default function Dashboard() {
   );
 }
 
-/** The time now in UTC and where the pilot is (the phone's time zone), as on a cockpit clock. */
+/** The time now in UTC and where the pilot is (the phone's time zone), on one line; a long city name wraps, never cut. */
 function Clocks() {
-  const { t } = useApp();
   const c = useTheme();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -567,20 +571,16 @@ function Clocks() {
     zone = undefined;
   }
   const city = zone?.split("/").pop()?.replace(/_/g, " ");
-  const offsetMin = -now.getTimezoneOffset();
-  const offset = `UTC${offsetMin >= 0 ? "+" : "−"}${Math.floor(Math.abs(offsetMin) / 60)}${Math.abs(offsetMin) % 60 ? `:${String(Math.abs(offsetMin) % 60).padStart(2, "0")}` : ""}`;
-  const box = { flex: 1, flexDirection: "row" as const, alignItems: "baseline" as const, gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: "rgba(148,163,184,0.22)", backgroundColor: "rgba(15,23,42,0.55)" };
+  const one = (time: string, place: string, color?: string) => (
+    <View style={{ flexDirection: "row", alignItems: "baseline", gap: 6, flexShrink: 1 }}>
+      <Txt mono style={{ fontSize: 18, fontWeight: "700" }} color={color}>{time}</Txt>
+      <Txt variant="small" style={{ fontWeight: "600", flexShrink: 1 }} color={c.muted}>{place}</Txt>
+    </View>
+  );
   return (
-    <Row style={{ gap: 8 }}>
-      <View style={box}>
-        <Txt variant="small" style={{ fontWeight: "700", fontSize: 11, letterSpacing: 0.8 }}>UTC</Txt>
-        <Txt mono style={{ fontSize: 20, fontWeight: "700" }}>{hm("UTC")}</Txt>
-      </View>
-      <View style={box}>
-        <Txt variant="small" style={{ fontWeight: "700", fontSize: 11, letterSpacing: 0.8 }}>{t("dash.localTime")}</Txt>
-        <Txt mono style={{ fontSize: 20, fontWeight: "700" }}>{hm()}</Txt>
-        <Txt variant="small" numberOfLines={1} style={{ flexShrink: 1 }} color={c.muted}>{city ? `${city} · ${offset}` : offset}</Txt>
-      </View>
-    </Row>
+    <View style={{ flex: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 16, rowGap: 2 }}>
+      {one(hm("UTC"), "UTC", c.accent)}
+      {city && city !== "UTC" ? one(hm(), city) : null}
+    </View>
   );
 }
