@@ -1,4 +1,5 @@
 /* The home page: black, very large type, the real screens. Everything is scoped to .h3. */
+#reviews { scroll-margin-top: 80px; }
 .h3 { container-type: inline-size; overflow-x: clip; background: #000; color: #f5f5f7; color-scheme: dark; }
 /* the footer follows the page */
 body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
@@ -14,7 +15,10 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 .h3-soft { color: #6e6e76; }
 
 /* first screen */
-.h3-hero { padding-top: clamp(48px, 9vh, 104px); text-align: center; }
+.h3-hero { padding-top: clamp(32px, 6vh, 72px); text-align: center; }
+.h3-trust { display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; min-height: 44px; margin: 0 auto 26px; }
+.h3-trust span { color: #f5b301; font-size: 22px; line-height: 1; letter-spacing: .14em; }
+.h3-trust b { font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #f5f5f7; }
 .h3-kicker { display: block; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: #86868b; }
 .h3-h1 { display: block; margin: 18px auto 0; max-width: 11em; padding-bottom: .08em; font-size: clamp(44px, 8.4cqw, 104px); line-height: 1.03; letter-spacing: -.048em; font-weight: 700; text-wrap: balance; background: linear-gradient(180deg, #fff 35%, #9a9aa2); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .h3-lead { margin: 20px auto 32px; max-width: 620px; font-size: clamp(17px, 2cqw, 22px); line-height: 1.5; color: #86868b; text-wrap: balance; }

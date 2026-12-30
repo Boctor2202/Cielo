@@ -50,6 +50,11 @@ export function Home() {
     <div data-theme="dark" className={`h3 ${font.className}`}>
       <section className="h3-hero">
         <div className="h3-wrap">
+          {/* the pilots' own reviews are further down: the badge leads there. In English on every language, as aviation says it. */}
+          <a href="#reviews" lang="en" className="h3-in h3-trust">
+            <span aria-hidden>★★★★★</span>
+            <b>Trusted by pilots</b>
+          </a>
           {/* the search words lead the page's main heading */}
           <h1>
             <span className="h3-in h3-kicker">{t("keyword")}</span>
