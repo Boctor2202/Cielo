@@ -114,7 +114,7 @@ export function Header() {
         </div>
         <div className="flex items-center gap-1 md:hidden">
           {trial && (
-            <Link href="/inscription" className="btn btn-primary !px-3 text-sm max-[350px]:hidden">
+            <Link href="/inscription" className="btn btn-primary !px-3 text-sm max-[350px]:!hidden">
               {t("trial")}
             </Link>
           )}
