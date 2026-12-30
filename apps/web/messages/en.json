@@ -3010,7 +3010,8 @@
           "direct": "Direct or app",
           "note": "One visitor = one browser per day, without cookies. Robots and your own browsers (where you opened the admin) are not counted, nor visitors asking not to be tracked.",
           "total": "{n} in 30 days · {today} today",
-          "countries": "Visitors' countries"
+          "countries": "Visitors' countries",
+          "todayFrom": "Today:"
         },
         "channels": {
           "title": "Sign-ups and use: app or website",
@@ -3041,7 +3042,6 @@
         "previous7": "7 days before: {n}",
         "trialsSub": "{n} end within 7 days",
         "activeSub": "{d30} in 30 days, of {all}",
-        "visitors7": "Website visitors, 7 days",
         "total30": "{n} in 30 days",
         "attention": {
           "title": "To look at",
@@ -3085,7 +3085,9 @@
           "title": "Automatic e-mails sent",
           "withFlights": "{n} recipients have flights today",
           "note": "Sent to accounts still open. Delivery and opens are shown in Resend."
-        }
+        },
+        "visitorsToday": "Website visitors today",
+        "visitorsTodaySub": "Yesterday: {yesterday} · 7 days: {d7}"
       },
       "users": {
         "search": "E-mail or name",

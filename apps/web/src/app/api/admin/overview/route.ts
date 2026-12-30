@@ -1,5 +1,6 @@
 import { adminIds, handle, requireAdmin, testIds } from "@/lib/server/admin";
 import { pilotFigures } from "@/lib/server/adminOverview";
+import { AD_PARAM } from "@/lib/ad-source";
 import { adminPilots, readAll } from "@/lib/server/adminPilots";
 import { thresholdStatus, type Revenue } from "@/lib/server/thresholds";
 
@@ -56,6 +57,9 @@ export function GET(req: Request) {
       visitors: {
         perDay: Object.entries(perDay).map(([date, n]) => ({ date, n })),
         today: days.at(-1) ?? 0,
+        yesterday: days.at(-2) ?? 0,
+        // where today's visitors come from, the site's own ads told apart from the search
+        todaySources: tally(visits.filter((v) => v.day === daysAgo(0).slice(0, 10)).map((v) => (v.first_path?.includes(AD_PARAM) ? "ads" : v.ref_host ?? "direct"))),
         d7: days.slice(-7).reduce((a, b) => a + b, 0),
         prev7: days.slice(-14, -7).reduce((a, b) => a + b, 0),
         d30: visits.length,

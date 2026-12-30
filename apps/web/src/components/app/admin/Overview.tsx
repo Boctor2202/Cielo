@@ -23,7 +23,7 @@ export interface Overview extends ReturnType<typeof pilotFigures> {
   apiErrors7: { service: string; n: number }[];
   clicks: { appstore: number; signup: number; demo: number };
   thresholds: Thresholds;
-  visitors: { perDay: { date: string; n: number }[]; today: number; d7: number; prev7: number; d30: number; sources: Tally; pages: Tally; countries: Tally };
+  visitors: { perDay: { date: string; n: number }[]; today: number; yesterday: number; todaySources: Tally; d7: number; prev7: number; d30: number; sources: Tally; pages: Tally; countries: Tally };
 }
 
 /** A figure, small enough for two side by side on a phone. */
@@ -108,6 +108,7 @@ export function OverviewTab({ data, openPilots, openTab }: { data: Overview; ope
       ))}
       <Attention d={data} openPilots={openPilots} openTab={openTab} />
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Tile label={t("visitorsToday")} value={num(data.visitors.today)} sub={t("visitorsTodaySub", { yesterday: num(data.visitors.yesterday), d7: num(data.visitors.d7) })} />
         <Tile label={t("revenue30")} value={eur(data.revenue30)} sub={t("revenueSub", { amount: eur(data.revenuePrev30) })} />
         <Tile label={t("mrr")} value={eur(data.mrr)} sub={t("mrrSub", { basic: data.paying.basic, max: data.paying.max })} />
         <Tile label={t("paying")} value={num(data.paying.total)} sub={t("sources", { stripe: data.paying.stripe, apple: data.paying.apple, google: data.paying.google })} onClick={() => openPilots("paying")} />
@@ -115,7 +116,6 @@ export function OverviewTab({ data, openPilots, openTab }: { data: Overview; ope
         <Tile label={t("signups7")} value={num(data.signups7)} sub={t("previous7", { n: num(data.signupsPrev7) })} />
         <Tile label={t("trials")} value={num(data.trials)} sub={t("trialsSub", { n: data.trialsEnding7 })} onClick={() => openPilots("trial")} />
         <Tile label={t("active7")} value={num(data.active7)} sub={t("activeSub", { d30: data.active30, all: data.pilots })} />
-        <Tile label={t("visitors7")} value={num(data.visitors.d7)} sub={t("previous7", { n: num(data.visitors.prev7) })} />
       </div>
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
         <Card title={t("funnel.title")}>
@@ -139,6 +139,11 @@ export function OverviewTab({ data, openPilots, openTab }: { data: Overview; ope
         </Card>
         <Card title={t("visitors.title")}>
           <DayBars data={data.visitors.perDay} label={t("visitors.title")} total={t("visitors.total", { n: num(data.visitors.d30), today: num(data.visitors.today) })} />
+          {data.visitors.todaySources.length > 0 && (
+            <p className="mt-3 text-xs text-muted">
+              {t("visitors.todayFrom")} {data.visitors.todaySources.map((s) => `${s.key === "direct" ? t("visitors.direct") : s.key === "ads" ? "Google Ads" : s.key} ${num(s.n)}`).join(" · ")}
+            </p>
+          )}
         </Card>
         <Card title={t("visitors.sources")}>
           <BarList items={data.visitors.sources.map((s) => ({ ...s, label: s.key === "direct" ? t("visitors.direct") : s.key }))} />

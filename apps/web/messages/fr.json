@@ -3010,7 +3010,8 @@
           "direct": "Accès direct ou application",
           "note": "Un visiteur = un navigateur par jour, sans cookie. Les robots et vos navigateurs (ceux où vous avez ouvert l'admin) ne sont pas comptés, ni les visiteurs qui demandent à ne pas être suivis.",
           "total": "{n} en 30 jours · {today} aujourd'hui",
-          "countries": "Pays des visiteurs"
+          "countries": "Pays des visiteurs",
+          "todayFrom": "Aujourd'hui :"
         },
         "channels": {
           "title": "Inscriptions et usage : app ou site",
@@ -3041,7 +3042,6 @@
         "previous7": "7 jours d'avant : {n}",
         "trialsSub": "{n} se terminent sous 7 jours",
         "activeSub": "{d30} en 30 jours, sur {all}",
-        "visitors7": "Visiteurs du site, 7 jours",
         "total30": "{n} en 30 jours",
         "attention": {
           "title": "À regarder",
@@ -3085,7 +3085,9 @@
           "title": "E-mails automatiques envoyés",
           "withFlights": "{n} destinataires ont des vols aujourd'hui",
           "note": "Envoyés aux comptes encore ouverts. L'arrivée et l'ouverture des e-mails se lisent dans Resend."
-        }
+        },
+        "visitorsToday": "Visiteurs du site aujourd'hui",
+        "visitorsTodaySub": "Hier : {yesterday} · 7 jours : {d7}"
       },
       "users": {
         "search": "E-mail ou nom",

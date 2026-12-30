@@ -3010,7 +3010,8 @@
           "direct": "Direkt oder App",
           "note": "Ein Besucher = ein Browser pro Tag, ohne Cookies. Bots und Ihre eigenen Browser (in denen Sie den Admin geöffnet haben) werden nicht gezählt, ebenso wenig Besucher, die kein Tracking wünschen.",
           "total": "{n} in 30 Tagen · {today} heute",
-          "countries": "Länder der Besucher"
+          "countries": "Länder der Besucher",
+          "todayFrom": "Heute:"
         },
         "channels": {
           "title": "Registrierungen und Nutzung: App oder Website",
@@ -3041,7 +3042,6 @@
         "previous7": "7 Tage davor: {n}",
         "trialsSub": "{n} enden in 7 Tagen",
         "activeSub": "{d30} in 30 Tagen, von {all}",
-        "visitors7": "Website-Besucher, 7 Tage",
         "total30": "{n} in 30 Tagen",
         "attention": {
           "title": "Zu prüfen",
@@ -3085,7 +3085,9 @@
           "title": "Gesendete automatische E-Mails",
           "withFlights": "{n} Empfänger haben heute Flüge",
           "note": "An noch offene Konten gesendet. Zustellung und Öffnungen zeigt Resend."
-        }
+        },
+        "visitorsToday": "Website-Besucher heute",
+        "visitorsTodaySub": "Gestern: {yesterday} · 7 Tage: {d7}"
       },
       "users": {
         "search": "E-Mail oder Name",
