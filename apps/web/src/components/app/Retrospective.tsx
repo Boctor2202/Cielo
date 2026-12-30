@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Download, Play, Share2, X } from "lucide-react";
+import { ChevronRight, Download, Play, Share2, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { localStore } from "@/lib/db";
 import { loadAirports } from "@/lib/airports";
@@ -18,8 +18,9 @@ const KEY = `retrospective${YEAR}Dismissed`;
  * private "retrospectives" bucket. Shown on the Overview when the pilot has one, to watch, download and share.
  * Every other pilot with flights in the year gets the same reel played live from their own logbook
  * (geardown.app/retro/, numbers in the URL fragment, which never leaves the browser).
+ * `row`: the way back to it, a line always in the statistics, even hidden here or past January.
  */
-export function Retrospective({ className = "" }: { className?: string }) {
+export function Retrospective({ className = "", row = false }: { className?: string; row?: boolean }) {
   const t = useTranslations("app.retro");
   const [urls, setUrls] = useState<{ video: string; cover: string } | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -29,10 +30,10 @@ export function Retrospective({ className = "" }: { className?: string }) {
   const [live, setLive] = useState<string | null>(null);
 
   useEffect(() => {
-    if (Date.now() > UNTIL) return;
+    if (!row && Date.now() > UNTIL) return;
     let live = true;
     void (async () => {
-      if (await localStore.getMeta(KEY)) return;
+      if (!row && (await localStore.getMeta(KEY))) return;
       const db = supabase();
       const uid = db && (await db.auth.getSession()).data.session?.user.id;
       if (db && uid) {
@@ -49,12 +50,23 @@ export function Retrospective({ className = "" }: { className?: string }) {
         const a = idx?.get(c);
         return a ? [a.lat, a.lon] : undefined;
       }, { locale, name: me?.fullName, country: (c) => idx?.get(c)?.country });
-      if (live && r) setLive(`/retro/year-${YEAR}.html?play#${yearReviewFragment(r)}`);
+      if (live && r) setLive(`/retro/${YEAR}.html?play#${yearReviewFragment(r)}`);
     })().catch(() => undefined);
     return () => {
       live = false;
     };
-  }, [locale]);
+  }, [locale, row]);
+  if (row)
+    return live ? (
+      <a href={live} target="_blank" rel="noopener" className={`card flex min-h-14 items-center gap-3 px-4 py-3 transition hover:border-accent/50 ${className}`}>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[color:var(--accent)] text-[#07111F]"><Play size={16} fill="currentColor" aria-hidden /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold">{t("kicker")}</span>
+          <span className="block text-xs text-muted">{t("title")}</span>
+        </span>
+        <ChevronRight size={16} className="shrink-0 text-muted" aria-hidden />
+      </a>
+    ) : null;
   if (live && !urls) return <LiveCard src={live} className={className} onHide={() => {
     setLive(null);
     void localStore.setMeta(KEY, new Date().toISOString());

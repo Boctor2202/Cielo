@@ -1,4 +1,5 @@
 import { CrewStats } from "../../src/components/CrewStats";
+import { RetrospectiveRow } from "../../src/components/Retrospective";
 import { Achievements } from "../../src/components/Achievements";
 import React, { useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, View } from "react-native";
@@ -161,6 +162,7 @@ export default function Stats() {
           <Stat label={t("dash.ifr")} value={fmt(s.totals.ifrMin)} />
         </Row>
       </Card>
+      <RetrospectiveRow />
       {/* what the figures count, one tap away (as on the website) */}
       <Card>
         <Row gap={space.sm} style={{ flexWrap: "wrap", alignItems: "stretch" }}>

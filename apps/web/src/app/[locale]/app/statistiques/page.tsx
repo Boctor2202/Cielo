@@ -11,6 +11,7 @@ import { Card, Modal, PageTitle, Readout, Segmented } from "@/components/app/ui"
 import { HoursBars, SplitBar } from "@/components/app/Charts";
 import { useAirports } from "@/lib/airports";
 import { useDuration, useFlights, usePilot, useTable } from "@/lib/hooks";
+import { Retrospective } from "@/components/app/Retrospective";
 import { Achievements } from "@/components/app/Achievements";
 import { CrewStats } from "@/components/app/CrewStats";
 import { Flag, LayoverNights } from "@/components/app/LayoverNights";
@@ -128,6 +129,7 @@ function Stats() {
         flights && <Achievements flights={flights} opening={opening ?? []} airport={airportOf} pilot={pilot ? { fullName: pilot.fullName, rank: pilot.rank } : undefined} />
       ) : (
       <>
+      <Retrospective row className="mb-4" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Readout
           label={t("distance")}

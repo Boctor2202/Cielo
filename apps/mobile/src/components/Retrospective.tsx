@@ -10,6 +10,7 @@ import { supabase } from "../auth";
 import { API_URL } from "../api";
 import { airports } from "../airports";
 import { useApp } from "../state";
+import { useTheme } from "../theme";
 import { Button, Card, Row, Txt, tap } from "./ui";
 
 const YEAR = 2026;
@@ -17,36 +18,23 @@ const YEAR = 2026;
 const UNTIL = Date.UTC(YEAR + 1, 1, 1);
 const KEY = `gd-retro-${YEAR}-hidden`;
 
-/**
- * « Retrospective 2026 » on the Overview: the pilot's own year-in-review video, rendered by us and kept in their
- * folder of the private "retrospectives" bucket. Watch it (in-app browser) and share it (the share sheet saves it
- * to Photos or posts it to Instagram). A pilot without a rendered video but with flights in the year gets the same
- * reel played live from their own logbook (geardown.app/retro/, numbers in the URL fragment, never sent to a server).
- */
-export function Retrospective() {
+/** The pilot's year on video: the live reel from their logbook, and the file rendered by us when there is one. */
+function useReel(on: boolean) {
   const { t, session, flights, pilot, locale } = useApp();
   const [urls, setUrls] = useState<{ video: string; cover: string } | null>(null);
-  const [hidden, setHidden] = useState(() => {
-    try {
-      return Storage.getItemSync(KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
   const [busy, setBusy] = useState(false);
   const uid = session?.user?.id;
   const live = useMemo(() => {
-    if (hidden || Date.now() > UNTIL) return null;
+    if (!on) return null;
     const r = yearReview(flights, YEAR, (c) => {
       const a = airports().get(c);
       return a ? [a.lat, a.lon] : undefined;
     }, { locale, name: pilot.fullName, country: (c) => airports().get(c)?.country });
-    return r ? `${API_URL}/retro/year-${YEAR}.html?play#${yearReviewFragment(r)}` : null;
-  }, [hidden, flights, pilot.fullName, locale]);
+    return r ? `${API_URL}/retro/${YEAR}.html?play#${yearReviewFragment(r)}` : null;
+  }, [on, flights, pilot.fullName, locale]);
 
   useEffect(() => {
-    if (hidden || Date.now() > UNTIL) return;
-    if (!supabase || !uid) return;
+    if (!on || !supabase || !uid) return;
     let live = true;
     void supabase.storage
       .from("retrospectives")
@@ -60,7 +48,7 @@ export function Retrospective() {
     return () => {
       live = false;
     };
-  }, [uid, hidden]);
+  }, [uid, on]);
 
   /** a signed link only lives for a while and the app can stay open for days: a fresh one each time it is used */
   const freshVideo = async () => {
@@ -93,6 +81,27 @@ export function Retrospective() {
       setBusy(false);
     }
   };
+  return { live, urls, watch, share, busy };
+}
+
+/**
+ * « Retrospective 2026 » on the Overview: the pilot's own year-in-review video, rendered by us and kept in their
+ * folder of the private "retrospectives" bucket. Watch it (in-app browser) and share it (the share sheet saves it
+ * to Photos or posts it to Instagram). A pilot without a rendered video but with flights in the year gets the same
+ * reel played live from their own logbook (geardown.app/retro/, numbers in the URL fragment, never sent to a server).
+ * Hidden or past January, it stays in the statistics (RetrospectiveRow).
+ */
+export function Retrospective() {
+  const { t } = useApp();
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return Storage.getItemSync(KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const shown = !hidden && Date.now() <= UNTIL;
+  const { live, urls, watch, share, busy } = useReel(shown);
   const hide = () => {
     tap();
     try {
@@ -100,10 +109,10 @@ export function Retrospective() {
     } catch {
       /* not kept */
     }
-    setUrls(null);
     setHidden(true);
+    Alert.alert(t("retro.kicker"), t("retro.hidden"));
   };
-  if (hidden) return null;
+  if (!shown) return null;
   if (!urls && live) return <LiveCard url={live} onHide={hide} />;
   if (!urls) return null;
 
@@ -132,6 +141,35 @@ export function Retrospective() {
       <Row style={{ gap: 8 }}>
         <Button small title={t("retro.share")} onPress={() => void share()} loading={busy} style={{ flex: 1 }} />
         <Button small kind="secondary" title={t("retro.play")} onPress={() => void watch()} style={{ flex: 1 }} />
+      </Row>
+    </Card>
+  );
+}
+
+/** The way back to the reel, always in the statistics: a line that plays it, with the file to share when there is one. */
+export function RetrospectiveRow() {
+  const { t } = useApp();
+  const c = useTheme();
+  const { live, urls, watch, share, busy } = useReel(true);
+  if (!live && !urls) return null;
+  return (
+    <Card>
+      <Row style={{ alignItems: "center", gap: 12 }}>
+        <Pressable onPress={() => void watch()} accessibilityRole="button" style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 }}>
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.accent, alignItems: "center", justifyContent: "center" }}>
+            <Ionicons name="play" size={18} color={c.onAccent} style={{ marginLeft: 2 }} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Txt style={{ fontWeight: "700" }}>{t("retro.kicker")}</Txt>
+            <Txt variant="small" color={c.muted}>{t("retro.title")}</Txt>
+          </View>
+          {urls ? null : <Ionicons name="chevron-forward" size={18} color={c.muted} />}
+        </Pressable>
+        {urls ? (
+          <Pressable onPress={() => void share()} disabled={busy} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("retro.share")} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center", opacity: busy ? 0.4 : 1 }}>
+            <Ionicons name="share-outline" size={22} color={c.accent} />
+          </Pressable>
+        ) : null}
       </Row>
     </Card>
   );

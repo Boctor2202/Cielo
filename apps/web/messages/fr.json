@@ -4327,7 +4327,7 @@
       "play": "Lire la vidéo",
       "share": "Partager",
       "download": "Télécharger",
-      "hide": "Masquer",
+      "hide": "Masquer (elle reste dans les Statistiques)",
       "note": "Chiffres arrêtés à la date de la vidéo. Séances simulateur non comptées.",
       "textLive": "Vos vols, vos heures, votre plus long vol et la distance parcourue en 2026, en une minute environ, tirés de votre carnet.",
       "noteLive": "Chiffres à jour de votre carnet. Séances simulateur non comptées. Pour la partager, faites un enregistrement de l'écran."
