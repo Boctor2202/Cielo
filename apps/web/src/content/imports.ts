@@ -2,10 +2,12 @@
  * Import pages (/import/<slug> in English, /importer/<slug> in French): how to bring a logbook from another app into
  * Geardown. What each page says about a file comes from Geardown's own reader (packages/core/src/importFormats.ts):
  * never describe another app's menus or features here, only the file it exports as Geardown reads it.
- * Spanish and German show the English text and stay out of the index, like the blog.
+ * Spanish and German texts are in imports-intl.ts.
  */
+import { IMPORT_INDEX_INTL, IMPORT_STEPS_INTL, IMPORT_TEXT, importFaq } from "./imports-intl";
+
 type Body = { title: string; description: string; intro: string; file: string[]; faq: { q: string; a: string }[] };
-export type ImportPage = { slug: string; app: string; vs?: string; en: Body; fr: Body };
+export type ImportPage = { slug: string; app: string; vs?: string; en: Body; fr: Body; es: Body; de: Body };
 
 const commonFaq = (app: string) => ({
   en: [
@@ -24,7 +26,8 @@ const commonFaq = (app: string) => ({
 
 function page(slug: string, app: string, en: Omit<Body, "faq">, fr: Omit<Body, "faq">, vs?: string): ImportPage {
   const f = commonFaq(app);
-  return { slug, app, vs, en: { ...en, faq: f.en }, fr: { ...fr, faq: f.fr } };
+  const intl = (l: "es" | "de"): Body => ({ ...IMPORT_TEXT[l][slug]!, faq: importFaq[l](app) });
+  return { slug, app, vs, en: { ...en, faq: f.en }, fr: { ...fr, faq: f.fr }, es: intl("es"), de: intl("de") };
 }
 
 export const IMPORT_PAGES: ImportPage[] = [
@@ -236,6 +239,7 @@ export const IMPORT_PAGES: ImportPage[] = [
 
 /** The steps in Geardown, the same for every app. */
 export const IMPORT_STEPS = {
+  ...IMPORT_STEPS_INTL,
   en: {
     title: "The import, step by step",
     steps: [
@@ -267,6 +271,7 @@ export const IMPORT_STEPS = {
 };
 
 export const IMPORT_INDEX = {
+  ...IMPORT_INDEX_INTL,
   en: {
     title: "Import your logbook from another app",
     description: "Bring your logbook to Geardown from ForeFlight, LogTen Pro, mccPILOTLOG, Flylog, CrewLounge, MyFlightbook, Safelog and more, with every total checked before saving.",

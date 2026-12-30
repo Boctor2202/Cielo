@@ -6,20 +6,26 @@ import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/marketing/sections";
 import { absolute, breadcrumbLd, organizationLd, pageMeta, webPageLd } from "@/lib/seo";
 
-const text = (locale: string) => (locale === "fr" ? IMPORT_INDEX.fr : IMPORT_INDEX.en);
+const text = (locale: Locale) => IMPORT_INDEX[locale];
+
+const UI = {
+  en: { cta: "Try it free for 30 days", paper: "From paper to electronic" },
+  fr: { cta: "Essayer 30 jours gratuitement", paper: "Passer du papier à l'électronique" },
+  es: { cta: "Pruébelo 30 días gratis", paper: "Del papel al libro electrónico" },
+  de: { cta: "30 Tage kostenlos testen", paper: "Vom Papier zum elektronischen Flugbuch" },
+};
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   const c = text(locale);
-  // written in English and French only, like the blog
-  return pageMeta(locale, "/importer", { title: c.title, description: c.description, noindex: locale !== "en" && locale !== "fr", locales: ["en", "fr"] });
+  return pageMeta(locale, "/importer", { title: c.title, description: c.description });
 }
 
 export default async function ImportIndex({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const c = text(locale);
-  const fr = locale === "fr";
+  const ui = UI[locale];
   return (
     <>
       <JsonLd
@@ -45,9 +51,9 @@ export default async function ImportIndex({ params }: { params: Promise<{ locale
         </ul>
         <p className="mt-10 leading-relaxed text-muted">{c.other}</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/inscription" className="btn btn-primary">{fr ? "Essayer 30 jours gratuitement" : "Try it free for 30 days"}</Link>
+          <Link href="/inscription" className="btn btn-primary">{ui.cta}</Link>
           <Link href={{ pathname: "/blog/[slug]", params: { slug: "paper-to-electronic-logbook" } }} className="btn btn-secondary">
-            {fr ? "Passer du papier à l'électronique" : "From paper to electronic"}
+            {ui.paper}
           </Link>
         </div>
       </section>

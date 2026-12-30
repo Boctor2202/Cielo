@@ -6,7 +6,8 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* Geardown — "annunciator" palette: green = selected/active (the "three greens"), green = normal, amber = caution, red = warning. */
-:root {
+:root,
+[data-theme="light"]:not(.gw-root) {
   --bg: #f5f8fc; /* a clear morning: a pale blue page, white cards */
   --surface: #ffffff;
   --surface-2: #e9f0f8;

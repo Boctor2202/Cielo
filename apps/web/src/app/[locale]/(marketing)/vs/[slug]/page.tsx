@@ -11,17 +11,23 @@ export function generateStaticParams() {
   return VS_PAGES.map((p) => ({ slug: p.slug }));
 }
 
+const UI = {
+  en: { cta: "Try it free for 30 days", pricing: "See pricing", faq: "Questions" },
+  fr: { cta: "Essayer 30 jours gratuitement", pricing: "Voir les tarifs", faq: "Questions fréquentes" },
+  es: { cta: "Pruébelo 30 días gratis", pricing: "Ver las tarifas", faq: "Preguntas frecuentes" },
+  de: { cta: "30 Tage kostenlos testen", pricing: "Preise ansehen", faq: "Häufige Fragen" },
+};
+
 const body = (slug: string, locale: string) => {
   const p = VS_PAGES.find((x) => x.slug === slug);
-  return p ? { p, c: locale === "fr" ? p.fr : p.en } : null;
+  return p ? { p, c: p[locale as Locale] } : null;
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale; slug: string }> }) {
   const { locale, slug } = await params;
   const b = body(slug, locale);
   if (!b) return {};
-  // written in English and French only: the Spanish and German URLs show the English text, so they stay out of the index
-  return pageMeta(locale, { pathname: "/vs/[slug]", params: { slug } }, { title: b.c.title, description: b.c.description, noindex: locale !== "en" && locale !== "fr", locales: ["en", "fr"] });
+  return pageMeta(locale, { pathname: "/vs/[slug]", params: { slug } }, { title: b.c.title, description: b.c.description });
 }
 
 export default async function VsPage({ params }: { params: Promise<{ locale: Locale; slug: string }> }) {
@@ -30,7 +36,7 @@ export default async function VsPage({ params }: { params: Promise<{ locale: Loc
   const b = body(slug, locale);
   if (!b) notFound();
   const { p, c } = b;
-  const fr = locale === "fr";
+  const ui = UI[locale];
   return (
     <>
       <JsonLd
@@ -73,11 +79,11 @@ export default async function VsPage({ params }: { params: Promise<{ locale: Loc
           <p key={t.slice(0, 24)} className="mt-4 leading-relaxed">{t}</p>
         ))}
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/inscription" className="btn btn-primary">{fr ? "Essayer 30 jours gratuitement" : "Try it free for 30 days"}</Link>
-          <Link href="/tarifs" className="btn btn-secondary">{fr ? "Voir les tarifs" : "See pricing"}</Link>
+          <Link href="/inscription" className="btn btn-primary">{ui.cta}</Link>
+          <Link href="/tarifs" className="btn btn-secondary">{ui.pricing}</Link>
         </div>
 
-        <h2 className="mt-14 text-2xl font-bold tracking-tight">{fr ? "Questions fréquentes" : "Questions"}</h2>
+        <h2 className="mt-14 text-2xl font-bold tracking-tight">{ui.faq}</h2>
         <div className="mt-6 divide-y divide-border rounded-xl border border-border">
           {c.faq.map((i) => (
             <div key={i.q} className="px-5 py-4">
