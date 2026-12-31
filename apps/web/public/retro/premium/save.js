@@ -3,10 +3,10 @@
 (() => {
   const W = 1080, H = 1920, FPS = 30;
   const X = {
-    en: { mk: "Making your video", keep: "Keep this screen open. It takes one to three minutes.", ok: "Your video is ready", save: "Save or share", dl: "Download the video", hint: "Choose “Save Video” to find it in your photos.", back: "Back", no: "The video could not be made on this device.", tip: "You can record your screen while it plays, or open Geardown on a computer." },
-    fr: { mk: "Création de votre vidéo", keep: "Gardez cet écran ouvert. Il faut une à trois minutes.", ok: "Votre vidéo est prête", save: "Enregistrer ou partager", dl: "Télécharger la vidéo", hint: "Choisissez « Enregistrer la vidéo » pour la retrouver dans vos photos.", back: "Retour", no: "La vidéo n’a pas pu être créée sur cet appareil.", tip: "Vous pouvez enregistrer l’écran pendant la lecture, ou ouvrir Geardown sur un ordinateur." },
-    es: { mk: "Creando tu vídeo", keep: "Deja esta pantalla abierta. Tarda de uno a tres minutos.", ok: "Tu vídeo está listo", save: "Guardar o compartir", dl: "Descargar el vídeo", hint: "Elige «Guardar vídeo» para encontrarlo en tus fotos.", back: "Volver", no: "No se ha podido crear el vídeo en este dispositivo.", tip: "Puedes grabar la pantalla durante la reproducción o abrir Geardown en un ordenador." },
-    de: { mk: "Ihr Video wird erstellt", keep: "Lassen Sie diesen Bildschirm offen. Es dauert ein bis drei Minuten.", ok: "Ihr Video ist fertig", save: "Sichern oder teilen", dl: "Video herunterladen", hint: "Wählen Sie „Video sichern“, um es in Ihren Fotos zu finden.", back: "Zurück", no: "Das Video konnte auf diesem Gerät nicht erstellt werden.", tip: "Sie können den Bildschirm während der Wiedergabe aufnehmen oder Geardown am Computer öffnen." },
+    en: { get: "Fetching your video", mk: "Making your video", keep: "Keep this screen open. It takes one to three minutes.", ok: "Your video is ready", save: "Save or share", dl: "Download the video", hint: "Choose “Save Video” to find it in your photos.", back: "Back", no: "The video could not be made on this device.", tip: "You can record your screen while it plays, or open Geardown on a computer." },
+    fr: { get: "Récupération de votre vidéo", mk: "Création de votre vidéo", keep: "Gardez cet écran ouvert. Il faut une à trois minutes.", ok: "Votre vidéo est prête", save: "Enregistrer ou partager", dl: "Télécharger la vidéo", hint: "Choisissez « Enregistrer la vidéo » pour la retrouver dans vos photos.", back: "Retour", no: "La vidéo n’a pas pu être créée sur cet appareil.", tip: "Vous pouvez enregistrer l’écran pendant la lecture, ou ouvrir Geardown sur un ordinateur." },
+    es: { get: "Obteniendo tu vídeo", mk: "Creando tu vídeo", keep: "Deja esta pantalla abierta. Tarda de uno a tres minutos.", ok: "Tu vídeo está listo", save: "Guardar o compartir", dl: "Descargar el vídeo", hint: "Elige «Guardar vídeo» para encontrarlo en tus fotos.", back: "Volver", no: "No se ha podido crear el vídeo en este dispositivo.", tip: "Puedes grabar la pantalla durante la reproducción o abrir Geardown en un ordenador." },
+    de: { get: "Ihr Video wird geladen", mk: "Ihr Video wird erstellt", keep: "Lassen Sie diesen Bildschirm offen. Es dauert ein bis drei Minuten.", ok: "Ihr Video ist fertig", save: "Sichern oder teilen", dl: "Video herunterladen", hint: "Wählen Sie „Video sichern“, um es in Ihren Fotos zu finden.", back: "Zurück", no: "Das Video konnte auf diesem Gerät nicht erstellt werden.", tip: "Sie können den Bildschirm während der Wiedergabe aufnehmen oder Geardown am Computer öffnen." },
   }[LG];
 
   // ---- one image of the reel, drawn from the page: the two canvases, the veils, then the texts and boxes of the visible scenes
@@ -231,6 +231,28 @@
     }
   };
 
+  /** the video already made for this pilot: a short download, nothing to encode; null when it cannot be read */
+  const fetched = async (progress, stopped) => {
+    try {
+      const u = new URL(FILE);
+      if (u.protocol !== "https:" || !/\.supabase\.co$/.test(u.hostname)) return null;
+      const res = await fetch(u);
+      if (!res.ok || !res.body) return null;
+      const all = +res.headers.get("content-length") || 21e6, parts = [], rd = res.body.getReader();
+      for (let got = 0; ; ) {
+        const { done, value } = await rd.read();
+        if (done) break;
+        if (stopped()) return void rd.cancel();
+        parts.push(value);
+        got += value.length;
+        progress(Math.min(1, got / all));
+      }
+      return new File(parts, "geardown-2026.mp4", { type: "video/mp4" });
+    } catch {
+      return null;
+    }
+  };
+
   // ---- the screen shown meanwhile
   const css = document.createElement("style");
   css.textContent = `.saving #stage *{transform:none!important}.saving body{transform:none!important}
@@ -261,7 +283,7 @@
     };
     PLAY.pause();
     document.documentElement.classList.add("saving");
-    page(`<canvas width="324" height="576"></canvas><h1>${X.mk}</h1><div class="pc">0 %</div><div class="ba"><i></i></div><p>${X.keep}</p><button class="lk">${X.back}</button>`);
+    page(`<canvas width="324" height="576"></canvas><h1>${FILE ? X.get : X.mk}</h1><div class="pc">0 %</div><div class="ba"><i></i></div><p>${FILE ? "" : X.keep}</p><button class="lk">${X.back}</button>`);
     document.body.append(ui);
     size();
     addEventListener("resize", size);
@@ -269,11 +291,25 @@
     const pv = ui.querySelector("canvas").getContext("2d"), pc = ui.querySelector(".pc"), ba = ui.querySelector(".ba i");
     try {
       lock = await navigator.wakeLock?.request("screen").catch(() => null);
-      const file = await make((x) => {
+      const bar = (x) => {
         pc.textContent = `${Math.floor(x * 100)} %`;
         ba.style.width = `${x * 100}%`;
+      };
+      let file = null;
+      if (FILE) {
+        shot(2.6);
         pv.drawImage(out, 0, 0, 324, 576);
-      }, () => stop);
+        file = await fetched(bar, () => stop);
+        if (!file && !stop) {
+          ui.querySelector("h1").textContent = X.mk;
+          ui.querySelector("p").textContent = X.keep;
+        }
+      }
+      if (!file && !stop)
+        file = await make((x) => {
+          bar(x);
+          pv.drawImage(out, 0, 0, 324, 576);
+        }, () => stop);
       if (!file) return;
       window.savedVideo = file;
       link = URL.createObjectURL(file);
@@ -287,8 +323,9 @@
     } catch (e) {
       console.warn("video", e);
       if (!stop) {
-        page(`<h1>${X.no}</h1><p>${X.tip}</p><button>${X.back}</button>`);
+        page(`<h1>${X.no}</h1><p>${X.tip}</p><button>${X.back}</button><p class="er" style="font-size:24px"></p>`);
         size();
+        ui.querySelector(".er").textContent = String(e?.message ?? e).slice(0, 120);
         ui.querySelector("button").onclick = close;
       }
     } finally {

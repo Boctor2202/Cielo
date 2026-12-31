@@ -176,7 +176,7 @@ const TEXT: Record<string, [string, string, string, string]> = {
   ],
   "stats.retro": [
     "Tap here to save your retrospective as a video.",
-    "Touchez ici pour télécharger votre rétrospective en vidéo.",
+    "Touchez ici pour enregistrer votre rétrospective en vidéo.",
     "Tippen Sie hier, um Ihren Rückblick als Video zu sichern.",
     "Toque aquí para descargar su retrospectiva en vídeo.",
   ],
