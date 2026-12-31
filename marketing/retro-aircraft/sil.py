@@ -45,6 +45,17 @@ xx=np.linspace(0,1,W)[None,:];sunx=.55+.6*np.exp(-((xx-.62)/.33)**2)  # the sun 
 warm=((edge*1.05+soft*.42)*.9+np.exp(-d/34)*.16)*bot*k*sunx
 c+=warm[...,None]*np.array([.36,.66,1.0])
 sky=warm*.6
+# parts in front of the fuselage (nacelle, wing, tailplane) catch the light on their own edges
+MS=[]
+for P in C.get('parts',[]):
+    z=np.zeros((H*2,W*2),'uint8');q=np.array(P['p'],np.float32)*s+np.array([60,pad]);q=(q@M[:,:2].T+M[:,2])*2;cv2.fillPoly(z,[q.astype(np.int32)],255);MS.append(cv2.GaussianBlur(cv2.resize(z,(W,H),interpolation=cv2.INTER_AREA)/255.,(0,0),1.2))
+for I,P in enumerate(C.get('parts',[])):
+    m=MS[I]*a
+    e=cv2.distanceTransform((m>.5).astype('uint8'),cv2.DIST_L2,5);wd=P.get('w',26);hh=cv2.GaussianBlur(np.sqrt(np.clip(e/wd,0,1)*(2-np.clip(e/wd,0,1))),(0,0),2.5);y=cv2.Sobel(hh,cv2.CV_32F,0,1,ksize=5)/20;x=cv2.Sobel(hh,cv2.CV_32F,1,0,ksize=5)/20;nn2=np.hypot(x,y)+1e-4;kk=np.clip(nn2*9,0,1)
+    up=np.clip((y-.2*x*0+.25*x)/nn2,0,1)*kk;dn=np.clip(-y/nn2,0,1)*kk;ed=np.exp(-e/2.2);sf=np.exp(-e/(wd*.4))
+    for N in MS[I+1:]:up=up*(1-N);dn=dn*(1-N)
+    c+=(m*up*(ed*.30+sf*.16)*P.get('g',1))[...,None]*np.array([.62,.46,.36]);c+=(m*dn*(ed*.42+sf*.26)*sunx*P.get('g',1))[...,None]*np.array([.36,.66,1.0])
+    c*=1-(cv2.GaussianBlur(m,(0,0),7)*(1-m)*.55)[...,None]  # its shade on what is behind
 # the three green lights on the fin
 S=1;G=np.zeros((H,W),np.float32);R=M
 for x,y,r in dots:
