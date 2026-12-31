@@ -1,4 +1,4 @@
-import { preload } from "react-dom";
+import { ArrowRight } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { absolute, breadcrumbLd, faqLd, organizationLd, pageMeta, softwareLd } from "@/lib/seo";
@@ -6,8 +6,12 @@ import { JsonLd } from "@/components/JsonLd";
 import { PILOT_LOGBOOK } from "@/content/pilot-logbook";
 import { SITE } from "@/config/site";
 import { Pricing } from "@/components/marketing/Pricing";
-import { SkyShell } from "@/components/marketing/sky/SkyShell";
-import { Feature, Screen, SkyEnd, SkyHero, SkyPanel, skySerif, skyH2, SkyTestimonials } from "@/components/marketing/sky/SkyHome";
+import { StoreBadges } from "@/components/marketing/sections";
+import { MacBook, Phone } from "@/components/marketing/home3/devices";
+import { font } from "@/components/marketing/home3/font";
+import { Reviews, TrustBadge } from "@/components/marketing/home3/Reviews";
+import { LogoMark, Logo } from "@/components/Logo";
+import "@/components/marketing/home3/home.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -19,22 +23,33 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /**
- * The landing page of the "pilot logbook" ads (Google Ads, Apple-side links): the home page's look (the same sky,
- * titles and buttons), with the words of the search and a shorter path: the promise, the import of the old logbook,
- * the reviews, the prices, then the other screens.
+ * The landing page of the "pilot logbook" ads (Google Ads, Apple-side links): the home page's look, with the words of
+ * the search and a shorter path: the promise, the import of the old logbook, the reviews, the prices, then the other
+ * screens.
  */
 export default async function PilotLogbookLanding({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  // as on the home page: the day sky is the largest thing on the first screen
-  preload("/immersive/sky/day-1200.webp", { as: "image", imageSrcSet: "/immersive/sky/day-1200.webp 1x, /immersive/sky/day-2400.webp 2x", fetchPriority: "high" });
   const t = await getTranslations("lp");
   const h = await getTranslations("home2");
+  const home = await getTranslations("home3");
+  const end = await getTranslations("cta");
   const price = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(SITE.pricing.basic.yearly);
-  // one sentence of a published review, word for word
-  const review = SITE.testimonials.find((q) => q.name.startsWith("Alexandra"));
-  const excerpt = "A real time-saver and an excellent tool for tracking your aviation experience!";
-  const quote = review?.quote.includes(excerpt) ? { text: excerpt, name: `${review.name} · ${review.role.split(" · ")[0]}`, rating: review.rating } : undefined;
+  const days = String(SITE.pricing.trialDays);
+  const lang = locale === "fr" ? "fr" : "en";
+  const points = t.raw("points") as string[];
+  const cta = (label: string) => (
+    <Link href="/inscription" className="h3-cta h3-light">
+      {label.replace("%TRIAL%", days)} <ArrowRight size={18} aria-hidden />
+    </Link>
+  );
+  const title = (heading: string, text: string) => (
+    <div className="h3-rv h3-title">
+      <h2>{heading}</h2>
+      <p>{text}</p>
+    </div>
+  );
+  const list = (items: string[]) => <ul className="h3-points">{items.map((p) => <li key={p} className="h3-rv">{p}</li>)}</ul>;
   return (
     <>
       {locale === "en" && (
@@ -47,43 +62,100 @@ export default async function PilotLogbookLanding({ params }: { params: Promise<
           ]}
         />
       )}
-      <SkyShell className={`-mt-16 pt-16 ${skySerif}`}>
-        <SkyHero copy={{ keyword: t("eyebrow"), title: t("title"), subtitle: t("lead"), note: t("note").replace("%PRICE%", price), cta: t("cta"), quote }} />
-        <Feature title={h("steps.import.title")} text={h("steps.import.text")} points={(t.raw("points") as string[]).slice(0, 2)} shot={<Screen name="import" alt={h("steps.import.label")} />} />
-        <SkyTestimonials />
-        <SkyPanel id="pricing">
-          <Pricing />
-        </SkyPanel>
-        <Feature flip title={h("demo.title")} text={h("demo.text")} points={(t.raw("points") as string[]).slice(2)} shot={<Screen name="logbook" alt={h("showcase.logbook.tab")} float={-1} />} />
-        <Feature mark="dusk" title={h("steps.licences.title")} text={h("steps.licences.text")} shot={<Screen dark name="licenses" alt={h("steps.licences.label")} />} />
-        <Feature mark="night" flip title={h("steps.map.title")} text={h("steps.map.text")} shot={<Screen dark name="map" alt={h("steps.map.label")} float={-1} />} />
-        {locale === "en" && (
-          <section className="mx-auto max-w-3xl px-5 py-14 sm:px-6">
-            <h2 className={skyH2}>Questions pilots ask before choosing a logbook app</h2>
-            <div className="mt-8 divide-y divide-white/15 border-y border-white/15">
-              {PILOT_LOGBOOK.faq.map((i) => (
-                <div key={i.q} className="py-5">
-                  <h3 className="text-lg font-semibold">{i.q}</h3>
-                  <p className="mt-1.5 leading-relaxed text-white/80">{i.a}</p>
-                </div>
-              ))}
+      <div data-theme="dark" className={`h3 ${font.className}`}>
+        <section className="h3-hero">
+          <div className="h3-wrap">
+            <TrustBadge />
+            {/* the search words lead the page's main heading */}
+            <h1>
+              <span className="h3-in h3-kicker">{t("eyebrow")}</span>
+              <span className="h3-in h3-d2 h3-h1 h3-long">{t("title")}</span>
+            </h1>
+            <p className="h3-in h3-d3 h3-lead">{t("lead")}</p>
+            <div className="h3-in h3-d4 h3-actions">
+              {cta(t("cta"))}
+              <StoreBadges soon={false} />
             </div>
-            <h2 className="mt-12 text-2xl font-semibold">Compare, import, check</h2>
-            <ul className="mt-4 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
-              {PILOT_LOGBOOK.links.map((l) => (
-                <li key={l.label}>
-                  <Link href={l.href} className="text-white/85 underline underline-offset-4 hover:text-white">{l.label}</Link>
-                </li>
-              ))}
-            </ul>
+            <p className="h3-in h3-d4 h3-note">{t("note").replace("%PRICE%", price).replace("%TRIAL%", days)}</p>
+          </div>
+          <div className="h3-stagephone">
+            <Phone src="/home/dashboard.webp" alt={home("altDashboard")} priority />
+          </div>
+        </section>
+
+        <section className="h3-section h3-wrap">
+          {title(h("steps.import.title"), h("steps.import.text"))}
+          <div className="h3-rv h3-solo">
+            <Phone src="/home/import.webp" alt={h("steps.import.label")} />
+          </div>
+          {list(points.slice(0, 2))}
+        </section>
+
+        <Reviews />
+
+        <section className="h3-section h3-wrap">
+          <div id="pricing" className="h3-panel">
+            <Pricing />
+          </div>
+        </section>
+
+        <section className="h3-section h3-wrap">
+          {title(h("demo.title"), h("demo.text"))}
+          <div className="h3-rv h3-solo">
+            <Phone src="/home/logbook.webp" alt={h("showcase.logbook.tab")} />
+          </div>
+          {list(points.slice(2))}
+        </section>
+
+        {([["licences", "licenses"], ["map", "map"]] as const).map(([step, shot]) => (
+          <section key={step} className="h3-section h3-wrap">
+            {title(h(`steps.${step}.title`), h(`steps.${step}.text`))}
+            <div className="h3-rv h3-big">
+              <MacBook src={`/screens/${lang}/dark/${shot}.webp`} alt={h(`steps.${step}.label`)} />
+            </div>
           </section>
+        ))}
+
+        {locale === "en" && (
+          <>
+            <section className="h3-section h3-wrap">
+              <div className="h3-rv h3-title"><h2>Questions pilots ask before choosing a logbook app</h2></div>
+              <div className="h3-faq">
+                {PILOT_LOGBOOK.faq.map((i) => (
+                  <div key={i.q}>
+                    <h3>{i.q}</h3>
+                    <p>{i.a}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+            <section className="h3-section h3-wrap">
+              <div className="h3-rv h3-title"><h2>Compare, import, check</h2></div>
+              <ul className="h3-links">
+                {PILOT_LOGBOOK.links.map((l) => (
+                  <li key={l.label}><Link href={l.href}>{l.label}</Link></li>
+                ))}
+              </ul>
+            </section>
+          </>
         )}
-        <SkyEnd />
-        <p className="flex flex-wrap justify-center gap-x-8 gap-y-3 px-5 pb-16 text-sm text-white/75">
-          <Link href={{ pathname: "/connexion", query: { demo: "1" } }} className="underline underline-offset-4 hover:text-white">{t("ctaDemo")}</Link>
-          <Link href="/" className="underline underline-offset-4 hover:text-white">{t("more")}</Link>
+
+        <section className="h3-section h3-wrap h3-last">
+          <div className="h3-rv h3-final">
+            <div className="h3-brand"><LogoMark size={64} /><Logo /></div>
+            <h2>{end("title")}</h2>
+            <p>{end("text")}</p>
+            <div className="h3-actions">
+              {cta(end("button"))}
+              <StoreBadges soon={false} />
+            </div>
+          </div>
+        </section>
+        <p className="h3-after">
+          <Link href={{ pathname: "/connexion", query: { demo: "1" } }}>{t("ctaDemo")}</Link>
+          <Link href="/">{t("more")}</Link>
         </p>
-      </SkyShell>
+      </div>
     </>
   );
 }

@@ -65,6 +65,19 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 .h3-stats dd { font-size: 36px; font-weight: 800; letter-spacing: -.03em; }
 .h3-stats dt { font-size: 13px; color: #86868b; }
 
+/* the ads landing (/pilot-logbook): a longer title, and its questions */
+.h3-h1.h3-long { max-width: 13em; font-size: clamp(40px, 6.6cqw, 82px); }
+.h3-points { max-width: 640px; margin: 36px auto 0; display: grid; gap: 14px; }
+.h3-points li { border-top: 1px solid #2c2c2e; padding-top: 14px; line-height: 1.55; color: #86868b; text-align: center; }
+.h3-solo { width: min(320px, 68cqw); margin: 0 auto; }
+.h3-faq { max-width: 760px; margin: 0 auto; }
+.h3-faq > div { border-top: 1px solid #2c2c2e; padding: 22px 0; }
+.h3-faq h3 { font-size: 19px; font-weight: 600; }
+.h3-faq p { margin-top: 8px; line-height: 1.65; color: #86868b; }
+.h3-links { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 32px; }
+.h3-links a, .h3-after a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; color: #d2d2d7; }
+.h3-after { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 32px; padding: 0 20px 60px; font-size: 14px; }
+
 /* the iPhone */
 .h3-phone { container-type: inline-size; }
 .h3-phone-body { position: relative; }

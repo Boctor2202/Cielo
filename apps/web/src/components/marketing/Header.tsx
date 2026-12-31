@@ -16,7 +16,8 @@ export function Header() {
   // light mode. The home page is white: its header stays light, and the theme switch has nothing to do there.
   const path = usePathname();
   const sky = ["/pilot-logbook", "/inscription"].includes(path);
-  const home = path === "/";
+  // the home page and the ads landing are black, with no theme switch
+  const home = path === "/" || path === "/pilot-logbook";
   // on a phone the trial button stays in sight at the top of every page, except where the pilot signs up or in
   const trial = path !== "/inscription" && path !== "/connexion";
   const [open, setOpen] = useState(false);
