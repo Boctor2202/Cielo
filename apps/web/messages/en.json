@@ -18,7 +18,7 @@
   "hero": {
     "eyebrow": "From gear up to gear down · EASA · FAA · CASA",
     "title": "Your logbook, without retyping.",
-    "subtitle": "Geardown is an electronic logbook for airline, business and private pilots: log a flight in seconds. It works out night time, FTL limits, licences and medical, and keeps your CV up to date.",
+    "subtitle": "Geardown is a digital logbook for airline, business and private pilots: log a flight in seconds. It works out night time, FTL limits, licences and medical, and keeps your CV up to date.",
     "ctaTrial": "Try %TRIAL% days",
     "ctaDemo": "See the demo",
     "note": "%TRIAL%-day trial with no card · No commitment · Your logbook is yours",
@@ -51,7 +51,7 @@
   },
   "features": {
     "title": "Everything a logbook should do",
-    "subtitle": "Geardown is an electronic pilot logbook: thirteen tools, one source of truth for your flying experience.",
+    "subtitle": "Geardown is a digital pilot logbook: thirteen tools, one source of truth for your flying experience.",
     "items": {
       "logbook": {
         "title": "Logbook and exports in authority formats",
@@ -714,7 +714,7 @@
     "learn": "Learn more",
     "others": "Other features",
     "try": "Try it free",
-    "kicker": "Geardown · Electronic Pilot Logbook",
+    "kicker": "Geardown · Digital Pilot Logbook",
     "groups": {
       "logbook": "Logbook",
       "flying": "Flying and roster",
@@ -727,7 +727,7 @@
   },
   "pricing": {
     "title": "Simple pricing",
-    "subtitle": "Geardown is an electronic pilot logbook paid by the year or by the month. Try every feature for %TRIAL% days with no card, then pick the plan that suits you, with no commitment.",
+    "subtitle": "Geardown is a digital pilot logbook paid by the year or by the month. Try every feature for %TRIAL% days with no card, then pick the plan that suits you, with no commitment.",
     "monthly": "Monthly",
     "yearly": "Yearly",
     "perMonth": "/month",
@@ -860,7 +860,7 @@
     "button": "Try %TRIAL% days"
   },
   "footer": {
-    "tagline": "The electronic logbook built by and for pilots.",
+    "tagline": "The digital logbook built by and for pilots.",
     "product": "Product",
     "company": "Company",
     "legal": "Legal",
@@ -4818,7 +4818,7 @@
     "title": "About Geardown",
     "metaTitle": "About Geardown · the electronic pilot logbook",
     "metaDesc": "Who makes Geardown, the electronic pilot logbook built by and for pilots, and how to reach us.",
-    "lead": "Geardown is the electronic logbook built by and for pilots: a logbook you never retype, with night time, FTL limits, licences and medical worked out for you.",
+    "lead": "Geardown is the digital logbook built by and for pilots: a logbook you never retype, with night time, FTL limits, licences and medical worked out for you.",
     "who": "Who publishes Geardown",
     "contact": "Write to us",
     "contactText": "A question, a roster file that does not read, an idea: write to {email}. A person answers."
@@ -4864,7 +4864,7 @@
   },
   "lp": {
     "metaTitle": "Geardown, the electronic pilot logbook",
-    "eyebrow": "Electronic Pilot Logbook",
+    "eyebrow": "Digital Pilot Logbook",
     "title": "The pilot logbook built for professional pilots.",
     "lead": "Log your flights on iPhone or in any browser, bring your old logbook over, and export it in your authority's layout.",
     "points": [

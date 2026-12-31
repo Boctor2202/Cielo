@@ -51,10 +51,11 @@ export function Lapses() {
   );
 }
 
-/* Real lines of the app's logbook: a crop of the demo pilot's iPhone screen (public/home/logbook.webp). */
+/* Real lines of the app's logbook: a crop of the demo pilot's iPhone screen (public/home/logbook*.webp). */
 export function Flights() {
   const t = useTranslations("home3");
-  return <img className="h3-logrows" src="/home/logbook-rows.webp" alt={t("altLogbook")} width={632} height={590} loading="lazy" />;
+  const fr = useLocale() === "fr";
+  return <img className="h3-logrows" src={`/home/logbook-rows${fr ? "-fr" : ""}.webp`} alt={t("altLogbook")} width={fr ? 668 : 632} height={fr ? 663 : 590} loading="lazy" />;
 }
 
 /* The background is a Google map (public/home/map-<locale>.webp), 520×276 around this centre at this zoom: airports are

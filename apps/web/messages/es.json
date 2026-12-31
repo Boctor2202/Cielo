@@ -18,7 +18,7 @@
   "hero": {
     "eyebrow": "De tren arriba a tren abajo · EASA · FAA · CASA",
     "title": "Su libro de vuelo, sin volver a teclear.",
-    "subtitle": "Geardown es un libro de vuelo electrónico para pilotos de línea, de negocios y privados: registre un vuelo en segundos. Calcula el tiempo nocturno, los límites FTL, las licencias y el certificado médico, y mantiene su CV al día.",
+    "subtitle": "Geardown es un libro de vuelo digital para pilotos de línea, de negocios y privados: registre un vuelo en segundos. Calcula el tiempo nocturno, los límites FTL, las licencias y el certificado médico, y mantiene su CV al día.",
     "ctaTrial": "Pruebe %TRIAL% días",
     "ctaDemo": "Ver la demo",
     "note": "Prueba de %TRIAL% días sin tarjeta · Sin compromiso · Su libro de vuelo es suyo",
@@ -51,7 +51,7 @@
   },
   "features": {
     "title": "Todo lo que debe hacer un libro de vuelo",
-    "subtitle": "Geardown es un libro de vuelo electrónico: trece herramientas, una única fuente de verdad para su experiencia de vuelo.",
+    "subtitle": "Geardown es un libro de vuelo digital: trece herramientas, una única fuente de verdad para su experiencia de vuelo.",
     "items": {
       "logbook": {
         "title": "Libro de vuelo y exportación en los formatos de las autoridades",
@@ -714,7 +714,7 @@
     "learn": "Más información",
     "others": "Las demás funciones",
     "try": "Pruébelo gratis",
-    "kicker": "Geardown · Electronic Pilot Logbook",
+    "kicker": "Geardown · Digital Pilot Logbook",
     "groups": {
       "logbook": "Libro de vuelo",
       "flying": "Vuelos y planning",
@@ -727,7 +727,7 @@
   },
   "pricing": {
     "title": "Precios sencillos",
-    "subtitle": "Geardown es un libro de vuelo electrónico de pago anual o mensual. Pruebe todas las funciones durante %TRIAL% días sin tarjeta y elija después el plan que le convenga, sin compromiso.",
+    "subtitle": "Geardown es un libro de vuelo digital de pago anual o mensual. Pruebe todas las funciones durante %TRIAL% días sin tarjeta y elija después el plan que le convenga, sin compromiso.",
     "monthly": "Mensual",
     "yearly": "Anual",
     "perMonth": "/mes",
@@ -860,7 +860,7 @@
     "button": "Pruebe %TRIAL% días"
   },
   "footer": {
-    "tagline": "El libro de vuelo electrónico creado por y para pilotos.",
+    "tagline": "El libro de vuelo digital creado por y para pilotos.",
     "product": "Producto",
     "company": "Empresa",
     "legal": "Legal",
@@ -4818,7 +4818,7 @@
     "title": "Acerca de Geardown",
     "metaTitle": "Acerca de Geardown · el libro de vuelo electrónico",
     "metaDesc": "Quién hace Geardown, el libro de vuelo electrónico creado por y para pilotos, y cómo contactarnos.",
-    "lead": "Geardown es el libro de vuelo electrónico creado por y para pilotos: un libro que nunca vuelve a teclear, con el tiempo nocturno, los límites FTL, las licencias y el certificado médico calculados por usted.",
+    "lead": "Geardown es el libro de vuelo digital creado por y para pilotos: un libro que nunca vuelve a teclear, con el tiempo nocturno, los límites FTL, las licencias y el certificado médico calculados por usted.",
     "who": "Quién publica Geardown",
     "contact": "Escríbanos",
     "contactText": "Una pregunta, un archivo de roster que no se lee, una idea: escriba a {email}. Le responde una persona."
@@ -4864,7 +4864,7 @@
   },
   "lp": {
     "metaTitle": "Geardown, el libro de vuelo electrónico",
-    "eyebrow": "Libro de vuelo electrónico",
+    "eyebrow": "Libro de vuelo digital",
     "title": "El libro de vuelo pensado para pilotos profesionales.",
     "lead": "Registre sus vuelos en el iPhone o en cualquier navegador, traiga su libro anterior y expórtelo con el formato de su autoridad.",
     "points": [
