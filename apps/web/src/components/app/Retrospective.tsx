@@ -58,7 +58,8 @@ export function Retrospective({ className = "", row = false }: { className?: str
   }, [locale, row]);
   if (row)
     return live ? (
-      <a href={live} target="_blank" rel="noopener" className={`card flex min-h-14 items-center gap-3 px-4 py-3 transition hover:border-accent/50 ${className}`}>
+      <div className={`card flex items-center gap-1 pr-2 transition hover:border-accent/50 ${className}`}>
+      <a href={live} target="_blank" rel="noopener" className="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-4 py-3">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[color:var(--accent)] text-[#07111F]"><Play size={16} fill="currentColor" aria-hidden /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold">{t("kicker")}</span>
@@ -66,6 +67,8 @@ export function Retrospective({ className = "", row = false }: { className?: str
         </span>
         <ChevronRight size={16} className="shrink-0 text-muted" aria-hidden />
       </a>
+      <a href={saveUrl(live)} target="_blank" rel="noopener" data-coach="stats.retro" aria-label={t("saveLive")} title={t("saveLive")} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-accent hover:bg-white/5"><Download size={18} aria-hidden /></a>
+      </div>
     ) : null;
   if (live && !urls) return <LiveCard src={live} className={className} onHide={() => {
     setLive(null);
@@ -147,6 +150,9 @@ export function Retrospective({ className = "", row = false }: { className?: str
   );
 }
 
+/** The same page, which then makes the MP4 in the browser and offers to save or share it. */
+const saveUrl = (src: string) => src.replace("?play#", "?play&save#");
+
 /**
  * The reel played live from the pilot's own numbers: a tile on the Overview that opens it full screen in a new tab
  * (the site refuses to be framed, so no overlay).
@@ -167,6 +173,7 @@ function LiveCard({ src, className, onHide }: { src: string; className: string; 
           <p className="mt-1 text-sm text-white/70">{t("textLive")}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <a href={src} target="_blank" rel="noopener" className="btn btn-primary btn-sm"><Play size={16} /> {t("play")}</a>
+            <a href={saveUrl(src)} target="_blank" rel="noopener" className="btn btn-sm border border-white/25 bg-white/5 text-white hover:bg-white/10"><Download size={16} /> {t("saveLive")}</a>
           </div>
           <p className="mt-3 text-xs text-white/50">{t("noteLive")}</p>
         </div>
