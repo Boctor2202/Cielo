@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { brandedEmail } from "@/lib/server/email";
 
 /**
  * The Anthropic client of the server. A key created at the organisation level (not inside a workspace) needs
@@ -39,7 +40,18 @@ export async function reportAiFailure(where: string, e: unknown): Promise<void> 
       from: `Geardown <${process.env.CONTACT_FROM ?? "noreply@geardown.app"}>`,
       to: [to],
       subject: "Geardown — the AI key is refused",
-      text: `Anthropic refused a call (${where}): ${reason}\n\nAll AI features (photo and PDF imports, roster PDFs, cover letters) fail until this is fixed.\nCheck the key, its workspace and the credit balance in the Anthropic console, then Admin → Platform on geardown.app.`,
+      ...brandedEmail({
+        locale: "en",
+        preheader: `Anthropic refused a call (${where}).`,
+        greeting: "The AI key is refused",
+        paragraphs: [
+          `Anthropic refused a call (${where}): ${reason}`,
+          "All AI features (photo and PDF imports, roster PDFs, cover letters) fail until this is fixed.",
+          "Check the key, its workspace and the credit balance in the Anthropic console, then Admin → Platform on geardown.app.",
+        ],
+        signed: false,
+        reason: "Technical alert from geardown.app, at most once every 6 hours.",
+      }),
     }),
   }).catch(() => null);
 }

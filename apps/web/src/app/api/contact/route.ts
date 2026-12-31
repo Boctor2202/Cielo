@@ -1,13 +1,13 @@
 import { SITE } from "@/config/site";
 import { adminDb } from "@/lib/server/admin";
 import { rateLimited } from "@/lib/places";
+import { brandedEmail, paragraphsOf } from "@/lib/server/email";
 import { meteredFetch } from "@/lib/server/usage";
 
 export const dynamic = "force-dynamic";
 
 const clip = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 /**
  * POST /api/contact {name, email, message, company?} — the public contact form. The message is kept with the
@@ -50,8 +50,15 @@ export async function POST(req: Request) {
         to: [process.env.CONTACT_TO ?? SITE.contactEmail],
         reply_to: email,
         subject: `Contact Geardown — ${name}`,
-        text: `${message}\n\n— ${name} <${email}>`,
-        html: `<p style="white-space:pre-wrap">${esc(message)}</p><p>— ${esc(name)} &lt;${esc(email)}&gt;</p>`,
+        ...brandedEmail({
+          locale: "fr",
+          preheader: message.slice(0, 120),
+          greeting: `Message de ${name}`,
+          paragraphs: paragraphsOf(message),
+          after: `${name} · ${email}. Répondez à cet e-mail : votre réponse lui parviendra directement.`,
+          signed: false,
+          reason: "Message envoyé depuis le formulaire de contact du site.",
+        }),
       }),
     }).catch(() => null);
     mailed = !!r?.ok;

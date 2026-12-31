@@ -1,4 +1,4 @@
-// The Geardown look of the e-mails sent by the functions: the logo on the navy band, a white card, a green button,
+// The Geardown look of every e-mail sent by the functions and by the site (apps/web/src/lib/server/email.ts): the logo on the navy band, a white card, a green button,
 // the team's signature and a footer saying why the pilot gets it. Tables and inline styles only (e-mail clients).
 import { escapeHtml } from "./i18n.ts";
 
@@ -23,6 +23,8 @@ export interface EmailContent {
   cta?: { label: string; url: string };
   /** a line under the button, plain text */
   after?: string;
+  /** the team's signature; false for a message the team receives */
+  signed?: boolean;
   /** why the pilot gets this e-mail, plain text */
   reason: string;
   /** a link that stops this kind of e-mail (tips, nudges), shown in the footer */
@@ -42,7 +44,7 @@ export function greeting(locale: EmailLocale, name: string): string {
 }
 
 const p = (text: string, style = "") =>
-  `<p style="margin:0 0 16px;font:16px/1.6 ${FONT};color:${INK};${style}">${escapeHtml(text)}</p>`;
+  `<p style="margin:0 0 16px;font:16px/1.6 ${FONT};color:${INK};white-space:pre-line;${style}">${escapeHtml(text)}</p>`;
 
 export function renderEmail(c: EmailContent): { html: string; text: string } {
   const fr = c.locale === "fr";
@@ -72,10 +74,10 @@ export function renderEmail(c: EmailContent): { html: string; text: string } {
 ${p(c.greeting)}
 ${c.paragraphs.map((x) => p(x)).join("\n")}
 ${bullets}${cta}${c.after ? p(c.after, `font-size:14px;color:${MUTED}`) : ""}
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:12px"><tr>
+${c.signed === false ? "" : `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:12px"><tr>
 <td style="padding-right:12px;vertical-align:middle"><img src="${escapeHtml(mark)}" width="40" height="40" alt="" style="display:block;border:0;border-radius:10px"></td>
 <td style="vertical-align:middle;font:15px/1.5 ${FONT};color:${INK}">${fr ? "Bons vols," : "Blue skies,"}<br><strong>${fr ? "L'équipe Geardown" : "The Geardown team"}</strong></td>
-</tr></table>
+</tr></table>`}
 </td></tr>
 <tr><td style="padding:20px 28px;font:13px/1.6 ${FONT};color:${MUTED};text-align:center">
 ${escapeHtml(c.reason)}<br>
@@ -90,9 +92,7 @@ ${c.unsubscribeUrl ? `<a href="${escapeHtml(c.unsubscribeUrl)}" style="color:${M
     ...(c.bullets?.length ? [...c.bullets.map((b) => `- ${b}`), ""] : []),
     ...(c.cta ? [`${c.cta.label}: ${c.cta.url}`, ""] : []),
     ...(c.after ? [c.after, ""] : []),
-    fr ? "Bons vols," : "Blue skies,",
-    fr ? "L'équipe Geardown" : "The Geardown team",
-    "",
+    ...(c.signed === false ? [] : [fr ? "Bons vols," : "Blue skies,", fr ? "L'équipe Geardown" : "The Geardown team", ""]),
     "--",
     c.reason,
     ...(c.unsubscribeUrl ? [`${fr ? "Ne plus recevoir ces conseils" : "Stop these tips"}: ${c.unsubscribeUrl}`] : []),

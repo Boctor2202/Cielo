@@ -3,6 +3,7 @@ import { adminDb, userFrom } from "@/lib/server/admin";
 import { rateLimited } from "@/lib/places";
 import { canSign, contentHash, flightFromRow, snapshot } from "@/lib/server/crew";
 import { SITE_URL } from "@/lib/seo";
+import { brandedEmail } from "@/lib/server/email";
 import { blanksLeft, canonicalEndorsement, endorsementValidUntil } from "@cielo/core";
 import { meteredFetch, overLimit } from "@/lib/server/usage";
 
@@ -25,7 +26,6 @@ export const maxDuration = 60;
 const DAYS = 14;
 const clip = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 const ipOf = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
 const ROLES = ["instructor", "captain", "examiner", "other"] as const;
@@ -127,13 +127,21 @@ export async function POST(req: Request) {
       const subject = endorsement
         ? fr ? `${pilot} vous demande de signer un endossement (${endorsement.templateId})` : `${pilot} asks you to sign a logbook endorsement (${endorsement.templateId})`
         : fr ? `${pilot} vous demande de signer ${n} vol${n > 1 ? "s" : ""}` : `${pilot} asks you to sign ${n} flight${n > 1 ? "s" : ""}`;
-      const text = endorsement
-        ? fr
-          ? `Bonjour ${signerName},\n\n${pilot} vous demande de signer l'endossement « ${endorsement.title} » de son carnet de vol Geardown. Vous pouvez le lire puis le signer, ou refuser, sans créer de compte :\n\n${url}\n\nCe lien est valable ${DAYS} jours et ne sert qu'une fois.`
-          : `Hello ${signerName},\n\n${pilot} asks you to sign the logbook endorsement "${endorsement.title}" in their Geardown logbook. You can read it then sign, or decline, without creating an account:\n\n${url}\n\nThis link is valid for ${DAYS} days and works once.`
-        : fr
-        ? `Bonjour ${signerName},\n\n${pilot} vous demande de signer ${n} vol${n > 1 ? "s" : ""} de son carnet de vol Geardown. Vous pouvez vérifier chaque vol puis signer, ou refuser, sans créer de compte :\n\n${url}\n\nCe lien est valable ${DAYS} jours et ne sert qu'une fois.`
-        : `Hello ${signerName},\n\n${pilot} asks you to sign ${n} flight${n > 1 ? "s" : ""} of their Geardown logbook. You can check each flight then sign, or decline, without creating an account:\n\n${url}\n\nThis link is valid for ${DAYS} days and works once.`;
+      const what = endorsement
+        ? fr ? `l'endossement « ${endorsement.title} »` : `the logbook endorsement "${endorsement.title}"`
+        : fr ? `${n} vol${n > 1 ? "s" : ""}` : `${n} flight${n > 1 ? "s" : ""}`;
+      const check = endorsement ? (fr ? "le lire" : "read it") : fr ? "vérifier chaque vol" : "check each flight";
+      const mail = brandedEmail({
+        locale: fr ? "fr" : "en",
+        preheader: fr ? "Sans créer de compte, en une minute." : "No account needed, it takes a minute.",
+        greeting: fr ? `Bonjour ${signerName},` : `Hello ${signerName},`,
+        paragraphs: fr
+          ? [`${pilot} vous demande de signer ${what} de son carnet de vol Geardown.`, `Vous pouvez ${check} puis signer, ou refuser, sans créer de compte.`]
+          : [`${pilot} asks you to sign ${what} in their Geardown logbook.`, `You can ${check}, then sign or decline, without creating an account.`],
+        cta: { label: fr ? "Vérifier et signer" : "Check and sign", url },
+        after: fr ? `Ce lien est valable ${DAYS} jours et ne sert qu'une fois.` : `This link is valid for ${DAYS} days and works once.`,
+        reason: fr ? `Vous recevez cet e-mail car ${pilot} a saisi votre adresse pour vous demander une signature.` : `You are receiving this e-mail because ${pilot} entered your address to ask for your signature.`,
+      });
       const r = await meteredFetch("resend", "signLink", "https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -141,8 +149,7 @@ export async function POST(req: Request) {
           from: `Geardown <${process.env.CONTACT_FROM ?? "noreply@geardown.app"}>`,
           to: [email],
           subject,
-          text,
-          html: `<p style="white-space:pre-wrap;font-family:system-ui,sans-serif">${esc(text).replace(esc(url), `<a href="${esc(url)}">${esc(url)}</a>`)}</p>`,
+          ...mail,
         }),
       }).catch(() => null);
       mailed = !!r?.ok;

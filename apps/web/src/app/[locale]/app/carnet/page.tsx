@@ -8,9 +8,9 @@ import { TrashButton } from "@/components/app/Trash";
 import { useAccess } from "@/lib/access";
 import { useAirports } from "@/lib/airports";
 import { useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { BackToTop } from "@/components/app/BackToTop";
-import { PRIVATE_OPERATOR, TRAINING_OPERATOR, crewNames, logbookMonths, operatorIndex, sumFlights } from "@cielo/core";
+import { PRIVATE_OPERATOR, TRAINING_OPERATOR, crewNames, logbookMonths, monthName, monthsFlown, operatorIndex, sumFlights } from "@cielo/core";
 import { Link, useRouter } from "@/i18n/navigation";
 import { CockpitLine, FUNCTION_TONE, FlightCard, MonthSummary } from "@/components/app/FlightCard";
 import { Card, Empty, Overlay, PageTitle, Segmented, useToast } from "@/components/app/ui";
@@ -34,7 +34,10 @@ export default function Logbook() {
   const fd = useFormatDate();
   const router = useRouter();
   const [q, setQ] = useState("");
+  const locale = useLocale();
   const [year, setYear] = useState("");
+  // "01" … "12", in the chosen year or in every year
+  const [month, setMonth] = useState("");
   const [type, setType] = useState("");
   const [operator, setOperator] = useState("");
   // simulator sessions hidden (remembered on this device)
@@ -76,27 +79,35 @@ export default function Logbook() {
   const ops = useMemo(() => operatorIndex(flights ?? [], aircraft ?? [], airlines), [flights, aircraft, airlines]);
 
   const years = useMemo(() => [...new Set((flights ?? []).map((f) => f.date.slice(0, 4)))].sort().reverse(), [flights]);
+  const flownMonths = useMemo(() => monthsFlown(flights ?? [], year), [flights, year]);
+  /** Another year keeps the month when it was flown that year too. */
+  const pickYear = (y: string) => {
+    setYear(y);
+    if (month && !monthsFlown(flights ?? [], y).includes(month)) setMonth("");
+  };
   const types = useMemo(() => [...new Set((flights ?? []).map((f) => (f.isFstd ? "FSTD" : f.aircraftTypeIcao ?? "")).filter(Boolean))].sort(), [flights]);
-  const filtered = useMemo(() => {
+  // every filter but the dates: the twelve-month chart keeps the other months
+  const matching = useMemo(() => {
     const s = q.trim().toUpperCase();
     return (flights ?? []).filter(
       (f) =>
-        (!year || f.date.startsWith(year)) &&
         (!type || (type === "FSTD" ? f.isFstd : f.aircraftTypeIcao === type)) &&
         (!operator || (operator === "-" ? !ops.of(f) : ops.of(f) === operator)) &&
         !(hideSim && f.isFstd) &&
         (!s || [f.depIcao, f.arrIcao, f.registration, f.aircraftTypeIcao, f.flightNumber, f.remarks, crewNames(f), f.fstdType, ops.of(f)].some((x) => x?.toUpperCase().includes(s))),
     );
-  }, [flights, q, year, type, operator, ops, hideSim]);
+  }, [flights, q, type, operator, ops, hideSim]);
+  const filtered = useMemo(() => matching.filter((f) => (!year || f.date.startsWith(year)) && (!month || f.date.slice(5, 7) === month)), [matching, year, month]);
   const totals = useMemo(() => sumFlights(filtered), [filtered]);
   // carried totals (hours from before Geardown): a "Report" line on top of the flights, counted in the totals,
-  // shown when only the year narrows the list (they have no route, aircraft or operator to search on)
+  // shown when only the year narrows the list (they have no route, aircraft or operator to search on, and hours from
+  // before Geardown were not flown in the month they are dated from)
   const reports = useMemo(
     () =>
-      q.trim() || type || operator
+      q.trim() || month || type || operator
         ? []
         : (balances ?? []).filter((b) => !b.deletedAt && (!year || b.asOfDate.startsWith(year))).sort((a, b) => a.asOfDate.localeCompare(b.asOfDate)),
-    [balances, q, type, operator, year],
+    [balances, q, month, type, operator, year],
   );
   const carried = useMemo(
     () => reports.reduce((t, b) => ({ total: t.total + (b.totalMin || 0) + (hideSim ? 0 : b.fstdMin || 0), night: t.night + (b.nightMin || 0), ifr: t.ifr + (b.ifrMin || 0), ldg: t.ldg + (b.landingsDay || 0) + (b.landingsNight || 0) }), { total: 0, night: 0, ifr: 0, ldg: 0 }),
@@ -180,13 +191,13 @@ export default function Logbook() {
   // the same flights for the cards: each month's summary counts all of it, also the flights further down not drawn yet
   const cardMonths = useMemo(() => {
     let left = limit;
-    return logbookMonths(filtered).flatMap((month) => {
+    return logbookMonths(filtered, matching).flatMap((month) => {
       if (left <= 0) return [];
       const drawn = month.flights.slice(0, left);
       left -= drawn.length;
       return [{ month, drawn }];
     });
-  }, [filtered, limit]);
+  }, [filtered, matching, limit]);
   const more = filtered.length > limit && (
     <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLimit(limit + 200)}>+ {Math.min(200, filtered.length - limit)}</button>
   );
@@ -212,11 +223,15 @@ export default function Logbook() {
         }
       />
       <OpeningPrompt flights={flights} balances={balances} className="mb-4" />
-      <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_170px_160px_200px_auto]">
-        <input className="input" type="search" placeholder={t("searchPlaceholder")} value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="input" value={year} onChange={(e) => setYear(e.target.value)} aria-label={t("allYears")}>
+      <div className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-5">
+        <input className="input col-span-2 lg:col-span-5" type="search" placeholder={t("searchPlaceholder")} value={q} onChange={(e) => setQ(e.target.value)} />
+        <select className="input" value={year} onChange={(e) => pickYear(e.target.value)} aria-label={t("allYears")}>
           <option value="">{t("allYears")}</option>
           {years.map((y) => <option key={y}>{y}</option>)}
+        </select>
+        <select className="input" value={month} onChange={(e) => setMonth(e.target.value)} aria-label={t("allMonths")} data-coach="logbook.month">
+          <option value="">{t("allMonths")}</option>
+          {flownMonths.map((m) => <option key={m} value={m}>{monthName(m, locale)}</option>)}
         </select>
         <select className="input" value={type} onChange={(e) => setType(e.target.value)} aria-label={t("allTypes")}>
           <option value="">{t("allTypes")}</option>
@@ -227,7 +242,7 @@ export default function Logbook() {
           {ops.all.map((o) => <option key={o} value={o}>{opLabel(o)}</option>)}
           <option value="-">{t("noOperator")}</option>
         </select>
-        <button type="button" className={`btn btn-sm h-full ${selecting ? "btn-primary" : "btn-secondary"}`} onClick={() => (selecting ? stopSelecting() : setSelecting(true))}>
+        <button type="button" className={`btn btn-sm col-span-2 h-full min-h-10 lg:col-span-1 ${selecting ? "btn-primary" : "btn-secondary"}`} onClick={() => (selecting ? stopSelecting() : setSelecting(true))}>
           <ListChecks size={15} /> {selecting ? t("assign.stop") : t("assign.start")}
         </button>
       </div>

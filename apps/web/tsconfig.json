@@ -3,6 +3,8 @@
   "compilerOptions": {
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "preserve",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "allowJs": false,
     "incremental": true,
     "noUncheckedIndexedAccess": false,

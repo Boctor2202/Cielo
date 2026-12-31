@@ -37,8 +37,11 @@ const shift = (key: string, by: number) => {
   return `${String(Math.floor(m / 12)).padStart(4, "0")}-${String((m % 12) + 1).padStart(2, "0")}`;
 };
 
-/** The flights shown, month by month in their own order, with what each month and each day add up to. */
-export function logbookMonths(flights: readonly Flight[]): LogbookMonth[] {
+/**
+ * The flights shown, month by month in their own order, with what each month and each day add up to.
+ * `history`: the flights of the twelve-month chart, when `flights` is narrowed to a month or a year.
+ */
+export function logbookMonths(flights: readonly Flight[], history: readonly Flight[] = flights): LogbookMonth[] {
   const by = new Map<string, Flight[]>();
   const minutes = new Map<string, number>();
   for (const f of flights) {
@@ -46,8 +49,8 @@ export function logbookMonths(flights: readonly Flight[]): LogbookMonth[] {
     const list = by.get(k);
     if (list) list.push(f);
     else by.set(k, [f]);
-    minutes.set(k, (minutes.get(k) ?? 0) + loggedMin(f));
   }
+  for (const f of history) minutes.set(f.date.slice(0, 7), (minutes.get(f.date.slice(0, 7)) ?? 0) + loggedMin(f));
   return [...by].map(([key, list]) => {
     const days: LogbookMonth["days"] = {};
     let pf = 0, pm = 0;
@@ -63,11 +66,21 @@ export function logbookMonths(flights: readonly Flight[]): LogbookMonth[] {
       key,
       flights: list,
       totals: sumFlights(list),
-      loggedMin: minutes.get(key) ?? 0,
+      loggedMin: list.reduce((n, f) => n + loggedMin(f), 0),
       pf,
       pm,
       trend: Array.from({ length: 12 }, (_, i) => shift(key, i - 11)).map((k) => ({ key: k, minutes: minutes.get(k) ?? 0 })),
       days,
     };
   });
+}
+
+/** The months flown ("01" … "12", in calendar order), in one year ("2026") or in every year (""). */
+export const monthsFlown = (flights: readonly Pick<Flight, "date">[], year = ""): string[] =>
+  [...new Set(flights.filter((f) => f.date.startsWith(year)).map((f) => f.date.slice(5, 7)))].sort();
+
+/** "08" → "August", "Août", "August", "Agosto". */
+export function monthName(mm: string, locale: string): string {
+  const s = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(new Date(`2024-${mm}-01T00:00:00Z`));
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
