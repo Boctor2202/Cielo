@@ -180,6 +180,12 @@ const TEXT: Record<string, [string, string, string, string]> = {
     "Filter: Wählen Sie einen Monat, in einem Jahr oder in allen: Liste und Summen folgen.",
     "Filtros: elija un mes, de un año o de todos: la lista y los totales se adaptan.",
   ],
+  "stats.retro": [
+    "Tap here to save your retrospective as a video.",
+    "Touchez ici pour télécharger votre rétrospective en vidéo.",
+    "Tippen Sie hier, um Ihren Rückblick als Video zu sichern.",
+    "Toque aquí para descargar su retrospectiva en vídeo.",
+  ],
   "tab.home": ["Home: your hours, your expiries and your next flights at a glance.", "Accueil : vos heures, vos échéances et vos prochains vols d'un coup d'œil.", "Start: Stunden, Ablaufdaten und nächste Flüge auf einen Blick.", "Inicio: sus horas, sus vencimientos y sus próximos vuelos de un vistazo."],
   "tab.logbook": ["Logbook: all your flights, to search, filter and correct.", "Carnet : tous vos vols, à chercher, filtrer et corriger.", "Flugbuch: alle Flüge zum Suchen, Filtern und Korrigieren.", "Logbook: todos sus vuelos, para buscar, filtrar y corregir."],
   "tab.new": ["This button adds a flight.", "Ce bouton ajoute un vol.", "Diese Schaltfläche fügt einen Flug hinzu.", "Este botón añade un vuelo."],
@@ -402,6 +408,19 @@ export const COACH_NEWS: CoachNews[] = [
       "Un nouveau filtre affiche les vols et les totaux d'un mois, dans l'année de votre choix ou dans toutes.",
       "Ein neuer Filter zeigt Flüge und Summen eines Monats, im Jahr Ihrer Wahl oder in allen.",
       "Un nuevo filtro muestra los vuelos y totales de un mes, del año que elija o de todos.",
+    ],
+  },
+  {
+    id: "stats.retro",
+    since: "2026-12-31T14:00:00Z",
+    open: { app: "/stats", web: "/app/statistiques" },
+    steps: [next("stats.retro")],
+    name: ["Your 2026 as a video", "Votre année 2026 en vidéo", "Ihr 2026 als Video", "Su 2026 en vídeo"],
+    text: [
+      "Save your retrospective as a video file, ready to share.",
+      "Téléchargez votre rétrospective en vidéo, prête à partager.",
+      "Sichern Sie Ihren Rückblick als Videodatei, bereit zum Teilen.",
+      "Descargue su retrospectiva en vídeo, lista para compartir.",
     ],
   },
 ];

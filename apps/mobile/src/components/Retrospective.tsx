@@ -1,3 +1,4 @@
+import { Coach } from "../coach";
 import React, { useEffect, useMemo, useState } from "react";
 import { Alert, Pressable, Share, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -163,17 +164,19 @@ export function RetrospectiveRow() {
             <Txt style={{ fontWeight: "700" }}>{t("retro.kicker")}</Txt>
             <Txt variant="small" color={c.muted}>{t("retro.title")}</Txt>
           </View>
-          {urls ? null : <Ionicons name="chevron-forward" size={18} color={c.muted} />}
         </Pressable>
-        {urls ? (
-          <Pressable onPress={() => void share()} disabled={busy} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("retro.share")} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center", opacity: busy ? 0.4 : 1 }}>
-            <Ionicons name="share-outline" size={22} color={c.accent} />
+        <Coach id="stats.retro">
+          <Pressable onPress={() => (urls ? void share() : (tap(), void openLive(saveUrl(live!)).catch(() => Alert.alert(t("retro.error")))))} disabled={busy} hitSlop={8} accessibilityRole="button" accessibilityLabel={t(urls ? "retro.share" : "retro.save")} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center", opacity: busy ? 0.4 : 1 }}>
+            <Ionicons name={urls ? "share-outline" : "download-outline"} size={22} color={c.accent} />
           </Pressable>
-        ) : null}
+        </Coach>
       </Row>
     </Card>
   );
 }
+
+/** The same page, which then makes the MP4 on the device and offers to save or share it. */
+const saveUrl = (url: string) => url.replace("?play#", "?play&save#");
 
 const openLive = (url: string) => WebBrowser.openBrowserAsync(url, { presentationStyle: WebBrowser.WebBrowserPresentationStyle.FULL_SCREEN, controlsColor: "#22C55E", toolbarColor: "#030812" });
 
@@ -183,6 +186,10 @@ function LiveCard({ url, onHide }: { url: string; onHide: () => void }) {
   const watch = () => {
     tap();
     void openLive(url).catch(() => Alert.alert(t("retro.error")));
+  };
+  const save = () => {
+    tap();
+    void openLive(saveUrl(url)).catch(() => Alert.alert(t("retro.error")));
   };
   return (
     <Card style={{ backgroundColor: "#07111F", borderWidth: 1, borderColor: "#22C55E55", gap: 12 }}>
@@ -204,7 +211,10 @@ function LiveCard({ url, onHide }: { url: string; onHide: () => void }) {
           <Txt variant="small" color="#B9C8D8">{t("retro.textLive")}</Txt>
         </View>
       </Row>
-      <Button small title={t("retro.play")} onPress={watch} />
+      <Row style={{ gap: 8 }}>
+        <Button small title={t("retro.play")} onPress={watch} style={{ flex: 1 }} />
+        <Button small kind="secondary" title={t("retro.save")} onPress={save} style={{ flex: 1 }} />
+      </Row>
     </Card>
   );
 }

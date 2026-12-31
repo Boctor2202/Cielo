@@ -4331,7 +4331,8 @@
       "hide": "Hide (it stays in Statistics)",
       "note": "Figures as of the video's date. Simulator sessions not counted.",
       "textLive": "Your flights, hours, longest flight and distance flown in 2026, in about a minute, straight from your logbook.",
-      "noteLive": "Up to date with your logbook. Simulator sessions not counted. To share it, record your screen."
+      "saveLive": "Save the video",
+      "noteLive": "Up to date with your logbook. Simulator sessions not counted. You can also save it as a video."
     },
     "crewStats": {
       "student": "Student",
