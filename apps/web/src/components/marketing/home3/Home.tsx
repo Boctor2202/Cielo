@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, PlaneTakeoff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { moneyTag } from "@cielo/core";
 import { SITE } from "@/config/site";
@@ -8,7 +8,7 @@ import { Logo, LogoMark } from "@/components/Logo";
 import { Link } from "@/i18n/navigation";
 import { Pricing } from "../Pricing";
 import { Faq, StoreBadges } from "../sections";
-import { MacBook } from "./devices";
+import { MacBook, Phone } from "./devices";
 import { Milestones } from "./Milestones";
 import { RosterSync } from "./RosterSync";
 import { Tour } from "./Tour";
@@ -123,10 +123,16 @@ export function Home() {
       <section className="h3-section h3-wrap">
         <Title>{more("title")}</Title>
         <ul className="h3-more">
-          {(["layovers", "radar", "roger", "live", "faa", "cv", "exports", "offline"] as const).map((k) => (
+          {(["layovers", "radar", "roger", "faa", "cv", "exports", "offline", "live"] as const).map((k) => (
             <li key={k} className="h3-rv">
               <h3>{more(`${k}.t`)}</h3>
               <p>{more(`${k}.d`)}</p>
+              {/* "I'm flying now" lives in the iPhone app only: an icon until it has its capture */}
+              {k === "live" ? (
+                <span aria-hidden className="h3-more-icon"><PlaneTakeoff size={72} strokeWidth={1.2} /></span>
+              ) : (
+                <div className="h3-more-shot"><Phone src={`/home/more/${k}-${lang}.webp`} alt={more(`${k}.t`)} /></div>
+              )}
             </li>
           ))}
         </ul>
