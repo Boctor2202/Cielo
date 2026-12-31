@@ -3,7 +3,7 @@
 import json,sys,os
 H=os.path.dirname(os.path.abspath(__file__));P=os.path.join(H,'../../apps/web/public/retro/')
 s=open(P+'2026.html').read();d=json.load(open(sys.argv[1]))
-d.update(lang='en',name='',landings=0,crew=0,type='A320',weeks=52,busiest=None,busiestLegs=[],asOf='30 December')
+d.update(lang='en',name='',landings=0,crew=0,type='A320',weeks=52,busiest=None,busiestLegs=[],asOf='31 December')
 a=s.index("let D=SAMPLE;");b=s.index("\n",a);s=s[:a]+"const D="+json.dumps(d,separators=(',',':'))+";"+s[b:]
 a=s.index("const st0=");b=s.index("// ---- one continuous camera");s=s[:a]+open(H+'/scenes.js').read()+s[b:]
 s=s.replace("premium/",os.path.relpath(P,H)+"/premium/");g=open(P+'premium/globe.js').read().replace("premium/",os.path.relpath(P,H)+"/premium/")
