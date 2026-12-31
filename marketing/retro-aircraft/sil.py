@@ -46,9 +46,14 @@ warm=((edge*1.05+soft*.42)*.9+np.exp(-d/34)*.16)*bot*k*sunx
 c+=warm[...,None]*np.array([.36,.66,1.0])
 sky=warm*.6
 # parts in front of the fuselage (nacelle, wing, tailplane) catch the light on their own edges
+def chk(p,n=3):
+    p=np.array(p,np.float32)
+    for _ in range(n):
+        q=np.roll(p,-1,0);p=np.stack([p*.8+q*.2,p*.2+q*.8],1).reshape(-1,2)
+    return p
 MS=[]
 for P in C.get('parts',[]):
-    z=np.zeros((H*2,W*2),'uint8');q=np.array(P['p'],np.float32)*s+np.array([60,pad]);q=(q@M[:,:2].T+M[:,2])*2;cv2.fillPoly(z,[q.astype(np.int32)],255);MS.append(cv2.GaussianBlur(cv2.resize(z,(W,H),interpolation=cv2.INTER_AREA)/255.,(0,0),1.2))
+    z=np.zeros((H*2,W*2),'uint8');q=chk(P['p'])*s+np.array([60,pad]);q=(q@M[:,:2].T+M[:,2])*2;cv2.fillPoly(z,[q.astype(np.int32)],255);MS.append(cv2.GaussianBlur(cv2.resize(z,(W,H),interpolation=cv2.INTER_AREA)/255.,(0,0),1.2))
 for I,P in enumerate(C.get('parts',[])):
     m=MS[I]*a
     e=cv2.distanceTransform((m>.5).astype('uint8'),cv2.DIST_L2,5);wd=P.get('w',26);hh=cv2.GaussianBlur(np.sqrt(np.clip(e/wd,0,1)*(2-np.clip(e/wd,0,1))),(0,0),2.5);y=cv2.Sobel(hh,cv2.CV_32F,0,1,ksize=5)/20;x=cv2.Sobel(hh,cv2.CV_32F,1,0,ksize=5)/20;nn2=np.hypot(x,y)+1e-4;kk=np.clip(nn2*9,0,1)
@@ -63,6 +68,9 @@ for x,y,r in dots:
     z=np.zeros((H*2,W*2),'uint8');cv2.circle(z,(round(X*2*16),round(Y*2*16)),round(r*2*16),255,-1,cv2.LINE_AA,4);G=np.maximum(G,cv2.resize(z,(W,H),interpolation=cv2.INTER_AREA)/255.)
 glow=cv2.GaussianBlur(G,(0,0),16)
 gr=np.array([.37,.77,.20]);sh=(.40+.9*np.clip(rim+sky,0,.5)+det*.9)[...,None];c=c*(1-G[...,None]*.95)+G[...,None]*gr*sh+glow[...,None]*gr*.03
+if 'prop' in C:  # the turning propeller, seen edge-on: a faint disc
+    px,py,rx,ry,an=C['prop'];p=np.array([px*s+60,py*s+pad]);p=M[:,:2]@p+M[:,2];z=np.zeros((H*2,W*2),np.float32);cv2.ellipse(z,(int(p[0]*2),int(p[1]*2)),(int(rx*s*2),int(ry*s*2)),an-rot,0,360,1,-1,cv2.LINE_AA);z=cv2.GaussianBlur(cv2.resize(z,(W,H),interpolation=cv2.INTER_AREA),(0,0),2.2)
+    yy=np.linspace(-1,1,H)[:,None];pa=z*.34*(1-a);c=np.where((a<.5)[...,None],np.array([.10,.13,.17])[None,None]+np.clip((np.arange(H)[:,None,None]-p[1])/(ry*s),0,1)*np.array([.10,.20,.30]),c);a=np.maximum(a,pa)
 g=np.random.default_rng(1).normal(0,.006,(H,W,1));c=np.clip(c+g,0,1)
 out=np.dstack([c,a]);ys,xs=np.where(a>.02);out=out[ys.min()-4:ys.max()+4,xs.min()-4:xs.max()+4]
 from PIL import Image
