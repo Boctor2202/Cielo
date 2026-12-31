@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 /** The page's first iPhone, placed right under the opening words. It then stays in the middle of the screen while the
  * page scrolls under it, and its screens swipe one after the other, each with its sentence. */
-export function Tour({ steps }: { steps: { title: string; text: string; src: string; alt: string }[] }) {
+export function Tour({ steps, wordy = false }: { wordy?: boolean; steps: { title: string; text: string; src: string; alt: string }[] }) {
   const box = useRef<HTMLDivElement>(null);
   // -1 while the opening words are still there: the phone shows its first screen, with no sentence beside it
   const [step, setStep] = useState(-1);
@@ -23,7 +23,7 @@ export function Tour({ steps }: { steps: { title: string; text: string; src: str
   }, [steps.length]);
   const shown = Math.max(0, step);
   return (
-    <div ref={box} className="h3-tour" style={{ height: `${100 + steps.length * 40}vh` }}>
+    <div ref={box} className={wordy ? "h3-tour h3-wordy" : "h3-tour"} style={{ height: `${100 + steps.length * 40}vh` }}>
       <div className="h3-pin">
         <div className="h3-say">
           {steps.map((s, i) => (

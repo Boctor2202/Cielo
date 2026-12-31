@@ -30,7 +30,7 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 /* one iPhone: under the opening words, then held on screen while its screens swipe. On a tall window the tour is
    pulled up, so the phone never sits far under the words. */
 .h3-tour { position: relative; margin-top: min(0px, calc(56px - (100svh - 64px - min(717px, 78vh)) / 2)); }
-.h3-pin { pointer-events: none; position: sticky; top: 64px; height: calc(100vh - 64px); height: calc(100svh - 64px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 40px; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+.h3-pin { pointer-events: none; position: sticky; top: 64px; height: calc(100vh - 64px); height: calc(100svh - 64px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; align-content: safe center; gap: 40px; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
 .h3-pin .h3-phone { position: relative; width: min(330px, 36vh); }
 .h3-pin .h3-phone::before { content: ""; position: absolute; z-index: -1; inset: -6% -60%; background: radial-gradient(closest-side, rgba(110,140,190,.26), transparent); }
 .h3-screen { overflow: hidden; border-radius: 14.2cqw; }
@@ -229,12 +229,24 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 .h3-final h2 { max-width: 700px; margin: 0 auto; font-size: clamp(34px, 4.8cqw, 56px); line-height: 1.06; letter-spacing: -.035em; font-weight: 800; text-wrap: balance; }
 .h3-final p { margin: 18px 0 30px; font-size: 18px; color: #86868b; }
 
+/* A phone: one column, from the top. The iPhone is sized from the height left under the header once the sentence
+   (--say) has its room, so it never covers the opening words and the sentence is never cut. */
 @media (max-width: 820px) {
-  .h3-pin { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 24px; padding: 0 24px; }
-  .h3-pin .h3-phone { order: 1; width: min(250px, 30vh); margin: 0 auto; }
-  .h3-say { order: 2; height: 150px; text-align: center; }
-  .h3-say p { font-size: 16px; }
+  .h3-tour { --say: 160px; margin-top: 0; }
+  .h3-tour.h3-wordy { --say: 232px; }
+  .h3-pin { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; padding: 16px 24px 0; }
+  .h3-pin .h3-phone { order: 1; width: max(130px, min(250px, calc((100svh - 64px - 40px - var(--say)) * .44))); margin: 0 auto; }
+  .h3-say { order: 2; height: var(--say); text-align: center; }
+  .h3-say > div { justify-content: flex-start; }
+  .h3-say h2 { font-size: 26px; }
+  .h3-say p { margin-top: 10px; font-size: 15px; }
   .h3-dots { display: none; }
+}
+@media (max-width: 820px) and (max-height: 700px) {
+  .h3-tour { --say: 134px; }
+  .h3-tour.h3-wordy { --say: 190px; }
+  .h3-say h2 { font-size: 21px; }
+  .h3-say p { margin-top: 6px; font-size: 13.5px; line-height: 1.35; }
 }
 
 @container (max-width: 860px) {

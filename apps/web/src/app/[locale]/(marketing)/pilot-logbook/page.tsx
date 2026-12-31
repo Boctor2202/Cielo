@@ -82,6 +82,7 @@ export default async function PilotLogbookLanding({ params }: { params: Promise<
         </section>
 
         <Tour
+          wordy
           steps={[
             { title: home("tourT1"), text: home("tourD1"), src: "/home/dashboard.webp", alt: home("altDashboard") },
             { title: h("steps.import.title"), text: h("steps.import.text"), src: "/home/import.webp", alt: h("steps.import.label") },
