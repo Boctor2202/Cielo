@@ -138,7 +138,10 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 .h3-rs-text p.h3-rs-file { font-size: 15px; font-weight: 700; color: #f5f5f7; }
 .h3-rs-flow { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .h3-sources { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.h3-sources li { border-radius: 999px; padding: 9px 16px; background: #1c1c1e; font-size: 14px; font-weight: 700; }
+.h3-sources li { display: inline-flex; align-items: center; gap: 9px; border-radius: 999px; padding: 6px 15px 6px 6px; background: #1c1c1e; font-size: 14px; font-weight: 700; }
+.h3-sources i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #1d1d1f; }
+.h3-sources img { width: 22px; height: 22px; object-fit: contain; }
+.h3-sources img[src$="aims.webp"] { width: 30px; height: 30px; }
 .h3-wire { position: relative; width: 3px; height: 46px; margin-block: 6px; border-radius: 3px; background: rgba(62,224,143,.2); }
 .h3-wire i { position: absolute; left: -3px; top: 0; width: 9px; height: 9px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 10px #4ade80; animation: h3-drop 1.5s linear infinite; }
 .h3-wire i:nth-child(2) { animation-delay: .5s; }

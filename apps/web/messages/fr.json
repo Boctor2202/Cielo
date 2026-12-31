@@ -4942,7 +4942,7 @@
     "rsRest": "Repos",
     "rsFlown": "Effectué",
     "rsLogged": "Ajouté au carnet",
-    "rsFile": "Ou importez un fichier .ics, CSV ou PDF.",
+    "rsFile": "Ou importez un fichier .ics, CSV ou un PDF de roster (Leon, AIMS, Netline…).",
     "rsMax": "Formule Max",
     "rsPortal": "Portail équipage",
     "rsDays": "lun.|mar.|mer.|jeu.",

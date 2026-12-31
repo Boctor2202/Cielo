@@ -4942,7 +4942,7 @@
     "rsRest": "Libre",
     "rsFlown": "Volado",
     "rsLogged": "Añadido al libro",
-    "rsFile": "O importe un archivo .ics, CSV o PDF.",
+    "rsFile": "O importe un archivo .ics, CSV o un PDF de roster (Leon, AIMS, Netline…).",
     "rsMax": "Plan Max",
     "rsPortal": "Portal de tripulación",
     "rsDays": "lun|mar|mié|jue",

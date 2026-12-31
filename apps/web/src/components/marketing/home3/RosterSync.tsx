@@ -1,6 +1,16 @@
-import { ArrowDown, Check, RefreshCw } from "lucide-react";
+/* eslint-disable @next/next/no-img-element */
+import { ArrowDown, Check, RefreshCw, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LogoMark } from "@/components/Logo";
+
+/* The calendars and crew software a roster comes from, each with its own logo (public/logos). */
+const SOURCES = [
+  ["iCloud", "/logos/icloud.svg"],
+  ["Google", "/logos/google-calendar.svg"],
+  ["Outlook", "/logos/outlook.svg"],
+  ["Leon", "/logos/leon.svg"],
+  ["AIMS", "/logos/aims.webp"],
+] as const;
 
 /* The roster sync, drawn: the calendar link, the duties dropping into the week, the flown leg becoming a flight.
  * The duties are the demo pilot's. */
@@ -23,8 +33,11 @@ export function RosterSync() {
       </div>
       <div className="h3-rs-flow">
         <ul className="h3-sources">
-          {["iCloud", "Google", "Outlook", t("rsPortal")].map((s, i) => (
-            <li key={s} className="h3-pop" style={{ animationDelay: `${i * 0.12}s` }}>{s}</li>
+          {[...SOURCES, [t("rsPortal"), null] as const].map(([name, logo], i) => (
+            <li key={name} className="h3-pop" style={{ animationDelay: `${i * 0.12}s` }}>
+              <i aria-hidden>{logo ? <img src={logo} alt="" width={22} height={22} loading="lazy" /> : <Users size={18} />}</i>
+              {name}
+            </li>
           ))}
         </ul>
         <div aria-hidden className="h3-wire"><i /><i /><i /></div>

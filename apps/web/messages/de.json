@@ -4942,7 +4942,7 @@
     "rsRest": "Frei",
     "rsFlown": "Geflogen",
     "rsLogged": "Ins Flugbuch übernommen",
-    "rsFile": "Oder importieren Sie eine .ics-, CSV- oder PDF-Datei.",
+    "rsFile": "Oder importieren Sie eine .ics-, CSV- oder Roster-PDF-Datei (Leon, AIMS, Netline…).",
     "rsMax": "Tarif Max",
     "rsPortal": "Crew-Portal",
     "rsDays": "Mo|Di|Mi|Do",

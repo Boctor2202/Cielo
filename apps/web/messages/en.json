@@ -4942,7 +4942,7 @@
     "rsRest": "Off",
     "rsFlown": "Flown",
     "rsLogged": "Added to your logbook",
-    "rsFile": "Or import an .ics, CSV or PDF file.",
+    "rsFile": "Or import an .ics, a CSV or a roster PDF (Leon, AIMS, Netline…).",
     "rsMax": "Max plan",
     "rsPortal": "Crew portal",
     "rsDays": "Mon|Tue|Wed|Thu",
