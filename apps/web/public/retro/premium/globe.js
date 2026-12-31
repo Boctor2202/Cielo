@@ -6,7 +6,7 @@ function Globe(cv) {
   const VS = `#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
   const FS = `#version 300 es
-precision highp float;out vec4 o;uniform vec2 c,S;uniform float R;uniform mat3 M;uniform vec3 sun;uniform sampler2D day,night,sky,topo,water;
+precision highp float;out vec4 o;uniform vec2 c,S;uniform float R,air,stars,sat;uniform mat3 M;uniform vec3 sun;uniform sampler2D day,night,sky,topo,water;
 const float P=3.14159265;
 vec2 ll(vec3 w){return vec2(atan(w.y,w.x)/(2.*P)+.5,.5-asin(clamp(w.z,-1.,1.))/P);}
 vec4 tx(sampler2D s,vec2 u){float a=fract(u.x),b=fract(u.x+.5)-.5;float x=fwidth(a)<=fwidth(b)+1e-5?a:b;return texture(s,vec2(x,u.y));}
@@ -15,11 +15,11 @@ float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}
 void main(){vec2 f=vec2(gl_FragCoord.x,S.y-gl_FragCoord.y);vec2 p=vec2(f.x-c.x,c.y-f.y)/R;float r=length(p);
  vec3 sv=M*normalize(vec3((f.x-S.x*.5)/S.y,(S.y*.5-f.y)/S.y,-1.1));vec3 st=tx(sky,ll(sv)).rgb;
- vec3 col=pow(st,vec3(1.25))*.9+vec3(.012,.02,.045);
+ vec3 col=pow(st,vec3(1.25))*.9*stars+vec3(.012,.02,.045);
  vec3 L=transpose(M)*sun;
  float side=clamp(dot(normalize(vec3(p,.25)),L)*.5+.55,0.,1.);
  float sd=dot(normalize(vec3(p,.0001)),L);float hz=smoothstep(.0,1.,sd*.5+.5);
- col+=mix(vec3(.12,.34,.95),vec3(1.,.55,.28),smoothstep(.55,1.,sd))*(exp(-max(r-1.,0.)*26.)*(.16+1.1*pow(hz,3.))+exp(-max(r-1.,0.)*5.)*.34*pow(hz,5.));
+ col+=mix(vec3(.12,.34,.95),vec3(1.,.55,.28),smoothstep(.55,1.,sd))*(exp(-max(r-1.,0.)*26.*air)*(.16+1.1*pow(hz,3.))+exp(-max(r-1.,0.)*5.*air)*.34*pow(hz,5.));
  float z=sqrt(max(0.,1.-r*r));vec3 v=vec3(p,z),w=M*v;vec2 u=ll(w);
  float e=1./1024.;float h=tx(topo,u).r,hx=tx(topo,u+vec2(e,0.)).r,hy=tx(topo,u-vec2(0.,e)).r;
  vec3 E=normalize(vec3(-w.y,w.x,1e-4)),N=cross(w,E);vec3 nn=normalize(w-1.6*((hx-h)*E+(hy-h)*N));
@@ -31,6 +31,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,S.y-gl_FragCoord.y);vec2 p=vec2(f.x-c.x,c
  g+=vec3(1.,.42,.15)*exp(-pow((d-.02)/.07,2.))*.07;
 
  float fr=pow(1.-z,3.);float sl=smoothstep(-.32,.12,d);g+=mix(vec3(.16,.42,.95),vec3(1.,.62,.34),sl*(1.-smoothstep(.1,.45,d)))*fr*(.3+1.25*sl);
+ g=mix(vec3(dot(g,vec3(.3,.5,.2)))*vec3(.92,1.,1.16),g,sat);
  col=mix(col,g,smoothstep(1.,1.-1.6/R,r));
  o=vec4(pow(clamp(col,0.,1.),vec3(.92)),1.);}`;
   const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
@@ -49,10 +50,10 @@ void main(){vec2 f=vec2(gl_FragCoord.x,S.y-gl_FragCoord.y);vec2 p=vec2(f.x-c.x,c
   return {
     ready, vec,
     /** coordinates in the 1080 × 1920 frame; the canvas may be smaller (q = its width / 1080) */
-    draw({ lon, lat, R, cx, cy, sun }) {
+    draw({ lon, lat, R, cx, cy, sun, air = 1, stars = 1, sat = 1 }) {
       const q = cv.width / 1080, f = vec(lon, lat), r = [-Math.sin(lon * rad), Math.cos(lon * rad), 0], u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]];
       K = { f, r, u, R, cx, cy }; this.K = K; gl.viewport(0, 0, cv.width, cv.height);
-      gl.uniform2f(loc("c"), cx * q, cy * q); gl.uniform2f(loc("S"), cv.width, cv.height); gl.uniform1f(loc("R"), R * q); gl.uniformMatrix3fv(loc("M"), false, [...r, ...u, ...f]);
+      gl.uniform2f(loc("c"), cx * q, cy * q); gl.uniform2f(loc("S"), cv.width, cv.height); gl.uniform1f(loc("R"), R * q); gl.uniform1f(loc("air"), air); gl.uniform1f(loc("stars"), stars); gl.uniform1f(loc("sat"), sat); gl.uniformMatrix3fv(loc("M"), false, [...r, ...u, ...f]);
       gl.uniform3fv(loc("sun"), [0, 1, 2].map((i) => sun[0] * r[i] + sun[1] * u[i] + sun[2] * f[i])); gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     project(p, h = 1) { const x = (K.r[0] * p[0] + K.r[1] * p[1] + K.r[2] * p[2]) * h, y = (K.u[0] * p[0] + K.u[1] * p[1] + K.u[2] * p[2]) * h, z = (K.f[0] * p[0] + K.f[1] * p[1] + K.f[2] * p[2]) * h; return [K.cx + x * K.R, K.cy - y * K.R, z > 0 || x * x + y * y > 1]; },
