@@ -38,6 +38,7 @@ export default async function PilotLogbookLanding({ params }: { params: Promise<
   const price = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(SITE.pricing.basic.yearly);
   const days = String(SITE.pricing.trialDays);
   const lang = locale === "fr" ? "fr" : "en";
+  const suffix = locale === "fr" ? "-fr" : "";
   const points = t.raw("points") as string[];
   const cta = (label: string) => (
     <Link href="/inscription" className="h3-cta h3-light">
@@ -83,9 +84,9 @@ export default async function PilotLogbookLanding({ params }: { params: Promise<
         <Tour
           wordy
           steps={[
-            { title: home("tourT1"), text: home("tourD1"), src: "/home/dashboard.webp", alt: home("altDashboard") },
-            { title: h("steps.import.title"), text: h("steps.import.text"), src: "/home/import.webp", alt: h("steps.import.label") },
-            { title: h("demo.title"), text: h("demo.text"), src: "/home/logbook.webp", alt: h("showcase.logbook.tab") },
+            { title: home("tourT1"), text: home("tourD1"), src: `/home/dashboard${suffix}.webp`, alt: home("altDashboard") },
+            { title: h("steps.import.title"), text: h("steps.import.text"), src: `/home/import${suffix}.webp`, alt: h("steps.import.label") },
+            { title: h("demo.title"), text: h("demo.text"), src: `/home/logbook${suffix}.webp`, alt: h("showcase.logbook.tab") },
           ]}
         />
 

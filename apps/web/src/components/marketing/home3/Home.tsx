@@ -37,6 +37,8 @@ export function Home() {
   const days = SITE.pricing.trialDays;
   const price = new Intl.NumberFormat(moneyTag(locale), { style: "currency", currency: SITE.pricing.currency }).format(SITE.pricing.basic.yearly);
   const lang = locale === "fr" ? "fr" : "en";
+  // the phone captures: French on the French site, English elsewhere
+  const suffix = locale === "fr" ? "-fr" : "";
   const founder = FOUNDER.text[locale as keyof typeof FOUNDER.text];
   const cta = (className: string) => (
     <Link href="/inscription" className={`h3-cta ${className}`}>
@@ -66,7 +68,7 @@ export function Home() {
         steps={([["dashboard", "altDashboard"], ["logbook", "altLogbook"], ["import", "altImport"], ["radar", "altRadar"]] as const).map(([name, alt], i) => ({
           title: t(`tourT${i + 1}`),
           text: t(`tourD${i + 1}`),
-          src: `/home/${name}.webp`,
+          src: `/home/${name}${suffix}.webp`,
           alt: t(alt),
         }))}
       />

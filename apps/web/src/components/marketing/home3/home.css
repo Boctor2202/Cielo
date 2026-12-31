@@ -296,3 +296,12 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 .h3-trust span { display: flex; align-items: center; gap: 14px; color: #d2d2d7; font-size: 13px; line-height: 1; letter-spacing: .34em; text-indent: .34em; }
 .h3-trust span::before, .h3-trust span::after { content: ""; width: 44px; height: 1px; background: #3a3a3c; }
 .h3-trust b { font-size: 12px; font-weight: 600; letter-spacing: .26em; text-indent: .26em; text-transform: uppercase; color: #86868b; }
+
+/* Pricing and questions, in the page's own type and surfaces (their markup is shared with the pricing page). */
+#main .h3 .h3-panel h2 { font-family: inherit; font-stretch: normal; font-size: clamp(34px, 5.6cqw, 68px); font-weight: 700; line-height: 1.04; letter-spacing: -.045em; text-wrap: balance; }
+.h3-panel { background: transparent; --bg: #101012; --surface: #101012; }
+.h3 .h3-panel .font-display { font-family: inherit; font-stretch: normal; letter-spacing: -.035em; }
+.h3 .h3-panel #pricing .grid > div { border-radius: 28px; background: #101012; }
+.h3 .h3-panel #pricing .grid > div:not(.border-accent) { border-color: transparent; }
+.h3 .h3-panel #pricing .btn { min-height: 48px; border-radius: 999px; }
+.h3 .h3-panel .sheet { border-radius: 28px; background: #101012; border-color: transparent; }
