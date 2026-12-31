@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { OpeningPrompt } from "../../src/components/OpeningPrompt";
+import { DateRangeSheet } from "../../src/components/DateRangeSheet";
 import { MonthScrubber } from "../../src/components/MonthScrubber";
 import { Alert, Animated, Pressable, ScrollView, SectionList, StyleSheet, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { PRIVATE_OPERATOR, TRAINING_OPERATOR, crewNames, formatClock, formatDuration, logbookMonths, monthName, monthsFlown, operatorIndex, sumFlights, type Flight, type LogbookMonth, intlTag } from "@cielo/core";
@@ -120,13 +122,16 @@ export default function Logbook() {
   const [selecting, setSelecting] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [assignTo, setAssignTo] = useState("");
+  // the tab bar lies over the page: the selection panel sits above it, and above its round button
+  const insets = useSafeAreaInsets();
   const [rangeFrom, setRangeFrom] = useState("");
   const [rangeTo, setRangeTo] = useState("");
-  const okDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+  const [rangeOpen, setRangeOpen] = useState(false);
   /** Every flight shown between two dates (both included), added to the selection. */
-  const pickRange = () => {
-    const from = okDate(rangeFrom) ? rangeFrom : "0000-01-01";
-    const to = okDate(rangeTo) ? rangeTo : "9999-12-31";
+  const pickRange = (from: string, to: string) => {
+    setRangeFrom(from);
+    setRangeTo(to);
+    setRangeOpen(false);
     setPicked((p) => new Set([...p, ...shown.filter((f) => f.date >= from && f.date <= to).map((f) => f.id)]));
   };
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
@@ -325,7 +330,7 @@ export default function Logbook() {
         keyboardShouldPersistTaps="handled"
         keyExtractor={(f) => f.id}
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={[{ paddingBottom: 140, paddingTop: space.sm, flexGrow: 1 }, wide ? { width: "100%", maxWidth: 760, alignSelf: "center" } : null]}
+        contentContainerStyle={[{ paddingBottom: selecting ? 480 : 140, paddingTop: space.sm, flexGrow: 1 }, wide ? { width: "100%", maxWidth: 760, alignSelf: "center" } : null]}
         ListHeaderComponent={
           <>
           <OpeningPrompt style={{ marginHorizontal: space.md, marginTop: space.sm }} />
@@ -656,6 +661,7 @@ export default function Logbook() {
           );
         }}
       />
+      <DateRangeSheet open={rangeOpen} flights={shown} from={rangeFrom} to={rangeTo} onClose={() => setRangeOpen(false)} onPick={pickRange} />
       <TrashSheet open={trashOpen} onClose={() => setTrashOpen(false)} />
       <BulkEditSheet
         open={bulkOpen}
@@ -667,38 +673,27 @@ export default function Logbook() {
         }}
       />
       {selecting ? (
-        <View style={{ position: "absolute", left: 12, right: 12, bottom: 24, gap: 8, padding: 12, borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(6,18,38,0.97)" }}>
+        <View style={{ position: "absolute", left: 12, right: 12, bottom: insets.bottom + 49 + 18, gap: 8, padding: 12, borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(6,18,38,0.97)" }}>
           <Row style={{ justifyContent: "space-between", alignItems: "center" }}>
             <Txt color="#fff" style={{ fontWeight: "700" }}>{t("log.assign.picked", { n: picked.size })}</Txt>
             <Pressable onPress={() => setPicked(new Set(shown.map((f) => f.id)))} hitSlop={8}>
               <Txt variant="small" color={c.accent} style={{ fontWeight: "700" }}>{t("log.assign.all", { n: shown.length })}</Txt>
             </Pressable>
           </Row>
-          {/* a date range, added to the selection */}
-          <Row gap={6} style={{ alignItems: "center" }}>
+          {/* a date range chosen on a calendar, added to the selection */}
+          <Pressable onPress={() => (tap(), setRangeOpen(true))} accessibilityRole="button" accessibilityLabel={t("log.range.open")} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             {[
-              { v: rangeFrom, set: setRangeFrom, ph: t("log.assign.from") },
-              { v: rangeTo, set: setRangeTo, ph: t("log.assign.to") },
+              { v: rangeFrom, ph: t("log.assign.from") },
+              { v: rangeTo, ph: t("log.assign.to") },
             ].map((x) => (
-              <TextInput
-                key={x.ph}
-                style={{ flex: 1, color: "#fff", ...mono, fontSize: 14, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.1)" }}
-                placeholder={x.ph}
-                placeholderTextColor="rgba(255,255,255,0.45)"
-                keyboardType="number-pad"
-                maxLength={10}
-                value={x.v}
-                // digits only: 20261101 → 2026-11-01
-                onChangeText={(s) => {
-                  const d = s.replace(/\D/g, "").slice(0, 8);
-                  x.set(d.length > 6 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d.length > 4 ? `${d.slice(0, 4)}-${d.slice(4)}` : d);
-                }}
-              />
+              <View key={x.ph} style={{ flex: 1, paddingHorizontal: 10, paddingVertical: 9, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.1)" }}>
+                <Txt numberOfLines={1} style={{ fontSize: 14 }} color={x.v ? "#fff" : "rgba(255,255,255,0.6)"}>{x.v ? formatDate(x.v, locale) : x.ph}</Txt>
+              </View>
             ))}
-            <Pressable disabled={!okDate(rangeFrom) && !okDate(rangeTo)} onPress={pickRange} style={{ paddingHorizontal: 12, paddingVertical: 9, borderRadius: 10, backgroundColor: okDate(rangeFrom) || okDate(rangeTo) ? c.accent + "33" : "rgba(255,255,255,0.06)" }}>
+            <View style={{ paddingHorizontal: 12, paddingVertical: 9, borderRadius: 10, backgroundColor: c.accent + "33" }}>
               <Ionicons name="calendar" size={16} color={c.accent} />
-            </Pressable>
-          </Row>
+            </View>
+          </Pressable>
           <OperatorField value={assignTo} onChange={setAssignTo} known={ops.all} placeholder={t("log.assign.placeholder")} dark />
           {ops.all.length ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} keyboardShouldPersistTaps="handled">
