@@ -27,22 +27,15 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 .h3-cta:hover { transform: translateY(-2px); }
 .h3-light { background: #f5f5f7; color: #000; }
 .h3-note { margin-top: 16px; font-size: 14px; color: #86868b; }
-/* the first iPhone, growing as the page starts to move */
-.h3-stagephone { position: relative; width: min(360px, 72cqw); margin: 80px auto 0; }
-.h3-stagephone::before { content: ""; position: absolute; inset: -18% -70% 30%; pointer-events: none; background: radial-gradient(closest-side, rgba(110,140,190,.28), transparent); }
-.h3-stagephone > .h3-phone { position: relative; transform-origin: 50% 0; }
-@supports (animation-timeline: scroll()) {
-  .h3-stagephone > .h3-phone { animation: h3-grow linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
-}
-@keyframes h3-grow { to { transform: scale(1.14); } }
-
-/* the tour: one iPhone, four screens */
-.h3-tour { margin-top: 140px; }
-.h3-pin { position: sticky; top: 64px; height: calc(100vh - 64px); height: calc(100svh - 64px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 40px; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
-.h3-pin .h3-phone { width: min(330px, 36vh); }
-.h3-pin .h3-phone img { transition: opacity .6s; }
-.h3-pin .h3-phone img:not(:first-child) { position: absolute; left: 2.2cqw; top: 2.2cqw; width: calc(100% - 4.4cqw); }
-.h3-pin .h3-phone img:not(.h3-on) { opacity: 0; }
+/* one iPhone: under the opening words, then held on screen while its screens swipe. On a tall window the tour is
+   pulled up, so the phone never sits far under the words. */
+.h3-tour { position: relative; margin-top: min(0px, calc(56px - (100svh - 64px - min(717px, 78vh)) / 2)); }
+.h3-pin { pointer-events: none; position: sticky; top: 64px; height: calc(100vh - 64px); height: calc(100svh - 64px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 40px; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+.h3-pin .h3-phone { position: relative; width: min(330px, 36vh); }
+.h3-pin .h3-phone::before { content: ""; position: absolute; z-index: -1; inset: -6% -60%; background: radial-gradient(closest-side, rgba(110,140,190,.26), transparent); }
+.h3-screen { overflow: hidden; border-radius: 14.2cqw; }
+.h3-strip { display: flex; transition: transform .55s cubic-bezier(.3,.7,.2,1); }
+.h3-pin .h3-phone img { flex: none; width: 100%; border-radius: 0; }
 .h3-say { position: relative; height: 260px; }
 .h3-say > div { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; opacity: 0; transform: translateY(24px); transition: opacity .6s, transform .6s; }
 .h3-say > div.h3-on { opacity: 1; transform: none; }
@@ -67,9 +60,8 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 
 /* the ads landing (/pilot-logbook): a longer title, and its questions */
 .h3-h1.h3-long { max-width: 13em; font-size: clamp(40px, 6.6cqw, 82px); }
-.h3-points { max-width: 640px; margin: 36px auto 0; display: grid; gap: 14px; }
+.h3-points { max-width: 640px; margin: 0 auto; display: grid; gap: 14px; }
 .h3-points li { border-top: 1px solid #2c2c2e; padding-top: 14px; line-height: 1.55; color: #86868b; text-align: center; }
-.h3-solo { width: min(320px, 68cqw); margin: 0 auto; }
 .h3-faq { max-width: 760px; margin: 0 auto; }
 .h3-faq > div { border-top: 1px solid #2c2c2e; padding: 22px 0; }
 .h3-faq h3 { font-size: 19px; font-weight: 600; }

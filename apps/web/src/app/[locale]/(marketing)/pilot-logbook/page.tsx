@@ -7,7 +7,8 @@ import { PILOT_LOGBOOK } from "@/content/pilot-logbook";
 import { SITE } from "@/config/site";
 import { Pricing } from "@/components/marketing/Pricing";
 import { StoreBadges } from "@/components/marketing/sections";
-import { MacBook, Phone } from "@/components/marketing/home3/devices";
+import { MacBook } from "@/components/marketing/home3/devices";
+import { Tour } from "@/components/marketing/home3/Tour";
 import { font } from "@/components/marketing/home3/font";
 import { Reviews, TrustBadge } from "@/components/marketing/home3/Reviews";
 import { LogoMark, Logo } from "@/components/Logo";
@@ -78,18 +79,17 @@ export default async function PilotLogbookLanding({ params }: { params: Promise<
             </div>
             <p className="h3-in h3-d4 h3-note">{t("note").replace("%PRICE%", price).replace("%TRIAL%", days)}</p>
           </div>
-          <div className="h3-stagephone">
-            <Phone src="/home/dashboard.webp" alt={home("altDashboard")} priority />
-          </div>
         </section>
 
-        <section className="h3-section h3-wrap">
-          {title(h("steps.import.title"), h("steps.import.text"))}
-          <div className="h3-rv h3-solo">
-            <Phone src="/home/import.webp" alt={h("steps.import.label")} />
-          </div>
-          {list(points.slice(0, 2))}
-        </section>
+        <Tour
+          steps={[
+            { title: home("tourT1"), text: home("tourD1"), src: "/home/dashboard.webp", alt: home("altDashboard") },
+            { title: h("steps.import.title"), text: h("steps.import.text"), src: "/home/import.webp", alt: h("steps.import.label") },
+            { title: h("demo.title"), text: h("demo.text"), src: "/home/logbook.webp", alt: h("showcase.logbook.tab") },
+          ]}
+        />
+
+        <section className="h3-section h3-wrap">{list(points)}</section>
 
         <Reviews />
 
@@ -97,14 +97,6 @@ export default async function PilotLogbookLanding({ params }: { params: Promise<
           <div id="pricing" className="h3-panel">
             <Pricing />
           </div>
-        </section>
-
-        <section className="h3-section h3-wrap">
-          {title(h("demo.title"), h("demo.text"))}
-          <div className="h3-rv h3-solo">
-            <Phone src="/home/logbook.webp" alt={h("showcase.logbook.tab")} />
-          </div>
-          {list(points.slice(2))}
         </section>
 
         {([["licences", "licenses"], ["map", "map"]] as const).map(([step, shot]) => (

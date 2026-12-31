@@ -3,22 +3,25 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from "react";
 
-/** One iPhone held in the middle of the screen while the page scrolls under it: each quarter of the way shows
- * another screen of the app with its sentence. */
+/** The page's first iPhone, placed right under the opening words. It then stays in the middle of the screen while the
+ * page scrolls under it, and its screens swipe one after the other, each with its sentence. */
 export function Tour({ steps }: { steps: { title: string; text: string; src: string; alt: string }[] }) {
   const box = useRef<HTMLDivElement>(null);
-  const [step, setStep] = useState(0);
+  // -1 while the opening words are still there: the phone shows its first screen, with no sentence beside it
+  const [step, setStep] = useState(-1);
   useEffect(() => {
     const on = () => {
       const el = box.current;
       if (!el) return;
-      const done = -el.getBoundingClientRect().top / (el.offsetHeight - window.innerHeight);
-      setStep(Math.floor(Math.min(0.999, Math.max(0, done)) * steps.length));
+      // 64px: the header the phone stops under
+      const done = (64 - el.getBoundingClientRect().top) / (el.offsetHeight - window.innerHeight);
+      setStep(done < -0.02 ? -1 : Math.floor(Math.min(0.999, Math.max(0, done)) * steps.length));
     };
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, [steps.length]);
+  const shown = Math.max(0, step);
   return (
     <div ref={box} className="h3-tour" style={{ height: `${steps.length * 105}vh` }}>
       <div className="h3-pin">
@@ -37,9 +40,13 @@ export function Tour({ steps }: { steps: { title: string; text: string; src: str
             ))}
             <div className="h3-phone-rim">
               <div className="h3-phone-bezel">
-                {steps.map((s, i) => (
-                  <img key={s.src} src={s.src} alt={i === step ? s.alt : ""} aria-hidden={i !== step} width={660} height={1434} loading="lazy" decoding="async" className={i === step ? "h3-on" : ""} />
-                ))}
+                <div className="h3-screen">
+                  <div className="h3-strip" style={{ transform: `translateX(${-shown * 100}%)` }}>
+                    {steps.map((s, i) => (
+                      <img key={s.src} src={s.src} alt={s.alt} aria-hidden={i !== shown} width={660} height={1434} loading={i ? "lazy" : "eager"} fetchPriority={i ? undefined : "high"} decoding="async" />
+                    ))}
+                  </div>
+                </div>
                 <span aria-hidden className="h3-glass"><i className="h3-sweep" /></span>
                 <span aria-hidden className="h3-island" />
               </div>
@@ -47,7 +54,7 @@ export function Tour({ steps }: { steps: { title: string; text: string; src: str
           </div>
         </div>
         <div aria-hidden className="h3-dots">
-          {steps.map((s, i) => <i key={s.title} className={i === step ? "h3-on" : ""} />)}
+          {steps.map((s, i) => <i key={s.title} className={i === shown ? "h3-on" : ""} />)}
         </div>
       </div>
     </div>

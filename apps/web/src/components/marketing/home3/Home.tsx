@@ -8,7 +8,7 @@ import { Logo, LogoMark } from "@/components/Logo";
 import { Link } from "@/i18n/navigation";
 import { Pricing } from "../Pricing";
 import { Faq, StoreBadges } from "../sections";
-import { MacBook, Phone } from "./devices";
+import { MacBook } from "./devices";
 import { Milestones } from "./Milestones";
 import { RosterSync } from "./RosterSync";
 import { Tour } from "./Tour";
@@ -60,9 +60,6 @@ export function Home() {
             <StoreBadges soon={false} />
           </div>
           <p className="h3-in h3-d4 h3-note">{t("note", { price })}</p>
-        </div>
-        <div className="h3-stagephone">
-          <Phone src="/home/dashboard.webp" alt={t("altDashboard")} priority />
         </div>
       </section>
 
