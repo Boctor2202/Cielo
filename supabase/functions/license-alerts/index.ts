@@ -7,7 +7,9 @@
 import { errorResponse, json, requireEnv, safeEqual } from "../_shared/http.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { alertsDueToday, DEFAULT_ALERT_DAYS } from "../_shared/licenses.ts";
-import { escapeHtml, licenseAlertText, type Locale } from "../_shared/i18n.ts";
+import { firstName } from "../_shared/email.ts";
+import { licenseAlertText, type Locale } from "../_shared/i18n.ts";
+import { alertEmail, type Alert } from "./email.ts";
 
 interface LicenseRow {
   id: string;
@@ -19,15 +21,6 @@ interface LicenseRow {
   valid_until: string | null;
   alert_days: number[] | null;
   deleted_at: string | null;
-}
-
-interface Alert {
-  licenseId: string;
-  code: string;
-  validUntil: string;
-  daysLeft: number;
-  opens?: boolean;
-  opensOn?: string;
 }
 
 Deno.serve(async (req) => {
@@ -96,7 +89,7 @@ Deno.serve(async (req) => {
     if (!pilot || pilot.deleted_at) continue;
     const locale: Locale = pilot.locale === "fr" ? "fr" : "en";
 
-    const mailOk = pilot.email ? await sendEmail(pilot.email as string, locale, alerts) : false;
+    const mailOk = pilot.email ? await sendEmail(pilot.email as string, locale, firstName(pilot.full_name as string | null), alerts) : false;
     if (mailOk) emails++;
     const pushCount = await sendPush(admin, pilotId, locale, alerts);
     pushes += pushCount;
@@ -111,29 +104,20 @@ Deno.serve(async (req) => {
   return json({ date: today, alerts: claimedIds.size, pilots: byPilot.size, emails, pushes, failures: failures.length });
 });
 
-async function sendEmail(to: string, locale: Locale, alerts: Alert[]): Promise<boolean> {
+async function sendEmail(to: string, locale: Locale, name: string, alerts: Alert[]): Promise<boolean> {
   const apiKey = Deno.env.get("RESEND_API_KEY");
   const from = Deno.env.get("ALERTS_FROM_EMAIL");
   if (!apiKey || !from) {
     console.warn("license-alerts: RESEND_API_KEY / ALERTS_FROM_EMAIL not set, e-mail skipped");
     return false;
   }
-  const lines = alerts.map((a) => licenseAlertText(locale, a.code, a.daysLeft, a.validUntil, a.opens, a.opensOn));
-  const subject = alerts.length === 1
-    ? lines[0]!.title
-    : locale === "en" ? `${alerts.length} documents to plan for` : `${alerts.length} documents à prévoir`;
-  const appUrl = Deno.env.get("APP_URL");
-  const cta = appUrl
-    ? `<p><a href="${escapeHtml(appUrl)}/app/documents">${locale === "en" ? "Open Geardown" : "Ouvrir Geardown"}</a></p>`
-    : "";
-  const html = `<p>${lines.map((l) => escapeHtml(l.body)).join("<br>")}</p>${cta}`;
-  const text = lines.map((l) => l.body).join("\n");
+  const { subject, html, text } = alertEmail(locale, name, alerts, Deno.env.get("APP_URL") ?? "https://geardown.app");
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [to], subject, html, text }),
+      body: JSON.stringify({ from: from.includes("<") ? from : `Geardown <${from}>`, reply_to: "contact@geardown.app", to: [to], subject, html, text }),
     });
     if (!res.ok) console.error("resend", res.status, await res.text());
     return res.ok;
