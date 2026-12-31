@@ -168,6 +168,12 @@ const TEXT: Record<string, [string, string, string, string]> = {
   ],
   "stats.byType": ["PIC, SIC, dual and cross-country on each type. Night, IFR and landings are here too.", "PIC, SIC, double commande et navigation sur chaque type. La nuit, l'IFR et les atterrissages y sont aussi.", "PIC, SIC, Dual und Überland je Muster. Nacht, IFR und Landungen stehen ebenfalls hier.", "PIC, SIC, doble mando y travesía en cada tipo. La noche, el IFR y los aterrizajes también están aquí."],
   "logbook.cards": ["Cards, compact list: choose here. Your choice is kept.", "Cartes ou liste compacte : choisissez ici. Votre choix est gardé.", "Karten oder kompakte Liste: Wählen Sie hier. Ihre Wahl bleibt erhalten.", "Tarjetas o lista compacta: elija aquí. Su elección se conserva."],
+  "logbook.month": [
+    "Choose a month, in one year or in every year: the list and the totals follow.",
+    "Choisissez un mois, dans une année ou dans toutes : la liste et les totaux suivent.",
+    "Wählen Sie einen Monat, in einem Jahr oder in allen: Liste und Summen folgen.",
+    "Elija un mes, de un año o de todos: la lista y los totales se adaptan.",
+  ],
   "tab.home": ["Home: your hours, your expiries and your next flights at a glance.", "Accueil : vos heures, vos échéances et vos prochains vols d'un coup d'œil.", "Start: Stunden, Ablaufdaten und nächste Flüge auf einen Blick.", "Inicio: sus horas, sus vencimientos y sus próximos vuelos de un vistazo."],
   "tab.logbook": ["Logbook: all your flights, to search, filter and correct.", "Carnet : tous vos vols, à chercher, filtrer et corriger.", "Flugbuch: alle Flüge zum Suchen, Filtern und Korrigieren.", "Logbook: todos sus vuelos, para buscar, filtrar y corregir."],
   "tab.new": ["This button adds a flight.", "Ce bouton ajoute un vol.", "Diese Schaltfläche fügt einen Flug hinzu.", "Este botón añade un vuelo."],
@@ -363,6 +369,19 @@ export const COACH_NEWS: CoachNews[] = [
       "Avant de confirmer, l'import liste maintenant ce qu'il ajoute et complète : PF, noms de PIC et de SIC, LIFUS, nuit…",
       "Vor dem Bestätigen listet der Import jetzt auf, was er hinzufügt und ergänzt: PF, PIC- und SIC-Namen, LIFUS, Nacht…",
       "Antes de confirmar, la importación indica ahora lo que añade y completa: PF, nombres de PIC y SIC, LIFUS, noche…",
+    ],
+  },
+  {
+    id: "logbook.month",
+    since: "2026-12-31T10:00:00Z",
+    open: { app: "/logbook", web: "/app/carnet" },
+    steps: [next("logbook.month")],
+    name: ["Your logbook, month by month", "Votre carnet, mois par mois", "Ihr Flugbuch, Monat für Monat", "Su logbook, mes a mes"],
+    text: [
+      "A new filter shows the flights and totals of one month, in the year of your choice or in all of them.",
+      "Un nouveau filtre affiche les vols et les totaux d'un mois, dans l'année de votre choix ou dans toutes.",
+      "Ein neuer Filter zeigt Flüge und Summen eines Monats, im Jahr Ihrer Wahl oder in allen.",
+      "Un nuevo filtro muestra los vuelos y totales de un mes, del año que elija o de todos.",
     ],
   },
 ];

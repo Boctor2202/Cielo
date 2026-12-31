@@ -1265,6 +1265,7 @@
       "entries": "{count, plural, =0 {Ningún registro} one {# registro} other {# registros}}",
       "searchPlaceholder": "Aeropuerto, matrícula, tipo, tripulante, observación…",
       "allYears": "Todos los años",
+      "allMonths": "Todos los meses",
       "allTypes": "Todos los tipos",
       "import": "Importar",
       "export": "Exportar",

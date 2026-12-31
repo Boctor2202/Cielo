@@ -1265,6 +1265,7 @@
       "entries": "{count, plural, =0 {No entries} one {# entry} other {# entries}}",
       "searchPlaceholder": "Airport, registration, type, crew, remark…",
       "allYears": "All years",
+      "allMonths": "All months",
       "allTypes": "All types",
       "import": "Import",
       "export": "Export",

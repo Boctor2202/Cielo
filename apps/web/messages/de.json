@@ -1265,6 +1265,7 @@
       "entries": "{count, plural, =0 {Keine Einträge} one {# Eintrag} other {# Einträge}}",
       "searchPlaceholder": "Flugplatz, Kennzeichen, Muster, Crew, Bemerkung…",
       "allYears": "Alle Jahre",
+      "allMonths": "Alle Monate",
       "allTypes": "Alle Muster",
       "import": "Import",
       "export": "Export",

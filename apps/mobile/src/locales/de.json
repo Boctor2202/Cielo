@@ -919,6 +919,7 @@
   "log.filters": "Filter",
   "log.filtersOn": "Filter aktiv",
   "log.f.year": "Jahr",
+  "log.f.month": "Monat",
   "log.f.type": "Muster",
   "log.f.function": "Funktion",
   "log.f.cond": "Flüge",

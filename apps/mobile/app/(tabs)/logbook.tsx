@@ -4,7 +4,7 @@ import { MonthScrubber } from "../../src/components/MonthScrubber";
 import { Alert, Animated, Pressable, ScrollView, SectionList, StyleSheet, TextInput, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
-import { PRIVATE_OPERATOR, TRAINING_OPERATOR, crewNames, formatClock, formatDuration, logbookMonths, operatorIndex, sumFlights, type Flight, type LogbookMonth, intlTag } from "@cielo/core";
+import { PRIVATE_OPERATOR, TRAINING_OPERATOR, crewNames, formatClock, formatDuration, logbookMonths, monthName, monthsFlown, operatorIndex, sumFlights, type Flight, type LogbookMonth, intlTag } from "@cielo/core";
 import { useWide, Button, Chip, EmptyState, Row, Segmented, Txt, tap } from "../../src/components/ui";
 import { Coach } from "../../src/coach";
 import { CockpitLine, DayLine, FN_TONE, FlightCard, MonthSummary } from "../../src/components/FlightCard";
@@ -64,9 +64,11 @@ export default function Logbook() {
       /* not kept */
     }
   };
-  // filters: year, aircraft type, function, conditions (each "" = all)
+  // filters: year, month, aircraft type, function, conditions (each "" = all)
   const [showFilters, setShowFilters] = useState(false);
   const [fYear, setFYear] = useState("");
+  // "01" … "12", in the chosen year or in every year
+  const [fMonth, setFMonth] = useState("");
   const [fType, setFType] = useState("");
   const [fFn, setFFn] = useState("");
   const [fCond, setFCond] = useState<"" | "night" | "ifr" | "fstd">("");
@@ -84,16 +86,21 @@ export default function Logbook() {
     setHideSim(v);
     void Storage.setItem("logbook.hideSim", v ? "1" : "0").catch(() => undefined);
   };
-  const filtersOn = !!(fYear || fType || fFn || fCond || fOp);
+  const filtersOn = !!(fYear || fMonth || fType || fFn || fCond || fOp);
   const ops = useMemo(() => operatorIndex(flights, aircraft, airlines()), [flights, aircraft]);
   const years = useMemo(() => [...new Set(flights.map((f) => f.date.slice(0, 4)))].sort().reverse(), [flights]);
+  const months = useMemo(() => monthsFlown(flights, fYear), [flights, fYear]);
+  /** Another year keeps the month when it was flown that year too. */
+  const pickYear = (y: string) => {
+    setFYear(y);
+    if (fMonth && !monthsFlown(flights, y).includes(fMonth)) setFMonth("");
+  };
   const typesFlown = useMemo(() => [...new Set(flights.filter((f) => !f.isFstd && f.aircraftTypeIcao).map((f) => f.aircraftTypeIcao!))].sort(), [flights]);
   const fns = useMemo(() => [...new Set(flights.map((f) => f.function))].sort(), [flights]);
   /** Words all found in the flight (airports, registration, type, flight number, crew, remarks, date), then the filters. */
-  const shown = useMemo(() => {
+  const matching = useMemo(() => {
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return flights.filter((f) => {
-      if (fYear && !f.date.startsWith(fYear)) return false;
       if (fType && f.aircraftTypeIcao !== fType) return false;
       if (fFn && f.function !== fFn) return false;
       if (fCond === "night" && !(f.nightMin > 0)) return false;
@@ -105,7 +112,9 @@ export default function Logbook() {
       const hay = [f.depIcao, f.arrIcao, f.registration, f.aircraftTypeIcao, f.flightNumber, crewNames(f), f.remarks, f.function, f.date, ops.of(f)].filter(Boolean).join(" ").toLowerCase();
       return words.every((w) => hay.includes(w));
     });
-  }, [flights, q, fYear, fType, fFn, fCond, fOp, ops, hideSim]);
+  }, [flights, q, fType, fFn, fCond, fOp, ops, hideSim]);
+  // then the dates (the twelve-month chart keeps the other months)
+  const shown = useMemo(() => (fYear || fMonth ? matching.filter((f) => f.date.startsWith(fYear) && (!fMonth || f.date.slice(5, 7) === fMonth)) : matching), [matching, fYear, fMonth]);
 
   // selection, to give flights their operator in one go
   const [selecting, setSelecting] = useState(false);
@@ -194,13 +203,14 @@ export default function Logbook() {
   };
   const sum = useMemo(() => sumFlights(shown), [shown]);
   // carried totals (hours from before Geardown): a "Report" line above the flights, counted in the totals,
-  // shown when only the year narrows the list (they have no route, aircraft, function or operator)
+  // shown when only the year narrows the list (they have no route, aircraft, function or operator, and
+  // hours from before Geardown were not flown in the month they are dated from)
   const reports = useMemo(
     () =>
-      q.trim() || fType || fFn || fCond || fOp
+      q.trim() || fMonth || fType || fFn || fCond || fOp
         ? []
         : balances.filter((b) => !b.deletedAt && (!fYear || b.asOfDate.startsWith(fYear))).sort((a, b) => a.asOfDate.localeCompare(b.asOfDate)),
-    [balances, q, fType, fFn, fCond, fOp, fYear],
+    [balances, q, fMonth, fType, fFn, fCond, fOp, fYear],
   );
   const carried = useMemo(
     () => reports.reduce((x, b) => ({ total: x.total + (b.totalMin || 0) + (hideSim ? 0 : b.fstdMin || 0), night: x.night + (b.nightMin || 0), ifr: x.ifr + (b.ifrMin || 0), ldg: x.ldg + (b.landingsDay || 0) + (b.landingsNight || 0) }), { total: 0, night: 0, ifr: 0, ldg: 0 }),
@@ -223,8 +233,8 @@ export default function Logbook() {
   const short = (icao: string) => (airports().get(icao) ? airports().shortName(icao) : "");
 
   const sections = useMemo<Section[]>(() => {
-    return logbookMonths(shown).map((m) => ({ key: m.key, title: formatMonth(m.key, locale), month: m, data: m.flights }));
-  }, [shown, locale]);
+    return logbookMonths(shown, matching).map((m) => ({ key: m.key, title: formatMonth(m.key, locale), month: m, data: m.flights }));
+  }, [shown, matching, locale]);
 
   const confirmDelete = (f: Flight) =>
     Alert.alert(t("log.deleteTitle"), t("log.deleteBody", { route: `${f.depIcao}–${f.arrIcao}`, date: formatDate(f.date, locale) }), [
@@ -395,10 +405,12 @@ export default function Logbook() {
                 ))}
               </ScrollView>
               <Row style={{ justifyContent: "space-between", alignItems: "center", marginHorizontal: 4 }}>
-                <Pressable onPress={() => (tap(), setShowFilters((x) => !x))} hitSlop={14} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                  <Ionicons name="options-outline" size={15} color={filtersOn ? c.accent : c.muted} />
-                  <Txt variant="small" color={filtersOn ? c.accent : c.muted}>{filtersOn ? t("log.filtersOn") : t("log.filters")}</Txt>
-                </Pressable>
+                <Coach id="logbook.month">
+                  <Pressable onPress={() => (tap(), setShowFilters((x) => !x))} hitSlop={14} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                    <Ionicons name="options-outline" size={15} color={filtersOn ? c.accent : c.muted} />
+                    <Txt variant="small" color={filtersOn ? c.accent : c.muted}>{filtersOn ? t("log.filtersOn") : t("log.filters")}</Txt>
+                  </Pressable>
+                </Coach>
                 <Pressable onPress={() => (tap(), toggleSim())} hitSlop={14} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <Ionicons name={hideSim ? "checkbox" : "square-outline"} size={15} color={hideSim ? c.accent : c.muted} />
                   <Txt variant="small" color={hideSim ? c.accent : c.muted}>{t("log.hideSim")}</Txt>
@@ -419,7 +431,8 @@ export default function Logbook() {
               {showFilters ? (
                 <View style={{ gap: 6 }}>
                   {[
-                    { label: t("log.f.year"), value: fYear, set: setFYear, opts: years },
+                    { label: t("log.f.year"), value: fYear, set: pickYear, opts: years },
+                    { label: t("log.f.month"), value: fMonth, set: setFMonth, opts: months, name: (m: string) => monthName(m, locale) },
                     { label: t("log.f.type"), value: fType, set: setFType, opts: typesFlown },
                     { label: t("log.f.function"), value: fFn, set: setFFn, opts: fns },
                     ...(ops.all.length ? [{ label: t("log.f.operator"), value: fOp, set: setFOp, opts: ops.all }] : []),
@@ -428,7 +441,7 @@ export default function Logbook() {
                       <Txt variant="small" style={{ width: 62 }}>{g.label}</Txt>
                       <Chip label={t("log.f.all")} selected={!g.value} onPress={() => g.set("")} />
                       {g.opts.map((o) => (
-                        <Chip key={o} label={opLabel(o) ?? o} selected={g.value === o} onPress={() => g.set(g.value === o ? "" : o)} />
+                        <Chip key={o} label={("name" in g && g.name ? g.name(o) : opLabel(o)) ?? o} selected={g.value === o} onPress={() => g.set(g.value === o ? "" : o)} />
                       ))}
                     </ScrollView>
                   ))}
@@ -440,7 +453,7 @@ export default function Logbook() {
                     ))}
                   </ScrollView>
                   {filtersOn ? (
-                    <Pressable onPress={() => (setFYear(""), setFType(""), setFFn(""), setFCond(""), setFOp(""))} hitSlop={6} style={{ alignSelf: "flex-start", marginLeft: 4 }}>
+                    <Pressable onPress={() => (setFYear(""), setFMonth(""), setFType(""), setFFn(""), setFCond(""), setFOp(""))} hitSlop={6} style={{ alignSelf: "flex-start", marginLeft: 4 }}>
                       <Txt variant="small" color={c.accent}>{t("log.f.reset")}</Txt>
                     </Pressable>
                   ) : null}
