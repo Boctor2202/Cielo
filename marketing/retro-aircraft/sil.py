@@ -51,7 +51,7 @@ for x,y,r in dots:
     x=x*s+60;y=y*s+pad;X=R[0,0]*x+R[0,1]*y+R[0,2];Y=R[1,0]*x+R[1,1]*y+R[1,2];r*=s
     z=np.zeros((H*2,W*2),'uint8');cv2.circle(z,(round(X*2*16),round(Y*2*16)),round(r*2*16),255,-1,cv2.LINE_AA,4);G=np.maximum(G,cv2.resize(z,(W,H),interpolation=cv2.INTER_AREA)/255.)
 glow=cv2.GaussianBlur(G,(0,0),16)
-gr=np.array([.37,.77,.20]);sh=(.80+.5*np.clip(rim+sky,0,.4)+det*.5)[...,None];c=c*(1-G[...,None]*.95)+G[...,None]*gr*sh+glow[...,None]*gr*.16
+gr=np.array([.37,.77,.20]);sh=(.40+.9*np.clip(rim+sky,0,.5)+det*.9)[...,None];c=c*(1-G[...,None]*.95)+G[...,None]*gr*sh+glow[...,None]*gr*.03
 g=np.random.default_rng(1).normal(0,.006,(H,W,1));c=np.clip(c+g,0,1)
 out=np.dstack([c,a]);ys,xs=np.where(a>.02);out=out[ys.min()-4:ys.max()+4,xs.min()-4:xs.max()+4]
 from PIL import Image
