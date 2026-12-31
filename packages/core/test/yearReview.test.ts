@@ -52,9 +52,22 @@ describe("yearReview", () => {
   it("a very large network keeps its most flown routes, so the link stays short", () => {
     const many = Array.from({ length: 200 }, (_, i) => f("2026-03-01", "HUB", `A${i}`, 60)).concat(f("2026-04-01", "HUB", "A199", 60));
     const y = yearReview(many, 2026, (c) => [c === "HUB" ? 0 : Number(c.slice(1)) / 5, 10])!;
-    expect(y.legs).toHaveLength(60);
+    expect(y.legs).toHaveLength(71); // 70 routes, and A199 (far) again in April
     expect(y.legs.some((l) => l[1] === "A199")).toBe(true);
     expect(yearReviewFragment(y).length).toBeLessThan(8000);
+  });
+  it("far routes flown once are kept, and come back in every month they were flown", () => {
+    const near = Array.from({ length: 200 }, (_, i) => [f("2026-01-05", "HUB", `A${i}`, 60), f("2026-02-05", "HUB", `A${i}`, 60)]).flat();
+    const y = yearReview([...near, f("2026-03-01", "HUB", "FAR", 400), f("2026-09-01", "FAR", "HUB", 400)], 2026, (c) => (c === "HUB" ? [45, 5] : c === "FAR" ? [40, -73] : [45 + Number(c.slice(1)) / 50, 5]))!;
+    expect(y.legs.filter((l) => l.includes("FAR"))).toEqual([["HUB", "FAR", 2], ["FAR", "HUB", 8]]);
+    expect(y.pts.FAR).toEqual([40, -73]);
+    expect(y.legs.length).toBeLessThanOrEqual(71);
+    expect(yearReviewFragment(y).length).toBeLessThan(8000);
+  });
+  it("a short hop to another continent counts as far", () => {
+    const near = Array.from({ length: 100 }, (_, i) => [f("2026-01-05", "HUB", `A${i}`, 60), f("2026-02-05", "HUB", `A${i}`, 60)]).flat();
+    const y = yearReview([...near, f("2026-06-01", "HUB", "AFR", 90)], 2026, (c) => (c === "AFR" ? [35, 5] : [45, c === "HUB" ? 5 : 5 + Number(c.slice(1)) / 50]), { timezone: (c) => (c === "AFR" ? "Africa/Algiers" : "Europe/Paris") })!;
+    expect(y.legs).toContainEqual(["HUB", "AFR", 5]);
   });
   it("the crew is a number of people, never their names", () => {
     const withCrew = [

@@ -29,7 +29,7 @@ function useReel(on: boolean) {
     const r = yearReview(flights, YEAR, (c) => {
       const a = airports().get(c);
       return a ? [a.lat, a.lon] : undefined;
-    }, { locale, name: pilot.fullName, country: (c) => airports().get(c)?.country });
+    }, { locale, name: pilot.fullName, country: (c) => airports().get(c)?.country, timezone: (c) => airports().get(c)?.timezone });
     return r ? `${API_URL}/retro/${YEAR}.html?play#${yearReviewFragment(r)}` : null;
   }, [on, flights, pilot.fullName, locale]);
 

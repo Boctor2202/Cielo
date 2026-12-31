@@ -35,7 +35,10 @@ export interface YearReview {
   crew: number;
   /** the network the reel draws: the airports of `legs`, [lat, lon] rounded to 0.01° */
   pts: Record<string, [number, number]>;
-  /** each route the first time it was flown, in order: [from, to, month 0–11]; both ways count as one */
+  /**
+   * each route the first time it was flown, in order: [from, to, month 0–11]; both ways count as one.
+   * A route far from home comes back in every month it was flown.
+   */
   legs: [string, string, number][];
   /** per month: nautical miles and hours flown (not cumulated) */
   nmBy: number[];
@@ -47,7 +50,11 @@ export interface YearReview {
 }
 
 /** Routes kept for the reel: beyond that the map is a tangle and the link too long. */
-const MAX_LEGS = 60;
+const MAX_LEGS = 70;
+/** Repeats of far routes, month after month. */
+const MAX_REPEATS = 24;
+/** A route is far when one end is more than this from the pilot's usual airport (nautical miles), or on another continent. */
+const FAR_NM = 1300;
 
 type Coords = (icao: string) => [number, number] | undefined;
 
@@ -62,7 +69,7 @@ export function yearReview(
   flights: Flight[],
   year: number,
   coords: Coords,
-  opts: { locale?: string; name?: string | null; asOf?: Date; country?: (icao: string) => string | undefined } = {},
+  opts: { locale?: string; name?: string | null; asOf?: Date; country?: (icao: string) => string | undefined; timezone?: (icao: string) => string | undefined } = {},
 ): YearReview | null {
   const fs = flights.filter((f) => !f.deletedAt && f.date?.startsWith(`${year}-`) && (f.totalMin ?? 0) > 0);
   if (!fs.length) return null;
@@ -80,6 +87,8 @@ export function yearReview(
   const nmBy = Array<number>(12).fill(0);
   const minBy = Array<number>(12).fill(0);
   const legs = new Map<string, [string, string, number]>();
+  /** every route once per month, in the order flown */
+  const monthly = new Map<string, { pair: string; leg: [string, string, number] }>();
   const legsOf = new Map<string, [string, string][]>();
   const routes = new Map<string, number>();
   const tails = new Set<string>();
@@ -110,6 +119,7 @@ export function yearReview(
       if (a !== b) {
         const pair = [a, b].sort().join(" ");
         if (!legs.has(pair)) legs.set(pair, [a, b, month]);
+        if (!monthly.has(`${month} ${pair}`)) monthly.set(`${month} ${pair}`, { pair, leg: [a, b, month] });
         legsOf.set(f.date, [...(legsOf.get(f.date) ?? []), [a, b]]);
       }
     }
@@ -127,10 +137,30 @@ export function yearReview(
   const dayName = (d: Date) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", timeZone: "UTC" }).format(d);
   const route = [...routes].sort((x, y) => y[1] - x[1])[0];
   const busy = [...days].sort((x, y) => y[1][0] - x[1][0] || y[1][1] - x[1][1])[0];
-  // the most flown routes when there are too many, still in the order they were first flown
-  const kept = [...legs].sort((x, y) => (routes.get(y[0]) ?? 0) - (routes.get(x[0]) ?? 0)).slice(0, MAX_LEGS);
-  const keep = new Set(kept.map(([k]) => k));
-  const drawn = [...legs].filter(([k]) => keep.has(k)).map(([, l]) => l);
+  // when there are too many routes: the far ones first, then one to each country, then the most flown.
+  // Sorting on use alone dropped the long trips flown once, the ones a pilot looks for.
+  const home = fav ? coords(fav) : undefined;
+  const away = (c: string) => (home ? nmBetween(home, coords(c)!) : 0);
+  const reach = (l: [string, string, number]) => Math.max(away(l[0]), away(l[1]));
+  // "Africa/Casablanca" → "Africa"
+  const area = (c: string) => opts.timezone?.(c)?.split("/")[0];
+  const homeArea = fav ? area(fav) : undefined;
+  const overseas = (l: [string, string, number]) => !!homeArea && [l[0], l[1]].some((c) => (area(c) ?? homeArea) !== homeArea);
+  const byUse = [...legs].sort((x, y) => (routes.get(y[0]) ?? 0) - (routes.get(x[0]) ?? 0));
+  const far = byUse.filter(([, l]) => reach(l) > FAR_NM || overseas(l)).sort((x, y) => reach(y[1]) - reach(x[1]));
+  const abroad: typeof byUse = [];
+  const covered = new Set<string>();
+  for (const e of byUse) {
+    const fresh = [e[1][0], e[1][1]].map((c) => opts.country?.(c)).filter((c): c is string => !!c && !covered.has(c));
+    if (fresh.length) abroad.push(e);
+    for (const c of fresh) covered.add(c);
+  }
+  const keep = new Set([...far, ...abroad, ...byUse].map(([k]) => k).filter((k, n, all) => all.indexOf(k) === n).slice(0, MAX_LEGS));
+  const farPairs = new Set(far.map(([k]) => k));
+  let repeats = 0;
+  const drawn = [...monthly.values()]
+    .filter(({ pair, leg }) => keep.has(pair) && (legs.get(pair)![2] === leg[2] || (farPairs.has(pair) && ++repeats <= MAX_REPEATS)))
+    .map(({ leg }) => leg);
   const busiestLegs = (busy && legsOf.get(busy[0])?.slice(0, 8)) || [];
   const pts: Record<string, [number, number]> = {};
   for (const c of [...(fav ? [fav] : []), ...drawn.flatMap(([a, b]) => [a, b]), ...busiestLegs.flat(), ...(route?.[0].split(" ") ?? []), ...(L ? [code(L.depIcao), code(L.arrIcao)] : [])]) {
