@@ -2,22 +2,17 @@
 import { useTranslations } from "next-intl";
 import { SITE } from "@/config/site";
 
-/** The pilots' published reviews, and the five-star badge at the top of a page that leads to them. */
-export function TrustBadge() {
-  // in English on every language, as aviation says it
-  return (
-    <a href="#reviews" lang="en" className="h3-in h3-trust">
-      <span aria-hidden>★★★★★</span>
-      <b>Trusted by pilots</b>
-    </a>
-  );
-}
-
+/** The pilots' published reviews, under a quiet five-star line. */
 export function Reviews() {
   const t = useTranslations("home3");
   const trust = useTranslations("trust");
   return (
     <section id="reviews" className="h3-section h3-wrap">
+      {/* in English on every language, as aviation says it */}
+      <p lang="en" className="h3-rv h3-trust">
+        <span aria-hidden>★★★★★</span>
+        <b>Trusted by pilots</b>
+      </p>
       <div className="h3-rv h3-title">
         <h2>{t("reviews")}</h2>
       </div>

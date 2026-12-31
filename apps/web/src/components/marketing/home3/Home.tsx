@@ -14,7 +14,7 @@ import { RosterSync } from "./RosterSync";
 import { Tour } from "./Tour";
 import { Career, Flights, Lapses, Limits } from "./visuals";
 import { font } from "./font";
-import { Reviews, TrustBadge } from "./Reviews";
+import { Reviews } from "./Reviews";
 import "./home.css";
 
 /** Where a pilot's history can come from: every one of these is read by the import (core/importFormats). */
@@ -48,7 +48,6 @@ export function Home() {
     <div data-theme="dark" className={`h3 ${font.className}`}>
       <section className="h3-hero">
         <div className="h3-wrap">
-          <TrustBadge />
           {/* the search words lead the page's main heading */}
           <h1>
             <span className="h3-in h3-kicker">{t("keyword")}</span>

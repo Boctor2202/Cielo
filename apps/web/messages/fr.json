@@ -4938,14 +4938,11 @@
     "rsText": "Abonnez Geardown au lien de votre calendrier : les services se mettent à jour seuls, et les étapes effectuées deviennent des vols dans votre carnet.",
     "rsFeed": "Lien du calendrier",
     "rsSync": "Synchronisé",
-    "rsReserve": "Réserve",
-    "rsRest": "Repos",
     "rsFlown": "Effectué",
     "rsLogged": "Ajouté au carnet",
     "rsFile": "Ou importez un fichier .ics, CSV ou un PDF de roster (Leon, AIMS, Netline…).",
     "rsMax": "Formule Max",
     "rsPortal": "Portail équipage",
-    "rsDays": "lun.|mar.|mer.|jeu.",
     "tourT1": "Vos heures, d'un regard.",
     "tourD1": "Total, commandant de bord, nuit, IFR et les 28 derniers jours.",
     "tourT2": "Chaque vol à sa place.",
@@ -4960,6 +4957,7 @@
     "webText": "Le même carnet dans le navigateur, synchronisé avec votre iPhone.",
     "mapTitle": "Là où vous avez volé.",
     "mapText": "Toutes vos routes sur une seule carte.",
-    "altMap": "Carte des vols Geardown sur le web"
+    "altMap": "Carte des vols Geardown sur le web",
+    "altRoster": "Le roster dans Geardown : vols, réserve, repos et simulateur"
   }
 }

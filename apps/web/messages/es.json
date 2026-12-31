@@ -4938,14 +4938,11 @@
     "rsText": "Suscriba Geardown al enlace de su calendario: los servicios se actualizan solos y los tramos volados se convierten en vuelos en su libro.",
     "rsFeed": "Enlace del calendario",
     "rsSync": "Sincronizado",
-    "rsReserve": "Imaginaria",
-    "rsRest": "Libre",
     "rsFlown": "Volado",
     "rsLogged": "Añadido al libro",
     "rsFile": "O importe un archivo .ics, CSV o un PDF de roster (Leon, AIMS, Netline…).",
     "rsMax": "Plan Max",
     "rsPortal": "Portal de tripulación",
-    "rsDays": "lun|mar|mié|jue",
     "tourT1": "Sus horas, de un vistazo.",
     "tourD1": "Total, comandante, noche, IFR y los últimos 28 días.",
     "tourT2": "Cada vuelo en su sitio.",
@@ -4960,6 +4957,7 @@
     "webText": "El mismo libro en el navegador, sincronizado con su iPhone.",
     "mapTitle": "Por donde ha volado.",
     "mapText": "Todas sus rutas en un solo mapa.",
-    "altMap": "Mapa de vuelos de Geardown en la web"
+    "altMap": "Mapa de vuelos de Geardown en la web",
+    "altRoster": "El roster en Geardown: vuelos, imaginaria, días libres y simulador"
   }
 }

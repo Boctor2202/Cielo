@@ -10,7 +10,7 @@ import { StoreBadges } from "@/components/marketing/sections";
 import { MacBook } from "@/components/marketing/home3/devices";
 import { Tour } from "@/components/marketing/home3/Tour";
 import { font } from "@/components/marketing/home3/font";
-import { Reviews, TrustBadge } from "@/components/marketing/home3/Reviews";
+import { Reviews } from "@/components/marketing/home3/Reviews";
 import { LogoMark, Logo } from "@/components/Logo";
 import "@/components/marketing/home3/home.css";
 
@@ -66,7 +66,6 @@ export default async function PilotLogbookLanding({ params }: { params: Promise<
       <div data-theme="dark" className={`h3 ${font.className}`}>
         <section className="h3-hero">
           <div className="h3-wrap">
-            <TrustBadge />
             {/* the search words lead the page's main heading */}
             <h1>
               <span className="h3-in h3-kicker">{t("eyebrow")}</span>

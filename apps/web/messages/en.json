@@ -4938,14 +4938,11 @@
     "rsText": "Subscribe Geardown to your calendar link: duties update by themselves, and flown legs become flights in your logbook.",
     "rsFeed": "Calendar link",
     "rsSync": "Synced",
-    "rsReserve": "Standby",
-    "rsRest": "Off",
     "rsFlown": "Flown",
     "rsLogged": "Added to your logbook",
     "rsFile": "Or import an .ics, a CSV or a roster PDF (Leon, AIMS, Netline…).",
     "rsMax": "Max plan",
     "rsPortal": "Crew portal",
-    "rsDays": "Mon|Tue|Wed|Thu",
     "tourT1": "Your hours at a glance.",
     "tourD1": "Total, pilot-in-command, night, IFR and the last 28 days.",
     "tourT2": "Every flight in its place.",
@@ -4960,6 +4957,7 @@
     "webText": "The same logbook in your browser, in sync with your iPhone.",
     "mapTitle": "Where you have flown.",
     "mapText": "All your routes on a single map.",
-    "altMap": "Geardown flight map on the web"
+    "altMap": "Geardown flight map on the web",
+    "altRoster": "The roster in Geardown: flights, standby, days off and simulator"
   }
 }
