@@ -1,10 +1,9 @@
 import { Coach } from "../coach";
 import React, { useEffect, useMemo, useState } from "react";
-import { Alert, Pressable, Share, View } from "react-native";
+import { Alert, Linking, Pressable, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import * as WebBrowser from "expo-web-browser";
-import { File, Paths } from "expo-file-system";
 import Storage from "expo-sqlite/kv-store";
 import { yearReview, yearReviewFragment } from "@cielo/core";
 import { supabase } from "../auth";
@@ -31,7 +30,7 @@ function useReel(on: boolean) {
       const a = airports().get(c);
       return a ? [a.lat, a.lon] : undefined;
     }, { locale, name: pilot.fullName, country: (c) => airports().get(c)?.country, timezone: (c) => airports().get(c)?.timezone });
-    return r ? `${API_URL}/retro/${YEAR}.html?play#${yearReviewFragment(r)}` : null;
+    return r ? `${API_URL}/retro/${YEAR}.html?play&app#${yearReviewFragment(r)}` : null;
   }, [on, flights, pilot.fullName, locale]);
 
   useEffect(() => {
@@ -61,28 +60,31 @@ function useReel(on: boolean) {
     tap();
     try {
       // the live reel, up to date with the logbook; the rendered video is the file to share
-      if (live) await openLive(live);
+      if (live) await openLive(live + (urls ? `~${encodeURIComponent(urls.video)}` : ""));
       else await WebBrowser.openBrowserAsync(await freshVideo());
     } catch {
       Alert.alert(t("retro.error"));
     }
   };
 
-  const share = async () => {
+  /**
+   * Save or share the file, in Safari: neither the app nor its in-app browser may add to Photos (builds up to 1.2 lack
+   * NSPhotoLibraryAddUsageDescription). With the video already made when there is one, else the page makes it on the device.
+   */
+  const save = async () => {
     tap();
     setBusy(true);
     try {
-      const file = new File(Paths.cache, `geardown-${YEAR}.mp4`);
-      if (file.exists) file.delete();
-      await File.downloadFileAsync(await freshVideo(), file, { idempotent: true });
-      await Share.share({ url: file.uri });
+      const file = urls ? await freshVideo().catch(() => null) : null;
+      if (live) await Linking.openURL(saveUrl(live) + (file ? `~${encodeURIComponent(file)}` : ""));
+      else if (file) await Linking.openURL(file);
     } catch {
       Alert.alert(t("retro.error"));
     } finally {
       setBusy(false);
     }
   };
-  return { live, urls, watch, share, busy };
+  return { live, urls, watch, save, busy };
 }
 
 /**
@@ -102,7 +104,7 @@ export function Retrospective() {
     }
   });
   const shown = !hidden && Date.now() <= UNTIL;
-  const { live, urls, watch, share, busy } = useReel(shown);
+  const { live, urls, watch, save, busy } = useReel(shown);
   const hide = () => {
     tap();
     try {
@@ -140,7 +142,7 @@ export function Retrospective() {
         </View>
       </Row>
       <Row style={{ gap: 8 }}>
-        <Button small title={t("retro.share")} onPress={() => void share()} loading={busy} style={{ flex: 1 }} />
+        <Button small title={t("retro.share")} onPress={() => void save()} loading={busy} style={{ flex: 1 }} />
         <Button small kind="secondary" title={t("retro.play")} onPress={() => void watch()} style={{ flex: 1 }} />
       </Row>
     </Card>
@@ -151,7 +153,7 @@ export function Retrospective() {
 export function RetrospectiveRow() {
   const { t } = useApp();
   const c = useTheme();
-  const { live, urls, watch, share, busy } = useReel(true);
+  const { live, urls, watch, save, busy } = useReel(true);
   if (!live && !urls) return null;
   return (
     <Card>
@@ -166,9 +168,7 @@ export function RetrospectiveRow() {
           </View>
         </Pressable>
         <Coach id="stats.retro">
-          <Pressable onPress={() => (urls ? void share() : (tap(), void openLive(saveUrl(live!)).catch(() => Alert.alert(t("retro.error")))))} disabled={busy} hitSlop={8} accessibilityRole="button" accessibilityLabel={t(urls ? "retro.share" : "retro.save")} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center", opacity: busy ? 0.4 : 1 }}>
-            <Ionicons name={urls ? "share-outline" : "download-outline"} size={22} color={c.accent} />
-          </Pressable>
+          <Button small title={t("retro.save")} onPress={() => void save()} loading={busy} />
         </Coach>
       </Row>
     </Card>
@@ -176,7 +176,7 @@ export function RetrospectiveRow() {
 }
 
 /** The same page, which then makes the MP4 on the device and offers to save or share it. */
-const saveUrl = (url: string) => url.replace("?play#", "?play&save#");
+const saveUrl = (url: string) => url.replace("?play&app#", "?play&save#");
 
 const openLive = (url: string) => WebBrowser.openBrowserAsync(url, { presentationStyle: WebBrowser.WebBrowserPresentationStyle.FULL_SCREEN, controlsColor: "#22C55E", toolbarColor: "#030812" });
 
@@ -189,7 +189,7 @@ function LiveCard({ url, onHide }: { url: string; onHide: () => void }) {
   };
   const save = () => {
     tap();
-    void openLive(saveUrl(url)).catch(() => Alert.alert(t("retro.error")));
+    void Linking.openURL(saveUrl(url)).catch(() => Alert.alert(t("retro.error")));
   };
   return (
     <Card style={{ backgroundColor: "#07111F", borderWidth: 1, borderColor: "#22C55E55", gap: 12 }}>
