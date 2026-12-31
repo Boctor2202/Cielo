@@ -1,6 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
 import { ArrowRight } from "lucide-react";
-import { Inter_Tight } from "next/font/google";
 import { useLocale, useTranslations } from "next-intl";
 import { moneyTag } from "@cielo/core";
 import { SITE } from "@/config/site";
@@ -9,14 +8,14 @@ import { Logo, LogoMark } from "@/components/Logo";
 import { Link } from "@/i18n/navigation";
 import { Pricing } from "../Pricing";
 import { Faq, StoreBadges } from "../sections";
-import { MacBook, Phone } from "./devices";
+import { MacBook } from "./devices";
 import { Milestones } from "./Milestones";
 import { RosterSync } from "./RosterSync";
 import { Tour } from "./Tour";
 import { Career, Flights, Lapses, Limits } from "./visuals";
+import { font } from "./font";
+import { Reviews } from "./Reviews";
 import "./home.css";
-
-const font = Inter_Tight({ subsets: ["latin", "latin-ext"], weight: ["400", "600", "700", "800"], display: "swap" });
 
 /** Where a pilot's history can come from: every one of these is read by the import (core/importFormats). */
 const SOURCES = ["LogTen", "ForeFlight", "mccPILOTLOG", "CrewLounge", "MyFlightbook", "Safelog", "Logger", "Excel", "CSV"];
@@ -33,7 +32,6 @@ function Title({ children, text }: { children: React.ReactNode; text?: string })
 export function Home() {
   const t = useTranslations("home3");
   const more = useTranslations("home2.more");
-  const reviews = useTranslations("trust");
   const ownership = useTranslations("ownership");
   const locale = useLocale();
   const days = SITE.pricing.trialDays;
@@ -50,11 +48,6 @@ export function Home() {
     <div data-theme="dark" className={`h3 ${font.className}`}>
       <section className="h3-hero">
         <div className="h3-wrap">
-          {/* the pilots' own reviews are further down: the badge leads there. In English on every language, as aviation says it. */}
-          <a href="#reviews" lang="en" className="h3-in h3-trust">
-            <span aria-hidden>★★★★★</span>
-            <b>Trusted by pilots</b>
-          </a>
           {/* the search words lead the page's main heading */}
           <h1>
             <span className="h3-in h3-kicker">{t("keyword")}</span>
@@ -66,9 +59,6 @@ export function Home() {
             <StoreBadges soon={false} />
           </div>
           <p className="h3-in h3-d4 h3-note">{t("note", { price })}</p>
-        </div>
-        <div className="h3-stagephone">
-          <Phone src="/home/dashboard.webp" alt={t("altDashboard")} priority />
         </div>
       </section>
 
@@ -150,21 +140,7 @@ export function Home() {
         </div>
       </section>
 
-      <section id="reviews" className="h3-section h3-wrap">
-        <Title>{t("reviews")}</Title>
-        <div className="h3-quotes" aria-label={reviews("testimonials")}>
-          {SITE.testimonials.map((q) => (
-            <figure key={q.name} className="h3-rv">
-              {q.rating && <div className="h3-stars" role="img" aria-label={`${q.rating}/5`}>{"★".repeat(q.rating)}</div>}
-              <blockquote>“{q.quote}”</blockquote>
-              <figcaption>
-                {q.photo && <img src={q.photo} alt="" width={48} height={48} loading="lazy" />}
-                <span><b>{q.name}</b>{q.role}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
+      <Reviews />
 
       <section className="h3-section h3-wrap">
         <div className="h3-founder">

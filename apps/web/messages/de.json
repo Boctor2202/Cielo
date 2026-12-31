@@ -4938,14 +4938,11 @@
     "rsText": "Abonnieren Sie in Geardown den Link Ihres Kalenders: Dienste aktualisieren sich selbst, und geflogene Etappen werden zu Flügen in Ihrem Flugbuch.",
     "rsFeed": "Kalenderlink",
     "rsSync": "Synchronisiert",
-    "rsReserve": "Bereitschaft",
-    "rsRest": "Frei",
     "rsFlown": "Geflogen",
     "rsLogged": "Ins Flugbuch übernommen",
-    "rsFile": "Oder importieren Sie eine .ics-, CSV- oder PDF-Datei.",
+    "rsFile": "Oder importieren Sie eine .ics-, CSV- oder Roster-PDF-Datei (Leon, AIMS, Netline…).",
     "rsMax": "Tarif Max",
     "rsPortal": "Crew-Portal",
-    "rsDays": "Mo|Di|Mi|Do",
     "tourT1": "Ihre Stunden auf einen Blick.",
     "tourD1": "Gesamtzeit, PIC, Nacht, IFR und die letzten 28 Tage.",
     "tourT2": "Jeder Flug an seinem Platz.",
@@ -4960,6 +4957,7 @@
     "webText": "Dasselbe Flugbuch im Browser, mit Ihrem iPhone synchronisiert.",
     "mapTitle": "Wo Sie geflogen sind.",
     "mapText": "Alle Ihre Routen auf einer Karte.",
-    "altMap": "Geardown-Flugkarte im Web"
+    "altMap": "Geardown-Flugkarte im Web",
+    "altRoster": "Der Dienstplan in Geardown: Flüge, Bereitschaft, freie Tage und Simulator"
   }
 }

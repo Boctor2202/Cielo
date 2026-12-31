@@ -16,9 +16,6 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 
 /* first screen */
 .h3-hero { padding-top: clamp(32px, 6vh, 72px); text-align: center; }
-.h3-trust { display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; min-height: 44px; margin: 0 auto 26px; }
-.h3-trust span { color: #f5b301; font-size: 22px; line-height: 1; letter-spacing: .14em; }
-.h3-trust b { font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #f5f5f7; }
 .h3-kicker { display: block; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: #86868b; }
 .h3-h1 { display: block; margin: 18px auto 0; max-width: 11em; padding-bottom: .08em; font-size: clamp(44px, 8.4cqw, 104px); line-height: 1.03; letter-spacing: -.048em; font-weight: 700; text-wrap: balance; background: linear-gradient(180deg, #fff 35%, #9a9aa2); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .h3-lead { margin: 20px auto 32px; max-width: 620px; font-size: clamp(17px, 2cqw, 22px); line-height: 1.5; color: #86868b; text-wrap: balance; }
@@ -27,29 +24,22 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 .h3-cta:hover { transform: translateY(-2px); }
 .h3-light { background: #f5f5f7; color: #000; }
 .h3-note { margin-top: 16px; font-size: 14px; color: #86868b; }
-/* the first iPhone, growing as the page starts to move */
-.h3-stagephone { position: relative; width: min(360px, 72cqw); margin: 80px auto 0; }
-.h3-stagephone::before { content: ""; position: absolute; inset: -18% -70% 30%; pointer-events: none; background: radial-gradient(closest-side, rgba(110,140,190,.28), transparent); }
-.h3-stagephone > .h3-phone { position: relative; transform-origin: 50% 0; }
-@supports (animation-timeline: scroll()) {
-  .h3-stagephone > .h3-phone { animation: h3-grow linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
-}
-@keyframes h3-grow { to { transform: scale(1.14); } }
-
-/* the tour: one iPhone, four screens */
-.h3-tour { margin-top: 140px; }
-.h3-pin { position: sticky; top: 64px; height: calc(100vh - 64px); height: calc(100svh - 64px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 40px; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
-.h3-pin .h3-phone { width: min(330px, 36vh); }
-.h3-pin .h3-phone img { transition: opacity .6s; }
-.h3-pin .h3-phone img:not(:first-child) { position: absolute; left: 2.2cqw; top: 2.2cqw; width: calc(100% - 4.4cqw); }
-.h3-pin .h3-phone img:not(.h3-on) { opacity: 0; }
+/* one iPhone: under the opening words, then held on screen while its screens swipe. On a tall window the tour is
+   pulled up, so the phone never sits far under the words. */
+.h3-tour { position: relative; margin-top: min(0px, calc(56px - (100svh - 64px - min(717px, 78vh)) / 2)); }
+.h3-pin { pointer-events: none; position: sticky; top: 64px; height: calc(100vh - 64px); height: calc(100svh - 64px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; align-content: safe center; gap: 40px; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+.h3-pin .h3-phone { position: relative; width: min(330px, 36vh); }
+.h3-pin .h3-phone::before { content: ""; position: absolute; z-index: -1; inset: -6% -60%; background: radial-gradient(closest-side, rgba(110,140,190,.26), transparent); }
+.h3-screen { overflow: hidden; border-radius: 14.2cqw; }
+.h3-strip { display: flex; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.h3-pin .h3-phone img { flex: none; width: 100%; border-radius: 0; }
 .h3-say { position: relative; height: 260px; }
-.h3-say > div { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; opacity: 0; transform: translateY(24px); transition: opacity .6s, transform .6s; }
+.h3-say > div { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; opacity: 0; transform: translateY(12px); transition: opacity .2s, transform .2s; }
 .h3-say > div.h3-on { opacity: 1; transform: none; }
 .h3-say h2 { font-size: clamp(30px, 3.6cqw, 48px); line-height: 1.06; text-wrap: balance; }
 .h3-say p { margin-top: 14px; font-size: 19px; line-height: 1.45; color: #86868b; }
 .h3-dots { display: flex; flex-direction: column; gap: 14px; justify-self: end; }
-.h3-dots i { width: 6px; height: 6px; border-radius: 9px; background: #333336; transition: height .4s, background .4s; }
+.h3-dots i { width: 6px; height: 6px; border-radius: 9px; background: #333336; transition: height .2s, background .2s; }
 .h3-dots i.h3-on { height: 28px; background: #f5f5f7; }
 
 /* the number */
@@ -64,6 +54,18 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 .h3-stats div + div { border-left: 1px solid #2c2c2e; }
 .h3-stats dd { font-size: 36px; font-weight: 800; letter-spacing: -.03em; }
 .h3-stats dt { font-size: 13px; color: #86868b; }
+
+/* the ads landing (/pilot-logbook): a longer title, and its questions */
+.h3-h1.h3-long { max-width: 13em; font-size: clamp(40px, 6.6cqw, 82px); }
+.h3-points { max-width: 640px; margin: 0 auto; display: grid; gap: 14px; }
+.h3-points li { border-top: 1px solid #2c2c2e; padding-top: 14px; line-height: 1.55; color: #86868b; text-align: center; }
+.h3-faq { max-width: 760px; margin: 0 auto; }
+.h3-faq > div { border-top: 1px solid #2c2c2e; padding: 22px 0; }
+.h3-faq h3 { font-size: 19px; font-weight: 600; }
+.h3-faq p { margin-top: 8px; line-height: 1.65; color: #86868b; }
+.h3-links { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 32px; }
+.h3-links a, .h3-after a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; color: #d2d2d7; }
+.h3-after { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 32px; padding: 0 20px 60px; font-size: 14px; }
 
 /* the iPhone */
 .h3-phone { container-type: inline-size; }
@@ -117,13 +119,7 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 .h3-row strong { white-space: nowrap; font-weight: 800; }
 .h3-bar { height: 7px; margin-top: 12px; overflow: hidden; border-radius: 9px; background: #2c2c2e; }
 .h3-bar i { display: block; height: 100%; border-radius: 9px; transform-origin: left; }
-.h3-leg { display: flex; align-items: center; gap: 12px; }
-.h3-leg b { font-size: 20px; }
-.h3-leg span { flex: 1; border-top: 2px dashed #3a3a3c; text-align: center; }
-.h3-leg em { position: relative; top: -12px; padding: 0 7px; background: #1c1c1e; font-style: normal; font-weight: 800; font-size: 14px; color: #3ee08f; }
-.h3-leg small { border-radius: 8px; padding: 4px 7px; background: #2c2c2e; font-size: 11px; font-weight: 700; }
-.h3-total { display: flex; justify-content: space-between; margin-top: 18px; font-weight: 800; font-size: 18px; }
-.h3-total span:first-child { color: #86868b; }
+.h3-logrows { display: block; width: 100%; height: auto; max-width: 420px; margin: 0 auto; border-radius: 16px; }
 .h3-map { position: relative; width: 100%; aspect-ratio: 520 / 276; overflow: hidden; border-radius: 14px 14px 4px 4px; background: #72d0e6; }
 .h3-map img, .h3-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .h3-figures { display: flex; flex-wrap: wrap; gap: 8px 30px; margin-top: 6px; }
@@ -139,22 +135,19 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 .h3-rs-text p.h3-rs-file { font-size: 15px; font-weight: 700; color: #f5f5f7; }
 .h3-rs-flow { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .h3-sources { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.h3-sources li { border-radius: 999px; padding: 9px 16px; background: #1c1c1e; font-size: 14px; font-weight: 700; }
+.h3-sources li { display: inline-flex; align-items: center; gap: 9px; border-radius: 999px; padding: 6px 15px 6px 6px; background: #1c1c1e; font-size: 14px; font-weight: 700; }
+.h3-sources i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #1d1d1f; }
+.h3-sources img { width: 22px; height: 22px; object-fit: contain; }
+.h3-sources img[src$="aims.webp"] { width: 30px; height: 30px; }
 .h3-wire { position: relative; width: 3px; height: 46px; margin-block: 6px; border-radius: 3px; background: rgba(62,224,143,.2); }
 .h3-wire i { position: absolute; left: -3px; top: 0; width: 9px; height: 9px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 10px #4ade80; animation: h3-drop 1.5s linear infinite; }
 .h3-wire i:nth-child(2) { animation-delay: .5s; }
 .h3-wire i:nth-child(3) { animation-delay: 1s; }
-.h3-week { width: 100%; border-radius: 22px; padding: 16px; background: #1c1c1e; }
+.h3-roster { display: block; width: 100%; height: auto; border-radius: 14px; }
+.h3-week { width: 100%; max-width: 400px; border-radius: 22px; padding: 16px; background: #1c1c1e; }
 .h3-week-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 14px; }
 .h3-week-head span { display: inline-flex; align-items: center; gap: 6px; color: #3ee08f; font-weight: 700; }
 .h3-spin { animation: h3-spin 3s linear infinite; }
-.h3-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.h3-days > div { display: flex; flex-direction: column; gap: 6px; min-height: 108px; border-radius: 12px; padding: 8px 5px; background: #2c2c2e; }
-.h3-days em { font-style: normal; font-size: 12px; font-weight: 700; text-align: center; color: #a1a1a6; }
-.h3-duty { overflow: hidden; border-radius: 8px; padding: 6px 2px; text-align: center; white-space: nowrap; font-size: clamp(10px, 1.25cqw, 13px); font-weight: 700; animation: h3-duty 5.5s cubic-bezier(.3,1.4,.5,1) infinite both; }
-.h3-duty-flight { background: #173d2a; color: #7ef0b0; }
-.h3-duty-standby { background: #45290f; color: #ffc88a; }
-.h3-duty-off { background: #3a3a3c; color: #c7c7cc; }
 .h3-down { margin-block: 10px; color: #3ee08f; animation: h3-bounce 1.6s ease-in-out infinite; }
 .h3-logged { display: flex; align-items: center; gap: 12px; border-radius: 18px; padding: 13px 20px; background: #2c2c2e; color: #fff; animation: h3-landed 5.5s ease-in-out infinite; }
 .h3-logged b { display: block; }
@@ -207,7 +200,7 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 .h3-yours a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 12px; font-weight: 700; color: #3ee08f; }
 .h3-quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
 .h3-quotes figure { display: flex; flex-direction: column; gap: 18px; background: #101012; border-radius: 24px; padding: 28px; }
-.h3-stars { color: #f59e0b; }
+.h3-stars { color: #d2d2d7; letter-spacing: .18em; font-size: 13px; }
 .h3-quotes blockquote { white-space: pre-line; line-height: 1.6; }
 .h3-quotes figcaption { display: flex; align-items: center; gap: 12px; margin-top: auto; font-size: 14px; color: #86868b; }
 .h3-quotes figcaption img { flex: none; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
@@ -224,27 +217,35 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 .h3-final h2 { max-width: 700px; margin: 0 auto; font-size: clamp(34px, 4.8cqw, 56px); line-height: 1.06; letter-spacing: -.035em; font-weight: 800; text-wrap: balance; }
 .h3-final p { margin: 18px 0 30px; font-size: 18px; color: #86868b; }
 
+/* A phone: one column, from the top. The iPhone is sized from the height left under the header once the sentence
+   (--say) has its room, so it never covers the opening words and the sentence is never cut. */
 @media (max-width: 820px) {
-  .h3-pin { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 24px; padding: 0 24px; }
-  .h3-pin .h3-phone { order: 1; width: min(250px, 30vh); margin: 0 auto; }
-  .h3-say { order: 2; height: 150px; text-align: center; }
-  .h3-say p { font-size: 16px; }
+  .h3-tour { --say: 160px; margin-top: 0; }
+  .h3-tour.h3-wordy { --say: 232px; }
+  .h3-pin { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; padding: 16px 24px 0; }
+  .h3-pin .h3-phone { order: 1; width: max(130px, min(250px, calc((100svh - 64px - 40px - var(--say)) * .44))); margin: 0 auto; }
+  .h3-say { order: 2; height: var(--say); text-align: center; }
+  .h3-say > div { justify-content: flex-start; }
+  .h3-say h2 { font-size: 26px; }
+  .h3-say p { margin-top: 10px; font-size: 15px; }
   .h3-dots { display: none; }
+}
+@media (max-width: 820px) and (max-height: 700px) {
+  .h3-tour { --say: 134px; }
+  .h3-tour.h3-wordy { --say: 190px; }
+  .h3-say h2 { font-size: 21px; }
+  .h3-say p { margin-top: 6px; font-size: 13.5px; line-height: 1.35; }
 }
 
 @container (max-width: 860px) {
   .h3-bento { grid-template-columns: minmax(0, 1fr); }
   .h3-tile { grid-column: auto; }
   .h3-rs { grid-template-columns: minmax(0, 1fr); }
-  .h3-duty { font-size: 10px; }
   .h3-ms-top { grid-template-columns: minmax(0, 1fr); }
   .h3-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @container (max-width: 500px) {
-  .h3-days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .h3-days > div { min-height: 96px; }
-  .h3-duty { font-size: 12px; }
 }
 
 /* the brand: the wordmark and its mark, the three greens */
@@ -286,9 +287,12 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 @keyframes h3-medal { 0%, 100% { transform: perspective(600px) rotateY(-18deg); } 50% { transform: perspective(600px) rotateY(18deg) translateY(-8px); } }
 @keyframes h3-burst { 0% { opacity: 0; transform: rotate(var(--a)) translateY(-30px); } 12% { opacity: 1; } 70%, 100% { opacity: 0; transform: rotate(var(--a)) translateY(-128px) rotate(200deg); } }
 @keyframes h3-drop { 0% { top: -4px; opacity: 0; } 20%, 80% { opacity: 1; } 100% { top: 42px; opacity: 0; } }
-@keyframes h3-duty { 0% { opacity: 0; transform: translateY(-18px) scale(.7); } 9%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @keyframes h3-bounce { 50% { transform: translateY(6px); } }
 @keyframes h3-landed { 0%, 42% { opacity: .35; transform: scale(.94); } 52%, 92% { opacity: 1; transform: none; } 100% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) {
   .h3 * { animation: none !important; transition: none !important; }
 }
+.h3-trust { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 18px; }
+.h3-trust span { display: flex; align-items: center; gap: 14px; color: #d2d2d7; font-size: 13px; line-height: 1; letter-spacing: .34em; text-indent: .34em; }
+.h3-trust span::before, .h3-trust span::after { content: ""; width: 44px; height: 1px; background: #3a3a3c; }
+.h3-trust b { font-size: 12px; font-weight: 600; letter-spacing: .26em; text-indent: .26em; text-transform: uppercase; color: #86868b; }
