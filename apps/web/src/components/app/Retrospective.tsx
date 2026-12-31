@@ -49,7 +49,7 @@ export function Retrospective({ className = "", row = false }: { className?: str
       const r = yearReview(flights, YEAR, (c) => {
         const a = idx?.get(c);
         return a ? [a.lat, a.lon] : undefined;
-      }, { locale, name: me?.fullName, country: (c) => idx?.get(c)?.country });
+      }, { locale, name: me?.fullName, country: (c) => idx?.get(c)?.country, timezone: (c) => idx?.get(c)?.timezone });
       if (live && r) setLive(`/retro/${YEAR}.html?play#${yearReviewFragment(r)}`);
     })().catch(() => undefined);
     return () => {

@@ -18,7 +18,7 @@
   "hero": {
     "eyebrow": "From gear up to gear down · EASA · FAA · CASA",
     "title": "Votre carnet, sans rien ressaisir.",
-    "subtitle": "Geardown est un carnet de vol électronique pour les pilotes de ligne, d'affaires et privés : un vol saisi en quelques secondes. Il calcule le temps de nuit, les limites FTL, les licences et le médical, et tient votre CV à jour.",
+    "subtitle": "Geardown est un carnet de vol digital pour les pilotes de ligne, d'affaires et privés : un vol saisi en quelques secondes. Il calcule le temps de nuit, les limites FTL, les licences et le médical, et tient votre CV à jour.",
     "ctaTrial": "Essayer %TRIAL% jours",
     "ctaDemo": "Voir la démo",
     "note": "%TRIAL% jours d'essai sans carte bancaire · Sans engagement · Votre carnet vous appartient",
@@ -51,7 +51,7 @@
   },
   "features": {
     "title": "Tout ce qu'un carnet de vol devrait faire",
-    "subtitle": "Geardown est un carnet de vol électronique : treize outils, une seule source de vérité pour votre expérience aéronautique.",
+    "subtitle": "Geardown est un carnet de vol digital : treize outils, une seule source de vérité pour votre expérience aéronautique.",
     "items": {
       "logbook": {
         "title": "Carnet de vol et exports au format des autorités",
@@ -714,7 +714,7 @@
     "learn": "En savoir plus",
     "others": "Les autres fonctionnalités",
     "try": "Essayer gratuitement",
-    "kicker": "Geardown · Electronic Pilot Logbook",
+    "kicker": "Geardown · Digital Pilot Logbook",
     "groups": {
       "logbook": "Carnet de vol",
       "flying": "Vols et planning",
@@ -727,7 +727,7 @@
   },
   "pricing": {
     "title": "Des tarifs simples",
-    "subtitle": "Geardown est un carnet de vol électronique payé à l'année ou au mois. Essayez toutes les fonctions pendant %TRIAL% jours sans carte, puis choisissez la formule qui vous convient, sans engagement.",
+    "subtitle": "Geardown est un carnet de vol digital payé à l'année ou au mois. Essayez toutes les fonctions pendant %TRIAL% jours sans carte, puis choisissez la formule qui vous convient, sans engagement.",
     "monthly": "Mensuel",
     "yearly": "Annuel",
     "perMonth": "/mois",
@@ -860,7 +860,7 @@
     "button": "Essayer %TRIAL% jours"
   },
   "footer": {
-    "tagline": "Le carnet de vol électronique conçu par et pour les pilotes.",
+    "tagline": "Le carnet de vol digital conçu par et pour les pilotes.",
     "product": "Produit",
     "company": "Société",
     "legal": "Légal",
@@ -4818,7 +4818,7 @@
     "title": "À propos de Geardown",
     "metaTitle": "À propos de Geardown · le carnet de vol électronique",
     "metaDesc": "Qui fait Geardown, le carnet de vol électronique conçu par et pour les pilotes, et comment nous joindre.",
-    "lead": "Geardown est le carnet de vol électronique conçu par et pour les pilotes : un carnet que vous ne ressaisissez jamais, avec le temps de nuit, les limites FTL, les licences et le médical calculés pour vous.",
+    "lead": "Geardown est le carnet de vol digital conçu par et pour les pilotes : un carnet que vous ne ressaisissez jamais, avec le temps de nuit, les limites FTL, les licences et le médical calculés pour vous.",
     "who": "Qui édite Geardown",
     "contact": "Nous écrire",
     "contactText": "Une question, un fichier de roster qui n'est pas lu, une idée : écrivez à {email}. Une personne vous répond."
@@ -4864,7 +4864,7 @@
   },
   "lp": {
     "metaTitle": "Geardown, le carnet de vol électronique",
-    "eyebrow": "Carnet de vol électronique",
+    "eyebrow": "Carnet de vol digital",
     "title": "Le carnet de vol pensé pour les pilotes professionnels.",
     "lead": "Saisissez vos vols sur iPhone ou dans n'importe quel navigateur, reprenez votre ancien carnet et exportez-le au format de votre autorité.",
     "points": [

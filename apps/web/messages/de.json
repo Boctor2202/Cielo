@@ -18,7 +18,7 @@
   "hero": {
     "eyebrow": "Von Gear up bis Gear down · EASA · FAA · CASA",
     "title": "Ihr Flugbuch, ohne Abtippen.",
-    "subtitle": "Geardown ist ein elektronisches Flugbuch für Linien-, Business- und Privatpiloten: Erfassen Sie einen Flug in Sekunden. Es berechnet Nachtflugzeit, FTL-Grenzen, Lizenzen und Tauglichkeit und hält Ihren Lebenslauf aktuell.",
+    "subtitle": "Geardown ist ein digitales Flugbuch für Linien-, Business- und Privatpiloten: Erfassen Sie einen Flug in Sekunden. Es berechnet Nachtflugzeit, FTL-Grenzen, Lizenzen und Tauglichkeit und hält Ihren Lebenslauf aktuell.",
     "ctaTrial": "%TRIAL% Tage testen",
     "ctaDemo": "Demo ansehen",
     "note": "%TRIAL% Tage testen ohne Karte · Keine Bindung · Ihr Flugbuch gehört Ihnen",
@@ -51,7 +51,7 @@
   },
   "features": {
     "title": "Alles, was ein Flugbuch können muss",
-    "subtitle": "Geardown ist ein elektronisches Flugbuch: dreizehn Werkzeuge, eine verlässliche Quelle für Ihre Flugerfahrung.",
+    "subtitle": "Geardown ist ein digitales Flugbuch: dreizehn Werkzeuge, eine verlässliche Quelle für Ihre Flugerfahrung.",
     "items": {
       "logbook": {
         "title": "Flugbuch und Export in Behördenformaten",
@@ -714,7 +714,7 @@
     "learn": "Mehr erfahren",
     "others": "Weitere Funktionen",
     "try": "Kostenlos testen",
-    "kicker": "Geardown · Electronic Pilot Logbook",
+    "kicker": "Geardown · Digital Pilot Logbook",
     "groups": {
       "logbook": "Flugbuch",
       "flying": "Flüge und Dienstplan",
@@ -727,7 +727,7 @@
   },
   "pricing": {
     "title": "Einfache Preise",
-    "subtitle": "Geardown ist ein elektronisches Flugbuch im Jahres- oder Monatsabo. Testen Sie %TRIAL% Tage lang alle Funktionen ohne Karte und wählen Sie dann den passenden Tarif, ohne Bindung.",
+    "subtitle": "Geardown ist ein digitales Flugbuch im Jahres- oder Monatsabo. Testen Sie %TRIAL% Tage lang alle Funktionen ohne Karte und wählen Sie dann den passenden Tarif, ohne Bindung.",
     "monthly": "Monatlich",
     "yearly": "Jährlich",
     "perMonth": "/Monat",
@@ -860,7 +860,7 @@
     "button": "%TRIAL% Tage testen"
   },
   "footer": {
-    "tagline": "Das elektronische Flugbuch von Piloten für Piloten.",
+    "tagline": "Das digitale Flugbuch von Piloten für Piloten.",
     "product": "Produkt",
     "company": "Unternehmen",
     "legal": "Rechtliches",
@@ -4818,7 +4818,7 @@
     "title": "Über Geardown",
     "metaTitle": "Über Geardown · das elektronische Flugbuch",
     "metaDesc": "Wer Geardown macht, das elektronische Flugbuch von und für Piloten, und wie Sie uns erreichen.",
-    "lead": "Geardown ist das elektronische Flugbuch von und für Piloten: ein Flugbuch, das Sie nie abtippen, mit Nachtzeit, FTL-Grenzen, Lizenzen und Tauglichkeit für Sie berechnet.",
+    "lead": "Geardown ist das digitale Flugbuch von und für Piloten: ein Flugbuch, das Sie nie abtippen, mit Nachtzeit, FTL-Grenzen, Lizenzen und Tauglichkeit für Sie berechnet.",
     "who": "Wer Geardown herausgibt",
     "contact": "Schreiben Sie uns",
     "contactText": "Eine Frage, eine Roster-Datei, die nicht gelesen wird, eine Idee: Schreiben Sie an {email}. Ein Mensch antwortet."
@@ -4864,7 +4864,7 @@
   },
   "lp": {
     "metaTitle": "Geardown, das elektronische Flugbuch",
-    "eyebrow": "Elektronisches Flugbuch",
+    "eyebrow": "Digitales Flugbuch",
     "title": "Das Flugbuch für Berufspiloten.",
     "lead": "Erfassen Sie Ihre Flüge auf dem iPhone oder in jedem Browser, übernehmen Sie Ihr altes Flugbuch und exportieren Sie es im Format Ihrer Behörde.",
     "points": [
