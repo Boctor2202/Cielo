@@ -34,15 +34,15 @@ body:has(.h3) footer[data-theme="dark"] { --bg: #000; --border: #1d1d1f; }
 .h3-pin .h3-phone { position: relative; width: min(330px, 36vh); }
 .h3-pin .h3-phone::before { content: ""; position: absolute; z-index: -1; inset: -6% -60%; background: radial-gradient(closest-side, rgba(110,140,190,.26), transparent); }
 .h3-screen { overflow: hidden; border-radius: 14.2cqw; }
-.h3-strip { display: flex; transition: transform .55s cubic-bezier(.3,.7,.2,1); }
+.h3-strip { display: flex; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
 .h3-pin .h3-phone img { flex: none; width: 100%; border-radius: 0; }
 .h3-say { position: relative; height: 260px; }
-.h3-say > div { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; opacity: 0; transform: translateY(24px); transition: opacity .6s, transform .6s; }
+.h3-say > div { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; opacity: 0; transform: translateY(12px); transition: opacity .2s, transform .2s; }
 .h3-say > div.h3-on { opacity: 1; transform: none; }
 .h3-say h2 { font-size: clamp(30px, 3.6cqw, 48px); line-height: 1.06; text-wrap: balance; }
 .h3-say p { margin-top: 14px; font-size: 19px; line-height: 1.45; color: #86868b; }
 .h3-dots { display: flex; flex-direction: column; gap: 14px; justify-self: end; }
-.h3-dots i { width: 6px; height: 6px; border-radius: 9px; background: #333336; transition: height .4s, background .4s; }
+.h3-dots i { width: 6px; height: 6px; border-radius: 9px; background: #333336; transition: height .2s, background .2s; }
 .h3-dots i.h3-on { height: 28px; background: #f5f5f7; }
 
 /* the number */

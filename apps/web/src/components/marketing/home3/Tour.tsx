@@ -23,7 +23,7 @@ export function Tour({ steps }: { steps: { title: string; text: string; src: str
   }, [steps.length]);
   const shown = Math.max(0, step);
   return (
-    <div ref={box} className="h3-tour" style={{ height: `${steps.length * 105}vh` }}>
+    <div ref={box} className="h3-tour" style={{ height: `${100 + steps.length * 40}vh` }}>
       <div className="h3-pin">
         <div className="h3-say">
           {steps.map((s, i) => (
