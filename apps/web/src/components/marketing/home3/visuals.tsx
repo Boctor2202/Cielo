@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import { useLocale, useTranslations } from "next-intl";
 
 /* Four things Geardown works out, drawn rather than screenshotted. The figures are the demo pilot's. */
@@ -50,28 +51,10 @@ export function Lapses() {
   );
 }
 
+/* Real lines of the app's logbook: a crop of the demo pilot's iPhone screen (public/home/logbook.webp). */
 export function Flights() {
   const t = useTranslations("home3");
-  const legs = [
-    ["LSGG", "LFPO", "1:17", -1.6],
-    ["LFPO", "LSGG", "1:10", 1],
-    ["LPPT", "LFPO", "2:33", -0.6],
-  ] as const;
-  return (
-    <div>
-      <div className="h3-stack">
-        {legs.map(([from, to, time, tilt]) => (
-          <div key={from + to} className="h3-white h3-leg" style={{ transform: `rotate(${tilt}deg)` }}>
-            <b>{from}</b>
-            <span><em>{time}</em></span>
-            <b>{to}</b>
-            <small>PICUS</small>
-          </div>
-        ))}
-      </div>
-      <div className="h3-total"><span>{t("total")}</span><span>1916:04</span></div>
-    </div>
-  );
+  return <img className="h3-logrows" src="/home/logbook-rows.webp" alt={t("altLogbook")} width={632} height={590} loading="lazy" />;
 }
 
 /* The background is a Google map (public/home/map-<locale>.webp), 520×276 around this centre at this zoom: airports are
