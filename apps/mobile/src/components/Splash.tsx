@@ -2,6 +2,7 @@ import { StatusBar } from "expo-status-bar";
 import { Image } from "expo-image";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { pilotFirstName } from "@cielo/core";
 import { useApp } from "../state";
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from "react-native-svg";
 
@@ -18,7 +19,7 @@ const EXIT = 560;
 export function newYear(now = new Date()): number | null {
   return now.getMonth() === 0 && now.getDate() <= 15 ? now.getFullYear() : null;
 }
-const WISH = 1100;
+const WISH = 1300;
 
 // Every move is read off one clock that runs on the native side: it stays smooth while the app behind is still starting.
 // The native driver knows no easing inside an interpolation, so each curve is given to it as a few points.
@@ -67,6 +68,67 @@ function Glow({ size, color, mid = 0.35 }: { size: number; color: string; mid?: 
   );
 }
 
+/** Sparkles around the wish: where (share of its width, points from its middle), how big, and when they flash. */
+const SPARKS = [
+  { x: -0.05, y: -9, r: 8, t: [3600, 4700] },
+  { x: 0.16, y: 15, r: 5, t: [4150, 5050] },
+  { x: 0.33, y: -18, r: 6, t: [3900, 4900] },
+  { x: 0.52, y: 17, r: 4.5, t: [3750, 4600] },
+  { x: 0.68, y: -17, r: 9, t: [4300, 5150] },
+  { x: 0.87, y: 16, r: 6, t: [4000, 4850] },
+  { x: 1.04, y: -11, r: 10, t: [4100, 5000] },
+  { x: 1.09, y: 9, r: 5, t: [3700, 4550] },
+];
+
+/** Golden letters that glitter: a light runs over them twice, and small stars flash around. */
+function Shimmer({ text, clock, size = 24, wait = 0, stars = true }: { text: string; clock: Animated.Value; size?: number; wait?: number; stars?: boolean }) {
+  const whole = text.normalize("NFC");
+  // letter by letter in Latin script only: others join their letters
+  const chars = /^[\u0020-\u024F\u2019]+$/.test(whole) ? [...whole] : [whole];
+  const type = { fontSize: size, fontWeight: size > 24 ? ("600" as const) : ("400" as const), letterSpacing: 0.3 };
+  const flash = (starts: number[], len: number, peak = 1) => ({
+    inputRange: starts.flatMap((t) => [t, t + len * 0.4, t + len]),
+    outputRange: starts.flatMap(() => [0, peak, 0]),
+    extrapolate: "clamp" as const,
+  });
+  return (
+    <View style={{ flexDirection: "row" }}>
+      {chars.map((ch, i) => {
+        const at = wait + (i / chars.length) * 520;
+        const light = flash([3600 + at, 4500 + at], 330);
+        return (
+          <Animated.View key={i} style={{ transform: [{ scale: clock.interpolate({ ...light, outputRange: light.outputRange.map((v) => 1 + v * 0.07) }) }] }}>
+            <Text allowFontScaling={false} style={[type, { color: "#EDBE68" }]}>{ch === " " ? "\u00A0" : ch}</Text>
+            <Animated.View style={{ position: "absolute", left: 0, top: 0, opacity: clock.interpolate(light) }}>
+              <Text allowFontScaling={false} style={[type, { color: "#FFFDF5", textShadowColor: "rgba(255,226,160,0.95)", textShadowRadius: 9, textShadowOffset: { width: 0, height: 0 } }]}>{ch === " " ? "\u00A0" : ch}</Text>
+            </Animated.View>
+          </Animated.View>
+        );
+      })}
+      {(stars ? SPARKS : []).map((p, i) => {
+        const f = flash(p.t, 620);
+        return (
+          <Animated.View
+            key={`s${i}`}
+            style={{
+              position: "absolute",
+              left: `${p.x * 100}%`,
+              top: 15 + p.y - p.r,
+              marginLeft: -p.r,
+              opacity: clock.interpolate(f),
+              transform: [{ scale: clock.interpolate({ ...f, outputRange: f.outputRange.map((v) => 0.25 + v * 0.75) }) }, { rotate: clock.interpolate({ inputRange: [3500, 5600], outputRange: ["-20deg", "50deg"], extrapolate: "clamp" }) }],
+            }}
+          >
+            <Svg width={p.r * 2} height={p.r * 2} viewBox="-10 -10 20 20">
+              <Path d="M0 -10C0.9 -2.2 2.2 -0.9 10 0C2.2 0.9 0.9 2.2 0 10C-0.9 2.2 -2.2 0.9 -10 0C-2.2 -0.9 -0.9 -2.2 0 -10Z" fill="#FFF4D6" />
+            </Svg>
+          </Animated.View>
+        );
+      })}
+    </View>
+  );
+}
+
 /** Half of the ring, uncovered by turning it into its half of the circle. */
 function HalfRing({ side, turn, color }: { side: "left" | "right"; turn: Animated.AnimatedInterpolation<string>; color: string }) {
   const right = side === "right";
@@ -87,7 +149,8 @@ function HalfRing({ side, turn, color }: { side: "left" | "right"; turn: Animate
  * the other, then the mark becomes the O of GEARDOWN.
  */
 function Scene({ clock, out, end, year, onReady }: { clock: Animated.Value; out: Animated.Value; end: number; year: number | null; onReady: () => void }) {
-  const { t: tr } = useApp();
+  const { t: tr, pilot } = useApp();
+  const first = pilotFirstName(pilot);
   const { width: W, height: H } = useWindowDimensions();
   const [dx, setDx] = useState(0);
   const at = (from: number, len: number, a: number, b: number, ease?: Ease) => clock.interpolate(curve(from, len, a, b, ease));
@@ -259,7 +322,8 @@ function Scene({ clock, out, end, year, onReady }: { clock: Animated.Value; out:
 
       {year ? (
         <Animated.View style={{ position: "absolute", left: 24, right: 24, top: nameY + O / 2 + 22, alignItems: "center", gap: 5, opacity: Animated.multiply(at(3150, 700, 0, 1), out.interpolate({ inputRange: [0, 0.2], outputRange: [1, 0], extrapolate: "clamp" })), transform: [{ translateY: at(3150, 900, 12, 0) }] }}>
-          <Text allowFontScaling={false} style={{ color: "#F2C879", fontSize: 23, fontWeight: "300", letterSpacing: 0.3, textAlign: "center" }}>{tr("opening.newYear", { year })}</Text>
+          <Shimmer text={tr("opening.newYear", { year })} clock={clock} />
+          {first ? <Shimmer text={first} clock={clock} size={Math.min(28, (W * 1.35) / first.length)} wait={180} stars={false} /> : null}
           <Text allowFontScaling={false} style={{ color: "rgba(243,246,250,0.78)", fontSize: 14, textAlign: "center" }}>{tr("opening.wish")}</Text>
         </Animated.View>
       ) : null}
