@@ -3,13 +3,13 @@
 import { Flame, Lock, Share2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { badgeEmblemSvg, distanceNm, discoveryBadges, createShareLink, HOUR_LEVELS, hourLevel, hoursLabel, loggingStreak, wingsSvg, type DiscoveryBadge, type Flight, type OpeningBalance, type Tier } from "@cielo/core";
+import { badgeEmblemSvg, distanceNm, discoveryBadges, createShareLink, HOUR_LEVELS, hourLevel, loggingStreak, wingsSvg, type DiscoveryBadge, type Flight, type OpeningBalance, type Tier } from "@cielo/core";
 import { useFormatDate } from "@/lib/hooks";
 import { TIER_COLORS as TIER } from "@/lib/badgeArt";
 import { Card, Modal } from "./ui";
 import { prefersNativeShare, ShareSheet } from "./ShareSheet";
 
-/** A discovery badge: one outline and one symbol per series, in the metal of its rank (@cielo/core draws it). */
+/** A discovery badge: a medal in the metal of its rank, with a scene of its own (@cielo/core draws it). */
 export function Emblem({ badge, size = 64, locked }: { badge: Pick<DiscoveryBadge, "id" | "series" | "tier" | "rank" | "of">; size?: number; locked?: boolean }) {
   const svg = useMemo(() => badgeEmblemSvg({ series: badge.series, id: badge.id, tier: badge.tier, rank: badge.rank, of: badge.of, locked }), [badge.series, badge.id, badge.tier, badge.rank, badge.of, locked]);
   const [, to] = TIER[badge.tier];
@@ -28,11 +28,11 @@ export function Emblem({ badge, size = 64, locked }: { badge: Pick<DiscoveryBadg
 
 /** Pilot wings for an hour level, in its metal; grey while locked. */
 export function Wings({ hours, tier, locked, width = 120 }: { hours: number; tier: Tier; locked?: boolean; width?: number }) {
-  const [from, to] = TIER[tier];
-  const svg = wingsSvg({ from, to, label: hoursLabel(hours), locked, id: `w${hours}` });
+  const [, to] = TIER[tier];
+  const svg = wingsSvg({ hours, tier, locked });
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`data:image/svg+xml;utf8,${encodeURIComponent(svg)}`} alt="" width={width} height={(width * 56) / 120} style={{ opacity: locked ? 0.55 : 1, filter: locked ? undefined : `drop-shadow(0 6px 12px ${to}55)` }} />
+    <img src={`data:image/svg+xml;utf8,${encodeURIComponent(svg)}`} alt="" width={width} height={(width * 56) / 120} style={{ opacity: locked ? 0.8 : 1, filter: locked ? undefined : `drop-shadow(0 6px 12px ${to}55)` }} />
   );
 }
 
@@ -175,7 +175,7 @@ export function Achievements({ flights, opening, airport, pilot }: { flights: Fl
           return (
             <div key={key} className={`relative flex gap-4 overflow-hidden rounded-2xl border p-4 ${held ? "border-border bg-surface/60" : "border-dashed border-border/70 bg-surface/30"}`}>
               {held && <div aria-hidden className="pointer-events-none absolute -left-8 -top-8 h-28 w-28 rounded-full blur-2xl" style={{ background: TIER[held.tier][0], opacity: 0.25 }} />}
-              <Emblem badge={shown} locked={!held} size={64} />
+              <Emblem badge={shown} locked={!held} size={88} />
               <div className="relative min-w-0 flex-1">
                 <p className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">{t(`series.${key}`)}</p>
                 <p className="text-[15px] font-bold leading-tight">{t(`d.${shown.id}`)}</p>
@@ -235,7 +235,7 @@ export function Achievements({ flights, opening, airport, pilot }: { flights: Fl
               .find((x) => x.key === openSeries)
               ?.steps.map((b) => (
                 <li key={b.id} className={`flex items-center gap-3 rounded-xl border p-3 ${b.unlocked ? "border-border" : "border-dashed border-border/70"}`}>
-                  <Emblem badge={b} locked={!b.unlocked} size={48} />
+                  <Emblem badge={b} locked={!b.unlocked} size={64} />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{t(`d.${b.id}`)}</p>
                     <p className="text-xs text-muted">{t(`dd.${b.id}`)}</p>

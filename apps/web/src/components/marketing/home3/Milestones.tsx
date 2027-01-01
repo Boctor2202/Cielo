@@ -1,18 +1,14 @@
 /* eslint-disable @next/next/no-img-element */
 import { useLocale, useTranslations } from "next-intl";
-import { badgeEmblemSvg, HOUR_LEVELS, TIER_COLORS, tierOfRank, DISCOVERY_SERIES, type DiscoveryId } from "@cielo/core";
+import { HOUR_LEVELS, TIER_COLORS, type DiscoveryId } from "@cielo/core";
 
 /* The milestones, with the app's own badge drawings. The demo pilot has 1,848 h. */
 
 const DEMO_MIN = 1848 * 60 + 4;
 const WALL: DiscoveryId[] = ["firstNight", "nightLandings50", "landings500", "airports100", "countries10", "earthLap", "long1000", "types3"];
 
-function emblem(id: DiscoveryId) {
-  const s = DISCOVERY_SERIES.find((x) => x.steps.some((st) => st.id === id))!;
-  const rank = s.steps.findIndex((st) => st.id === id) + 1;
-  const svg = badgeEmblemSvg({ series: s.series, id, tier: tierOfRank(rank, s.steps.length), rank, of: s.steps.length, size: 220 });
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
+/** The drawing of a badge, served as an image (app/badges/[file]/route.ts). */
+const emblem = (id: DiscoveryId) => `/badges/${id}.svg`;
 
 export function Milestones() {
   const t = useTranslations("home3");
@@ -37,7 +33,7 @@ export function Milestones() {
             {Array.from({ length: 16 }, (_, i) => (
               <i key={i} aria-hidden className="h3-confetti" style={{ "--a": `${i * 22.5}deg`, animationDelay: `${(i % 4) * 0.12}s`, background: ["#4ade80", "#fde68a", "#7dd3fc", "#e9d5ff"][i % 4] } as React.CSSProperties} />
             ))}
-            <img src={emblem("airports100")} alt="" width={220} height={234} />
+            <img src={emblem("airports100")} alt="" width={220} height={234} loading="lazy" />
           </div>
           <b>{badges("d.airports100")}</b>
           <span>{badges("dd.airports100")}</span>

@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, Share, View } from "react-native";
 import Svg, { SvgXml } from "react-native-svg";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { badgeEmblemSvg, distanceNm, discoveryBadges, createShareLink, HOUR_LEVELS, hourLevel, hoursLabel, loggingStreak, wingsSvg, type DiscoveryBadge, type Flight, type OpeningBalance, type Tier } from "@cielo/core";
+import { badgeEmblemSvg, distanceNm, discoveryBadges, createShareLink, HOUR_LEVELS, hourLevel, loggingStreak, wingsSvg, type DiscoveryBadge, type Flight, type OpeningBalance, type Tier } from "@cielo/core";
 import { lookupAirport } from "../airports";
 import { Track } from "./Bars";
 import { API_URL } from "../api";
@@ -24,9 +24,9 @@ export const TIER: Record<Tier, [string, string]> = {
 /** Each series' symbol. */
 
 
-/** A hexagonal emblem in the metal of its rank, one star per rank; a dark silhouette with a lock while still to earn. */
+/** A medal in the metal of its rank, one star per rank; a dark silhouette with a lock while still to earn. */
 export function Emblem({ badge, locked, size = 56 }: { badge: DiscoveryBadge; locked?: boolean; size?: number }) {
-  // one outline and one symbol per series, drawn by @cielo/core (as on the website and the share images)
+  // a medal and a scene of its own, drawn by @cielo/core (as on the website and the share images)
   const xml = useMemo(() => badgeEmblemSvg({ series: badge.series, id: badge.id, tier: badge.tier, rank: badge.rank, of: badge.of, locked, size }), [badge, locked, size]);
   const h = (size * 68) / 64;
   return (
@@ -43,9 +43,8 @@ export function Emblem({ badge, locked, size = 56 }: { badge: DiscoveryBadge; lo
 
 /** Pilot wings for an hour level, in its metal; grey while locked. */
 export function Wings({ hours, tier, locked, width = 120 }: { hours: number; tier: Tier; locked?: boolean; width?: number }) {
-  const [from, to] = TIER[tier];
-  const xml = useMemo(() => wingsSvg({ from, to, label: hoursLabel(hours), locked, id: `w${hours}${locked ? "l" : ""}` }), [from, to, hours, locked]);
-  return <SvgXml xml={xml} width={width} height={(width * 56) / 120} opacity={locked ? 0.55 : 1} />;
+  const xml = useMemo(() => wingsSvg({ hours, tier, locked }), [hours, tier, locked]);
+  return <SvgXml xml={xml} width={width} height={(width * 56) / 120} opacity={locked ? 0.8 : 1} />;
 }
 
 export function Achievements({ flights, opening, t, locale, pilot }: { flights: Flight[]; opening: OpeningBalance[]; t: (k: I18nKey, v?: Record<string, string | number>) => string; locale: Parameters<typeof formatDate>[1]; pilot?: { fullName?: string; rank?: string } }) {
@@ -176,7 +175,7 @@ export function Achievements({ flights, opening, t, locale, pilot }: { flights: 
           return (
             <Pressable key={key} onPress={() => setOpenSeries(key)} style={{ ...(wide ? { flexBasis: "48%", flexGrow: 1 } : null), flexDirection: "row", gap: 12, padding: 12, borderRadius: 16, overflow: "hidden", borderWidth: 1, borderStyle: held ? "solid" : "dashed", borderColor: c.scheme === "dark" ? "rgba(255,255,255,0.10)" : "rgba(10,22,38,0.12)" }}>
               {held ? <View style={{ position: "absolute", left: -30, top: -30, width: 100, height: 100, borderRadius: 50, backgroundColor: TIER[held.tier][0], opacity: 0.16 }} /> : null}
-              <Emblem badge={shown} locked={!held} size={54} />
+              <Emblem badge={shown} locked={!held} size={76} />
               <View style={{ flex: 1, gap: 3 }}>
                 <Txt variant="small" style={{ fontSize: 11, fontWeight: "700", letterSpacing: 0.8 }}>{t(`badges.series.${key}` as I18nKey).toUpperCase()}</Txt>
                 <Txt style={{ fontWeight: "800", fontSize: 15 }}>{t(`badges.d.${shown.id}` as I18nKey)}</Txt>
@@ -234,7 +233,7 @@ export function Achievements({ flights, opening, t, locale, pilot }: { flights: 
                   .find((x) => x.key === openSeries)
                   ?.steps.map((b) => (
                     <Row key={b.id} gap={12} style={{ alignItems: "center", padding: 12, borderRadius: 14, borderWidth: 1, borderStyle: b.unlocked ? "solid" : "dashed", borderColor: c.scheme === "dark" ? "rgba(255,255,255,0.10)" : "rgba(10,22,38,0.12)" }}>
-                      <Emblem badge={b} locked={!b.unlocked} size={46} />
+                      <Emblem badge={b} locked={!b.unlocked} size={62} />
                       <View style={{ flex: 1, gap: 2 }}>
                         <Txt style={{ fontWeight: "700" }}>{t(`badges.d.${b.id}` as I18nKey)}</Txt>
                         <Txt variant="small">{t(`badges.dd.${b.id}` as I18nKey)}</Txt>
