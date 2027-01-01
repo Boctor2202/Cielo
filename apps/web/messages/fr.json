@@ -3088,7 +3088,14 @@
           "note": "Envoyés aux comptes encore ouverts. L'arrivée et l'ouverture des e-mails se lisent dans Resend."
         },
         "visitorsToday": "Visiteurs du site aujourd'hui",
-        "visitorsTodaySub": "Hier : {yesterday} · 7 jours : {d7}"
+        "visitorsTodaySub": "Hier : {yesterday} · 7 jours : {d7}",
+        "unsubscribed": {
+          "title": "Désabonnés des e-mails",
+          "none": "Personne ne s'est désabonné.",
+          "count": "{n, plural, one {# pilote désabonné} other {# pilotes désabonnés}}, soit {rate} des comptes",
+          "open": "Voir ces pilotes",
+          "note": "Par le lien d'un e-mail ou dans les réglages. La date est celle de leur dernier changement."
+        }
       },
       "users": {
         "search": "E-mail ou nom",
@@ -3166,7 +3173,8 @@
           "import_failed": "Import en échec",
           "trial_ending": "Essai finit bientôt",
           "empty": "Aucun vol",
-          "unconfirmed": "Non confirmés"
+          "unconfirmed": "Non confirmés",
+          "unsubscribed": "Désabonnés des e-mails"
         },
         "sort": {
           "label": "Trier",
@@ -3194,7 +3202,6 @@
         "language": "Langue",
         "mails": "E-mails automatiques",
         "noMail": "Aucun",
-        "tipsOff": "A désactivé ces e-mails",
         "write": "Écrire",
         "mail": {
           "welcome": "Bienvenue",
@@ -3204,6 +3211,11 @@
           "import_d18": "Import, jour 18",
           "trial_7": "Fin d'essai dans 7 jours",
           "trial_1": "Fin d'essai demain"
+        },
+        "unsubscribed": "Désabonné de :",
+        "off": {
+          "tips": "conseils et rappels d'essai",
+          "documents": "alertes de licence et de médical"
         }
       },
       "reports": {

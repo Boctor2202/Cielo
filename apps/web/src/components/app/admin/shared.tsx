@@ -7,7 +7,7 @@ import type { AdminPilot } from "@/lib/server/adminPilots";
 
 export type Stage = AdminPilot["stage"];
 /** The filters of the pilots' list: what they may need, or where they stand. */
-export type PilotFilter = "all" | AdminPilot["flags"][number] | Stage;
+export type PilotFilter = "all" | AdminPilot["flags"][number] | Stage | "unsubscribed";
 
 export function useApi<T>(path: string) {
   const [data, setData] = useState<T | null>(null);

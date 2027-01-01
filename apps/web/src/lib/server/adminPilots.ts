@@ -34,9 +34,10 @@ export interface AdminPilot {
   push: boolean;
   /** questions asked to Roger this month */
   roger: number;
-  /** automatic e-mails received, newest first, and whether the pilot turned the tips off */
+  /** automatic e-mails received, newest first */
   mails: { kind: string; at: string }[];
-  tipsOff: boolean;
+  /** the e-mails the pilot turned off (tips and trial reminders, document alerts) and when they last changed it */
+  unsubscribed: { tips: boolean; documents: boolean; at: string } | null;
   flags: PilotFlag[];
 }
 
@@ -112,7 +113,7 @@ export async function adminPilots(db: SupabaseClient): Promise<AdminPilot[]> {
     readAll<Id & { month: string; questions: number }>((a, b) => db.from("roger_usage").select("pilot_id, month, questions").order("pilot_id").order("month").range(a, b)),
     readAll<Id & { kind: string; sent_at: string }>((a, b) => db.from("lifecycle_email_log").select("pilot_id, kind, sent_at").order("pilot_id").order("kind").range(a, b)),
     readAll<Id & { days_left: number; sent_on: string }>((a, b) => db.from("trial_reminder_log").select("pilot_id, days_left, sent_on").order("pilot_id").order("days_left").range(a, b)),
-    readAll<Id>((a, b) => db.from("email_preferences").select("pilot_id").eq("tips", false).order("pilot_id").range(a, b)),
+    readAll<Id & { tips: boolean; documents: boolean; updated_at: string }>((a, b) => db.from("email_preferences").select("pilot_id, tips, documents, updated_at").or("tips.eq.false,documents.eq.false").order("pilot_id").range(a, b)),
   ]);
   const st = new Map(stats.map((s) => [s.pilot_id, s]));
   const ch = new Map(channels.map((c) => [c.pilot_id, c]));
@@ -128,7 +129,7 @@ export async function adminPilots(db: SupabaseClient): Promise<AdminPilot[]> {
   const has = (rows: Id[]) => new Set(rows.map((r) => r.pilot_id));
   const rostered = has([...rosters, ...events]);
   const pushed = has(tokens);
-  const off = has(prefs);
+  const off = new Map(prefs.map((x) => [x.pilot_id, { tips: !x.tips, documents: !x.documents, at: x.updated_at }]));
   const docs = new Map<string, number>();
   for (const d of documents) docs.set(d.pilot_id, (docs.get(d.pilot_id) ?? 0) + 1);
   const asked = new Map<string, number>();
@@ -165,7 +166,7 @@ export async function adminPilots(db: SupabaseClient): Promise<AdminPilot[]> {
         push: pushed.has(p.id),
         roger: asked.get(p.id) ?? 0,
         mails: (sent.get(p.id) ?? []).sort((x, y) => y.at.localeCompare(x.at)),
-        tipsOff: off.has(p.id),
+        unsubscribed: off.get(p.id) ?? null,
       };
       return { ...u, flags: flagsOf(u) };
     });

@@ -3088,7 +3088,14 @@
           "note": "An noch offene Konten gesendet. Zustellung und Öffnungen zeigt Resend."
         },
         "visitorsToday": "Website-Besucher heute",
-        "visitorsTodaySub": "Gestern: {yesterday} · 7 Tage: {d7}"
+        "visitorsTodaySub": "Gestern: {yesterday} · 7 Tage: {d7}",
+        "unsubscribed": {
+          "title": "Von E-Mails abgemeldet",
+          "none": "Niemand hat sich abgemeldet.",
+          "count": "{n, plural, one {# Pilot abgemeldet} other {# Piloten abgemeldet}}, {rate} der Konten",
+          "open": "Diese Piloten ansehen",
+          "note": "Über den Link in einer E-Mail oder in den Einstellungen. Das Datum ist die letzte Änderung."
+        }
       },
       "users": {
         "search": "E-Mail oder Name",
@@ -3166,7 +3173,8 @@
           "import_failed": "Import fehlgeschlagen",
           "trial_ending": "Test endet bald",
           "empty": "Kein Flug",
-          "unconfirmed": "Nicht bestätigt"
+          "unconfirmed": "Nicht bestätigt",
+          "unsubscribed": "Von E-Mails abgemeldet"
         },
         "sort": {
           "label": "Sortieren",
@@ -3194,7 +3202,6 @@
         "language": "Sprache",
         "mails": "Automatische E-Mails",
         "noMail": "Keine",
-        "tipsOff": "Hat diese E-Mails abbestellt",
         "write": "Schreiben",
         "mail": {
           "welcome": "Willkommen",
@@ -3204,6 +3211,11 @@
           "import_d18": "Import, Tag 18",
           "trial_7": "Testende in 7 Tagen",
           "trial_1": "Testende morgen"
+        },
+        "unsubscribed": "Abgemeldet von:",
+        "off": {
+          "tips": "Tipps und Erinnerungen zur Testphase",
+          "documents": "Hinweise zu Lizenz und Tauglichkeit"
         }
       },
       "reports": {

@@ -3088,7 +3088,14 @@
           "note": "Enviados a cuentas aún abiertas. La entrega y la apertura se ven en Resend."
         },
         "visitorsToday": "Visitantes del sitio hoy",
-        "visitorsTodaySub": "Ayer: {yesterday} · 7 días: {d7}"
+        "visitorsTodaySub": "Ayer: {yesterday} · 7 días: {d7}",
+        "unsubscribed": {
+          "title": "Bajas de los e-mails",
+          "none": "Nadie se ha dado de baja.",
+          "count": "{n, plural, one {# piloto dado de baja} other {# pilotos dados de baja}}, {rate} de las cuentas",
+          "open": "Ver estos pilotos",
+          "note": "Con el enlace de un e-mail o en los ajustes. La fecha es la de su último cambio."
+        }
       },
       "users": {
         "search": "Correo electrónico o nombre",
@@ -3166,7 +3173,8 @@
           "import_failed": "Importación fallida",
           "trial_ending": "Prueba por terminar",
           "empty": "Sin vuelos",
-          "unconfirmed": "Sin confirmar"
+          "unconfirmed": "Sin confirmar",
+          "unsubscribed": "Bajas de los e-mails"
         },
         "sort": {
           "label": "Ordenar",
@@ -3194,7 +3202,6 @@
         "language": "Idioma",
         "mails": "Correos automáticos enviados",
         "noMail": "Ninguno",
-        "tipsOff": "Ha desactivado estos correos",
         "write": "Escribir",
         "mail": {
           "welcome": "Bienvenida",
@@ -3204,6 +3211,11 @@
           "import_d18": "Importación, día 18",
           "trial_7": "Fin de prueba en 7 días",
           "trial_1": "Fin de prueba mañana"
+        },
+        "unsubscribed": "Dado de baja de:",
+        "off": {
+          "tips": "consejos y recordatorios de la prueba",
+          "documents": "alertas de licencia y de médico"
         }
       },
       "reports": {

@@ -13,7 +13,7 @@ type Sort = "newest" | "activity" | "trialEnd" | "flights";
 const FLAGS = ["import_failed", "trial_ending", "empty", "unconfirmed"] as const;
 const STAGES = ["trial", "paying", "ended", "canceled", "comped"] as const;
 const isFlag = (f: PilotFilter): f is (typeof FLAGS)[number] => (FLAGS as readonly string[]).includes(f);
-const matches = (u: AdminPilot, f: PilotFilter) => f === "all" || (isFlag(f) ? u.flags.includes(f) : u.stage === f);
+const matches = (u: AdminPilot, f: PilotFilter) => f === "all" || (f === "unsubscribed" ? !!u.unsubscribed : isFlag(f) ? u.flags.includes(f) : u.stage === f);
 
 function StageBadge({ stage }: { stage: Stage }) {
   const t = useTranslations("app.admin.users.stage");
@@ -98,7 +98,11 @@ function PilotRow({ u, actions }: { u: AdminPilot; actions: ReactNode }) {
               <dt className="text-xs text-muted">{t("mails")}</dt>
               <dd className="mt-0.5 text-sm">
                 {u.mails.length ? u.mails.map((m) => <span key={m.kind} className="block">{t(`mail.${m.kind}`)} <span className="text-muted">· {ago(m.at)}</span></span>) : t("noMail")}
-                {u.tipsOff && <span className="block text-xs text-warning">{t("tipsOff")}</span>}
+                {u.unsubscribed && (
+                  <span className="block text-xs text-warning">
+                    {t("unsubscribed")} {[u.unsubscribed.tips && t("off.tips"), u.unsubscribed.documents && t("off.documents")].filter(Boolean).join(", ")} · {ago(u.unsubscribed.at)}
+                  </span>
+                )}
               </dd>
             </div>
           </dl>
@@ -164,6 +168,7 @@ export function UsersTab({ data, error, reload, filter, setFilter }: { data: { u
     { value: "all" as PilotFilter, label: t("all"), n: real.length },
     ...FLAGS.map((f) => ({ value: f as PilotFilter, label: t(`flag.${f}`), n: count(f), alert: f === "import_failed" || f === "trial_ending" })),
     ...STAGES.map((s) => ({ value: s as PilotFilter, label: t(`stage.${s}`), n: count(s) })),
+    { value: "unsubscribed" as PilotFilter, label: t("flag.unsubscribed"), n: count("unsubscribed") },
   ].filter((o) => o.n > 0 || o.value === "all" || o.value === filter);
   return (
     <div className="space-y-4 sm:space-y-5">

@@ -3088,7 +3088,14 @@
           "note": "Sent to accounts still open. Delivery and opens are shown in Resend."
         },
         "visitorsToday": "Website visitors today",
-        "visitorsTodaySub": "Yesterday: {yesterday} · 7 days: {d7}"
+        "visitorsTodaySub": "Yesterday: {yesterday} · 7 days: {d7}",
+        "unsubscribed": {
+          "title": "Unsubscribed from e-mails",
+          "none": "Nobody has unsubscribed.",
+          "count": "{n, plural, one {# pilot unsubscribed} other {# pilots unsubscribed}}, {rate} of accounts",
+          "open": "See these pilots",
+          "note": "With the link in an e-mail or in the settings. The date is their last change."
+        }
       },
       "users": {
         "search": "E-mail or name",
@@ -3166,7 +3173,8 @@
           "import_failed": "Import failed",
           "trial_ending": "Trial ending soon",
           "empty": "No flight",
-          "unconfirmed": "Not confirmed"
+          "unconfirmed": "Not confirmed",
+          "unsubscribed": "Unsubscribed from e-mails"
         },
         "sort": {
           "label": "Sort",
@@ -3194,7 +3202,6 @@
         "language": "Language",
         "mails": "Automatic e-mails sent",
         "noMail": "None",
-        "tipsOff": "Turned these e-mails off",
         "write": "Write",
         "mail": {
           "welcome": "Welcome",
@@ -3204,6 +3211,11 @@
           "import_d18": "Import, day 18",
           "trial_7": "Trial ends in 7 days",
           "trial_1": "Trial ends tomorrow"
+        },
+        "unsubscribed": "Unsubscribed from:",
+        "off": {
+          "tips": "tips and trial reminders",
+          "documents": "licence and medical alerts"
         }
       },
       "reports": {
