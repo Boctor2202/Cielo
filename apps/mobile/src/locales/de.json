@@ -2452,6 +2452,8 @@
   "audit.dupesDone": "{n} Kopien entfernt.",
   "audit.dupesRestore": "Die {n} entfernten Kopien zurückholen",
   "retro.kicker": "Rückblick 2026",
+  "opening.newYear": "Frohes neues Jahr {year}",
+  "opening.wish": "Schöne Flüge das ganze Jahr",
   "retro.title": "Ihr Jahr als Video",
   "retro.text": "Ihre Flüge, Stunden, Ihr längster Flug und die geflogene Strecke 2026 in etwa einer Minute. Bereit zum Posten.",
   "retro.play": "Ansehen",

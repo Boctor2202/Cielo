@@ -2452,6 +2452,8 @@
   "audit.dupesDone": "{n} duplicados eliminados.",
   "audit.dupesRestore": "Restablecer los {n} vuelos retirados",
   "retro.kicker": "Retrospectiva 2026",
+  "opening.newYear": "Feliz Año Nuevo {year}",
+  "opening.wish": "Buenos vuelos todo el año",
   "retro.title": "Tu año en vídeo",
   "retro.text": "Tus vuelos, horas, tu vuelo más largo y la distancia recorrida en 2026, en un minuto aproximadamente. Listo para publicar.",
   "retro.play": "Ver",

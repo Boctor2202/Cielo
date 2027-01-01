@@ -1,6 +1,11 @@
-2,084 flights. 3,306 hours. To the Moon and back, almost twice. 🌙
+Happy New Year 2027! 🎉 Happy landings to every pilot and crew.
 
-That is what our pilots wrote in their Geardown logbooks in 2026: 228 airports, 37 countries, 162 aircraft, from a glider to a Boeing 737.
+Here is what you wrote in Geardown:
+12,841 flights. 17,880 hours. 147 times around the Earth. 🌍
+
+That is every flight in our pilots' logbooks since 2008. 2026 alone added 2,084 flights to 228 airports: to the Moon and back, almost twice. 🌙
+
+351 days out of 365 with at least one flight. Yes, Christmas too.
 
 Every one of those flights had a pilot. Thank you for logging yours.
 

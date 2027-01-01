@@ -1,5 +1,5 @@
 import "../src/polyfills";
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from "expo-router";
 import { BackButton } from "../src/components/BackButton";
@@ -16,7 +16,7 @@ import { WidgetSync } from "../src/widgets/sync";
 import { CrewInboxWatcher } from "../src/crewWatcher";
 import { Backdrop, KeyboardDoneBar, Txt } from "../src/components/ui";
 import { glass } from "../src/theme";
-import { Splash, SplashOverlay } from "../src/components/Splash";
+import { LAUNCH_BG, SplashOverlay } from "../src/components/Splash";
 import { ThreeGreensO } from "../src/components/Logo";
 import { TrialPill } from "../src/components/TrialPill";
 import { launchReady, markShown } from "../src/updates";
@@ -32,9 +32,13 @@ applyThemePref(loadThemePref());
 function Boot() {
   const c = useTheme();
   const error = useBootError();
+  // the system's launch image covers this screen: it goes away only to show what went wrong
+  useEffect(() => {
+    if (error) SplashScreen.hideAsync().catch(() => undefined);
+  }, [error]);
   return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: c.bg, padding: 24 }}>
-      {error ? <Txt color={c.warning}>{error.message}</Txt> : <Splash />}
+    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: error ? c.bg : LAUNCH_BG, padding: 24 }}>
+      {error ? <Txt color={c.warning}>{error.message}</Txt> : null}
     </View>
   );
 }
@@ -42,12 +46,19 @@ function Boot() {
 function Navigator() {
   const { t } = useApp();
   const c = useTheme();
-  // the opening screen stays up until the update check is over: a restart on a new update then happens under it,
-  // never after the app has shown (which looked like a second opening screen)
+  // the system's launch image stays up until the update check is over: a restart on a new update then happens under it,
+  // never after the app has shown (which looked like a second opening screen). Then the opening plays, from its first image
+  const [opening, setOpening] = useState(false);
+  const painted = useRef<() => void>(() => undefined);
   useEffect(() => {
-    void launchReady.then(() => {
+    // its first image is the same as the system's: wait for it to be there, or the mark would blink
+    const first = new Promise<void>((res) => {
+      painted.current = res;
+      setTimeout(res, 900);
+    });
+    void Promise.all([launchReady, first]).then(() => {
       markShown();
-      SplashScreen.hideAsync().catch(() => undefined);
+      SplashScreen.hideAsync().catch(() => undefined).finally(() => setOpening(true));
     });
   }, []);
   // a tap on an expiry reminder opens the document it is about (also when it launched the app)
@@ -125,8 +136,8 @@ function Navigator() {
       </Stack>
       {/* what each new flight or import brought to the logbook */}
       <GainsSheet />
-      {/* the opening screen stays 5 s, then fades onto the overview */}
-      <SplashOverlay />
+      {/* the opening (about 4 s), then the overview */}
+      <SplashOverlay go={opening} onReady={() => painted.current()} />
     </ThemeProvider>
   );
 }
