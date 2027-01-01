@@ -2034,7 +2034,7 @@
   "access.demo": "Demo: noch {n} Tag(e), um alles auszuprobieren. Erstellen Sie Ihr Konto: 30 Tage Test, ohne Karte.",
   "access.startTrial": "Test starten",
   "access.readOnlyTitle": "Abo erforderlich",
-  "access.readOnlyText": "Ohne aktives Abo bleibt Ihr Flugbuch einsehbar und exportierbar, aber das Erfassen ist deaktiviert. Basic 4,99 €/Monat, Max 8,99 €/Monat.",
+  "access.readOnlyText": "Ohne aktives Abo bleibt Ihr Flugbuch einsehbar und exportierbar, aber das Erfassen ist deaktiviert. Basic 3,99 €/Monat, Max 8,99 €/Monat.",
   "access.readOnlyBanner": "Ihr Flugbuch ist schreibgeschützt: Schließen Sie ein Abo ab, um neue Flüge zu erfassen. Ihre Daten bleiben einsehbar und exportierbar.",
   "access.subscribe": "Abo wählen",
   "access.upgrade": "Auf Max upgraden",

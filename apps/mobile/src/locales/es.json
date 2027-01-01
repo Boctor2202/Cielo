@@ -2034,7 +2034,7 @@
   "access.demo": "Demo: quedan {n} día(s) para probarlo todo. Cree su cuenta: prueba de 30 días, sin tarjeta.",
   "access.startTrial": "Empezar la prueba",
   "access.readOnlyTitle": "Suscripción necesaria",
-  "access.readOnlyText": "Sin una suscripción activa, su libro de vuelo sigue pudiéndose consultar y exportar, pero el registro está desactivado. Basic 4,99 €/mes, Max 8,99 €/mes.",
+  "access.readOnlyText": "Sin una suscripción activa, su libro de vuelo sigue pudiéndose consultar y exportar, pero el registro está desactivado. Basic 3,99 €/mes, Max 8,99 €/mes.",
   "access.readOnlyBanner": "Su libro de vuelo es de solo lectura: suscríbase para registrar nuevos vuelos. Sus datos siguen pudiéndose consultar y exportar.",
   "access.subscribe": "Elegir un plan",
   "access.upgrade": "Pasar a Max",
