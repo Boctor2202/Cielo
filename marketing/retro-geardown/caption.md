@@ -1,15 +1,16 @@
 Happy New Year 2027! 🎉 Happy landings to every pilot and crew.
 
-Here is what you wrote in Geardown:
-12,841 flights. 17,880 hours. 147 times around the Earth. 🌍
+Here is what you have written in Geardown, all logbooks together since 2008:
+✈️ 12,810 flights
+⏱ 17,850 hours, more than two years in the air
+🌍 147 times around the Earth
+📍 538 airports in 70 countries
 
-That is every flight in our pilots' logbooks since 2008. 2026 alone added 2,084 flights to 228 airports: to the Moon and back, almost twice. 🌙
-
-351 days out of 365 with at least one flight. Yes, Christmas too.
+And not one day of the calendar without a flight. Yes, even February 29.
 
 Every one of those flights had a pilot. Thank you for logging yours.
 
-What did your 2026 look like? Tell us your hours below 👇
+How many hours are in your logbook? Tell us below 👇
 Your own retrospective is waiting in the app. Link in bio.
 
 #pilotlife #pilotlogbook #aviation #bizav #geardown
