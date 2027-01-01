@@ -3,6 +3,7 @@ import { Alert, ScrollView, Share, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
 import { countryName } from "@cielo/core";
+import { aircraftNames, isConfidential, jobText } from "@cielo/jobs";
 import { CV_LOCALES, flightExperience, type CvLocale, letterPilot, type CvData, type CvProfile } from "@cielo/cv";
 import { Button, Card, Chip, Field, Screen, Segmented, Txt, tap } from "../src/components/ui";
 import { Paywall } from "../src/components/Access";
@@ -80,9 +81,9 @@ export default function Letter() {
       <Card>
         {job ? (
           <View style={{ gap: 2 }}>
-            <Txt variant="small" style={{ fontWeight: "700" }}>{job.company}</Txt>
+            <Txt variant="small" style={{ fontWeight: "700" }}>{isConfidential(job.company) ? jobText("confidential", uiLocale) : job.company}</Txt>
             <Txt style={{ fontWeight: "600" }}>{job.title}</Txt>
-            <Txt variant="small">{[job.location, job.aircraft.join(", ")].filter(Boolean).join(" · ")}</Txt>
+            <Txt variant="small">{[job.location, aircraftNames(job.aircraft).join(", ")].filter(Boolean).join(" · ")}</Txt>
           </View>
         ) : (
           <Txt variant="small">{t("letter.noJob")}</Txt>

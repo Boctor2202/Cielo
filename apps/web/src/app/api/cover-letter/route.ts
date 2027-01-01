@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { AI_MODEL, anthropic, reportAiFailure } from "@/lib/server/anthropic";
+import { isConfidential } from "@cielo/jobs";
 import { accessFor, noCardTrialDays } from "@cielo/core";
 import { adminDb, isAdminId, userFrom } from "@/lib/server/admin";
 import { rateLimited } from "@/lib/places";
@@ -70,11 +71,13 @@ export async function POST(req: Request) {
   const adText = clip(job.text, 12000);
   if (!adText && !(company && title)) return Response.json({ error: "bad_request" }, { status: 400 });
 
+  // an employer the ad does not name must not be addressed as "Confidential"
+  const hidden = isConfidential(company);
   const userMessage = [
     `Language of the letter: ${LANGS[locale]}.`,
     "",
     "<job_offer>",
-    `Company: ${company || "(see ad text)"}`,
+    `Company: ${hidden ? "not disclosed by the ad: do not name it, write \"your company\"" : company || "(see ad text)"}`,
     `Position: ${title || "(see ad text)"}`,
     job.location ? `Location / base: ${clip(job.location, 120)}` : "",
     Array.isArray(job.aircraft) && job.aircraft.length ? `Aircraft (ICAO): ${job.aircraft.slice(0, 8).map((x) => clip(x, 10)).join(", ")}` : "",

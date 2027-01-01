@@ -174,6 +174,12 @@ const TEXT: Record<string, [string, string, string, string]> = {
     "Filter: Wählen Sie einen Monat, in einem Jahr oder in allen: Liste und Summen folgen.",
     "Filtros: elija un mes, de un año o de todos: la lista y los totales se adaptan.",
   ],
+  "jobs.search": [
+    "Search the offers here. Touch one to see its criteria against your logbook.",
+    "Cherchez dans les offres ici. Touchez-en une pour voir ses critères face à votre carnet.",
+    "Suchen Sie hier in den Angeboten. Tippen Sie eines an, um seine Kriterien mit Ihrem Flugbuch zu vergleichen.",
+    "Busque aquí entre las ofertas. Toque una para ver sus requisitos frente a su logbook.",
+  ],
   "stats.retro": [
     "Tap here to save your retrospective as a video.",
     "Touchez ici pour enregistrer votre rétrospective en vidéo.",
@@ -401,6 +407,20 @@ export const COACH_NEWS: CoachNews[] = [
       "Téléchargez votre rétrospective en vidéo, prête à partager.",
       "Sichern Sie Ihren Rückblick als Videodatei, bereit zum Teilen.",
       "Descargue su retrospectiva en vídeo, lista para compartir.",
+    ],
+  },
+  {
+    id: "jobs.clear",
+    since: "2027-01-01T21:00:00Z",
+    open: { app: "/jobs", web: "/app/emplois" },
+    needs: "max",
+    steps: [next("jobs.search")],
+    name: ["Job offers, made clear", "Des offres d'emploi plus claires", "Stellenangebote, klar dargestellt", "Ofertas de empleo más claras"],
+    text: [
+      "Each offer now says whether you meet its criteria and what is missing. Search by employer, aircraft or place, and save the ones you like.",
+      "Chaque offre dit maintenant si vous remplissez ses critères et ce qu'il vous manque. Cherchez par employeur, avion ou lieu, et enregistrez celles qui vous plaisent.",
+      "Jedes Angebot zeigt jetzt, ob Sie die Kriterien erfüllen und was fehlt. Suchen Sie nach Arbeitgeber, Muster oder Ort und speichern Sie Ihre Favoriten.",
+      "Cada oferta indica ahora si cumple sus requisitos y qué le falta. Busque por empleador, avión o lugar, y guarde las que le interesen.",
     ],
   },
 ];

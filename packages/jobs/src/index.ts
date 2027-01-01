@@ -8,3 +8,6 @@ export * from "./collect";
 export * from "./regions";
 export * from "./adzuna";
 export * from "./evaluate";
+export * from "./present";
+export * from "./text";
+export * from "./wording";
