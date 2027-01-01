@@ -411,7 +411,7 @@ export const COACH_NEWS: CoachNews[] = [
   },
   {
     id: "jobs.clear",
-    since: "2027-01-01T21:00:00Z",
+    since: "2027-01-01T21:09:00Z",
     open: { app: "/jobs", web: "/app/emplois" },
     needs: "max",
     steps: [next("jobs.search")],
