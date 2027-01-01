@@ -5,7 +5,7 @@ import { flagsOf, type AdminPilot } from "../src/lib/server/adminPilots";
 const NOW = Date.parse("2026-12-27T12:00:00Z");
 const d = (n: number) => new Date(NOW - n * 86_400_000).toISOString();
 const pilot = (x: Partial<AdminPilot>): AdminPilot => {
-  const p: AdminPilot = { id: "x", email: null, full_name: null, locale: "en", created_at: d(3), subscription_tier: "free", subscription_expires_at: null, subscription: null, stage: "trial", since: d(3), trialEndsAt: d(-27), test: false, confirmed: true, flights: 0, lastActivity: d(1), channel: { signup: "app", app: d(1), web: null }, imports: null, roster: false, documents: 0, push: false, roger: 0, mails: [], tipsOff: false, flags: [], ...x };
+  const p: AdminPilot = { id: "x", email: null, full_name: null, locale: "en", created_at: d(3), subscription_tier: "free", subscription_expires_at: null, subscription: null, stage: "trial", since: d(3), trialEndsAt: d(-27), test: false, confirmed: true, flights: 0, lastActivity: d(1), channel: { signup: "app", app: d(1), web: null }, imports: null, roster: false, documents: 0, push: false, roger: 0, mails: [], unsubscribed: null, flags: [], ...x };
   return { ...p, flags: flagsOf(p, NOW) };
 };
 const failed = { tries: 1, last: { step: "error" as const, file_type: "pdf" as const, error: "upstream", platform: "ios", created_at: d(2) } };
@@ -26,5 +26,9 @@ describe("admin overview", () => {
     expect(f.funnel).toEqual({ signups: 3, confirmed: 2, flights: 2, paying: 2 });
     expect(f.signups7).toBe(3);
     expect(f.adoption.of).toBe(3);
+  });
+  it("lists who unsubscribed, the latest first", () => {
+    const f = pilotFigures([pilot({}), pilot({ id: "a", email: "a@x.test", unsubscribed: { tips: true, documents: false, at: d(5) } }), pilot({ id: "b", full_name: "B", unsubscribed: { tips: true, documents: true, at: d(1) } })], NOW);
+    expect(f.unsubscribed.map((u) => [u.who, u.tips, u.documents])).toEqual([["B", true, true], ["a@x.test", true, false]]);
   });
 });

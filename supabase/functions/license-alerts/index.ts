@@ -3,12 +3,14 @@
 //   Authorization: Bearer <CRON_SECRET>
 // Secrets: CRON_SECRET, RESEND_API_KEY, ALERTS_FROM_EMAIL (e.g. "Geardown <alerts@geardown.app>"),
 // optional APP_URL (link in the e-mail).
+// A pilot who turned these e-mails off (email_preferences.documents = false) still gets the push.
 // Idempotent: license_alert_log records (license, day) so a re-run never sends twice.
 import { errorResponse, json, requireEnv, safeEqual } from "../_shared/http.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { alertsDueToday, DEFAULT_ALERT_DAYS } from "../_shared/licenses.ts";
 import { firstName } from "../_shared/email.ts";
 import { licenseAlertText, type Locale } from "../_shared/i18n.ts";
+import { unsubscribeHeaders, unsubscribeUrl } from "../_shared/unsubscribe.ts";
 import { alertEmail, type Alert } from "./email.ts";
 
 interface LicenseRow {
@@ -89,12 +91,16 @@ Deno.serve(async (req) => {
     if (!pilot || pilot.deleted_at) continue;
     const locale: Locale = pilot.locale === "fr" ? "fr" : "en";
 
-    const mailOk = pilot.email ? await sendEmail(pilot.email as string, locale, firstName(pilot.full_name as string | null), alerts) : false;
+    // unreadable preference: the alert goes out, a missed expiry is worse than one e-mail too many
+    const { data: prefs } = await admin.from("email_preferences").select("documents").eq("pilot_id", pilotId).maybeSingle();
+    const off = prefs?.documents === false;
+    const unsub = await unsubscribeUrl(`${requireEnv("SUPABASE_URL")}/functions/v1`, requireEnv("SUPABASE_SERVICE_ROLE_KEY"), pilotId, (pilot.locale as string | null) ?? "en", "documents");
+    const mailOk = pilot.email && !off ? await sendEmail(pilot.email as string, locale, firstName(pilot.full_name as string | null), alerts, unsub) : false;
     if (mailOk) emails++;
     const pushCount = await sendPush(admin, pilotId, locale, alerts);
     pushes += pushCount;
 
-    if (!mailOk && pushCount === 0) {
+    if (!mailOk && !off && pushCount === 0) {
       // Nothing reached the pilot: release the claim so a manual replay (?date=YYYY-MM-DD) can retry.
       failures.push(pilotId);
       await admin.from("license_alert_log").delete().eq("alert_date", today).in("license_id", alerts.map((a) => a.licenseId));
@@ -104,20 +110,20 @@ Deno.serve(async (req) => {
   return json({ date: today, alerts: claimedIds.size, pilots: byPilot.size, emails, pushes, failures: failures.length });
 });
 
-async function sendEmail(to: string, locale: Locale, name: string, alerts: Alert[]): Promise<boolean> {
+async function sendEmail(to: string, locale: Locale, name: string, alerts: Alert[], unsub: string): Promise<boolean> {
   const apiKey = Deno.env.get("RESEND_API_KEY");
   const from = Deno.env.get("ALERTS_FROM_EMAIL");
   if (!apiKey || !from) {
     console.warn("license-alerts: RESEND_API_KEY / ALERTS_FROM_EMAIL not set, e-mail skipped");
     return false;
   }
-  const { subject, html, text } = alertEmail(locale, name, alerts, Deno.env.get("APP_URL") ?? "https://geardown.app");
+  const { subject, html, text } = alertEmail(locale, name, alerts, Deno.env.get("APP_URL") ?? "https://geardown.app", unsub);
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: from.includes("<") ? from : `Geardown <${from}>`, reply_to: "contact@geardown.app", to: [to], subject, html, text }),
+      body: JSON.stringify({ from: from.includes("<") ? from : `Geardown <${from}>`, reply_to: "contact@geardown.app", to: [to], subject, html, text, headers: unsubscribeHeaders(unsub) }),
     });
     if (!res.ok) console.error("resend", res.status, await res.text());
     return res.ok;

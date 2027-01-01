@@ -223,7 +223,7 @@ Suivi : `select * from cron.job_run_details order by start_time desc limit 10;`.
 Bienvenue (jour 0), puis tant que le carnet est vide une aide à l'import aux jours 2, 10 et 18, et au jour 5
 la connexion du planning pour un pilote qui n'en a pas (logique dans `supabase/functions/lifecycle-emails/plan.ts`,
 textes dans `email.ts`). Un seul e-mail par passage et par pilote ; `lifecycle_email_log` empêche tout doublon ;
-un pilote qui a coupé ces conseils (`email_preferences.tips = false`, réglages ou lien de désinscription) n'en
+un pilote qui a coupé ces conseils (`email_preferences.tips = false`, réglages ou lien « Se désabonner » ; vaut aussi pour les rappels de fin d'essai, et `documents = false` pour les alertes de licence, après confirmation) n'en
 reçoit plus. Le lien de désinscription (`email-unsubscribe`, en-têtes `List-Unsubscribe` en un clic) est signé
 avec une clé dérivée de la clé service role : aucun secret à ajouter.
 

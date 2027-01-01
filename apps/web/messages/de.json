@@ -3088,7 +3088,14 @@
           "note": "An noch offene Konten gesendet. Zustellung und Öffnungen zeigt Resend."
         },
         "visitorsToday": "Website-Besucher heute",
-        "visitorsTodaySub": "Gestern: {yesterday} · 7 Tage: {d7}"
+        "visitorsTodaySub": "Gestern: {yesterday} · 7 Tage: {d7}",
+        "unsubscribed": {
+          "title": "Von E-Mails abgemeldet",
+          "none": "Niemand hat sich abgemeldet.",
+          "count": "{n, plural, one {# Pilot abgemeldet} other {# Piloten abgemeldet}}, {rate} der Konten",
+          "open": "Diese Piloten ansehen",
+          "note": "Über den Link in einer E-Mail oder in den Einstellungen. Das Datum ist die letzte Änderung."
+        }
       },
       "users": {
         "search": "E-Mail oder Name",
@@ -3166,7 +3173,8 @@
           "import_failed": "Import fehlgeschlagen",
           "trial_ending": "Test endet bald",
           "empty": "Kein Flug",
-          "unconfirmed": "Nicht bestätigt"
+          "unconfirmed": "Nicht bestätigt",
+          "unsubscribed": "Von E-Mails abgemeldet"
         },
         "sort": {
           "label": "Sortieren",
@@ -3194,7 +3202,6 @@
         "language": "Sprache",
         "mails": "Automatische E-Mails",
         "noMail": "Keine",
-        "tipsOff": "Hat diese E-Mails abbestellt",
         "write": "Schreiben",
         "mail": {
           "welcome": "Willkommen",
@@ -3204,6 +3211,11 @@
           "import_d18": "Import, Tag 18",
           "trial_7": "Testende in 7 Tagen",
           "trial_1": "Testende morgen"
+        },
+        "unsubscribed": "Abgemeldet von:",
+        "off": {
+          "tips": "Tipps und Erinnerungen zur Testphase",
+          "documents": "Hinweise zu Lizenz und Tauglichkeit"
         }
       },
       "reports": {
@@ -4826,15 +4838,22 @@
   },
   "emails": {
     "title": "Ihre Geardown-E-Mails",
-    "off": "Erledigt, keine Tipps mehr per E-Mail",
-    "offBody": "Sie erhalten keine Tipps für den Einstieg mehr. E-Mails zu Ihrem Konto (Ende der Testphase, Ablauf von Lizenz und Tauglichkeit, Signaturlinks) kommen weiterhin.",
+    "off": "Erledigt, Sie sind abgemeldet",
+    "offBody": "Sie erhalten keine Tipps und keine Erinnerungen an das Ende der Testphase mehr. Hinweise zu Lizenz und Tauglichkeit kommen weiterhin: Auch diese können Sie in den Einstellungen abstellen.",
     "invalid": "Dieser Link ist nicht mehr gültig",
     "invalidBody": "Welche E-Mails Sie erhalten, wählen Sie in den Einstellungen der App.",
     "settingsLink": "Einstellungen öffnen",
     "cardTitle": "E-Mails",
-    "tips": "Tipps für den Einstieg",
-    "tipsHint": "Willkommen, Hilfe beim Import Ihres Flugbuchs, Verbindung des Dienstplans. E-Mails zu Ihrem Konto (Ende der Testphase, Lizenzablauf, Signaturen) werden immer gesendet.",
-    "saveError": "Die Einstellung konnte nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+    "tips": "Tipps und Erinnerungen zur Testphase",
+    "tipsHint": "Willkommen, Hilfe beim Import Ihres Flugbuchs, Verbindung des Dienstplans, Ende der Testphase.",
+    "saveError": "Die Einstellung konnte nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "askTitle": "Hinweise zu Lizenz und Tauglichkeit abstellen?",
+    "askBody": "Sie erhalten vor dem Ablauf Ihrer Dokumente keine E-Mail mehr. Die Mitteilungen der App kommen weiterhin, falls sie eingeschaltet sind.",
+    "askButton": "Ja, diese E-Mails abstellen",
+    "docsOff": "Erledigt, keine Hinweise mehr per E-Mail",
+    "docsOffBody": "Sie erhalten vor dem Ablauf Ihrer Lizenzen und Ihrer Tauglichkeit keine E-Mail mehr. Sie können sie jederzeit in den Einstellungen wieder einschalten.",
+    "documents": "Hinweise zu Lizenz und Tauglichkeit",
+    "documentsHint": "Eine E-Mail vor dem Ablauf Ihrer Dokumente. E-Mails zur Anmeldung und zur Signatur werden immer gesendet."
   },
   "ig": {
     "metaTitle": "Willkommen von Instagram",

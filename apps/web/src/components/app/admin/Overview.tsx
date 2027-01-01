@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Card } from "@/components/app/ui";
 import type { pilotFigures } from "@/lib/server/adminOverview";
-import { BarList, DayBars, type PilotFilter } from "./shared";
+import { BarList, DayBars, useDates, type PilotFilter } from "./shared";
 
 interface Thresholds {
   year: number;
@@ -77,6 +77,8 @@ function Attention({ d, openPilots, openTab }: { d: Overview; openPilots: (f: Pi
 export function OverviewTab({ data, openPilots, openTab }: { data: Overview; openPilots: (f: PilotFilter) => void; openTab: (t: "apis" | "reports") => void }) {
   const t = useTranslations("app.admin.overview");
   const tm = useTranslations("app.admin.users.mail");
+  const tu = useTranslations("app.admin.users");
+  const { ago } = useDates();
   const locale = useLocale();
   const eur = (n: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
   const num = (n: number) => n.toLocaleString(locale);
@@ -161,6 +163,28 @@ export function OverviewTab({ data, openPilots, openTab }: { data: Overview; ope
         <Card title={t("mails.title")}>
           <BarList items={data.mails.map((m) => ({ key: m.kind, label: tm(m.kind), n: m.sent, hint: t("mails.withFlights", { n: m.withFlights }) }))} />
           <p className="mt-4 text-xs text-muted">{t("mails.note")}</p>
+        </Card>
+        <Card title={t("unsubscribed.title")}>
+          {data.unsubscribed.length === 0 ? (
+            <p className="text-sm text-muted">{t("unsubscribed.none")}</p>
+          ) : (
+            <>
+              <p className="text-sm">{t("unsubscribed.count", { n: data.unsubscribed.length, rate: pct(data.unsubscribed.length, data.pilots) })}</p>
+              <ul className="mt-3">
+                {data.unsubscribed.slice(0, 8).map((u) => (
+                  <li key={u.id} className="flex items-baseline justify-between gap-3 border-t border-border/50 py-2 text-sm">
+                    <span className="min-w-0">
+                      <span className="block truncate">{u.who}</span>
+                      <span className="block text-xs text-muted">{[u.tips && tu("off.tips"), u.documents && tu("off.documents")].filter(Boolean).join(", ")}</span>
+                    </span>
+                    <span className="shrink-0 text-xs text-muted">{ago(u.at)}</span>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" className="btn btn-secondary mt-3 min-h-11 sm:min-h-9" onClick={() => openPilots("unsubscribed")}>{t("unsubscribed.open")}</button>
+            </>
+          )}
+          <p className="mt-4 text-xs text-muted">{t("unsubscribed.note")}</p>
         </Card>
         <Card title={t("channels.title")}>
           <table className="w-full text-sm">

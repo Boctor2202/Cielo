@@ -87,6 +87,10 @@ export function pilotFigures(pilots: AdminPilot[], now = Date.now()) {
         { key: "roger", n: confirmed.filter((p) => p.roger > 0).length },
       ].sort((a, b) => b.n - a.n),
     },
+    /** who turned e-mails off, the latest first */
+    unsubscribed: pilots
+      .flatMap((p) => (p.unsubscribed ? [{ id: p.id, who: p.full_name || p.email || p.id.slice(0, 8), ...p.unsubscribed }] : []))
+      .sort((a, b) => b.at.localeCompare(a.at)),
     mails: MAIL_ORDER.filter((k) => mails.has(k)).map((kind) => ({ kind, ...mails.get(kind)! })),
     channels: { signups7: signupBy(signed(7)), signups30: signupBy(month), signupsAll: signupBy(pilots), active7: activeBy(7), active30: activeBy(30) },
   };

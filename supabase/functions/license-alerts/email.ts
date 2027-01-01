@@ -11,13 +11,14 @@ export interface Alert {
   opensOn?: string;
 }
 
-export function alertEmail(locale: Locale, name: string, alerts: Alert[], appUrl: string): { subject: string; html: string; text: string } {
+export function alertEmail(locale: Locale, name: string, alerts: Alert[], appUrl: string, unsubscribeUrl: string): { subject: string; html: string; text: string } {
   const fr = locale === "fr";
   const lines = alerts.map((a) => licenseAlertText(locale, a.code, a.daysLeft, a.validUntil, a.opens, a.opensOn));
   const subject = lines.length === 1 ? lines[0]!.title : fr ? `${lines.length} documents à prévoir` : `${lines.length} documents to plan for`;
   const { html, text } = renderEmail({
     locale,
     appUrl,
+    unsubscribeUrl,
     preheader: lines.length === 1 ? lines[0]!.body : lines.map((l) => l.title).join(" · "),
     greeting: greeting(locale, name),
     paragraphs: lines.map((l) => l.body),

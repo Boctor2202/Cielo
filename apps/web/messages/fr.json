@@ -3088,7 +3088,14 @@
           "note": "Envoyés aux comptes encore ouverts. L'arrivée et l'ouverture des e-mails se lisent dans Resend."
         },
         "visitorsToday": "Visiteurs du site aujourd'hui",
-        "visitorsTodaySub": "Hier : {yesterday} · 7 jours : {d7}"
+        "visitorsTodaySub": "Hier : {yesterday} · 7 jours : {d7}",
+        "unsubscribed": {
+          "title": "Désabonnés des e-mails",
+          "none": "Personne ne s'est désabonné.",
+          "count": "{n, plural, one {# pilote désabonné} other {# pilotes désabonnés}}, soit {rate} des comptes",
+          "open": "Voir ces pilotes",
+          "note": "Par le lien d'un e-mail ou dans les réglages. La date est celle de leur dernier changement."
+        }
       },
       "users": {
         "search": "E-mail ou nom",
@@ -3166,7 +3173,8 @@
           "import_failed": "Import en échec",
           "trial_ending": "Essai finit bientôt",
           "empty": "Aucun vol",
-          "unconfirmed": "Non confirmés"
+          "unconfirmed": "Non confirmés",
+          "unsubscribed": "Désabonnés des e-mails"
         },
         "sort": {
           "label": "Trier",
@@ -3194,7 +3202,6 @@
         "language": "Langue",
         "mails": "E-mails automatiques",
         "noMail": "Aucun",
-        "tipsOff": "A désactivé ces e-mails",
         "write": "Écrire",
         "mail": {
           "welcome": "Bienvenue",
@@ -3204,6 +3211,11 @@
           "import_d18": "Import, jour 18",
           "trial_7": "Fin d'essai dans 7 jours",
           "trial_1": "Fin d'essai demain"
+        },
+        "unsubscribed": "Désabonné de :",
+        "off": {
+          "tips": "conseils et rappels d'essai",
+          "documents": "alertes de licence et de médical"
         }
       },
       "reports": {
@@ -4826,15 +4838,22 @@
   },
   "emails": {
     "title": "Vos e-mails Geardown",
-    "off": "C'est noté, plus de conseils par e-mail",
-    "offBody": "Vous ne recevrez plus nos conseils pour démarrer. Les e-mails liés à votre compte (fin d'essai, échéances de licence et de médical, liens de signature) continuent.",
+    "off": "C'est noté, vous êtes désabonné",
+    "offBody": "Vous ne recevrez plus nos conseils ni nos rappels de fin d'essai. Les alertes de licence et de médical continuent : vous pouvez aussi les arrêter dans les réglages.",
     "invalid": "Ce lien n'est plus valable",
     "invalidBody": "Vous pouvez choisir les e-mails que vous recevez dans les réglages de l'application.",
     "settingsLink": "Ouvrir les réglages",
     "cardTitle": "E-mails",
-    "tips": "Conseils pour bien démarrer",
-    "tipsHint": "Bienvenue, aide à l'import de votre carnet, connexion du planning. Les e-mails liés à votre compte (fin d'essai, échéances de licence, signatures) sont toujours envoyés.",
-    "saveError": "Le réglage n'a pas pu être enregistré. Vérifiez votre connexion et réessayez."
+    "tips": "Conseils et rappels d'essai",
+    "tipsHint": "Bienvenue, aide à l'import de votre carnet, connexion du planning, fin de l'essai gratuit.",
+    "saveError": "Le réglage n'a pas pu être enregistré. Vérifiez votre connexion et réessayez.",
+    "askTitle": "Arrêter les alertes de licence et de médical ?",
+    "askBody": "Vous ne recevrez plus d'e-mail avant l'échéance de vos documents. Les notifications de l'application, si elles sont activées, continuent.",
+    "askButton": "Oui, arrêter ces e-mails",
+    "docsOff": "C'est noté, plus d'alertes par e-mail",
+    "docsOffBody": "Vous ne recevrez plus d'e-mail avant l'échéance de vos licences et de votre médical. Vous pouvez les réactiver à tout moment dans les réglages.",
+    "documents": "Alertes de licence et de médical",
+    "documentsHint": "Un e-mail avant l'échéance de vos documents. Les e-mails de connexion et de signature sont toujours envoyés."
   },
   "ig": {
     "metaTitle": "Bienvenue depuis Instagram",
