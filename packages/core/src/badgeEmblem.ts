@@ -75,6 +75,11 @@ const sized = (d: string, k: number, dy = 0) => {
   });
 };
 
+/** The part of the canvas a badge shows (sides 64 × 68). */
+const BADGE_BOX = "-6 -5.5 212 225.25";
+/** The outline of a series' medal, and the box it is drawn in: what the light runs over when a badge is unlocked. */
+export const badgeOutline = (series: DiscoverySeries) => ({ viewBox: BADGE_BOX, d: sized(FRAME[series], 1) });
+
 /** A figure as an outline, centred on x, its foot on y. */
 export function figure(text: string, x: number, y: number, size: number): string {
   const k = size / 100;
@@ -184,5 +189,5 @@ export function badgeEmblemSvg(o: { series: DiscoverySeries; id: DiscoveryId; ti
     const off = i - (n - 1) / 2;
     s += P(starPath(100 + off * 20, 14 + off * off * 0.9, 9.4), g.lin([[0, M[0]], [0.5, M[1]], [1, M[2]]]), `stroke="${M[4]}" stroke-width="1.6" stroke-linejoin="round"`);
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -5.5 212 225.25" width="${size}" height="${(size * 68) / 64}">${g.defs()}${s}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${BADGE_BOX}" width="${size}" height="${(size * 68) / 64}">${g.defs()}${s}</svg>`;
 }

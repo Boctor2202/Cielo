@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Modal, Pressable, useWindowDimensions, View } from "react-native";
 import * as Haptics from "expo-haptics";
-import Svg, { Circle, Defs, G, Mask, Polygon, RadialGradient, Stop } from "react-native-svg";
-import { TIER_COLORS, type DiscoveryBadge, type Tier } from "@cielo/core";
+import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Mask, Path, Polygon, RadialGradient, Rect, Stop } from "react-native-svg";
+import { badgeOutline, TIER_COLORS, wingsOutline, type DiscoveryBadge, type Tier } from "@cielo/core";
 import { useApp } from "../state";
 import type { I18nKey } from "../i18n";
 import { Emblem, Wings } from "./Achievements";
@@ -15,6 +15,48 @@ import { Txt } from "./ui";
 
 const SHOW_MS = 3500;
 const PIECES = 70;
+const AnimatedRect = Animated.createAnimatedComponent(Rect);
+
+/** A band of light that runs once over the badge or the wings, cut to their shape, once they have landed. */
+function Shine({ of }: { of: Celebration }) {
+  const run = useRef(new Animated.Value(0)).current;
+  const { viewBox, shapes } = useMemo(() => {
+    if (of.kind === "level") return wingsOutline(of.hours);
+    const o = badgeOutline(of.badge.series);
+    return { viewBox: o.viewBox, shapes: [o.d] };
+  }, [of]);
+  const [left, top, width, height] = viewBox.split(" ").map(Number) as [number, number, number, number];
+  const band = height * 0.75;
+  useEffect(() => {
+    // an SVG position cannot be animated by the native driver
+    const a = Animated.timing(run, { toValue: 1, duration: 1400, delay: 950, easing: Easing.inOut(Easing.quad), useNativeDriver: false });
+    a.start();
+    return () => a.stop();
+  }, [run]);
+  return (
+    <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }}>
+      <Svg width="100%" height="100%" viewBox={viewBox}>
+        <Defs>
+          <ClipPath id="shineShape">
+            {shapes.map((d, k) => (
+              <Path key={k} d={d} />
+            ))}
+          </ClipPath>
+          <LinearGradient id="shineLight" x1="0" y1="0" x2="1" y2="0.3">
+            <Stop offset="0.1" stopColor="#fff" stopOpacity="0" />
+            <Stop offset="0.26" stopColor="#fff" stopOpacity="0.3" />
+            <Stop offset="0.38" stopColor="#fff" stopOpacity="0" />
+            <Stop offset="0.62" stopColor="#fff" stopOpacity="0.85" />
+            <Stop offset="0.86" stopColor="#fff" stopOpacity="0" />
+          </LinearGradient>
+        </Defs>
+        <G clipPath="url(#shineShape)">
+          <AnimatedRect x={run.interpolate({ inputRange: [0, 1], outputRange: [left - band, left + width] })} y={top} width={band} height={height} fill="url(#shineLight)" />
+        </G>
+      </Svg>
+    </View>
+  );
+}
 
 /**
  * Full-screen celebration of the badges just unlocked, one after the other, as on the website: rays in the badge's
@@ -172,6 +214,7 @@ export function BadgeCelebration({ items: badges, onDone }: { items: Celebration
               }}
             >
               {item.kind === "level" ? <Wings hours={item.hours} tier={item.tier} width={280} /> : <Emblem badge={b!} size={200} />}
+              {!reduce ? <Shine key={keyOf(item)} of={item} /> : null}
             </Animated.View>
             <Animated.View style={up(0.2)}>
               <Txt color="#fff" style={{ fontSize: 30, fontWeight: "800", textAlign: "center" }}>{item.kind === "level" ? t(`badges.title.${item.hours}` as I18nKey) : t(`badges.d.${b!.id}` as I18nKey)}</Txt>
