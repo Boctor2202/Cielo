@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useReducedMotion } from "motion/react";
-import { badgeEmblemSvg, TIER_COLORS, type DiscoveryBadge, type Tier } from "@cielo/core";
+import { badgeEmblemSvg, TIER_COLORS, wingsSvg, type DiscoveryBadge, type Tier } from "@cielo/core";
 import { Wings } from "./Achievements";
 
 /** What is celebrated: a discovery badge, or a new hour level (wings). */
@@ -111,7 +111,8 @@ export function BadgeCelebration({ items: badges, onDone }: { items: Celebration
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduce]);
 
-  const svg = useMemo(() => (b ? badgeEmblemSvg({ series: b.series, id: b.id, tier: b.tier, rank: b.rank, of: b.of, size: 220, key: `cel-${b.id}` }) : ""), [b]);
+  // the drawing celebrated: the light that runs over it is cut to its shape
+  const svg = useMemo(() => (item?.kind === "level" ? wingsSvg({ hours: item.hours, tier: item.tier }) : b ? badgeEmblemSvg({ series: b.series, id: b.id, tier: b.tier, rank: b.rank, of: b.of, size: 220, key: `cel-${b.id}` }) : ""), [b, item]);
   const mask = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
   if (!item || typeof document === "undefined") return null;
   const [c1, c2] = TIER_COLORS[tierOf(item)];
@@ -134,15 +135,12 @@ export function BadgeCelebration({ items: badges, onDone }: { items: Celebration
         {item.kind === "level" ? (
           <div className="bc-badge relative mt-8 mb-6">
             <Wings hours={item.hours} tier={item.tier} width={300} />
+            {!reduce && <Shine mask={mask} />}
           </div>
         ) : b ? (
         <div className="bc-badge relative mt-5 mb-3" style={{ width: 220, height: (220 * 68) / 64 }}>
           <div dangerouslySetInnerHTML={{ __html: svg }} />
-          {!reduce && (
-            <div className="absolute inset-0 overflow-hidden" style={{ WebkitMaskImage: mask, maskImage: mask, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}>
-              <div className="bc-sweep" />
-            </div>
-          )}
+          {!reduce && <Shine mask={mask} />}
         </div>
         ) : null}
         <h2 className="bc-name text-[32px] font-extrabold leading-tight text-white">{item.kind === "level" ? t(`title.${item.hours}`) : t(`d.${b!.id}`)}</h2>
@@ -171,6 +169,13 @@ export function BadgeCelebration({ items: badges, onDone }: { items: Celebration
   );
 }
 
+/** A band of light that runs once over the badge or the wings, cut to their shape. */
+const Shine = ({ mask }: { mask: string }) => (
+  <div aria-hidden className="absolute inset-0 overflow-hidden" style={{ WebkitMaskImage: mask, maskImage: mask, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}>
+    <div className="bc-sweep" />
+  </div>
+);
+
 const CSS = `
 .badge-cel{animation:bc-fade .35s ease-out}
 @keyframes bc-fade{from{opacity:0}}
@@ -185,7 +190,7 @@ const CSS = `
 @keyframes bc-up{from{opacity:0;transform:translateY(12px)}}
 @keyframes bc-hide{to{opacity:0}}
 @keyframes bc-away{to{transform:scale(.4) translateY(-120px);opacity:0}}
-.bc-sweep{position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-18deg);animation:bc-sw 1.1s 1s ease-in-out both}
+.bc-sweep{position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3) 18%,transparent 30%,rgba(255,255,255,.85) 62%,transparent);transform:skewX(-18deg);animation:bc-sw 1.4s .95s ease-in-out both}
 @keyframes bc-sw{from{left:-60%}to{left:130%}}
 @media (prefers-reduced-motion: reduce){.bc-in .bc-badge,.bc-in .bc-kick,.bc-in .bc-name,.bc-in .bc-desc,.bc-in .bc-tier{animation:bc-hide .01s reverse both}}
 `;
