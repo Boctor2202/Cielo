@@ -6,6 +6,8 @@ import { adminDb, isAdminId, userFrom } from "@/lib/server/admin";
 import { pdfText } from "@/lib/server/pdf";
 import { extractLegs, ImportAiError, mapTable } from "@/lib/server/importAi";
 import { splitPdf } from "@cielo/export";
+import { readOnce } from "@/lib/server/importCache";
+import { RowsError } from "@/lib/server/importRows";
 import { pageImages } from "@/lib/server/pageImages";
 import { rateLimited } from "@/lib/places";
 
@@ -196,7 +198,7 @@ export async function POST(req: Request) {
     } else if (kind === "text" && text.trim()) content = [{ type: "text", text: `Document:\n${text}` }];
     else return Response.json({ error: "bad_request" }, { status: 400 });
     // handwritten pages take more care to read than a printed statement
-    const r = await inTime(started, kind === "pdf" ? extractPdfLegs(Uint8Array.from(Buffer.from(pdf, "base64")), today) : extractLegs(content, today, kind === "images" ? "high" : "medium"));
+    const r = await inTime(started, kind === "pdf" ? extractPdfLegs(Uint8Array.from(Buffer.from(pdf, "base64")), today, user.id, !!text.trim() && isAdminId(user.id)) : extractLegs(content, today, kind === "images" ? "high" : "medium"));
     await keep(`ai:${r.source}`, r.legs.length);
     if (!r.legs.length) await logImport("none", { reader: r.source });
     // a paper logbook: the flights read against the totals printed at the foot of its pages
@@ -239,8 +241,11 @@ async function inTime<T>(started: number, reading: Promise<T>): Promise<T> {
 /**
  * A PDF read a few pages at a time, the parts side by side: a whole logbook or a long statement holds more
  * flights than one answer can carry (it ended "too long"). A part still too long is split again, down to a page.
+ * Each part is read once per pilot (importCache.ts). A printed document can answer in the short form (importRows.ts),
+ * read again in the long one when that answer does not hold together: for the admins only until it is checked on
+ * documents whose every value is known.
  */
-async function extractPdfLegs(bytes: Uint8Array, today: string): Promise<Awaited<ReturnType<typeof extractLegs>>> {
+async function extractPdfLegs(bytes: Uint8Array, today: string, pilotId: string, short: boolean): Promise<Awaited<ReturnType<typeof extractLegs>>> {
   let parts: Uint8Array[];
   try {
     parts = await splitPdf(bytes, 3);
@@ -249,8 +254,18 @@ async function extractPdfLegs(bytes: Uint8Array, today: string): Promise<Awaited
     return extractLegs([{ type: "document", source: { type: "base64", media_type: "application/pdf", data: Buffer.from(bytes).toString("base64") } }], today, "medium");
   }
   const read = async (part: Uint8Array): Promise<Awaited<ReturnType<typeof extractLegs>>> => {
+    const content: Parameters<typeof extractLegs>[0] = [{ type: "document", source: { type: "base64", media_type: "application/pdf", data: Buffer.from(part).toString("base64") } }];
+    const long = () => extractLegs(content, today, "medium");
     try {
-      return await extractLegs([{ type: "document", source: { type: "base64", media_type: "application/pdf", data: Buffer.from(part).toString("base64") } }], today, "medium");
+      return await readOnce(pilotId, part, () =>
+        short
+          ? extractLegs(content, today, "medium", "rows").catch((e) => {
+              if (!(e instanceof RowsError)) throw e;
+              console.warn("[import] short form refused:", e.message);
+              return long();
+            })
+          : long(),
+      );
     } catch (e) {
       if (!(e instanceof ImportAiError && e.code === "too_long")) throw e;
       const pages = await splitPdf(part, 1);
