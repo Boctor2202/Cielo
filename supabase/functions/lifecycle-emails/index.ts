@@ -7,7 +7,7 @@
 import { errorResponse, json, requireEnv, safeEqual } from "../_shared/http.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { firstName } from "../_shared/email.ts";
-import { unsubscribeUrl } from "../_shared/unsubscribe.ts";
+import { unsubscribeHeaders, unsubscribeUrl } from "../_shared/unsubscribe.ts";
 import { lifecycleEmail } from "./email.ts";
 import { dueEmail, OLDEST_WINDOW_DAYS, trialDaysLeft, type LifecycleKind } from "./plan.ts";
 
@@ -86,8 +86,7 @@ async function sendEmail(to: string, m: { subject: string; html: string; text: s
         subject: m.subject,
         html: m.html,
         text: m.text,
-        // one-click unsubscribe in the mail app (RFC 8058), asked by Gmail and Yahoo
-        headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+        headers: unsubscribeHeaders(unsub),
       }),
     });
     return res.ok;

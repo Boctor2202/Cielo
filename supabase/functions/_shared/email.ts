@@ -27,7 +27,7 @@ export interface EmailContent {
   signed?: boolean;
   /** why the pilot gets this e-mail, plain text */
   reason: string;
-  /** a link that stops this kind of e-mail (tips, nudges), shown in the footer */
+  /** a link that stops this kind of e-mail, shown in the footer: every e-mail we send on our own initiative has one */
   unsubscribeUrl?: string;
   appUrl: string;
 }
@@ -81,7 +81,7 @@ ${c.signed === false ? "" : `<table role="presentation" cellpadding="0" cellspac
 </td></tr>
 <tr><td style="padding:20px 28px;font:13px/1.6 ${FONT};color:${MUTED};text-align:center">
 ${escapeHtml(c.reason)}<br>
-${c.unsubscribeUrl ? `<a href="${escapeHtml(c.unsubscribeUrl)}" style="color:${MUTED}">${fr ? "Ne plus recevoir ces conseils" : "Stop these tips"}</a><br>` : ""}<a href="${escapeHtml(c.appUrl)}" style="color:${MUTED}">geardown.app</a> · <a href="mailto:contact@geardown.app" style="color:${MUTED}">contact@geardown.app</a>
+${c.unsubscribeUrl ? `<a href="${escapeHtml(c.unsubscribeUrl)}" style="color:${MUTED};text-decoration:underline">${fr ? "Se désabonner" : "Unsubscribe"}</a><br>` : ""}<a href="${escapeHtml(c.appUrl)}" style="color:${MUTED}">geardown.app</a> · <a href="mailto:contact@geardown.app" style="color:${MUTED}">contact@geardown.app</a>
 </td></tr>
 </table></td></tr></table>
 </body></html>`;
@@ -95,7 +95,7 @@ ${c.unsubscribeUrl ? `<a href="${escapeHtml(c.unsubscribeUrl)}" style="color:${M
     ...(c.signed === false ? [] : [fr ? "Bons vols," : "Blue skies,", fr ? "L'équipe Geardown" : "The Geardown team", ""]),
     "--",
     c.reason,
-    ...(c.unsubscribeUrl ? [`${fr ? "Ne plus recevoir ces conseils" : "Stop these tips"}: ${c.unsubscribeUrl}`] : []),
+    ...(c.unsubscribeUrl ? [`${fr ? "Se désabonner" : "Unsubscribe"}: ${c.unsubscribeUrl}`] : []),
     "geardown.app · contact@geardown.app",
   ].join("\n");
   return { html, text };

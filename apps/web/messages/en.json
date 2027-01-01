@@ -4826,15 +4826,22 @@
   },
   "emails": {
     "title": "Your Geardown e-mails",
-    "off": "Done, no more tips by e-mail",
-    "offBody": "You won't receive our getting-started tips anymore. E-mails about your account (trial end, licence and medical expiry, signing links) still come.",
+    "off": "Done, you are unsubscribed",
+    "offBody": "You won't receive our tips or trial reminders anymore. Licence and medical alerts still come: you can stop them in the settings too.",
     "invalid": "This link is no longer valid",
     "invalidBody": "You can choose the e-mails you receive in the app's settings.",
     "settingsLink": "Open settings",
     "cardTitle": "E-mails",
-    "tips": "Getting-started tips",
-    "tipsHint": "Welcome, help importing your logbook, connecting your roster. E-mails about your account (trial end, licence expiry, signatures) are always sent.",
-    "saveError": "The setting could not be saved. Check your connection and try again."
+    "tips": "Tips and trial reminders",
+    "tipsHint": "Welcome, help importing your logbook, connecting your roster, end of the free trial.",
+    "saveError": "The setting could not be saved. Check your connection and try again.",
+    "askTitle": "Stop the licence and medical alerts?",
+    "askBody": "You won't get an e-mail before your documents expire anymore. The app's notifications, if they are on, continue.",
+    "askButton": "Yes, stop these e-mails",
+    "docsOff": "Done, no more alerts by e-mail",
+    "docsOffBody": "You won't get an e-mail before your licences and medical expire anymore. You can turn them back on at any time in the settings.",
+    "documents": "Licence and medical alerts",
+    "documentsHint": "An e-mail before your documents expire. Sign-in and signature e-mails are always sent."
   },
   "ig": {
     "metaTitle": "Welcome from Instagram",

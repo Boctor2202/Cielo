@@ -10,6 +10,7 @@ export interface TrialEmail {
   endsOn: Date;
   /** flights in the logbook, null when unknown */
   flights: number | null;
+  unsubscribeUrl: string;
 }
 
 /** The reminder's subject and content, in the pilot's language (French for French pilots, English otherwise). */
@@ -33,6 +34,7 @@ export function trialEmail(e: TrialEmail, appUrl: string): { subject: string; ht
   const { html, text } = renderEmail({
     locale: e.locale,
     appUrl,
+    unsubscribeUrl: e.unsubscribeUrl,
     preheader: fr ? `Votre carnet reste à vous : rien n'est supprimé à la fin de l'essai, le ${day}.` : `Your logbook stays yours: nothing is deleted when the trial ends on ${day}.`,
     greeting: greeting(e.locale, e.name),
     paragraphs: [

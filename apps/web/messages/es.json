@@ -4826,15 +4826,22 @@
   },
   "emails": {
     "title": "Sus e-mails de Geardown",
-    "off": "Hecho, no más consejos por e-mail",
-    "offBody": "Ya no recibirá nuestros consejos para empezar. Los e-mails sobre su cuenta (fin de la prueba, vencimiento de licencia y médico, enlaces de firma) siguen llegando.",
+    "off": "Hecho, se ha dado de baja",
+    "offBody": "Ya no recibirá nuestros consejos ni los recordatorios de fin de prueba. Las alertas de licencia y de médico siguen llegando: también puede detenerlas en los ajustes.",
     "invalid": "Este enlace ya no es válido",
     "invalidBody": "Puede elegir los e-mails que recibe en los ajustes de la aplicación.",
     "settingsLink": "Abrir ajustes",
     "cardTitle": "E-mails",
-    "tips": "Consejos para empezar",
-    "tipsHint": "Bienvenida, ayuda para importar su libro, conexión de la programación. Los e-mails sobre su cuenta (fin de la prueba, vencimiento de licencia, firmas) se envían siempre.",
-    "saveError": "No se pudo guardar el ajuste. Compruebe su conexión e inténtelo de nuevo."
+    "tips": "Consejos y recordatorios de la prueba",
+    "tipsHint": "Bienvenida, ayuda para importar su libro, conexión de la programación, fin de la prueba gratuita.",
+    "saveError": "No se pudo guardar el ajuste. Compruebe su conexión e inténtelo de nuevo.",
+    "askTitle": "¿Detener las alertas de licencia y de médico?",
+    "askBody": "Ya no recibirá un e-mail antes del vencimiento de sus documentos. Las notificaciones de la aplicación, si están activadas, continúan.",
+    "askButton": "Sí, detener estos e-mails",
+    "docsOff": "Hecho, no más alertas por e-mail",
+    "docsOffBody": "Ya no recibirá un e-mail antes del vencimiento de sus licencias y su médico. Puede reactivarlos en cualquier momento en los ajustes.",
+    "documents": "Alertas de licencia y de médico",
+    "documentsHint": "Un e-mail antes del vencimiento de sus documentos. Los e-mails de inicio de sesión y de firma se envían siempre."
   },
   "ig": {
     "metaTitle": "Bienvenido desde Instagram",

@@ -26,8 +26,15 @@ export async function validUnsubscribeToken(secret: string, pilotId: string, tok
   return diff === 0;
 }
 
+/** What a link stops: the tips and trial reminders, or the document alerts (licence, medical). */
+export type EmailKind = "tips" | "documents";
+
+/** one-click unsubscribe in the mail app (RFC 8058), asked by Gmail and Yahoo */
+export const unsubscribeHeaders = (url: string) => ({ "List-Unsubscribe": `<${url}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" });
+
 /** The link to put in an e-mail (GET opens a confirmation page; mail apps POST to it for one-click unsubscribe). */
-export async function unsubscribeUrl(functionsUrl: string, secret: string, pilotId: string, locale: string): Promise<string> {
+export async function unsubscribeUrl(functionsUrl: string, secret: string, pilotId: string, locale: string, kind: EmailKind = "tips"): Promise<string> {
   const q = new URLSearchParams({ u: pilotId, t: await unsubscribeToken(secret, pilotId), l: locale });
+  if (kind !== "tips") q.set("k", kind);
   return `${functionsUrl}/email-unsubscribe?${q}`;
 }

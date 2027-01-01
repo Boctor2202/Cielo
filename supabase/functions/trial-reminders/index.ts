@@ -1,10 +1,11 @@
 // Daily reminders before the end of the 30-day trial without a card: 7 days and 1 day before (e-mail via Resend).
 // Triggered once a day by pg_cron, like license-alerts, with header Authorization: Bearer <CRON_SECRET>.
 // Secrets: CRON_SECRET, RESEND_API_KEY, ALERTS_FROM_EMAIL, optional APP_URL.
-// Only pilots without a live subscription; idempotent through trial_reminder_log (migration 0025).
+// Skips pilots who unsubscribed (email_preferences.tips = false). Only pilots without a live subscription; idempotent through trial_reminder_log (migration 0025).
 import { errorResponse, json, requireEnv, safeEqual } from "../_shared/http.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { firstName } from "../_shared/email.ts";
+import { unsubscribeHeaders, unsubscribeUrl } from "../_shared/unsubscribe.ts";
 import { trialEmail, type TrialEmail } from "./email.ts";
 
 /** Same as TRIAL_DAYS in packages/core/src/access.ts. */
@@ -35,6 +36,8 @@ Deno.serve(async (req) => {
     for (const p of data ?? []) {
       const live = (p.subscription_tier === "basic" || p.subscription_tier === "premium") && (!p.subscription_expires_at || Date.parse(p.subscription_expires_at) > Date.now());
       if (live || !p.email) continue;
+      const { data: prefs } = await admin.from("email_preferences").select("tips").eq("pilot_id", p.id).maybeSingle();
+      if (prefs?.tips === false) continue;
       const { data: claimed } = await admin
         .from("trial_reminder_log")
         .upsert({ pilot_id: p.id, days_left: daysLeft }, { onConflict: "pilot_id,days_left", ignoreDuplicates: true })
@@ -49,6 +52,7 @@ Deno.serve(async (req) => {
         name: firstName(p.full_name as string | null),
         endsOn: new Date(Date.parse(p.trial_started_at as string) + TRIAL_DAYS * DAY),
         flights: count ?? null,
+        unsubscribeUrl: await unsubscribeUrl(`${requireEnv("SUPABASE_URL")}/functions/v1`, requireEnv("SUPABASE_SERVICE_ROLE_KEY"), p.id as string, (p.locale as string | null) ?? "en"),
       });
       if (ok) sent++;
       else await admin.from("trial_reminder_log").delete().eq("pilot_id", p.id).eq("days_left", daysLeft);
@@ -100,7 +104,7 @@ async function sendEmail(e: TrialEmail): Promise<boolean> {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       // the sender's name in the inbox, and the replies to the team's address
-      body: JSON.stringify({ from: from.includes("<") ? from : `Geardown <${from}>`, reply_to: "contact@geardown.app", to: [e.to], subject, html, text }),
+      body: JSON.stringify({ from: from.includes("<") ? from : `Geardown <${from}>`, reply_to: "contact@geardown.app", to: [e.to], subject, html, text, headers: unsubscribeHeaders(e.unsubscribeUrl) }),
     });
     return res.ok;
   } catch {
