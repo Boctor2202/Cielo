@@ -1,11 +1,13 @@
-import type { DiscoveryId, DiscoverySeries, Tier } from "./achievements";
+import { DISCOVERY_SERIES, type DiscoveryId, type DiscoverySeries, type Tier } from "./achievements";
+import { FIGURES } from "./badgeData";
+import { f1, P, SCENES, svgDefs } from "./badgeScenes";
 
 /**
- * The discovery badges, drawn once for the website, the app and the share images: each series has its own
- * outline and its own symbol, in the metal of its rank, with one star per rank.
+ * The discovery badges, drawn once for the website, the app and the share images: a medal in the metal of its rank
+ * (one outline per series), a scene of its own in the enamel, its figure on a plaque and one star per rank.
  */
 
-/** The metals, light and dark ends of their gradient: bronze to legend. */
+/** The metals, light and dark ends: for the texts, glows and bars beside a badge. */
 export const TIER_COLORS: Record<Tier, [string, string]> = {
   bronze: ["#F0B37E", "#8A4B1F"],
   silver: ["#F1F5F9", "#7B8794"],
@@ -15,102 +17,172 @@ export const TIER_COLORS: Record<Tier, [string, string]> = {
   legend: ["#FDA4AF", "#9F1239"],
 };
 
-const CX = 32;
-const CY = 34;
-const poly = (pts: [number, number][]) => `M${pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(" L")} Z`;
-const around = (n: number, r: (i: number) => number, turn = 0) =>
-  Array.from({ length: n }, (_, i) => {
-    const a = ((i / n) * 2 + turn) * Math.PI - Math.PI / 2;
-    return [CX + Math.cos(a) * r(i), CY + Math.sin(a) * r(i)] as [number, number];
-  });
+/** The metals of the medals: highlight, light, body, shade, deep. */
+type Metal = [string, string, string, string, string];
+const METAL: Record<Tier, Metal> = {
+  bronze: ["#FFE3C8", "#E8A877", "#B8703D", "#7A4322", "#4A2611"],
+  silver: ["#FFFFFF", "#DDE4EC", "#A3AFBD", "#65717F", "#39434F"],
+  gold: ["#FFF8D8", "#F6D77A", "#D2A036", "#8E6318", "#543808"],
+  platinum: ["#FFFFFF", "#DDF3F7", "#9CC5D3", "#55849A", "#274B5E"],
+  diamond: ["#FFFFFF", "#E6DCFF", "#B49BF0", "#7352C4", "#3D2482"],
+  // ruby and gold
+  legend: ["#FFE7AE", "#FF8A8F", "#C0142F", "#560818", "#23030A"],
+};
+/** A badge still to earn: dark steel. */
+const STEEL: Metal = ["#8592A6", "#5E6B7E", "#3F4A5B", "#2A3342", "#151B25"];
+export const metalOf = (tier: Tier, locked?: boolean) => (locked ? STEEL : METAL[tier]);
 
-/** One outline per series, in a 64 × 68 box. */
+const ring = (n: number, r: (i: number) => number, turn = 0) =>
+  `M${Array.from({ length: n }, (_, i) => {
+    const a = ((i / n) * 2 + turn) * Math.PI - Math.PI / 2;
+    return `${(32 + Math.cos(a) * r(i)).toFixed(2)} ${(34 + Math.sin(a) * r(i)).toFixed(2)}`;
+  }).join("L")}Z`;
+
+/** One outline per series, in a 64 × 68 box centred on 32 34 (absolute M, L, H, V, C, A and Z only: see `sized`). */
 const FRAME: Record<DiscoverySeries, string> = {
   // a heraldic shield
-  night: "M32 3 L58 11 V33 C58 50 46 61 32 66 C18 61 6 50 6 33 V11 Z",
+  night: "M32 3L58 11V33C58 50 46 61 32 66C18 61 6 50 6 33V11Z",
   // a round medal
-  nightLandings: "M32 4 A30 30 0 1 1 31.99 4 Z",
+  nightLandings: "M32 4C48.57 4 62 17.43 62 34C62 50.57 48.57 64 32 64C15.43 64 2 50.57 2 34C2 17.43 15.43 4 32 4Z",
   // the hexagon
-  landings: "M32 2 L59 17.5 V50.5 L32 66 L5 50.5 V17.5 Z",
+  landings: "M32 2L59 17.5V50.5L32 66L5 50.5V17.5Z",
   // an octagon, like a sign at the gate
-  airports: poly(around(8, () => 31, 1 / 8)),
-  // a diamond
-  countries: "M32 2 L62 34 L32 66 L2 34 Z",
-  // a sun with sixteen rays
-  distance: poly(around(32, (i) => (i % 2 ? 27 : 31.5))),
+  airports: ring(8, () => 31, 1 / 8),
+  // twelve sides, like a coin
+  countries: ring(12, () => 31, 1 / 12),
+  // a sun
+  distance: ring(72, (i) => (i % 2 ? 29.4 : 31.3)),
   // a pennant
-  longest: "M10 3 H54 A6 6 0 0 1 60 9 V50 L32 66 L4 50 V9 A6 6 0 0 1 10 3 Z",
+  longest: "M10 3H54A6 6 0 0 1 60 9V50L32 66L4 50V9A6 6 0 0 1 10 3Z",
   // a rounded square
-  types: "M32 3 C55 3 61 9 61 34 C61 59 55 65 32 65 C9 65 3 59 3 34 C3 9 9 3 32 3 Z",
+  types: "M32 3C55 3 61 9 61 34C61 59 55 65 32 65C9 65 3 59 3 34C3 9 9 3 32 3Z",
   // a wax seal
-  signed: poly(around(48, (i) => 29.5 + Math.cos((i / 48) * 12 * 2 * Math.PI) * 1.8)),
+  signed: ring(96, (i) => 30 + Math.cos((i / 6) * 2 * Math.PI) * 1.1),
 };
 
-/** The symbols (24 × 24, stroked; lucide's where one fits, ISC licence), placed with a transform: a nested <svg>
- * is not positioned by the app's SVG renderer on iOS. */
-const GLYPH: Record<DiscoverySeries | "rocket", string> = {
-  night: '<path d="M18 5h4"/><path d="M20 3v4"/><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
-  // a runway at night: its edges, centre line and a crescent
-  nightLandings: '<path d="M6 22 9.5 10"/><path d="M18 22 14.5 10"/><path d="M12 21v-2"/><path d="M12 16.5v-1.5"/><path d="M12 12.8v-1"/><path d="M18.6 2.2a3.4 3.4 0 1 0 3.1 5.1 2.7 2.7 0 0 1-3.1-5.1z"/><path d="M4 7.5h2"/><path d="M5 6.5v2"/>',
-  landings: '<path d="M2 22h20"/><path d="M3.77 10.77 2 9l2-4.5 1.1.55c.55.28.9.84.9 1.45s.35 1.17.9 1.45L8 8.5l3-6 1.05.53a2 2 0 0 1 1.09 1.52l.72 5.4a2 2 0 0 0 1.09 1.52l4.4 2.2c.42.22.78.55 1.01.96l.6 1.03c.49.88-.06 1.98-1.06 2.1l-1.18.15c-.47.06-.95-.02-1.37-.24L4.29 11.15a2 2 0 0 1-.52-.38Z"/>',
-  airports: '<path d="M18.2 12.27 20 6H4l1.8 6.27a1 1 0 0 0 .95.73h10.5a1 1 0 0 0 .96-.73Z"/><path d="M8 13v9"/><path d="M16 22v-9"/><path d="m9 6 1 7"/><path d="m15 6-1 7"/><path d="M12 6V2"/><path d="M13 2h-2"/>',
-  countries: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
-  distance: '<path d="M20.341 6.484A10 10 0 0 1 10.266 21.85"/><path d="M3.659 17.516A10 10 0 0 1 13.74 2.152"/><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/>',
-  longest: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
-  types: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
-  signed: '<path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-6 0c0 2 1 2 1 3.5V13"/><path d="M20 15.5a2.5 2.5 0 0 0-2.5-2.5h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1z"/><path d="M5 22h14"/>',
-  rocket: '<path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/>',
+/** The outline on the 200 × 212 canvas, k times its full size around the centre. The coordinates are written out, not
+ * left to a transform, because clip paths with a transform are not drawn the same everywhere. */
+const sized = (d: string, k: number, dy = 0) => {
+  const s = 3.1 * k;
+  const x = (v: number) => (100 + (v - 32) * s).toFixed(1);
+  const y = (v: number) => (105.4 + dy + (v - 34) * s).toFixed(1);
+  return d.replace(/([MLHVCAZ])([^MLHVCAZ]*)/g, (_, c: string, rest: string) => {
+    const n = rest.trim() ? rest.trim().split(/[ ,]+/).map(Number) : [];
+    if (c === "H") return `H${x(n[0]!)}`;
+    if (c === "V") return `V${y(n[0]!)}`;
+    if (c === "A") return `A${(n[0]! * s).toFixed(1)} ${(n[1]! * s).toFixed(1)} 0 ${n[3]} ${n[4]} ${x(n[5]!)} ${y(n[6]!)}`;
+    return c + n.map((v, i) => (i % 2 ? y(v) : x(v))).join(" ");
+  });
 };
 
-const MOON = new Set<DiscoveryId>(["toTheMoon", "moonAndBack"]);
-export const glyphFor = (id: DiscoveryId, series: DiscoverySeries) => GLYPH[MOON.has(id) ? "rocket" : series];
+/** A figure as an outline, centred on x, its foot on y. */
+export function figure(text: string, x: number, y: number, size: number): string {
+  const k = size / 100;
+  const width = [...text].reduce((w, c) => w + (FIGURES[c]?.[0] ?? 24), 0) * k;
+  let at = x - width / 2;
+  return [...text]
+    .map((c) => {
+      const g = FIGURES[c];
+      const from = at;
+      at += (g?.[0] ?? 24) * k;
+      // each pair of the outline moved into place (its commands are M, L, H, V, Q and Z)
+      return g
+        ? g[1].replace(/([MLHVQCZ])([^MLHVQCZ]*)/g, (_, cmd: string, rest: string) => {
+            const n = rest.trim() ? rest.trim().split(/[ ,]+/).map(Number) : [];
+            return cmd + n.map((v, i) => ((cmd === "H" || (cmd !== "V" && i % 2 === 0)) ? from + v * k : y + v * k).toFixed(2)).join(" ");
+          })
+        : "";
+    })
+    .join("");
+}
 
-/** The stars under the symbol: one per rank in a series (none for a single badge). */
-export const starsOf = (rank: number, of: number) => (of > 1 ? rank : 0);
-const star = (cx: number, cy: number, r: number) =>
-  poly(Array.from({ length: 10 }, (_, i) => {
+export const starPath = (cx: number, cy: number, r: number) =>
+  `M${Array.from({ length: 10 }, (_, i) => {
     const a = (i / 10) * 2 * Math.PI - Math.PI / 2;
-    const k = i % 2 ? r * 0.45 : r;
-    return [cx + Math.cos(a) * k, cy + Math.sin(a) * k] as [number, number];
-  }));
+    const e = i % 2 ? r * 0.46 : r;
+    return `${f1(cx + Math.cos(a) * e)} ${f1(cy + Math.sin(a) * e)}`;
+  }).join("L")}Z`;
+
+/** The stars above a medal: one per rank in a series (none for a single badge). */
+export const starsOf = (rank: number, of: number) => (of > 1 ? rank : 0);
+
+const EARTH_LAP = 21_639;
+/** What the plaque says: the step's target, in laps of the Earth for the distances; nothing for a first time. */
+export function plaqueOf(series: DiscoverySeries, id: DiscoveryId): string | undefined {
+  const target: number | undefined = DISCOVERY_SERIES.find((s) => s.series === series)?.steps.find((s) => s.id === id)?.target;
+  if (!target || target === 1) return undefined;
+  if (series === "distance" && target % EARTH_LAP === 0) return `× ${target / EARTH_LAP}`;
+  return String(target).replace(/\B(?=(\d{3})+$)/g, " ");
+}
 
 /**
- * A discovery badge as an SVG document (64 × 68 view box).
+ * A discovery badge as an SVG document (sides 64 × 68).
  * @param key makes the gradient ids unique when several badges share one document
  */
 export function badgeEmblemSvg(o: { series: DiscoverySeries; id: DiscoveryId; tier: Tier; rank: number; of: number; locked?: boolean; size?: number; key?: string }): string {
-  const [from, to] = o.locked ? ["#3B4657", "#151C27"] : TIER_COLORS[o.tier];
-  const k = o.key ?? `${o.id}${o.locked ? "l" : ""}`;
-  const frame = FRAME[o.series];
-  const n = o.locked ? 0 : starsOf(o.rank, o.of);
+  const g = svgDefs(o.key ?? `${o.id}${o.locked ? "l" : ""}`);
+  const M = metalOf(o.tier, o.locked);
   const size = o.size ?? 640;
-  // a series of ranks: the outline is drawn a little smaller, and its stars sit in a row above it, as on a champion's jersey, in the badge's metal with a dark rim
-  const gap = 8.6;
-  const stars = Array.from({ length: n }, (_, i) => {
+  const d = FRAME[o.series];
+  const shape = (k: number, fill: string, extra = "", dy = 0) => `<path d="${sized(d, k, dy)}" fill="${fill}" stroke-linejoin="round" ${extra}/>`;
+  const body = g.lin([[0, M[0]], [0.14, M[1]], [0.3, M[3]], [0.42, M[1]], [0.5, M[0]], [0.6, M[2]], [0.78, M[4]], [0.9, M[2]], [1, M[1]]], 0.08, 0, 0.92, 1);
+  const bevel = g.lin([[0, M[4]], [0.35, M[3]], [0.62, M[1]], [1, M[0]]], 0.1, 0, 0.9, 1);
+  const outer = g.clip(`<path d="${sized(d, 1)}"/>`);
+  const inner = g.clip(`<path d="${sized(d, 0.8)}"/>`);
+
+  // the cut of the metal: finer and brighter from platinum up
+  const fine = o.tier === "platinum" || o.tier === "diamond" || o.tier === "legend";
+  const cuts = fine ? 40 : 24;
+  let facets = "";
+  for (let i = 0; i < cuts; i++) {
+    const a = (i / cuts) * 2 * Math.PI;
+    const b = ((i + 0.5) / cuts) * 2 * Math.PI;
+    facets += `M100 105L${f1(100 + Math.cos(a) * 130)} ${f1(105 + Math.sin(a) * 130)}L${f1(100 + Math.cos(b) * 130)} ${f1(105 + Math.sin(b) * 130)}Z`;
+  }
+
+  // the rim: a shadow, the metal, its cut, the groove and the inner rim
+  let s =
+    shape(1, "#000", 'opacity=".35"', 3.6) +
+    shape(1, body) +
+    `<g clip-path="${outer}">${P(facets, "#fff", `opacity="${o.locked ? 0.03 : fine ? 0.2 : 0.07}"`)}</g>` +
+    shape(1, "none", `stroke="${M[0]}" stroke-width="1.1" opacity=".9"`) +
+    shape(0.9, bevel) +
+    shape(0.87, M[4]) +
+    shape(0.855, body) +
+    shape(0.82, M[4]);
+
+  // the enamel: the scene, or its ghost while still to earn
+  const scene = SCENES[o.series](g, o.rank - 1);
+  s += `<g clip-path="${inner}">${
+    o.locked
+      ? `<rect x="0" y="0" width="200" height="212" fill="${g.lin([[0, "#1B2431"], [1, "#0E141D"]])}"/><g opacity=".5">${scene}</g><rect x="0" y="0" width="200" height="212" fill="#121A25" opacity=".4"/>`
+      : scene
+  }</g>`;
+  // the glass over it: darker at the edge, a light from the upper left
+  s +=
+    shape(0.8, g.rad([[0.62, "#000", 0], [1, "#000", 0.36]])) +
+    `<g clip-path="${inner}">${P("M-10 -10H210V58Q120 62 62 104T-10 190Z", g.lin([[0, "#fff", o.locked ? 0.05 : 0.15], [1, "#fff", 0.02]], 0, 0, 0.7, 1))}</g>` +
+    shape(0.8, "none", `stroke="${M[4]}" stroke-width="1.5"`);
+
+  const label = plaqueOf(o.series, o.id);
+  if (label) {
+    const w = Math.max(44, label.length * 11.5 + 24);
+    const y = 172;
+    const end = (m: 1 | -1) => {
+      const x = (v: number) => f1(100 + m * (w / 2 + v));
+      return `M${x(9)} ${y + 5}L${x(-6)} ${y + 3}V${y + 23}L${x(9)} ${y + 21}L${x(4)} ${y + 13}Z`;
+    };
+    s +=
+      P(end(-1) + end(1), M[3], `stroke="${M[4]}" stroke-width=".8"`) +
+      `<rect x="${f1(100 - w / 2)}" y="${y}" width="${f1(w)}" height="24" rx="5" fill="${body}" stroke="${M[4]}" stroke-width="1"/>` +
+      `<rect x="${f1(100 - w / 2 + 2.2)}" y="${y + 2.2}" width="${f1(w - 4.4)}" height="19.6" rx="3.4" fill="${g.lin([[0, M[4]], [1, M[3]]])}"/>` +
+      P(figure(label, 100, y + 17.8, 16.5), M[0]);
+  }
+
+  const n = o.locked ? 0 : starsOf(o.rank, o.of);
+  for (let i = 0; i < n; i++) {
     const off = i - (n - 1) / 2;
-    return star(CX + off * gap, 5.2 + off * off * 0.35, 3.9);
-  })
-    .map((d) => `<path d="${d}" fill="url(#${k}t)" stroke="${to}" stroke-width="1" stroke-linejoin="round"/>`)
-    .join("");
-  const gy = 34;
-  const glyph = glyphFor(o.id, o.series);
-  const ink = o.locked ? "rgba(255,255,255,.3)" : "#ffffff";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 68" width="${size}" height="${(size * 68) / 64}">
-<defs>
-<linearGradient id="${k}g" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="${from}"/><stop offset=".55" stop-color="${to}"/><stop offset="1" stop-color="${to}"/></linearGradient>
-<linearGradient id="${k}d" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${o.locked ? 0 : 0.22}"/></linearGradient>
-<linearGradient id="${k}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${from}"/><stop offset="1" stop-color="${from}"/></linearGradient>
-<radialGradient id="${k}r" cx=".32" cy=".22" r=".75"><stop offset="0" stop-color="#fff" stop-opacity="${o.locked ? 0.06 : 0.42}"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<clipPath id="${k}c"><path d="${frame}"/></clipPath>
-</defs>
-<g transform="${o.of > 1 ? "translate(4.8 10.4) scale(.85)" : ""}">
-<path d="${frame}" fill="url(#${k}g)"/>
-<g clip-path="url(#${k}c)"><path d="${frame}" fill="url(#${k}r)"/><rect x="0" y="0" width="64" height="68" fill="url(#${k}d)"/></g>
-<path d="${frame}" fill="none" stroke="rgba(255,255,255,${o.locked ? 0.14 : 0.7})" stroke-width="1.6" stroke-linejoin="round"/>
-<path d="${frame}" fill="none" stroke="rgba(255,255,255,${o.locked ? 0.12 : 0.32})" stroke-width="1.1" stroke-linejoin="round" ${o.locked ? 'stroke-dasharray="2 3"' : ""} transform="translate(${CX} ${CY}) scale(.82) translate(${-CX} ${-CY})"/>
-${o.locked ? "" : `<g transform="translate(${CX - 12.5} ${gy - 12.5 + 1}) scale(${25 / 24})" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${glyph}</g>`}
-<g transform="translate(${CX - 12.5} ${gy - 12.5}) scale(${25 / 24})" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${glyph}</g>
-</g>
-${stars}
-</svg>`;
+    s += P(starPath(100 + off * 20, 14 + off * off * 0.9, 9.4), g.lin([[0, M[0]], [0.5, M[1]], [1, M[2]]]), `stroke="${M[4]}" stroke-width="1.6" stroke-linejoin="round"`);
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -5.5 212 225.25" width="${size}" height="${(size * 68) / 64}">${g.defs()}${s}</svg>`;
 }

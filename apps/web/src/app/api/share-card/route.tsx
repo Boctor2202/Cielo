@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
-import { badgeEmblemSvg, decodeShareRoutes, DISCOVERY_SERIES, HOUR_LEVELS, hoursLabel, rankStripes, tierOfRank, wingsSvg, type DiscoveryId, intlTag } from "@cielo/core";
+import { badgeEmblemSvg, decodeShareRoutes, DISCOVERY_SERIES, HOUR_LEVELS, rankStripes, tierOfRank, wingsSvg, type DiscoveryId, intlTag } from "@cielo/core";
 import { TIER_COLORS, epauletteSvg } from "@/lib/badgeArt";
 import { routeMapSvg, serverAirports, type MapPoint } from "@/lib/server/routeMapSvg";
 import en from "../../../../messages/en.json";
@@ -60,15 +60,12 @@ export async function GET(req: Request) {
   let kicker: string;
   let title: string;
   let sub = "";
-  let medalLabel: string | undefined;
   if (q.get("type") === "level") {
     const level = HOUR_LEVELS.find((l) => l.hours === num(q.get("h")));
     if (!level) return new Response("level", { status: 400 });
-    const [from, to] = TIER_COLORS[level.tier];
-    art = uri(wingsSvg({ from, to }));
+    art = uri(wingsSvg({ hours: level.hours, tier: level.tier }));
     ratio = 56 / 120;
-    medalLabel = hoursLabel(level.hours);
-    glow = from;
+    glow = TIER_COLORS[level.tier][0];
     kicker = B.title[String(level.hours)] ?? "";
     title = B.club.replace("{n}", level.hours.toLocaleString(intlTag(lang)).replace(/[\u202f\u00a0]/g, " "));
   } else {
@@ -106,9 +103,6 @@ export async function GET(req: Request) {
     <div style={{ display: "flex", position: "relative" }}>
       {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
       <img src={art} width={u(artW)} height={u(artH)} />
-      {medalLabel ? (
-        <div style={{ position: "absolute", left: 0, right: 0, top: u((artH * 27) / 56 - artW * 0.045), height: u(artW * 0.09), display: "flex", alignItems: "center", justifyContent: "center", fontSize: u(artW * (medalLabel.length > 3 ? 0.062 : 0.075)), fontWeight: 700, color: "rgba(10,22,38,.82)" }}>{medalLabel}</div>
-      ) : null}
     </div>
   );
   const pilot = (
