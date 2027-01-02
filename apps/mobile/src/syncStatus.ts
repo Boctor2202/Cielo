@@ -52,6 +52,9 @@ export function requestSync(): void {
 export function isNetworkError(message: string): boolean {
   // a statement timeout or a refused row is the server answering, not the network missing
   if (/statement timeout|violates|constraint|permission denied|row-level security|\(row [0-9a-f-]+\)/i.test(message)) return false;
+  // a request that got no answer arrives as "Error: …" with the phone's own words, in its language ("La requête a
+  // expiré."); what the server or the phone's database says comes without that prefix
+  if (/^(Type|Fetch|Abort)?Error: /.test(message)) return true;
   return /network|fetch|timed? ?out|offline|internet|connection|abort/i.test(message);
 }
 
