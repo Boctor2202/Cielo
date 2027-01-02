@@ -58,5 +58,8 @@ export function isNetworkError(message: string): boolean {
   return /network|fetch|timed? ?out|offline|internet|connection|abort/i.test(message);
 }
 
-/** The server refused the token: expired, or the phone's clock is off so the app still believed it valid. */
-export const isExpiredToken = (message: string) => /jwt expired|invalid jwt|PGRST30[13]|token is expired/i.test(message);
+/**
+ * The server refused the token: expired, or the phone's clock is off so the app still believed it valid. "permission
+ * denied for table": the request left with no session at all, while the expired one was still being renewed.
+ */
+export const isExpiredToken = (message: string) => /jwt expired|invalid jwt|PGRST30[13]|token is expired|permission denied for table/i.test(message);

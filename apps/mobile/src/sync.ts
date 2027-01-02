@@ -169,6 +169,12 @@ export async function startSync({ supabase, store, pilotId, onChange }: StartSyn
       void run();
     }, delay);
   };
+  // the session could not be renewed (no network yet): nothing is lost, the next try sends everything
+  const waitForNetwork = () => {
+    failures++;
+    setSyncStatus({ mode: "offline" });
+    scheduleRetry();
+  };
   const engine = createSupabaseSync({
     supabase,
     store,
@@ -196,7 +202,7 @@ export async function startSync({ supabase, store, pilotId, onChange }: StartSyn
         if (r.errors.some((e) => isExpiredToken(e.message)) && Date.now() - renewedAt > 60_000) {
           renewedAt = Date.now();
           setSyncStatus({ mode: "syncing" });
-          void supabase.auth.refreshSession().then(({ error }) => (error ? scheduleRetry() : void run()), () => scheduleRetry());
+          void supabase.auth.refreshSession().then(({ error }) => (error ? waitForNetwork() : void run()), waitForNetwork);
           return;
         }
         failures++;
@@ -207,9 +213,14 @@ export async function startSync({ supabase, store, pilotId, onChange }: StartSyn
           const key = `${e.table}:${e.phase}:${e.message.replace(/[0-9a-f-]{36}/g, ":id")}`;
           if (reported.has(key)) continue;
           reported.add(key);
-          void supabase.auth.getSession().then(({ data: s }) =>
-            reportSyncError(`${e.table} ${e.phase}: ${e.message}`, { table: e.table, phase: e.phase, failures }, Platform.OS === "android" ? "android" : "ios", Constants.expoConfig?.version ?? "", s.session?.access_token),
-          );
+          void supabase.auth.getSession().then(({ data: s }) => {
+            // no session yet: the refusal only says so, it is not worth a report
+            if (!s.session && isExpiredToken(e.message)) {
+              reported.delete(key);
+              return;
+            }
+            void reportSyncError(`${e.table} ${e.phase}: ${e.message}`, { table: e.table, phase: e.phase, failures }, Platform.OS === "android" ? "android" : "ios", Constants.expoConfig?.version ?? "", s.session?.access_token);
+          });
         }
         scheduleRetry();
       }
