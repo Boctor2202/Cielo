@@ -393,10 +393,8 @@ export async function deleteAllFlights(): Promise<number> {
 export async function purgeFlights(ids: string[]) {
   guard();
   const at = now();
-  for (const id of ids) {
-    const rec = await db().t("flights").get(id);
-    if (rec?.deletedAt) await db().t("flights").put(purgedFlight(rec, at));
-  }
+  const recs = (await db().t("flights").bulkGet(ids)).filter((f): f is Flight => !!f?.deletedAt);
+  await db().t("flights").bulkPut(recs.map((f) => purgedFlight(f, at)));
   // their change history too, which holds what the flights contained
   const gone = new Set(ids);
   const revs = (await db().t("flight_revisions").toArray()).filter((r) => gone.has(r.flightId) && r.changes.length);
@@ -410,6 +408,17 @@ export async function restore<T extends TableName>(table: T, id: string) {
   const next = { ...rec, deletedAt: null, updatedAt: now() } as TableMap[T];
   await db().t(table).put(next);
   if (table === "flights") await logRevision(rec as Flight, next as Flight);
+}
+
+/** Flights of the trash put back in the logbook, in one write (the trash can hold thousands). */
+export async function restoreFlights(ids: string[]) {
+  guard();
+  const at = now();
+  const recs = (await db().t("flights").bulkGet(ids)).filter((f): f is Flight => !!f?.deletedAt);
+  const next = recs.map((f): Flight => ({ ...f, deletedAt: null, updatedAt: at }));
+  await db().t("flights").bulkPut(next);
+  const revs = next.flatMap((f, i) => flightRevision(recs[i], f, "web") ?? []);
+  await db().t("flight_revisions").bulkPut(revs.map((r) => stamp(r as FlightRevision)));
 }
 
 /** Converts a stored flight back into form values. */

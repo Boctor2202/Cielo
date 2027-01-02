@@ -3637,6 +3637,8 @@
       "deletedOn": "deleted on {date}",
       "restore": "Restore",
       "restoreAll": "Restore all ({n})",
+      "restoreAllTitle": "Restore {n} flights?",
+      "restoreAllBody": "They all go back to the logbook. If you imported the same logbook several times, the same flights may appear twice.",
       "empty": "No deleted flight.",
       "purge": "Delete for good",
       "purgeAll": "Empty the trash ({n})",

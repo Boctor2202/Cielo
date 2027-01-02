@@ -662,7 +662,7 @@ export default function Logbook() {
         }}
       />
       <DateRangeSheet open={rangeOpen} flights={shown} from={rangeFrom} to={rangeTo} onClose={() => setRangeOpen(false)} onPick={pickRange} />
-      <TrashSheet open={trashOpen} onClose={() => setTrashOpen(false)} />
+      <TrashSheet deleted={deletedFlights} open={trashOpen} onClose={() => setTrashOpen(false)} />
       <BulkEditSheet
         open={bulkOpen}
         flights={pickedFlights}

@@ -3637,6 +3637,8 @@
       "deletedOn": "eliminado el {date}",
       "restore": "Restaurar",
       "restoreAll": "Restaurar todos ({n})",
+      "restoreAllTitle": "¿Restaurar {n} vuelos?",
+      "restoreAllBody": "Todos volverán al libro de vuelo. Si importó el mismo libro varias veces, algunos vuelos pueden aparecer duplicados.",
       "empty": "Ningún vuelo eliminado.",
       "purge": "Eliminar definitivamente",
       "purgeAll": "Vaciar la papelera ({n})",

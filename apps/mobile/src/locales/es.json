@@ -372,6 +372,8 @@
   "trash.deletedOn": "eliminado el {date}",
   "trash.restore": "Restaurar",
   "trash.restoreAll": "Restaurar todo ({n})",
+  "trash.restoreAllTitle": "¿Restaurar {n} vuelos?",
+  "trash.restoreAllBody": "Todos volverán al libro de vuelo. Si importó el mismo libro varias veces, algunos vuelos pueden aparecer duplicados.",
   "trash.empty": "Ningún vuelo eliminado.",
   "trash.purge": "Eliminar definitivamente",
   "trash.purgeAll": "Vaciar la papelera ({n})",

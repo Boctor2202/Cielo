@@ -3637,6 +3637,8 @@
       "deletedOn": "supprimé le {date}",
       "restore": "Restaurer",
       "restoreAll": "Tout restaurer ({n})",
+      "restoreAllTitle": "Restaurer {n} vols ?",
+      "restoreAllBody": "Ils reviendront tous dans le carnet. Si vous avez importé plusieurs fois le même carnet, des vols peuvent apparaître en double.",
       "empty": "Aucun vol supprimé.",
       "purge": "Supprimer définitivement",
       "purgeAll": "Vider la corbeille ({n})",
