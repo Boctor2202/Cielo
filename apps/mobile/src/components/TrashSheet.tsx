@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Alert, Modal, Pressable, ScrollView, View } from "react-native";
+import { Alert, FlatList, Modal, Pressable, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { formatDuration, inTrash, purgedFlight, purgedRevision, type Flight } from "@cielo/core";
 import { formatDate } from "../i18n";
@@ -20,12 +20,14 @@ export function useDeletedFlights(): Flight[] {
   return deleted;
 }
 
-/** "Deleted flights": a flight deleted by mistake goes back to the logbook in one tap. */
-export function TrashSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+/**
+ * "Deleted flights": a flight deleted by mistake goes back to the logbook in one tap. Only the rows on screen are
+ * drawn: after a few imports done again the trash holds thousands of flights, and drawing them all closed the app.
+ */
+export function TrashSheet({ open, onClose, deleted }: { open: boolean; onClose: () => void; deleted: Flight[] }) {
   const app = useApp();
   const { t, locale, pilot } = app;
   const c = useTheme();
-  const deleted = useDeletedFlights();
   const [busy, setBusy] = useState(false);
   const back = async (fs: Flight[]) => {
     setBusy(true);
@@ -36,6 +38,12 @@ export function TrashSheet({ open, onClose }: { open: boolean; onClose: () => vo
       setBusy(false);
     }
   };
+  // the whole trash at once: asked first, it may hold earlier copies of the same flights
+  const backAll = () =>
+    Alert.alert(t("trash.restoreAllTitle", { n: deleted.length }), t("trash.restoreAllBody"), [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("trash.restore"), onPress: () => void back(deleted) },
+    ]);
   // deleted for good: asked first, it cannot be undone
   const purge = (fs: Flight[]) =>
     Alert.alert(t(fs.length > 1 ? "trash.purgeAllTitle" : "trash.purgeTitle", { n: fs.length }), t("trash.purgeBody"), [
@@ -61,15 +69,27 @@ export function TrashSheet({ open, onClose }: { open: boolean; onClose: () => vo
     ]);
   return (
     <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={{ padding: space.lg, gap: space.sm, paddingBottom: 60 }}>
-        <Row style={{ justifyContent: "space-between", alignItems: "center" }}>
-          <Txt variant="h2">{t("trash.title")}</Txt>
-          <Ionicons name="close" size={22} color={c.muted} onPress={onClose} />
-        </Row>
-        <Txt variant="small">{t("trash.hint")}</Txt>
-        {deleted.length === 0 ? <Txt>{t("trash.empty")}</Txt> : null}
-        {deleted.map((f) => (
-          <Row key={f.id} style={{ alignItems: "center", paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.border }} gap={10}>
+      <FlatList
+        data={deleted}
+        keyExtractor={(f) => f.id}
+        initialNumToRender={14}
+        windowSize={7}
+        style={{ backgroundColor: c.bg }}
+        contentContainerStyle={{ padding: space.lg, paddingBottom: 60 }}
+        ListHeaderComponent={
+          <View style={{ gap: space.sm, paddingBottom: space.sm }}>
+            <Row style={{ justifyContent: "space-between", alignItems: "center" }}>
+              <Txt variant="h2">{t("trash.title")}</Txt>
+              <Ionicons name="close" size={22} color={c.muted} onPress={onClose} />
+            </Row>
+            <Txt variant="small">{t("trash.hint")}</Txt>
+            {deleted.length === 0 ? <Txt>{t("trash.empty")}</Txt> : null}
+            {deleted.length > 1 ? <Button kind="secondary" title={t("trash.restoreAll", { n: deleted.length })} loading={busy} onPress={backAll} /> : null}
+            {deleted.length ? <Button kind="ghost" title={t("trash.purgeAll", { n: deleted.length })} disabled={busy} onPress={() => purge(deleted)} /> : null}
+          </View>
+        }
+        renderItem={({ item: f }) => (
+          <Row style={{ alignItems: "center", paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.border }} gap={10}>
             <View style={{ flex: 1 }}>
               <Txt mono style={{ fontWeight: "700" }}>{f.isFstd ? f.fstdType || "FSTD" : `${f.depIcao} → ${f.arrIcao}`}  <Txt variant="small">{formatDuration(f.totalMin || f.fstdMin, pilot.timeDisplay)}</Txt></Txt>
               <Txt variant="small" numberOfLines={1}>
@@ -84,10 +104,8 @@ export function TrashSheet({ open, onClose }: { open: boolean; onClose: () => vo
               <Ionicons name="trash-outline" size={18} color={c.warning} />
             </Pressable>
           </Row>
-        ))}
-        {deleted.length > 1 ? <Button kind="secondary" title={t("trash.restoreAll", { n: deleted.length })} loading={busy} onPress={() => void back(deleted)} /> : null}
-        {deleted.length ? <Button kind="ghost" title={t("trash.purgeAll", { n: deleted.length })} disabled={busy} onPress={() => purge(deleted)} /> : null}
-      </ScrollView>
+        )}
+      />
     </Modal>
   );
 }

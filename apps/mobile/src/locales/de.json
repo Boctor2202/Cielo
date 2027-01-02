@@ -372,6 +372,8 @@
   "trash.deletedOn": "gelöscht am {date}",
   "trash.restore": "Wiederherstellen",
   "trash.restoreAll": "Alle wiederherstellen ({n})",
+  "trash.restoreAllTitle": "{n} Flüge wiederherstellen?",
+  "trash.restoreAllBody": "Sie kommen alle ins Flugbuch zurück. Wenn Sie dasselbe Flugbuch mehrmals importiert haben, können Flüge doppelt erscheinen.",
   "trash.empty": "Kein gelöschter Flug.",
   "trash.purge": "Endgültig löschen",
   "trash.purgeAll": "Papierkorb leeren ({n})",

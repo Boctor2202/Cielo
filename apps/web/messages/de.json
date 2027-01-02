@@ -3637,6 +3637,8 @@
       "deletedOn": "gelöscht am {date}",
       "restore": "Wiederherstellen",
       "restoreAll": "Alle wiederherstellen ({n})",
+      "restoreAllTitle": "{n} Flüge wiederherstellen?",
+      "restoreAllBody": "Sie kommen alle ins Flugbuch zurück. Wenn Sie dasselbe Flugbuch mehrmals importiert haben, können Flüge doppelt erscheinen.",
       "empty": "Kein gelöschter Flug.",
       "purge": "Endgültig löschen",
       "purgeAll": "Papierkorb leeren ({n})",
