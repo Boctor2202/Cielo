@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { AI_MODEL, anthropic } from "@/lib/server/anthropic";
 import { IMPORT_FIELDS, type LogbookLeg, type LogbookPageTotals } from "@cielo/core";
+import { ROW_COLUMNS, ROWS_RULES, readRows } from "./importRows";
 import { meterAi } from "./usage";
 
 /**
@@ -112,6 +113,19 @@ Rules:
   - Takeoffs, landings and PF / PM only when the document gives them for that sector; never derive them from the rank.
 - Never invent: when a value is absent or unreadable, write "" for text and times, -1 for numbers.`;
 
+/** The short form (importRows.ts): the same facts about the document, its flights as lines. */
+const { legs: _long, ...ABOUT } = LEGS_SCHEMA.properties;
+const ROWS_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["source", "documentKind", "pilotRole", "timeBasis", "columns", "rows", "pages"],
+  properties: {
+    ...ABOUT,
+    columns: { type: "array", description: "The fields given for at least one flight, date first", items: { type: "string", enum: ROW_COLUMNS } },
+    rows: { type: "array", description: "One string per flight: its cells in the order of columns, separated by |", items: { type: "string" } },
+  },
+};
+
 export interface LegsResult {
   source: string;
   documentKind?: string;
@@ -121,33 +135,38 @@ export interface LegsResult {
   legs: LogbookLeg[];
   /** paper logbook: the totals printed at the foot of each spread, with the number of legs read on it */
   pages?: LogbookPageTotals[];
+  /** what the reading took, for the follow-up of costs (never sent to the pilot) */
+  usage?: { format: "rows" | "full"; input: number; output: number; thinking: number | null };
 }
 
 type Block = Anthropic.Beta.Messages.BetaContentBlockParam;
 
-export async function extractLegs(content: Block[], today: string, effort: "medium" | "high" = "medium"): Promise<LegsResult> {
+export async function extractLegs(content: Block[], today: string, effort: "low" | "medium" | "high" = "medium", format: "rows" | "full" = "full"): Promise<LegsResult> {
   const client = anthropic();
+  const schema = format === "rows" ? ROWS_SCHEMA : LEGS_SCHEMA;
   const stream = client.beta.messages.stream({
     model: AI_MODEL,
     max_tokens: 32000,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    output_config: { effort, format: { type: "json_schema", schema: LEGS_SCHEMA as unknown as Record<string, unknown> } },
-    system: LEGS_SYSTEM,
+    output_config: { effort, format: { type: "json_schema", schema: schema as unknown as Record<string, unknown> } },
+    system: format === "rows" ? `${LEGS_SYSTEM}\n\n${ROWS_RULES}` : LEGS_SYSTEM,
     messages: [{ role: "user", content: [...content, { type: "text", text: `Today is ${today}. Extract the flights.` }] }],
   });
   const msg = await stream.finalMessage();
   meterAi("import", msg.usage);
   if (msg.stop_reason === "refusal") throw new ImportAiError("refused");
   if (msg.stop_reason === "max_tokens") throw new ImportAiError("too_long");
-  const out = JSON.parse(msg.content.map((c) => (c.type === "text" ? c.text : "")).join("")) as LegsResult;
+  const out = JSON.parse(msg.content.map((c) => (c.type === "text" ? c.text : "")).join("")) as LegsResult & { columns?: string[]; rows?: string[] };
+  const { columns, rows, ...about } = out;
+  const raw = format === "rows" ? readRows(columns ?? [], rows ?? []) : (out.legs as unknown as Record<string, unknown>[]);
   // "" / -1 → undefined, as the import expects; PF / PM → pilot flying or not
-  out.legs = out.legs.map((l) => {
+  const legs = raw.map((l) => {
     const leg = Object.fromEntries(Object.entries(l).filter(([, v]) => v !== null && v !== "" && v !== -1)) as Record<string, unknown>;
     if (leg.pilotFlying !== undefined) leg.pilotFlying = leg.pilotFlying === "PF";
     return leg as unknown as LogbookLeg;
   });
-  return out;
+  return { ...about, legs, usage: { format, input: msg.usage.input_tokens, output: msg.usage.output_tokens, thinking: msg.usage.output_tokens_details?.thinking_tokens ?? null } };
 }
 
 const MAP_SCHEMA = {

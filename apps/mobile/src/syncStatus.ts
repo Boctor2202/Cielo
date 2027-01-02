@@ -52,8 +52,14 @@ export function requestSync(): void {
 export function isNetworkError(message: string): boolean {
   // a statement timeout or a refused row is the server answering, not the network missing
   if (/statement timeout|violates|constraint|permission denied|row-level security|\(row [0-9a-f-]+\)/i.test(message)) return false;
+  // a request that got no answer arrives as "Error: …" with the phone's own words, in its language ("La requête a
+  // expiré."); what the server or the phone's database says comes without that prefix
+  if (/^(Type|Fetch|Abort)?Error: /.test(message)) return true;
   return /network|fetch|timed? ?out|offline|internet|connection|abort/i.test(message);
 }
 
-/** The server refused the token: expired, or the phone's clock is off so the app still believed it valid. */
-export const isExpiredToken = (message: string) => /jwt expired|invalid jwt|PGRST30[13]|token is expired/i.test(message);
+/**
+ * The server refused the token: expired, or the phone's clock is off so the app still believed it valid. "permission
+ * denied for table": the request left with no session at all, while the expired one was still being renewed.
+ */
+export const isExpiredToken = (message: string) => /jwt expired|invalid jwt|PGRST30[13]|token is expired|permission denied for table/i.test(message);
